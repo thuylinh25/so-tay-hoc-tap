@@ -33,9 +33,7 @@ export function Interview() {
   const items = useQa();
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
-      <PageHeader eyebrow="Ôn tập" title="Luyện phỏng vấn">
-        Đọc câu hỏi, gõ câu trả lời rồi bấm <strong>Nộp câu trả lời</strong> để được chấm điểm và nhận xét so với đáp án mẫu (AI chấm khi đã đăng nhập Admin, nếu không sẽ ước lượng trên máy). Chỗ nào trong đáp án chưa rõ, dùng mục <strong>Giải thích / Hỏi thêm</strong> ngay dưới đáp án mẫu. Cũng có thể bỏ qua và tự chấm như trước. Câu “Tạm được” và “Chưa được” sẽ vào Flashcards.
-      </PageHeader>
+      <PageHeader eyebrow="Ôn tập" title="Luyện phỏng vấn" />
       <QaGate items={items}>{(all) => <Session all={all} />}</QaGate>
     </div>
   );
