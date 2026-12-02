@@ -111,6 +111,21 @@ function Session({ all }: { all: QaItem[] }) {
     }
   }
 
+  /** Câu đã trả lời: đã chốt mức hoặc đã nộp bài được chấm. */
+  const isAnswered = (t: Turn) => t.grade !== null || t.evaluation !== null;
+
+  function jump(n: number) {
+    if (!turns || n === index || n < 0 || n > turns.length) return;
+    if (n < turns.length) {
+      const target = turns[n];
+      setRevealed(isAnswered(target));
+      setLeft(limit);
+      setAskDraft('');
+      setExplainError('');
+    }
+    setIndex(n);
+  }
+
   function grade(g: Grade) {
     if (!turns || !turn) return;
     recordAnswer(turn.item.id, g === 'good');
@@ -127,7 +142,7 @@ function Session({ all }: { all: QaItem[] }) {
     }
     const next = turns.map((t, i) => (i === index ? { ...t, grade: g } : t));
     setTurns(next);
-    if (index === turns.length - 1) {
+    if (next.every((t) => t.grade !== null)) {
       const scored = next.filter((t) => t.evaluation);
       saveSession({
         kind: 'interview',
@@ -310,7 +325,9 @@ function Session({ all }: { all: QaItem[] }) {
 
   const t = turn!;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="relative flex flex-col gap-4">
+      <QuestionTabs turns={turns} index={index} onJump={jump} isAnswered={isAnswered} variant="panel" />
+      <QuestionTabs turns={turns} index={index} onJump={jump} isAnswered={isAnswered} variant="strip" />
       <div className="flex items-center gap-3 text-xs text-muted">
         <ProgressBar value={Math.round((index / turns.length) * 100)} className="flex-1" />
         <span className="tabular">
@@ -399,7 +416,7 @@ function Session({ all }: { all: QaItem[] }) {
         )}
       </article>
 
-      {revealed && (
+      {revealed && !t.grade && (
         <div className="flex flex-col gap-2">
           {t.evaluation && (
             <Btn tone="primary" onClick={() => grade(t.evaluation!.verdict)} className="self-start">
@@ -416,7 +433,79 @@ function Session({ all }: { all: QaItem[] }) {
           </div>
         </div>
       )}
+
+      {revealed && t.grade && (
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-muted">
+            Bạn đã chốt mức <strong className={GRADES.find((x) => x.g === t.grade)?.ink}>{VERDICT_LABEL[t.grade]}</strong> cho câu này.
+          </span>
+          {index < turns.length - 1 ? (
+            <Btn onClick={() => jump(index + 1)}>Câu tiếp theo</Btn>
+          ) : (
+            <Btn onClick={() => setIndex(turns.length)}>Xem kết quả buổi</Btn>
+          )}
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Dải số câu hỏi: panel bên phải trên màn hình rộng, dải ngang phía trên thẻ câu hỏi khi màn hình hẹp. */
+function QuestionTabs({
+  turns,
+  index,
+  onJump,
+  isAnswered,
+  variant,
+}: {
+  turns: Turn[];
+  index: number;
+  onJump: (n: number) => void;
+  isAnswered: (t: Turn) => boolean;
+  variant: 'panel' | 'strip';
+}) {
+  const buttons = turns.map((t, i) => {
+    const answered = isAnswered(t);
+    const current = i === index;
+    return (
+      <button
+        key={t.item.id}
+        type="button"
+        onClick={() => onJump(i)}
+        aria-current={current ? 'true' : undefined}
+        title={answered ? `Câu ${i + 1} — đã trả lời` : `Câu ${i + 1} — chưa trả lời`}
+        className={`flex ${variant === 'panel' ? 'size-8' : 'size-9'} items-center justify-center rounded-md border text-sm tabular transition-colors ${
+          answered ? 'border-success/50 bg-success-soft font-semibold text-success' : 'border-line bg-surface text-muted hover:text-ink'
+        } ${current ? 'font-bold ring-2 ring-accent' : ''}`}
+      >
+        {i + 1}
+      </button>
+    );
+  });
+
+  if (variant === 'strip') {
+    return <div className="flex flex-wrap gap-1.5 min-[1350px]:hidden">{buttons}</div>;
+  }
+
+  const done = turns.filter(isAnswered).length;
+  return (
+    <aside className="absolute left-full top-0 ml-8 hidden w-52 min-[1350px]:block">
+      <div className="flex flex-col gap-2.5 rounded-lg border border-line bg-surface p-3">
+        <span className="eyebrow">Danh sách câu hỏi</span>
+        <div className="grid grid-cols-5 gap-1">{buttons}</div>
+        <div className="flex flex-col gap-1 text-xs text-muted">
+          <span className="inline-flex items-center gap-2">
+            <span className="size-2 rounded-full bg-success" aria-hidden /> Đã trả lời ({done})
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span className="size-2 rounded-full bg-line" aria-hidden /> Chưa trả lời ({turns.length - done})
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span className="size-2 rounded-full ring-2 ring-accent" aria-hidden /> Câu hiện tại
+          </span>
+        </div>
+      </div>
+    </aside>
   );
 }
 
