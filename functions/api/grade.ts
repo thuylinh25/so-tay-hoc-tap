@@ -78,7 +78,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   let geminiText: string;
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15_000);
+    const timer = setTimeout(() => controller.abort(), 30_000);
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

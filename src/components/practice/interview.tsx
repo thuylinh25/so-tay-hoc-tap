@@ -2,7 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Loader2, MessagesSquare, RotateCcw, Send, Timer } from 'lucide-react';
+import { Lightbulb, Loader2, MessagesSquare, RotateCcw, Send, Timer } from 'lucide-react';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { explainAnswer } from '@/lib/explain';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
 import { recordAnswer, saveSession, useLearning } from '@/lib/store';
@@ -21,6 +24,7 @@ interface Turn {
   draft: string;
   grade: Grade | null;
   evaluation: GradeResult | null;
+  explains: { ask: string; text: string }[];
 }
 
 const VERDICT_LABEL: Record<Grade, string> = { good: 'Trả lời tốt', partial: 'Tạm được', miss: 'Chưa được' };
@@ -30,7 +34,7 @@ export function Interview() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader eyebrow="Ôn tập" title="Luyện phỏng vấn">
-        Đọc câu hỏi, gõ câu trả lời rồi bấm <strong>Nộp câu trả lời</strong> để được chấm điểm và nhận xét so với đáp án mẫu (AI chấm khi đã đăng nhập Admin, nếu không sẽ ước lượng trên máy). Cũng có thể bỏ qua và tự chấm như trước. Câu “Tạm được” và “Chưa được” sẽ vào Flashcards.
+        Đọc câu hỏi, gõ câu trả lời rồi bấm <strong>Nộp câu trả lời</strong> để được chấm điểm và nhận xét so với đáp án mẫu (AI chấm khi đã đăng nhập Admin, nếu không sẽ ước lượng trên máy). Chỗ nào trong đáp án chưa rõ, dùng mục <strong>Giải thích / Hỏi thêm</strong> ngay dưới đáp án mẫu. Cũng có thể bỏ qua và tự chấm như trước. Câu “Tạm được” và “Chưa được” sẽ vào Flashcards.
       </PageHeader>
       <QaGate items={items}>{(all) => <Session all={all} />}</QaGate>
     </div>
@@ -47,14 +51,19 @@ function Session({ all }: { all: QaItem[] }) {
   const [revealed, setRevealed] = useState(false);
   const [left, setLeft] = useState(0);
   const [grading, setGrading] = useState(false);
+  const [askDraft, setAskDraft] = useState('');
+  const [explaining, setExplaining] = useState(false);
+  const [explainError, setExplainError] = useState('');
 
   const pool = useMemo(() => all.filter((i) => inScope(i, scope)), [all, scope]);
 
   function start() {
-    setTurns(shuffle(pool).slice(0, size).map((item) => ({ item, draft: '', grade: null, evaluation: null })));
+    setTurns(shuffle(pool).slice(0, size).map((item) => ({ item, draft: '', grade: null, evaluation: null, explains: [] })));
     setIndex(0);
     setRevealed(false);
     setLeft(limit);
+    setAskDraft('');
+    setExplainError('');
   }
 
   const finished = turns !== null && index >= turns.length;
@@ -87,6 +96,21 @@ function Session({ all }: { all: QaItem[] }) {
     }
   }
 
+  async function askExplain(ask: string) {
+    if (!turns || !turn || explaining) return;
+    setExplaining(true);
+    setExplainError('');
+    try {
+      const text = await explainAnswer(turn.item, ask, turn.draft.trim());
+      setTurns((ts) => ts && ts.map((t, i) => (i === index ? { ...t, explains: [...t.explains, { ask, text }] } : t)));
+      if (ask) setAskDraft('');
+    } catch (e) {
+      setExplainError(e instanceof Error ? e.message : 'Giải thích không thành công, thử lại.');
+    } finally {
+      setExplaining(false);
+    }
+  }
+
   function grade(g: Grade) {
     if (!turns || !turn) return;
     recordAnswer(turn.item.id, g === 'good');
@@ -105,6 +129,8 @@ function Session({ all }: { all: QaItem[] }) {
     setIndex(index + 1);
     setRevealed(false);
     setLeft(limit);
+    setAskDraft('');
+    setExplainError('');
   }
 
   if (!turns) {
@@ -256,6 +282,39 @@ function Session({ all }: { all: QaItem[] }) {
               <span className="eyebrow">Đáp án mẫu</span>
               <AnswerBody item={t.item} />
               <SourceLink item={t.item} />
+            </div>
+            <div className="flex flex-col gap-3 border-t border-line pt-4">
+              <span className="eyebrow inline-flex items-center gap-1.5">
+                <Lightbulb className="size-3.5" aria-hidden /> Giải thích / Hỏi thêm về đáp án
+              </span>
+              {t.explains.map((x, i) => (
+                <div key={i} className="flex flex-col gap-1.5 rounded-md border border-line bg-bg p-4">
+                  {x.ask && <p className="text-sm font-medium text-accent">Hỏi: {x.ask}</p>}
+                  <div className="article text-[0.95rem]">
+                    <Markdown remarkPlugins={[remarkGfm]}>{x.text}</Markdown>
+                  </div>
+                </div>
+              ))}
+              <label className="flex flex-col gap-1.5 text-sm">
+                <span className="text-muted">Chưa rõ phần nào trong đáp án? Cứ hỏi, AI sẽ giải thích dựa trên đáp án mẫu (cần đăng nhập Admin).</span>
+                <textarea
+                  value={askDraft}
+                  onChange={(e) => setAskDraft(e.target.value)}
+                  rows={2}
+                  className="resize-y rounded-md border border-line bg-bg px-3 py-2 text-sm"
+                  placeholder="Ví dụ: throughput khác latency ở chỗ nào?"
+                />
+              </label>
+              {explainError && <p className="text-sm text-danger">{explainError}</p>}
+              <div className="flex flex-wrap gap-2">
+                <Btn tone="primary" onClick={() => askExplain(askDraft.trim())} disabled={!askDraft.trim() || explaining}>
+                  {explaining ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}
+                  {explaining ? 'Đang giải thích…' : 'Hỏi'}
+                </Btn>
+                <Btn onClick={() => askExplain('')} disabled={explaining}>
+                  <Lightbulb className="size-4" aria-hidden /> Giải thích toàn bộ đáp án
+                </Btn>
+              </div>
             </div>
           </>
         )}
