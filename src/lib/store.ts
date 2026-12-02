@@ -50,6 +50,8 @@ export interface PracticeSession {
   scope: string;
   total: number;
   right: number;
+  /** Điểm trung bình 0–100 của các câu đã nộp & được chấm (chỉ buổi phỏng vấn có nộp bài). */
+  avgScore?: number;
 }
 
 export interface LearningState {

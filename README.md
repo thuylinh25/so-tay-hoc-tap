@@ -30,6 +30,7 @@ npm run dev        # http://localhost:3000
 - `qaContext` trong `content.config.mjs` ghi rõ ngôn ngữ cho câu hỏi chưa nhắc tới ("Trong Python, …").
 - Quiz: phương án sai là đáp án của câu khác cùng tài liệu/chủ đề. Câu có đáp án chỉ là code không vào quiz.
 - Trả lời sai trong Quiz/Phỏng vấn → thẻ vào Flashcards, đến hạn ngay.
+- Phỏng vấn: gõ câu trả lời rồi bấm **Nộp câu trả lời** để được chấm 0–100 kèm nhận xét, ý đã đạt và ý còn thiếu. Chấm chính bằng Gemini qua `POST /api/grade` (cần đăng nhập Admin + `GEMINI_API_KEY` trên server, rate limit 30 lần/phút/IP); không dùng được AI thì tự ước lượng trên máy theo độ phủ từ khóa của đáp án mẫu (giao diện ghi rõ là ước lượng). Người học vẫn tự chốt mức cuối (Tốt / Tạm được / Chưa được); buổi luyện lưu thêm điểm trung bình.
 
 ## Dữ liệu cá nhân
 

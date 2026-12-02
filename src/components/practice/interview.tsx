@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { MessagesSquare, RotateCcw, Timer } from 'lucide-react';
+import { Loader2, MessagesSquare, RotateCcw, Send, Timer } from 'lucide-react';
+import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
 import { recordAnswer, saveSession, useLearning } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
@@ -19,14 +20,17 @@ interface Turn {
   item: QaItem;
   draft: string;
   grade: Grade | null;
+  evaluation: GradeResult | null;
 }
+
+const VERDICT_LABEL: Record<Grade, string> = { good: 'Trả lời tốt', partial: 'Tạm được', miss: 'Chưa được' };
 
 export function Interview() {
   const items = useQa();
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader eyebrow="Ôn tập" title="Luyện phỏng vấn">
-        Đọc câu hỏi, tự trả lời (nói to hoặc gõ ra), rồi so với đáp án mẫu trong tài liệu và tự chấm. Câu “Tạm được” và “Chưa được” sẽ vào Flashcards.
+        Đọc câu hỏi, gõ câu trả lời rồi bấm <strong>Nộp câu trả lời</strong> để được chấm điểm và nhận xét so với đáp án mẫu (AI chấm khi đã đăng nhập Admin, nếu không sẽ ước lượng trên máy). Cũng có thể bỏ qua và tự chấm như trước. Câu “Tạm được” và “Chưa được” sẽ vào Flashcards.
       </PageHeader>
       <QaGate items={items}>{(all) => <Session all={all} />}</QaGate>
     </div>
@@ -42,11 +46,12 @@ function Session({ all }: { all: QaItem[] }) {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [left, setLeft] = useState(0);
+  const [grading, setGrading] = useState(false);
 
   const pool = useMemo(() => all.filter((i) => inScope(i, scope)), [all, scope]);
 
   function start() {
-    setTurns(shuffle(pool).slice(0, size).map((item) => ({ item, draft: '', grade: null })));
+    setTurns(shuffle(pool).slice(0, size).map((item) => ({ item, draft: '', grade: null, evaluation: null })));
     setIndex(0);
     setRevealed(false);
     setLeft(limit);
@@ -55,19 +60,31 @@ function Session({ all }: { all: QaItem[] }) {
   const finished = turns !== null && index >= turns.length;
   const turn = turns && !finished ? turns[index] : null;
 
-  // Đếm ngược; hết giờ thì tự hiện đáp án.
+  // Đếm ngược; hết giờ thì tự hiện đáp án. Đang chấm thì tạm dừng đếm.
   useEffect(() => {
-    if (!turn || revealed || !limit) return;
+    if (!turn || revealed || grading || !limit) return;
     if (left <= 0) {
       setRevealed(true);
       return;
     }
     const t = setTimeout(() => setLeft((v) => v - 1), 1000);
     return () => clearTimeout(t);
-  }, [turn, revealed, limit, left]);
+  }, [turn, revealed, grading, limit, left]);
 
   function setDraft(draft: string) {
     setTurns((ts) => ts && ts.map((t, i) => (i === index ? { ...t, draft } : t)));
+  }
+
+  async function submit() {
+    if (!turns || !turn || grading || !turn.draft.trim()) return;
+    setGrading(true);
+    try {
+      const evaluation = await gradeAnswer(turn.item, turn.draft.trim());
+      setTurns((ts) => ts && ts.map((t, i) => (i === index ? { ...t, evaluation } : t)));
+      setRevealed(true);
+    } finally {
+      setGrading(false);
+    }
   }
 
   function grade(g: Grade) {
@@ -75,7 +92,16 @@ function Session({ all }: { all: QaItem[] }) {
     recordAnswer(turn.item.id, g === 'good');
     const next = turns.map((t, i) => (i === index ? { ...t, grade: g } : t));
     setTurns(next);
-    if (index === turns.length - 1) saveSession({ kind: 'interview', scope, total: next.length, right: next.filter((t) => t.grade === 'good').length });
+    if (index === turns.length - 1) {
+      const scored = next.filter((t) => t.evaluation);
+      saveSession({
+        kind: 'interview',
+        scope,
+        total: next.length,
+        right: next.filter((t) => t.grade === 'good').length,
+        ...(scored.length ? { avgScore: Math.round(scored.reduce((n, t) => n + (t.evaluation?.score ?? 0), 0) / scored.length) } : {}),
+      });
+    }
     setIndex(index + 1);
     setRevealed(false);
     setLeft(limit);
@@ -109,6 +135,11 @@ function Session({ all }: { all: QaItem[] }) {
               {recent.map((r) => (
                 <li key={r.at} className="flex items-center gap-3 px-4 py-2.5">
                   <span className="flex-1">{scopeLabel(r.scope)}</span>
+                  {r.avgScore != null && (
+                    <span className="tabular font-medium text-accent">
+                      TB {r.avgScore}/100
+                    </span>
+                  )}
                   <span className="tabular font-medium">
                     {r.right}/{r.total} tốt
                   </span>
@@ -125,10 +156,18 @@ function Session({ all }: { all: QaItem[] }) {
   if (finished) {
     const count = (g: Grade) => turns.filter((t) => t.grade === g).length;
     const review = turns.filter((t) => t.grade !== 'good');
+    const scored = turns.filter((t) => t.evaluation);
+    const avgScore = scored.length ? Math.round(scored.reduce((n, t) => n + (t.evaluation?.score ?? 0), 0) / scored.length) : null;
     return (
       <div className="flex flex-col gap-6">
         <section className="flex flex-col items-center gap-3 rounded-lg border border-line bg-surface px-6 py-8 text-center">
           <span className="eyebrow">{scopeLabel(scope)}</span>
+          {avgScore != null && (
+            <div className="flex flex-col">
+              <span className="font-display text-4xl font-bold tabular text-accent">{avgScore}/100</span>
+              <span className="text-xs text-muted">Điểm trung bình ({scored.length} câu đã nộp)</span>
+            </div>
+          )}
           <div className="flex gap-6">
             {GRADES.map((x) => (
               <div key={x.g} className="flex flex-col">
@@ -154,6 +193,7 @@ function Session({ all }: { all: QaItem[] }) {
                   <Link href={sourceHref(t.item)} className="flex-1 hover:text-accent">
                     {t.item.q}
                   </Link>
+                  {t.evaluation && <span className="tabular text-xs font-medium text-muted">{t.evaluation.score}/100</span>}
                 </li>
               ))}
             </ul>
@@ -188,38 +228,96 @@ function Session({ all }: { all: QaItem[] }) {
         </div>
         <QuestionText item={t.item} />
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="text-muted">Nháp câu trả lời (không bắt buộc)</span>
+          <span className="text-muted">Câu trả lời của bạn</span>
           <textarea
             value={t.draft}
             onChange={(e) => setDraft(e.target.value)}
             readOnly={revealed}
             rows={4}
             className="resize-y rounded-md border border-line bg-bg px-3 py-2 text-sm"
-            placeholder="Gõ ý chính bạn sẽ trả lời…"
+            placeholder="Gõ câu trả lời của bạn, rồi bấm Nộp câu trả lời để được chấm…"
           />
         </label>
         {!revealed ? (
-          <Btn onClick={() => setRevealed(true)} className="self-start">
-            Xem đáp án mẫu
-          </Btn>
-        ) : (
-          <div className="flex flex-col gap-3 border-t border-line pt-4">
-            <span className="eyebrow">Đáp án mẫu</span>
-            <AnswerBody item={t.item} />
-            <SourceLink item={t.item} />
+          <div className="flex flex-wrap items-center gap-2">
+            <Btn tone="primary" onClick={submit} disabled={!t.draft.trim() || grading}>
+              {grading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}
+              {grading ? 'Đang chấm…' : 'Nộp câu trả lời'}
+            </Btn>
+            <Btn onClick={() => setRevealed(true)} disabled={grading}>
+              Xem đáp án mẫu
+            </Btn>
+            {!t.draft.trim() && <span className="text-xs text-muted">Gõ câu trả lời để bật nút nộp, hoặc xem đáp án mẫu và tự chấm.</span>}
           </div>
+        ) : (
+          <>
+            {t.evaluation && <EvaluationPanel evaluation={t.evaluation} />}
+            <div className="flex flex-col gap-3 border-t border-line pt-4">
+              <span className="eyebrow">Đáp án mẫu</span>
+              <AnswerBody item={t.item} />
+              <SourceLink item={t.item} />
+            </div>
+          </>
         )}
       </article>
 
       {revealed && (
-        <div className="grid grid-cols-3 gap-2">
-          {GRADES.map((x) => (
-            <button key={x.g} type="button" onClick={() => grade(x.g)} className={`rounded-md border bg-surface px-3 py-2.5 text-sm font-medium ${x.tone}`}>
-              {x.label}
-            </button>
-          ))}
+        <div className="flex flex-col gap-2">
+          {t.evaluation && (
+            <Btn tone="primary" onClick={() => grade(t.evaluation!.verdict)} className="self-start">
+              Ghi nhận mức “{VERDICT_LABEL[t.evaluation.verdict]}” ({t.evaluation.score}/100) và sang câu tiếp
+            </Btn>
+          )}
+          <span className="text-xs text-muted">{t.evaluation ? 'Hoặc tự chấm lại theo mức của bạn:' : 'Tự chấm câu này:'}</span>
+          <div className="grid grid-cols-3 gap-2">
+            {GRADES.map((x) => (
+              <button key={x.g} type="button" onClick={() => grade(x.g)} className={`rounded-md border bg-surface px-3 py-2.5 text-sm font-medium ${x.tone}`}>
+                {x.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
+  );
+}
+
+function EvaluationPanel({ evaluation }: { evaluation: GradeResult }) {
+  const ink = evaluation.verdict === 'good' ? 'text-success' : evaluation.verdict === 'partial' ? 'text-warn' : 'text-danger';
+  const ai = evaluation.method === 'ai';
+  return (
+    <section className="flex flex-col gap-3 rounded-md border border-line bg-bg p-4" aria-live="polite">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className={`font-display text-3xl font-bold tabular ${ink}`}>{evaluation.score}/100</span>
+        <span className={`text-sm font-semibold ${ink}`}>{VERDICT_LABEL[evaluation.verdict]}</span>
+        <span className="text-xs text-muted">{ai ? 'AI chấm theo đáp án mẫu' : 'Ước lượng trên máy theo từ khóa'}</span>
+      </div>
+      {evaluation.note && <p className="text-xs text-warn">{evaluation.note}</p>}
+      {evaluation.feedback && <p className="text-sm">{evaluation.feedback}</p>}
+      {(evaluation.strengths.length > 0 || evaluation.missing.length > 0) && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {evaluation.strengths.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <span className="eyebrow">{ai ? 'Ý đã đạt' : 'Từ khóa đã nhắc tới'}</span>
+              <ul className="list-disc pl-5 text-sm text-success">
+                {evaluation.strengths.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {evaluation.missing.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <span className="eyebrow">{ai ? 'Ý còn thiếu / chưa đúng' : 'Từ khóa chưa nhắc tới'}</span>
+              <ul className="list-disc pl-5 text-sm text-danger">
+                {evaluation.missing.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
