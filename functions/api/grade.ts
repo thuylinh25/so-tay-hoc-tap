@@ -85,7 +85,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       body: JSON.stringify(payload),
       signal: controller.signal,
     }).finally(() => clearTimeout(timer));
-    if (!res.ok) return json({ error: 'Gemini trả về lỗi, thử lại sau.' }, { status: 502 });
+    if (!res.ok) return json({ error: `Gemini trả về lỗi (HTTP ${res.status}), thử lại sau.` }, { status: 502 });
     const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
     geminiText = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
   } catch {
