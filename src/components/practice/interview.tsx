@@ -56,14 +56,20 @@ function Session({ all }: { all: QaItem[] }) {
   const [showAllHistory, setShowAllHistory] = useState(false);
 
   const pool = useMemo(() => all.filter((i) => inScope(i, scope)), [all, scope]);
+  const itemById = useMemo(() => new Map(all.map((i) => [i.id, i])), [all]);
 
-  function start() {
-    setTurns(shuffle(pool).slice(0, size).map((item) => ({ item, draft: '', grade: null, evaluation: null, explains: [] })));
+  function startWith(items: QaItem[]) {
+    if (!items.length) return;
+    setTurns(items.map((item) => ({ item, draft: '', grade: null, evaluation: null, explains: [] })));
     setIndex(0);
     setRevealed(false);
     setLeft(limit);
     setAskDraft('');
     setExplainError('');
+  }
+
+  function start() {
+    startWith(shuffle(pool).slice(0, size));
   }
 
   const finished = turns !== null && index >= turns.length;
@@ -164,6 +170,12 @@ function Session({ all }: { all: QaItem[] }) {
     const history = s.history ?? [];
     const shownHistory = showAllHistory ? history : history.slice(0, 10);
     const gradeMeta = (g: Grade) => GRADES.find((x) => x.g === g)!;
+    const latestByItem = new Map<string, (typeof history)[number]>();
+    for (const h of history) if (!latestByItem.has(h.itemId)) latestByItem.set(h.itemId, h);
+    const reviewItems = [...latestByItem.values()]
+      .filter((h) => h.grade !== 'good')
+      .map((h) => itemById.get(h.itemId))
+      .filter((i): i is QaItem => !!i);
     return (
       <div className="flex flex-col gap-6">
         <ScopeSelect items={all} value={scope} onChange={setScope} />
@@ -220,6 +232,11 @@ function Session({ all }: { all: QaItem[] }) {
                 <Trash2 className="size-3.5" aria-hidden /> Xoá lịch sử
               </button>
             </div>
+            {reviewItems.length > 0 && (
+              <Btn onClick={() => startWith(reviewItems)} className="self-start">
+                <RotateCcw className="size-4" aria-hidden /> Luyện lại {reviewItems.length} câu chưa tốt trong lịch sử
+              </Btn>
+            )}
             <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
               {shownHistory.map((h) => {
                 const meta = gradeMeta(h.grade);
@@ -256,6 +273,11 @@ function Session({ all }: { all: QaItem[] }) {
                           <span className="eyebrow">Câu trả lời của bạn</span>
                           <p className="whitespace-pre-wrap rounded-md border border-line bg-bg px-3 py-2 text-sm">{h.answer}</p>
                         </div>
+                        {itemById.get(h.itemId) && (
+                          <Btn onClick={() => startWith([itemById.get(h.itemId)!])} className="self-start">
+                            <RotateCcw className="size-4" aria-hidden /> Làm lại câu này
+                          </Btn>
+                        )}
                       </div>
                     )}
                   </li>
