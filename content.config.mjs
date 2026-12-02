@@ -28,6 +28,7 @@ export const topics = [
   { id: 'playwright', domain: 'automation', title: 'Playwright' },
   { id: 'locator', domain: 'automation', title: 'Locator & Selector' },
   { id: 'automation-interview', domain: 'automation', title: 'Phỏng vấn Automation' },
+  { id: 'api-testing', domain: 'automation', title: 'API Testing' },
   { id: 'java', domain: 'languages', title: 'Java' },
   { id: 'javascript', domain: 'languages', title: 'JavaScript' },
   { id: 'typescript', domain: 'languages', title: 'TypeScript' },
@@ -87,6 +88,14 @@ export const docs = [
     level: 'intermediate',
     tags: ['interview'],
     related: ['java-gd2-oop', 'java-gd3-collections-exception', 'sql-50-interview'],
+  },
+  {
+    source: 'api-testing.md',
+    slug: 'api-testing',
+    title: 'API Testing',
+    topic: 'api-testing',
+    level: 'intermediate',
+    tags: ['lesson-series', 'interview'],
   },
   {
     source: 'java-giai-doan-1.md',
