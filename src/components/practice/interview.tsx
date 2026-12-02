@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Lightbulb, Loader2, MessagesSquare, RotateCcw, Send, Timer } from 'lucide-react';
+import { ChevronDown, History, Lightbulb, Loader2, MessagesSquare, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { explainAnswer } from '@/lib/explain';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { recordAnswer, saveSession, useLearning } from '@/lib/store';
+import { clearHistory, recordAnswer, saveHistoryEntry, saveSession, useLearning } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -52,6 +52,8 @@ function Session({ all }: { all: QaItem[] }) {
   const [askDraft, setAskDraft] = useState('');
   const [explaining, setExplaining] = useState(false);
   const [explainError, setExplainError] = useState('');
+  const [openHistoryId, setOpenHistoryId] = useState<string | null>(null);
+  const [showAllHistory, setShowAllHistory] = useState(false);
 
   const pool = useMemo(() => all.filter((i) => inScope(i, scope)), [all, scope]);
 
@@ -112,6 +114,17 @@ function Session({ all }: { all: QaItem[] }) {
   function grade(g: Grade) {
     if (!turns || !turn) return;
     recordAnswer(turn.item.id, g === 'good');
+    if (turn.draft.trim()) {
+      saveHistoryEntry({
+        itemId: turn.item.id,
+        doc: turn.item.doc,
+        anchor: turn.item.anchor,
+        q: turn.item.q,
+        answer: turn.draft.trim(),
+        grade: g,
+        ...(turn.evaluation ? { score: turn.evaluation.score, method: turn.evaluation.method } : {}),
+      });
+    }
     const next = turns.map((t, i) => (i === index ? { ...t, grade: g } : t));
     setTurns(next);
     if (index === turns.length - 1) {
@@ -133,6 +146,9 @@ function Session({ all }: { all: QaItem[] }) {
 
   if (!turns) {
     const recent = s.sessions.filter((x) => x.kind === 'interview').slice(-5).reverse();
+    const history = s.history ?? [];
+    const shownHistory = showAllHistory ? history : history.slice(0, 10);
+    const gradeMeta = (g: Grade) => GRADES.find((x) => x.g === g)!;
     return (
       <div className="flex flex-col gap-6">
         <ScopeSelect items={all} value={scope} onChange={setScope} />
@@ -171,6 +187,71 @@ function Session({ all }: { all: QaItem[] }) {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+        {history.length > 0 && (
+          <section className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="eyebrow inline-flex items-center gap-1.5">
+                <History className="size-3.5" aria-hidden /> Lịch sử làm bài ({history.length})
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('Xoá toàn bộ lịch sử câu trả lời?')) clearHistory();
+                }}
+                className="inline-flex items-center gap-1 text-xs text-muted underline-offset-2 hover:text-danger hover:underline"
+              >
+                <Trash2 className="size-3.5" aria-hidden /> Xoá lịch sử
+              </button>
+            </div>
+            <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+              {shownHistory.map((h) => {
+                const meta = gradeMeta(h.grade);
+                const open = openHistoryId === h.id;
+                return (
+                  <li key={h.id}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenHistoryId(open ? null : h.id)}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left"
+                      aria-expanded={open}
+                    >
+                      <span className={`size-2 shrink-0 rounded-full ${h.grade === 'good' ? 'bg-success' : h.grade === 'partial' ? 'bg-warn' : 'bg-danger'}`} aria-hidden />
+                      <span className="line-clamp-2 flex-1">{h.q}</span>
+                      {h.score != null && <span className={`tabular text-xs font-semibold ${meta.ink}`}>{h.score}/100</span>}
+                      <span className="hidden w-24 shrink-0 text-right text-xs text-muted sm:block">{timeAgo(h.at)}</span>
+                      <ChevronDown className={`size-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+                    </button>
+                    {open && (
+                      <div className="flex flex-col gap-3 px-4 pb-4 pl-9">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                          <span className={`font-semibold ${meta.ink}`}>{meta.label}</span>
+                          {h.score != null && (
+                            <span>
+                              {h.score}/100 · {h.method === 'ai' ? 'AI chấm' : 'ước lượng trên máy'}
+                            </span>
+                          )}
+                          <span>{new Date(h.at).toLocaleString('vi-VN')}</span>
+                          <Link href={`/learn/${h.doc}${h.anchor ? `#${h.anchor}` : ''}`} className="text-accent underline-offset-2 hover:underline">
+                            Xem đáp án mẫu trong tài liệu
+                          </Link>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <span className="eyebrow">Câu trả lời của bạn</span>
+                          <p className="whitespace-pre-wrap rounded-md border border-line bg-bg px-3 py-2 text-sm">{h.answer}</p>
+                        </div>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {history.length > 10 && (
+              <button type="button" onClick={() => setShowAllHistory((v) => !v)} className="self-start text-sm text-accent underline-offset-2 hover:underline">
+                {showAllHistory ? 'Thu gọn' : `Xem tất cả ${history.length} câu`}
+              </button>
+            )}
           </section>
         )}
       </div>

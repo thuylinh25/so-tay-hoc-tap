@@ -54,6 +54,21 @@ export interface PracticeSession {
   avgScore?: number;
 }
 
+/** Một câu trả lời phỏng vấn đã làm, để xem lại trong mục Lịch sử làm bài. */
+export interface AnswerHistoryEntry {
+  id: string;
+  at: number;
+  itemId: string;
+  doc: string;
+  anchor: string | null;
+  q: string;
+  answer: string;
+  grade: 'good' | 'partial' | 'miss';
+  /** Điểm 0–100 nếu câu này có nộp & được chấm. */
+  score?: number;
+  method?: 'ai' | 'local';
+}
+
 export interface LearningState {
   v: 1;
   progress: Record<string, DocProgress>;
@@ -63,10 +78,11 @@ export interface LearningState {
   days: string[];
   qa: Record<string, QaState>;
   sessions: PracticeSession[];
+  history: AnswerHistoryEntry[];
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
-const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [] };
+const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], history: [] };
 
 let state: LearningState = EMPTY;
 let loaded = false;
@@ -270,4 +286,16 @@ export function recordAnswer(id: string, correct: boolean) {
 
 export function saveSession(session: Omit<PracticeSession, 'at'>) {
   update((s) => ({ ...s, days: touchDay(s), sessions: [...s.sessions.slice(-49), { ...session, at: Date.now() }] }));
+}
+
+/** Lưu một câu trả lời phỏng vấn vào lịch sử (mới nhất trước, giữ tối đa 300 câu gần nhất). */
+export function saveHistoryEntry(entry: Omit<AnswerHistoryEntry, 'id' | 'at'>) {
+  update((s) => ({
+    ...s,
+    history: [{ ...entry, answer: entry.answer.slice(0, 4000), id: uid(), at: Date.now() }, ...(s.history ?? [])].slice(0, 300),
+  }));
+}
+
+export function clearHistory() {
+  update((s) => ({ ...s, history: [] }));
 }
