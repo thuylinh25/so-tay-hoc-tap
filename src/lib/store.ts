@@ -73,6 +73,8 @@ export interface QaNote {
 /** Buổi QA đang làm dở (chỉ giữ một buổi gần nhất). */
 export interface DraftSession {
   at: number;
+  /** Mã buổi, để đồng bộ các mục lịch sử “đang làm dở” của đúng buổi này. */
+  sid: string;
   scope: string;
   limit: number;
   index: number;
@@ -88,10 +90,13 @@ export interface AnswerHistoryEntry {
   anchor: string | null;
   q: string;
   answer: string;
-  grade: 'good' | 'partial' | 'miss';
+  /** Mức đã chốt; null = đang làm dở (đã gõ/nộp nhưng chưa chốt mức). */
+  grade: 'good' | 'partial' | 'miss' | null;
   /** Điểm 0–100 nếu câu này có nộp & được chấm. */
   score?: number;
   method?: 'ai' | 'local';
+  /** Mục làm dở: tự đồng bộ theo buổi đang dở, bị thay bằng mục đã chốt khi chốt mức. */
+  wip?: boolean;
 }
 
 export interface LearningState {
@@ -321,6 +326,29 @@ export function saveHistoryEntry(entry: Omit<AnswerHistoryEntry, 'id' | 'at'>) {
     ...s,
     history: [{ ...entry, answer: entry.answer.slice(0, 4000), id: uid(), at: Date.now() }, ...(s.history ?? [])].slice(0, 300),
   }));
+}
+
+/**
+ * Đồng bộ các mục lịch sử “đang làm dở” (wip) của một buổi: thay toàn bộ mục wip
+ * của buổi đó bằng danh sách mới (giữ nguyên thời điểm của mục đã có), để câu đang
+ * gõ dở/nộp dở cũng hiện trong Lịch sử làm bài và tự cập nhật theo buổi.
+ */
+export function syncWipHistory(sid: string, entries: AnswerHistoryEntry[]) {
+  update((s) => {
+    const prefix = `wip:${sid}:`;
+    const history = s.history ?? [];
+    const oldById = new Map(history.filter((h) => h.id.startsWith(prefix)).map((h) => [h.id, h]));
+    const next = entries.map((e) => {
+      const old = oldById.get(e.id);
+      return old ? { ...e, at: old.at } : e;
+    });
+    const others = history.filter((h) => !h.id.startsWith(prefix));
+    const merged = [...next, ...others].sort((a, b) => b.at - a.at).slice(0, 300);
+    const same =
+      merged.length === history.length &&
+      merged.every((h, i) => h.id === history[i].id && h.answer === history[i].answer && h.score === history[i].score && h.grade === history[i].grade);
+    return same ? s : { ...s, history: merged };
+  });
 }
 
 export function clearHistory() {

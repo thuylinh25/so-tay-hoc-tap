@@ -8,7 +8,7 @@ import remarkGfm from 'remark-gfm';
 import { explainAnswer } from '@/lib/explain';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { clearDraft, clearHistory, deleteHistoryEntry, deleteQaNote, recordAnswer, saveDraft, saveHistoryEntry, saveQaNote, saveSession, useLearning } from '@/lib/store';
+import { clearDraft, clearHistory, deleteHistoryEntry, deleteQaNote, recordAnswer, saveDraft, saveHistoryEntry, saveQaNote, saveSession, syncWipHistory, useLearning, type AnswerHistoryEntry } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -54,12 +54,14 @@ function Session({ all }: { all: QaItem[] }) {
   const [explainError, setExplainError] = useState('');
   const [openHistoryId, setOpenHistoryId] = useState<string | null>(null);
   const [showAllHistory, setShowAllHistory] = useState(false);
+  const [sid, setSid] = useState('');
 
   const pool = useMemo(() => all.filter((i) => inScope(i, scope)), [all, scope]);
   const itemById = useMemo(() => new Map(all.map((i) => [i.id, i])), [all]);
 
   function startWith(items: QaItem[]) {
     if (!items.length) return;
+    setSid(`${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`);
     setTurns(items.map((item) => ({ item, draft: '', grade: null, evaluation: null, explains: [] })));
     setIndex(0);
     setRevealed(false);
@@ -87,6 +89,7 @@ function Session({ all }: { all: QaItem[] }) {
     }
     const firstOpen = restored.findIndex((t) => t.grade === null);
     const idx = firstOpen >= 0 ? firstOpen : restored.length - 1;
+    setSid(d.sid || `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`);
     setScope(d.scope);
     setLimit(d.limit);
     setTurns(restored);
@@ -112,16 +115,34 @@ function Session({ all }: { all: QaItem[] }) {
   }, [turn, revealed, grading, limit, left]);
 
   // Tự lưu buổi đang làm dở để quay lại làm tiếp (đóng trang, bấm Dừng đều không mất).
+  // Đồng thời đưa các câu đã gõ/nộp nhưng chưa chốt mức vào Lịch sử làm bài (mục “đang làm dở”,
+  // tự cập nhật theo buổi; khi chốt mức, grade() thay bằng mục đã chốt).
   // Buổi đã chốt hết thì grade() tự xoá bản dở khi lưu buổi hoàn thành.
   useEffect(() => {
-    if (!turns || turns.every((t) => t.grade !== null)) return;
+    if (!turns || !sid || turns.every((t) => t.grade !== null)) return;
     saveDraft({
+      sid,
       scope,
       limit,
       index,
       turns: turns.map((t) => ({ itemId: t.item.id, draft: t.draft, grade: t.grade, evaluation: t.evaluation, explains: t.explains })),
     });
-  }, [turns, index, scope, limit]);
+    const wips: AnswerHistoryEntry[] = turns
+      .filter((t) => t.grade === null && t.draft.trim())
+      .map((t) => ({
+        id: `wip:${sid}:${t.item.id}`,
+        at: Date.now(),
+        itemId: t.item.id,
+        doc: t.item.doc,
+        anchor: t.item.anchor,
+        q: t.item.q,
+        answer: t.draft.trim().slice(0, 4000),
+        grade: null,
+        ...(t.evaluation ? { score: t.evaluation.score, method: t.evaluation.method } : {}),
+        wip: true,
+      }));
+    syncWipHistory(sid, wips);
+  }, [turns, index, scope, limit, sid]);
 
   function setDraft(draft: string) {
     setTurns((ts) => ts && ts.map((t, i) => (i === index ? { ...t, draft } : t)));
@@ -172,6 +193,7 @@ function Session({ all }: { all: QaItem[] }) {
   function grade(g: Grade) {
     if (!turns || !turn) return;
     recordAnswer(turn.item.id, g === 'good');
+    if (sid) deleteHistoryEntry(`wip:${sid}:${turn.item.id}`);
     if (turn.draft.trim()) {
       saveHistoryEntry({
         itemId: turn.item.id,
@@ -211,7 +233,7 @@ function Session({ all }: { all: QaItem[] }) {
     const latestByItem = new Map<string, (typeof history)[number]>();
     for (const h of history) if (!latestByItem.has(h.itemId)) latestByItem.set(h.itemId, h);
     const reviewItems = [...latestByItem.values()]
-      .filter((h) => h.grade !== 'good')
+      .filter((h) => h.grade !== null && h.grade !== 'good')
       .map((h) => itemById.get(h.itemId))
       .filter((i): i is QaItem => !!i);
     const draft = s.draft;
@@ -248,15 +270,8 @@ function Session({ all }: { all: QaItem[] }) {
               <Btn tone="primary" onClick={resumeDraft}>
                 <RotateCcw className="size-4" aria-hidden /> Làm tiếp {draftRemaining} câu còn lại
               </Btn>
-              <Btn
-                onClick={() => {
-                  if (window.confirm('Xoá buổi đang dở? Các câu đã làm vẫn còn trong Lịch sử làm bài.')) clearDraft();
-                }}
-              >
-                <Trash2 className="size-4" aria-hidden /> Xoá buổi dở
-              </Btn>
             </div>
-            <p className="text-xs text-muted">Bài làm của {draftDone} câu đã xong nằm trong Lịch sử làm bài bên dưới để xem lại.</p>
+            <p className="text-xs text-muted">Bài làm đã xong và câu đang làm dở đều nằm trong Lịch sử làm bài bên dưới để xem lại.</p>
           </section>
         )}
         {recent.length > 0 && (
@@ -303,7 +318,8 @@ function Session({ all }: { all: QaItem[] }) {
             )}
             <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
               {shownHistory.map((h) => {
-                const meta = gradeMeta(h.grade);
+                const meta = h.grade ? gradeMeta(h.grade) : null;
+                const wipLabel = h.score != null ? 'Đã nộp, chưa chốt mức' : 'Chưa nộp';
                 const open = openHistoryId === h.id;
                 return (
                   <li key={h.id}>
@@ -314,9 +330,10 @@ function Session({ all }: { all: QaItem[] }) {
                         className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left"
                         aria-expanded={open}
                       >
-                        <span className={`size-2 shrink-0 rounded-full ${h.grade === 'good' ? 'bg-success' : h.grade === 'partial' ? 'bg-warn' : 'bg-danger'}`} aria-hidden />
+                        <span className={`size-2 shrink-0 rounded-full ${h.grade === null ? 'bg-line' : h.grade === 'good' ? 'bg-success' : h.grade === 'partial' ? 'bg-warn' : 'bg-danger'}`} aria-hidden />
                         <span className="line-clamp-2 flex-1">{h.q}</span>
-                        {h.score != null && <span className={`tabular text-xs font-semibold ${meta.ink}`}>{h.score}/100</span>}
+                        {h.score != null && <span className={`tabular text-xs font-semibold ${meta?.ink ?? 'text-muted'}`}>{h.score}/100</span>}
+                        {h.grade === null && <span className="shrink-0 text-xs text-muted">{wipLabel}</span>}
                         <span className="hidden w-24 shrink-0 text-right text-xs text-muted sm:block">{timeAgo(h.at)}</span>
                         <ChevronDown className={`size-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
                       </button>
@@ -336,7 +353,7 @@ function Session({ all }: { all: QaItem[] }) {
                     {open && (
                       <div className="flex flex-col gap-3 px-4 pb-4 pl-9">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                          <span className={`font-semibold ${meta.ink}`}>{meta.label}</span>
+                          <span className={`font-semibold ${meta?.ink ?? 'text-muted'}`}>{meta ? meta.label : wipLabel}</span>
                           {h.score != null && (
                             <span>
                               {h.score}/100 · {h.method === 'ai' ? 'AI chấm' : 'ước lượng trên máy'}
