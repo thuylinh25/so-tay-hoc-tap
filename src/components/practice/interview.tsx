@@ -610,8 +610,6 @@ function QuestionTabs({
   );
 }
 
-const NOTE_FONT = "'Segoe Print','Comic Sans MS',cursive";
-
 /**
  * Note cá nhân cho một câu hỏi QA, hiển thị như tờ note vàng nhạt (ghim 📌, góc phải gấp mép).
  * Màn hình rất rộng: cột trái cố định (sticky) cạnh thẻ câu hỏi. Hẹp hơn: nằm dưới thẻ câu hỏi.
@@ -692,7 +690,6 @@ function QuestionNote({ itemId, variant }: { itemId: string; variant: 'side' | '
               rows={3}
               placeholder="Ghi lại kiến thức rút ra từ câu này…"
               className="w-full resize-none bg-transparent text-[17px] leading-[1.65] outline-none placeholder:text-[#a08c2e]"
-              style={{ fontFamily: NOTE_FONT }}
             />
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" onClick={() => setEditing(false)} className={ghostBtn}>
@@ -705,7 +702,7 @@ function QuestionNote({ itemId, variant }: { itemId: string; variant: 'side' | '
           </>
         ) : (
           <>
-            <p className="whitespace-pre-wrap text-[17px] leading-[1.65]" style={{ fontFamily: NOTE_FONT }}>
+            <p className="whitespace-pre-wrap text-[17px] leading-[1.65]">
               {note!.text}
             </p>
             <div className="mt-4 flex justify-end gap-2">
