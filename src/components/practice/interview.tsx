@@ -748,7 +748,7 @@ function QuestionNote({ itemId, variant }: { itemId: string; variant: 'side' | '
               autoFocus
               rows={3}
               placeholder="Ghi lại kiến thức rút ra từ câu này…"
-              className="w-full resize-none bg-transparent text-[17px] leading-[1.65] outline-none placeholder:text-[#a08c2e]"
+              className="w-full resize-none bg-transparent text-[14.5px] leading-[1.6] outline-none placeholder:text-[#a08c2e]"
             />
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" onClick={() => setEditing(false)} className={ghostBtn}>
@@ -761,7 +761,7 @@ function QuestionNote({ itemId, variant }: { itemId: string; variant: 'side' | '
           </>
         ) : (
           <>
-            <p className="whitespace-pre-wrap text-[17px] leading-[1.65]">
+            <p className="whitespace-pre-wrap text-[14.5px] leading-[1.6]">
               {note!.text}
             </p>
             <div className="mt-4 flex justify-end gap-2">
