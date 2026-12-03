@@ -1,0 +1,454 @@
+// Ngân hàng hỏi–đáp kỹ thuật QA cho phỏng vấn tiếng Anh (vị trí Senior QA):
+// câu hỏi phỏng vấn thường gặp kèm câu trả lời mẫu hoàn chỉnh bằng tiếng Anh.
+// Thêm mục mới = thêm vào QA_ITEMS; câu trả lời nên dài 3–5 câu, văn nói tự nhiên.
+
+export interface QaCategory {
+  id: string;
+  label: string;
+}
+
+export const QA_CATEGORIES: QaCategory[] = [
+  { id: 'fundamentals', label: 'Kiến thức nền tảng' },
+  { id: 'design', label: 'Thiết kế & chiến lược test' },
+  { id: 'automation', label: 'Automation testing' },
+  { id: 'api', label: 'API testing' },
+  { id: 'leadership', label: 'Quy trình & lãnh đạo' },
+  { id: 'deep', label: 'Kỹ thuật chuyên sâu' },
+];
+
+export interface QaItem {
+  id: string;
+  category: string;
+  question: string;
+  answer: string;
+}
+
+export const QA_ITEMS: QaItem[] = [
+  // ——— Kiến thức nền tảng ———
+  {
+    id: 'qa-f01',
+    category: 'fundamentals',
+    question: 'What is the difference between severity and priority?',
+    answer:
+      "Severity is about the technical impact of a defect on the system — how badly it breaks functionality. Priority is about the business urgency of fixing it — how soon it should be fixed. For example, a crash on the payment page is high severity and high priority, while a typo on the homepage might be low severity but high priority if it's very visible to customers. As a QA, I assess severity, and the final priority is usually decided together with the product owner.",
+  },
+  {
+    id: 'qa-f02',
+    category: 'fundamentals',
+    question: 'What is the difference between verification and validation?',
+    answer:
+      'Verification checks that we are building the product right — it reviews documents, designs, and code against the specification, without executing the software. Validation checks that we are building the right product — it involves actually running the software to see whether it meets user needs. A simple way I remember it: verification asks "Are we building it correctly?", validation asks "Are we building the correct thing?"',
+  },
+  {
+    id: 'qa-f03',
+    category: 'fundamentals',
+    question: 'Explain the software testing life cycle (STLC).',
+    answer:
+      'The STLC has six main phases: requirement analysis, test planning, test case design, environment setup, test execution, and test closure. In requirement analysis, we study what needs to be tested and identify unclear points early. Then we plan the strategy, design test cases, prepare the environment and data, execute the tests while logging defects, and finally close the cycle with a summary report and lessons learned. In Agile, these phases repeat in a smaller form every sprint.',
+  },
+  {
+    id: 'qa-f04',
+    category: 'fundamentals',
+    question: 'What is the difference between smoke testing and sanity testing?',
+    answer:
+      'Smoke testing is a broad, shallow check that the main functionalities of a new build work at all — if it fails, we reject the build. Sanity testing is narrow and deeper: after a small change or fix, we verify that the specific area works and nothing directly related broke. So smoke testing answers "Is the build stable enough to test?", while sanity testing answers "Does this particular fix make sense?". In practice, my team runs automated smoke tests on every build and sanity checks after hotfixes.',
+  },
+  {
+    id: 'qa-f05',
+    category: 'fundamentals',
+    question: 'What is the difference between regression testing and retesting?',
+    answer:
+      'Retesting means running the specific failed test cases again after a defect is fixed, to confirm the fix works. Regression testing is broader: we rerun previously passed tests on areas that might be affected by the change, to make sure nothing else broke. Retesting targets the defect itself; regression targets the impact around it. In my projects, retesting is manual and focused, while regression is largely automated.',
+  },
+  {
+    id: 'qa-f06',
+    category: 'fundamentals',
+    question: 'Describe the defect life cycle.',
+    answer:
+      'A defect starts as New when a tester logs it. Then it becomes Assigned to a developer, who marks it Open while working on it. After fixing, it moves to Fixed, and the tester retests it: if it passes, it becomes Verified and then Closed; if not, it is Reopened. A defect can also be Deferred for a later release, Rejected if it is not a valid issue, or marked Duplicate of another ticket. Clear status transitions keep the whole team aligned on what is actually done.',
+  },
+  {
+    id: 'qa-f07',
+    category: 'fundamentals',
+    question: 'What are entry and exit criteria in testing?',
+    answer:
+      'Entry criteria are the conditions that must be met before testing can start — for example, requirements are reviewed, the test environment is ready, and the build passes the smoke test. Exit criteria define when testing is considered complete — for example, all high-priority test cases are executed, the pass rate is above 95 percent, and no critical defects remain open. Having both in the test plan prevents starting too early and stopping on gut feeling.',
+  },
+  {
+    id: 'qa-f08',
+    category: 'fundamentals',
+    question: 'What is the difference between black-box, white-box, and grey-box testing?',
+    answer:
+      'In black-box testing, we test the functionality without knowing the internal code, focusing on inputs and outputs. In white-box testing, we know the code structure and design tests around paths, branches, and statements — this is usually done by developers with unit tests. Grey-box is in between: the tester has partial knowledge, like access to the database or API contracts, which is exactly how I often work when I verify data directly with SQL while testing the UI as a user.',
+  },
+  {
+    id: 'qa-f09',
+    category: 'fundamentals',
+    question: 'What is exploratory testing, and when do you use it?',
+    answer:
+      'Exploratory testing is simultaneous learning, test design, and execution — the tester explores the system freely instead of following pre-written steps. I use it when requirements are unclear, time is short, or an area is new and high-risk. To keep it structured, I work in time-boxed sessions with a charter, for example "Explore the checkout with invalid payment data for 90 minutes". It often finds the defects that scripted tests miss, and I convert the important findings into regression test cases afterwards.',
+  },
+  {
+    id: 'qa-f10',
+    category: 'fundamentals',
+    question: 'What should a good test plan contain?',
+    answer:
+      'A good test plan covers the scope — what will and will not be tested — the test approach and types of testing, entry and exit criteria, the environments and test data needed, resources and responsibilities, the schedule, and the risks with mitigation plans. It should also define deliverables like the test summary report and the defect management process. I keep it a living document: short, updated every release, and actually read by the team — not a fifty-page file nobody opens.',
+  },
+  // ——— Thiết kế & chiến lược test ———
+  {
+    id: 'qa-d01',
+    category: 'design',
+    question: 'How would you test a login page?',
+    answer:
+      'I start with the happy path: valid username and password log the user in and land on the right page. Then I cover negative cases — wrong password, empty fields, unregistered email — and check the error messages are clear and do not reveal which part was wrong. Next I test boundaries and security: password masking, SQL injection attempts, brute-force lockout after several failed attempts, and session timeout. Finally I check usability and compatibility: tab order, the Enter key, remember-me behavior, and the layout on mobile browsers.',
+  },
+  {
+    id: 'qa-d02',
+    category: 'design',
+    question: 'How do you decide what to test when there is no time to test everything?',
+    answer:
+      'I use risk-based testing. First, I identify the areas with the highest business impact and the highest likelihood of failure — usually money flows like payment, core user journeys, and recently changed code. Those get tested first and deepest. Then I communicate clearly to stakeholders what will not be tested and the risk of that, so the decision is shared and documented. In one release, this approach let us cut the test scope by 40 percent while still catching every critical issue before production.',
+  },
+  {
+    id: 'qa-d03',
+    category: 'design',
+    question: 'What techniques do you use to design test cases?',
+    answer:
+      'I mainly use equivalence partitioning to group inputs that should behave the same, and boundary value analysis because defects cluster at the edges — for example, a field accepting 1 to 100 characters gets tested at 0, 1, 100, and 101. For complex business rules I use decision tables, and for workflows I use state transition testing. Combining these techniques gives strong coverage with far fewer test cases than random testing.',
+  },
+  {
+    id: 'qa-d04',
+    category: 'design',
+    question: 'How do you test a feature when the requirements are unclear or missing?',
+    answer:
+      'First, I ask questions early and write down my assumptions so the team can correct them. I look for any available sources: design mockups, similar features in the product, competitor behavior, and the API documentation. Then I test with exploratory sessions focused on the riskiest assumptions, and I raise defects or clarification tickets for anything ambiguous. I never silently guess the expected result — an undocumented assumption that turns out wrong is much more expensive later.',
+  },
+  {
+    id: 'qa-d05',
+    category: 'design',
+    question: 'What is a test strategy, and how is it different from a test plan?',
+    answer:
+      'A test strategy is a high-level, usually organization- or product-level document: it defines the overall approach to quality — the types of testing we do, the tools we standardize on, the environments, and how we measure quality. A test plan is specific to one project or release: scope, schedule, resources, and entry and exit criteria. I think of the strategy as the playbook and the plan as the match schedule. As a senior QA, I have owned the strategy for my product and written plans per release.',
+  },
+  {
+    id: 'qa-d06',
+    category: 'design',
+    question: 'How do you estimate testing effort?',
+    answer:
+      'I break the work into pieces: requirement analysis, test design, environment and data preparation, execution, regression, and reporting. For each piece I estimate based on the size and complexity of the feature and on historical data from similar tasks. I add a buffer for defect retesting and environment issues, which are the two most common surprises. Then I track the estimate against the actual time and adjust my model — my estimates have become accurate within about 15 percent.',
+  },
+  {
+    id: 'qa-d07',
+    category: 'design',
+    question: 'How would you test a payment feature end to end?',
+    answer:
+      'I start with the happy path: a successful payment with each supported method, verifying the confirmation, the order status, and the data in the database. Then the negative paths: declined cards, insufficient funds, expired cards, and network timeouts mid-payment — making sure no double charge can happen. I test idempotency by submitting the same payment twice, check refunds and partial refunds, and verify the amounts with SQL against the transactions table. Finally I coordinate with the payment gateway sandbox and test webhook callbacks, because asynchronous notifications are where payment bugs usually hide.',
+  },
+  {
+    id: 'qa-d08',
+    category: 'design',
+    question: 'What is risk-based testing? Give an example.',
+    answer:
+      'Risk-based testing means prioritizing test effort by the product of impact and probability: what would hurt the business most if it failed, and how likely is it to fail. For an e-commerce release, payment failure has huge impact, and a redesigned checkout has high probability of defects, so it gets the deepest testing. A rarely used admin report has lower impact, so it gets a lighter check. The key is that the prioritization is explicit and agreed with stakeholders, not just the tester’s gut feeling.',
+  },
+  {
+    id: 'qa-d09',
+    category: 'design',
+    question: 'How do you handle testing when a deadline is very tight?',
+    answer:
+      'I first protect the critical paths: the flows the business cannot afford to break. I run a risk assessment with the product owner and agree on a reduced scope in writing, so everyone knows what is not covered. I parallelize where possible — for example, testing on staging while automation runs the regression suite. And I keep a short, honest status report twice a day so there are no surprises at the deadline. What I never do is silently skip testing and just hope.',
+  },
+  {
+    id: 'qa-d10',
+    category: 'design',
+    question: 'What makes a good bug report?',
+    answer:
+      'A good bug report lets a developer reproduce the problem without asking the tester anything. It has a clear title with the area and symptom, the environment and build number, exact steps to reproduce, the expected result versus the actual result, and evidence like screenshots, videos, or logs. I also add how often it happens and a first severity assessment. When my reports follow this format, developers fix issues faster and almost never send tickets back for more information.',
+  },
+  // ——— Automation testing ———
+  {
+    id: 'qa-a01',
+    category: 'automation',
+    question: 'How do you design an automation framework?',
+    answer:
+      'I build it in layers: a core layer with the driver setup, configuration, and reporting; a page or component layer that hides the UI structure; a test data layer; and the tests themselves, written in business language. I use the Page Object Model so that when the UI changes, I fix one place instead of fifty tests. The framework reads configuration from environment files, supports parallel execution, and produces readable reports with screenshots on failure. Most importantly, it is treated as a product: code-reviewed, versioned, and refactored regularly.',
+  },
+  {
+    id: 'qa-a02',
+    category: 'automation',
+    question: 'What should you automate, and what should you not automate?',
+    answer:
+      'Good candidates are stable, repetitive, high-value flows: smoke tests, regression of core journeys, and data-heavy checks that are tedious manually. I avoid automating features that are still changing every sprint, one-time checks, and tests that need human judgment like visual design or usability. A simple rule I use: if a test will run at least five times and the area is stable, automation usually pays off. Otherwise, exploratory manual testing gives more value.',
+  },
+  {
+    id: 'qa-a03',
+    category: 'automation',
+    question: 'How do you deal with flaky tests?',
+    answer:
+      'First, I treat flakiness as a defect in the test suite, not something to ignore — a suite people do not trust is useless. I track flaky tests on a dashboard so the worst offenders are visible. Common causes are poor waits, shared test data, and test interdependence, so I fix them with proper explicit waits, isolated data per test, and independent test design. If a test cannot be stabilized quickly, I quarantine it with a ticket so it stops blocking the pipeline while we fix it properly.',
+  },
+  {
+    id: 'qa-a04',
+    category: 'automation',
+    question: 'Why do you prefer Playwright over Selenium — or the other way around?',
+    answer:
+      'I have used both. Playwright is my default for new projects: it has auto-waiting built in, fast parallel execution, a great debugger and trace viewer, and it handles modern web apps and multiple browser contexts well. Selenium has a larger ecosystem, supports more languages and browsers, and many companies already have big Selenium suites that are not worth rewriting. So my answer depends on context: greenfield web testing, I choose Playwright; an existing mature Selenium grid, I improve it instead of migrating for fashion.',
+  },
+  {
+    id: 'qa-a05',
+    category: 'automation',
+    question: 'What is the Page Object Model?',
+    answer:
+      'The Page Object Model is a design pattern where each page or component of the application is represented by a class that exposes its elements and actions. Tests call meaningful methods like loginPage.loginAs(user) instead of dealing with locators directly. The benefit is maintainability: if a button’s locator changes, I update one class and every test using it keeps working. In larger suites I evolve it into smaller component objects, because huge page classes become hard to maintain.',
+  },
+  {
+    id: 'qa-a06',
+    category: 'automation',
+    question: 'How do you integrate automated tests into CI/CD?',
+    answer:
+      'On every pull request, we run unit tests and a fast smoke suite — if those fail, the merge is blocked. The full regression suite runs nightly and on release branches, in parallel, so it finishes in about twenty minutes. Results are published as reports and sent to the team channel, and failures create investigation tasks the same morning. The principle is fast feedback: developers hear about a break within minutes for critical checks, not days later from a QA report.',
+  },
+  {
+    id: 'qa-a07',
+    category: 'automation',
+    question: 'How do you handle test data in automation?',
+    answer:
+      'Tests should create their own data and not depend on shared, pre-existing records — that is the rule that prevents most flakiness. I use API calls or database seeding to set up data quickly instead of clicking through the UI, and each test gets unique data, often with a random suffix, so parallel runs never collide. For cleanup, tests delete what they created, and the environment is refreshed regularly. Sensitive data is never real customer data; we generate synthetic data that behaves the same.',
+  },
+  {
+    id: 'qa-a08',
+    category: 'automation',
+    question: 'How do you handle dynamic elements and waits?',
+    answer:
+      'I avoid fixed sleeps completely — they make tests slow and still flaky. Modern frameworks like Playwright auto-wait for elements to be actionable, and for the rest I use explicit waits on a meaningful condition: an element becomes visible, a network request completes, or a URL changes. I also prefer stable locators — roles, labels, and test IDs agreed with developers — over fragile XPath based on layout. If an element is genuinely hard to reach, I raise it as a testability issue, because hard-to-automate usually means hard-to-use as well.',
+  },
+  {
+    id: 'qa-a09',
+    category: 'automation',
+    question: 'How do you measure the ROI of test automation?',
+    answer:
+      'I compare the cost of building and maintaining the suite against the manual effort it replaces and the cost of the defects it catches early. A simple view: if a regression cycle takes two days manually and three hours automated, and we release every two weeks, the saved time is easy to calculate. I also count escaped defects in automated areas versus manual ones. I report these numbers to management every quarter, because automation that cannot show its value tends to lose its maintenance budget.',
+  },
+  {
+    id: 'qa-a10',
+    category: 'automation',
+    question: 'How do you keep an automation suite maintainable as it grows?',
+    answer:
+      'Three things matter most: readable tests written in business language, small reusable components instead of copy-pasted steps, and regular refactoring treated as planned work, not a luxury. We review automation code like production code, remove tests that no longer protect anything valuable, and keep a naming convention so anyone can find a test from a requirement. I also track suite health metrics — duration, flakiness rate, and failure causes — in a dashboard the whole team can see.',
+  },
+  {
+    id: 'qa-a11',
+    category: 'automation',
+    question: 'What is data-driven testing?',
+    answer:
+      'Data-driven testing means the same test logic runs with many different sets of input data, usually read from a file, a table, or generated fixtures. It is perfect for validation rules — for example, testing a coupon field with twenty valid and invalid codes through one test instead of twenty separate tests. The key discipline is keeping the data readable and the expected result next to each row, so a failure immediately shows which data set broke.',
+  },
+  {
+    id: 'qa-a12',
+    category: 'automation',
+    question: 'How do you run automated tests in parallel?',
+    answer:
+      'First, the tests must be independent: no shared accounts, no shared data, no ordering assumptions. Then the framework can split tests across workers or machines — Playwright does this natively, and in CI I shard the suite across several jobs. I also keep individual tests short, because one ten-minute test becomes the bottleneck no matter how many workers I add. With this setup, our full regression dropped from three hours to about twenty minutes.',
+  },
+
+  // ——— API testing ———
+  {
+    id: 'qa-p01',
+    category: 'api',
+    question: 'How is API testing different from UI testing?',
+    answer:
+      'API testing validates the business logic directly at the service layer, without the user interface. It is faster, more stable, and can run much earlier — even before the UI exists. UI testing verifies the full user experience but is slower and more fragile. In a healthy test pyramid, most logic checks live at the API level, and the UI layer keeps a smaller set of end-to-end journeys. I use API tests heavily for data validation with different input combinations that would be painful through the UI.',
+  },
+  {
+    id: 'qa-p02',
+    category: 'api',
+    question: 'Which HTTP status codes do you check most often in API testing?',
+    answer:
+      'For success paths: 200 for a successful GET or update, 201 for resource creation, and 204 for a successful delete with no content. For client errors: 400 for invalid input, 401 for missing authentication, 403 for authenticated but not authorized, 404 for a missing resource, and 409 for conflicts like duplicate creation. And 500 should never appear in normal testing — when it does, I check the server logs and raise a defect with the request that caused it.',
+  },
+  {
+    id: 'qa-p03',
+    category: 'api',
+    question: 'How do you test API authentication and authorization?',
+    answer:
+      'For authentication, I test valid and invalid tokens, expired tokens, and no token at all — each should give the right status code. For authorization, I use accounts with different roles and verify a normal user cannot access admin endpoints or another user’s data by changing an ID in the URL. That last check, insecure direct object reference, is one of the most common real security bugs I find. I also verify that tokens are rejected after logout or password change.',
+  },
+  {
+    id: 'qa-p04',
+    category: 'api',
+    question: 'What negative tests do you run on an API?',
+    answer:
+      'I send missing required fields, wrong data types, values beyond the boundaries, and malformed JSON — the API should return clean 400 responses, never a 500. I test with empty bodies, very long strings, and special characters to probe validation and injection safety. I also check behavior under wrong HTTP methods and unsupported content types. A well-built API fails gracefully and consistently, and negative testing is how we prove it.',
+  },
+  {
+    id: 'qa-p05',
+    category: 'api',
+    question: 'What is contract testing, and why does it matter?',
+    answer:
+      'Contract testing verifies that a consumer and a provider of an API agree on the shape of their communication — the endpoints, fields, and types — without needing a full integration environment. It matters in microservices, where one team changing a field can silently break five other teams. With tools like Pact, the consumer records its expectations and the provider verifies them in CI, so breaking changes are caught in minutes instead of during a painful integration phase.',
+  },
+  {
+    id: 'qa-p06',
+    category: 'api',
+    question: 'What tools do you use for API testing?',
+    answer:
+      'For exploration and quick checks I use Postman — it is fast for building requests and sharing collections with the team. For automated regression, I prefer code-based tests: REST Assured in Java projects or Playwright’s API testing in TypeScript projects, because they live in the same repository and CI as the UI tests. I validate responses with JSON schema checks and verify the resulting data in the database with SQL when the business logic is complex.',
+  },
+  {
+    id: 'qa-p07',
+    category: 'api',
+    question: 'What is idempotency, and how do you test it?',
+    answer:
+      'An operation is idempotent if calling it multiple times has the same effect as calling it once. GET, PUT, and DELETE should be idempotent; POST usually is not, which is why payment APIs use idempotency keys. To test it, I send the same request several times and verify the system state does not change after the first call — for example, retrying a payment request must never create two charges. This matters a lot in real systems because networks fail and clients retry automatically.',
+  },
+  {
+    id: 'qa-p08',
+    category: 'api',
+    question: 'How do you test an API that has pagination and filtering?',
+    answer:
+      'I verify the basics first: page size is respected, pages do not overlap, and no records are skipped between pages. Then I test edge values — page zero, a page beyond the last one, and a page size larger than the total records. For filtering, I combine filters, use values that match nothing, and check the total count in the response matches the filtered data. Finally I verify the sort order is stable across pages, because unstable sorting makes records appear twice or disappear.',
+  },
+  // ——— Quy trình & lãnh đạo ———
+  {
+    id: 'qa-l01',
+    category: 'leadership',
+    question: 'What do you do when a developer rejects your bug?',
+    answer:
+      'First, I stay calm and treat it as a discussion about evidence, not a personal conflict. I reproduce the issue live, show the steps, the logs, and the impact on users, and I re-check the requirements to make sure I am right. If the requirement itself is ambiguous, I involve the product owner to decide, and I document the decision on the ticket. Most rejections in my experience are misunderstandings about expected behavior — and clear evidence settles them quickly.',
+  },
+  {
+    id: 'qa-l02',
+    category: 'leadership',
+    question: 'Tell me about a time you pushed back on a release.',
+    answer:
+      'Two days before a major release, our regression found a payment bug that failed about twenty percent of transactions under load. The business wanted to ship anyway. I presented the data clearly: the failure rate, the estimated revenue impact, and the fact that the fix needed only one day plus retesting. The release was delayed by two days, the fix went in, and we shipped with confidence. I learned that stakeholders accept pushback when QA brings numbers and options, not just a "no".',
+  },
+  {
+    id: 'qa-l03',
+    category: 'leadership',
+    question: 'How do you mentor junior QA engineers?',
+    answer:
+      'I start by pairing: we test together, and I explain my thinking out loud — how I choose scenarios and spot risks. Then I review their test cases and bug reports with specific, kind feedback, and gradually give them their own areas to own. I also set small goals, like automating their first test or leading a test cycle for a minor release. Two juniors I mentored now run their own product areas independently, which I consider one of my best results as a senior.',
+  },
+  {
+    id: 'qa-l04',
+    category: 'leadership',
+    question: 'Which quality metrics do you track?',
+    answer:
+      'I track defect leakage — how many defects reach production compared to those found before release — because it measures real effectiveness. I also follow automation coverage of the regression suite, the flaky test rate, and the average time from bug report to verified fix. For the business, I translate these into release confidence: for example, "escaped defects dropped 40 percent this quarter". Metrics are only useful if they change decisions, so I review them with the team every sprint and pick one improvement at a time.',
+  },
+  {
+    id: 'qa-l05',
+    category: 'leadership',
+    question: 'What does "shift left" mean in practice?',
+    answer:
+      'Shift left means moving quality activities earlier in development, where defects are cheapest to fix. In practice, my QA team joins requirement reviews and design discussions, asks testability questions before any code exists, and agrees on acceptance criteria with examples. Developers write unit tests, and API tests are ready when the endpoints are. The result is not just fewer bugs — it is fewer wrong features built, because misunderstandings are caught when they are still just sentences in a document.',
+  },
+  {
+    id: 'qa-l06',
+    category: 'leadership',
+    question: 'How do you decide whether a release is ready — the sign-off decision?',
+    answer:
+      'I base sign-off on the exit criteria agreed in the test plan: planned tests executed, pass rate, and the state of open defects. Then I write a clear quality report: what was tested, what was not tested and why, the remaining risks, and my recommendation. If critical defects remain open, I recommend against release but present the risk in business terms so management can make an informed decision if they choose to override. The final decision may be theirs, but it is never a surprise.',
+  },
+  {
+    id: 'qa-l07',
+    category: 'leadership',
+    question: 'How do you improve a testing process that is not working?',
+    answer:
+      'I start by finding the biggest pain with data: where do defects escape, where does the team wait, what repeats every release. Then I change one thing at a time with a clear goal — for example, adding a smoke suite to CI when builds kept arriving broken. I pilot the change on one team or one release, measure it, and only then roll it out. Big-bang process changes fail; small, proven improvements stick. In my last role this approach cut our regression time from two days to three hours over two quarters.',
+  },
+  {
+    id: 'qa-l08',
+    category: 'leadership',
+    question: 'How do you work with product owners and developers as a QA lead?',
+    answer:
+      'With product owners, I focus on clarity: I join refinement early, ask for acceptance criteria in concrete examples, and flag risky or untestable requirements before development starts. With developers, I focus on partnership: sharing test ideas, agreeing on test IDs and API contracts, and reviewing each other’s work. I also run a short weekly quality sync where we look at defect trends together. Quality improves fastest when QA is a collaborator from day one, not an inspector at the end.',
+  },
+  {
+    id: 'qa-l09',
+    category: 'leadership',
+    question: 'Tell me about a critical production incident you were involved in.',
+    answer:
+      'A release once broke the checkout for users with saved addresses — about ten percent of our orders. I reproduced it within thirty minutes using the production logs and a test account, confirmed the cause was a data migration, and we rolled back before the peak hour. Afterward, I led the follow-up: we added the missing scenario to the regression suite, added a migration checklist, and introduced a canary release for checkout changes. Incidents are painful, but each one should leave the process stronger.',
+  },
+  {
+    id: 'qa-l10',
+    category: 'leadership',
+    question: 'How do you prioritize when everything is urgent?',
+    answer:
+      'I go back to risk and business impact, and I make the trade-offs visible. I list the competing tasks, estimate the risk of delaying each one, and agree the order with my manager or product owner — in writing. Then I protect focus: one major thing at a time per person, because constant switching destroys more time than any single task. If the workload is still impossible, I say so early with options, for example reducing scope or adding a reviewer, instead of quietly failing at the deadline.',
+  },
+  {
+    id: 'qa-l11',
+    category: 'leadership',
+    question: 'How do you give feedback to a team member whose work is weak?',
+    answer:
+      'I give feedback privately, promptly, and about the work — never the person. I use concrete examples: "In these three bug reports the steps were missing, so the developer had to come back to you; let’s add a template." Then we agree on a specific improvement and I check in later to recognize progress. Most quality problems in a team are process or clarity problems, so I also ask myself whether my instructions or our templates failed them first.',
+  },
+  {
+    id: 'qa-l12',
+    category: 'leadership',
+    question: 'Why should we hire you for this Senior QA role?',
+    answer:
+      'Because I combine deep hands-on testing with the habits of a lead. I can design a test strategy, build the automation framework, and still jump into exploratory testing when a release is at risk. My results are measurable: regression time cut from two days to three hours, escaped defects down 40 percent, and two junior testers mentored into independent owners. And I communicate quality in business language, which is what turns QA from a cost center into a partner the team trusts.',
+  },
+  // ——— Kỹ thuật chuyên sâu ———
+  {
+    id: 'qa-t01',
+    category: 'deep',
+    question: 'How do you use SQL in your testing work?',
+    answer:
+      'I use SQL in three ways: to prepare and verify test data, to validate that the application wrote the correct values — for example, checking order totals and statuses after a payment — and to investigate bugs by comparing what the database holds against what the UI shows. I write joins, aggregations, and subqueries comfortably; for instance, finding the second-highest salary per department is a classic query I can write on the spot. Direct data verification makes my bug reports much stronger because I can point to the exact wrong record.',
+  },
+  {
+    id: 'qa-t02',
+    category: 'deep',
+    question: 'How do you debug a failure — what is your approach?',
+    answer:
+      'I start by reproducing it reliably and narrowing the scope: does it happen on one environment, one browser, one account, one data set? Then I check the layers in order — the browser console and network tab, the API responses, the server logs, and finally the database. I change one variable at a time and write down what I learn, so I do not chase my own tail. A failure I can reproduce in three exact steps is already half fixed.',
+  },
+  {
+    id: 'qa-t03',
+    category: 'deep',
+    question: 'What is the difference between load, stress, and performance testing?',
+    answer:
+      'Performance testing is the umbrella: how fast and stable the system is under load. Load testing checks the system at its expected peak — for example, 1,000 concurrent users — to confirm response times stay within the agreed limits. Stress testing pushes beyond the peak to find the breaking point and see whether the system recovers gracefully. I have used JMeter for both, and I always test with production-like data volumes, because a fast system on an empty database proves nothing.',
+  },
+  {
+    id: 'qa-t04',
+    category: 'deep',
+    question: 'What security testing do you do as a QA?',
+    answer:
+      'I am not a penetration tester, but every QA should cover the basics: authentication and session handling, authorization checks like accessing another user’s data by changing an ID, input validation against injection and cross-site scripting, and sensitive data exposure in responses and logs. I also verify that error messages do not leak system details. For deeper checks I work with security specialists, but these basics catch a surprising number of real vulnerabilities before release.',
+  },
+  {
+    id: 'qa-t05',
+    category: 'deep',
+    question: 'How do you test a microservices system?',
+    answer:
+      'The challenge is that failures hide in the interactions, not the individual services. I test each service’s API on its own, then use contract testing so a provider change cannot silently break consumers. For end-to-end flows, I keep a small set of critical journeys and rely on observability — tracing IDs in logs — to debug across services. I also test failure behavior: what happens when one service is down or slow, because resilience is a feature users feel immediately.',
+  },
+  {
+    id: 'qa-t06',
+    category: 'deep',
+    question: 'How do you approach cross-browser and cross-device testing?',
+    answer:
+      'I start from real user data: the analytics tell us which browsers and devices actually matter, and I build a matrix from that instead of testing everything. The top combinations get full testing; the long tail gets smoke coverage, often through a cloud device lab. I pay special attention to the in-app webviews and older Android versions, because that is where layout and behavior differences actually appear. Emulators cover most development needs, but final release testing always includes real devices.',
+  },
+  {
+    id: 'qa-t07',
+    category: 'deep',
+    question: 'How do you test data migration?',
+    answer:
+      'First, I agree on the mapping rules and the acceptance criteria with examples: which old records become which new records. Then I test with a copy of production-like data — volume matters, because migration bugs often appear only at scale or on rare legacy records. I verify counts, totals, and spot-check transformed records with SQL, and I test the rollback plan, not just the happy path. Finally, I check that the application works correctly on migrated data, especially old records with missing optional fields.',
+  },
+  {
+    id: 'qa-t08',
+    category: 'deep',
+    question: 'What quality gates do you put in a CI/CD pipeline?',
+    answer:
+      'My standard pipeline has four gates: unit tests with a coverage threshold, static analysis with no new critical issues, an automated smoke suite on every pull request, and the full regression plus API suite before a release build is promoted. A failed gate stops the pipeline — no manual overrides without a documented decision. I also add a performance smoke check on key endpoints, because slow regressions are easy to miss. Gates only work if they are fast and trusted, so I review them every quarter and remove checks that no longer catch anything.',
+  },
+];

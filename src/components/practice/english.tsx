@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, Search, Volume2, X } from 'lucide-react';
 import { PHRASES, PHRASE_TOPICS, topicLabel, type Phrase } from '@/lib/english';
+import { QA_ITEMS, QA_CATEGORIES, type QaItem } from '@/lib/english-qa';
 import { PageHeader } from '../ui';
 import { Btn } from './common';
 
@@ -324,20 +325,157 @@ function QuizView({ topic }: { topic: string }) {
   );
 }
 
+// ————————————————— Hỏi đáp kỹ thuật QA —————————————————
+
+const qaLabel = (id: string) => QA_CATEGORIES.find((c) => c.id === id)?.label ?? id;
+
+function byCategory(cat: string): QaItem[] {
+  return cat === 'all' ? QA_ITEMS : QA_ITEMS.filter((q) => q.category === cat);
+}
+
+function QaCategoryChips({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const chip = (id: string, label: string) => (
+    <button
+      key={id}
+      type="button"
+      onClick={() => onChange(id)}
+      aria-pressed={value === id}
+      className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
+        value === id ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-surface text-ink-2 hover:border-ink-2'
+      }`}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div className="flex flex-wrap gap-2">
+      {chip('all', 'Tất cả')}
+      {QA_CATEGORIES.map((c) => chip(c.id, c.label))}
+    </div>
+  );
+}
+
+function QaLookupView({ category }: { category: string }) {
+  const [q, setQ] = useState('');
+  const query = q.trim().toLowerCase();
+  const pool = byCategory(category).filter(
+    (it) => !query || it.question.toLowerCase().includes(query) || it.answer.toLowerCase().includes(query),
+  );
+  return (
+    <div className="flex flex-col gap-6">
+      <label className="relative block">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Tìm câu hỏi hoặc nội dung câu trả lời…"
+          className="h-11 w-full rounded-md border border-line bg-surface pl-9 pr-3 text-sm outline-none focus:border-accent"
+          aria-label="Tìm câu hỏi"
+        />
+      </label>
+      <p className="text-sm text-muted">{pool.length} câu hỏi</p>
+      {QA_CATEGORIES.map((c) => {
+        const items = pool.filter((it) => it.category === c.id);
+        if (!items.length) return null;
+        return (
+          <section key={c.id} className="flex flex-col gap-2">
+            <h2 className="eyebrow">{c.label}</h2>
+            <ul className="flex flex-col gap-2">
+              {items.map((it) => (
+                <li key={it.id} className="rounded-lg border border-line bg-surface px-4 py-3.5">
+                  <div className="flex items-start gap-3">
+                    <p className="min-w-0 flex-1 font-semibold leading-relaxed">{it.question}</p>
+                    <SpeakBtn text={`${it.question} ${it.answer}`} className="-mr-1 -mt-1" />
+                  </div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{it.answer}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      {pool.length === 0 && <p className="text-sm text-muted">Không tìm thấy câu hỏi nào khớp.</p>}
+    </div>
+  );
+}
+
+function QaCardsView({ category }: { category: string }) {
+  const deck = useMemo(() => byCategory(category), [category]);
+  const [index, setIndex] = useState(0);
+  const current = deck[Math.min(index, deck.length - 1)];
+
+  function go(i: number) {
+    setIndex(((i % deck.length) + deck.length) % deck.length);
+  }
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (e.key === 'ArrowLeft') go(index - 1);
+      else if (e.key === 'ArrowRight') go(index + 1);
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  if (!current) return null;
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-4">
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
+          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${deck.length ? ((Math.min(index, deck.length - 1) + 1) / deck.length) * 100 : 0}%` }} />
+        </div>
+        <span className="text-sm text-muted">
+          Thẻ {Math.min(index + 1, deck.length)}/{deck.length}
+        </span>
+      </div>
+
+      <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 sm:p-7">
+        <div className="flex items-start gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+            <span className="eyebrow">{qaLabel(current.category)} · Câu hỏi phỏng vấn</span>
+            <p className="text-[22px] font-bold leading-snug sm:text-[25px]">{current.question}</p>
+          </div>
+          <SpeakBtn text={`${current.question} ${current.answer}`} />
+        </div>
+        <div className="flex flex-col gap-2 border-t border-line pt-4">
+          <span className="eyebrow">Trả lời mẫu</span>
+          <p className="leading-relaxed text-ink-2">{current.answer}</p>
+        </div>
+      </article>
+
+      <div className="flex items-center justify-between gap-3">
+        <Btn onClick={() => go(index - 1)}>
+          <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
+        </Btn>
+        <span className="hidden text-center text-[13px] text-muted sm:block">Bấm 🔊 để nghe cả câu hỏi và trả lời · phím ← → để chuyển thẻ</span>
+        <Btn onClick={() => go(index + 1)}>
+          Thẻ tiếp <ArrowRight className="size-4" aria-hidden />
+        </Btn>
+      </div>
+    </div>
+  );
+}
+
 // ————————————————— Trang —————————————————
 
 type Mode = 'lookup' | 'cards' | 'quiz';
+type Book = 'phrases' | 'qa';
 
 export function EnglishPhrases() {
+  const [book, setBook] = useState<Book>('phrases');
   const [mode, setMode] = useState<Mode>('cards');
   const [topic, setTopic] = useState('all');
-  const modeBtn = (m: Mode, label: string) => (
+  const [qaCat, setQaCat] = useState('all');
+  const effMode: Mode = book === 'qa' && mode === 'quiz' ? 'cards' : mode;
+  const segBtn = (active: boolean, onClick: () => void, label: string) => (
     <button
-      key={m}
+      key={label}
       type="button"
-      onClick={() => setMode(m)}
-      aria-pressed={mode === m}
-      className={`rounded-md px-5 py-2 text-sm transition-colors ${mode === m ? 'bg-accent-soft font-semibold text-accent' : 'text-muted hover:text-ink'}`}
+      onClick={onClick}
+      aria-pressed={active}
+      className={`rounded-md px-5 py-2 text-sm transition-colors ${active ? 'bg-accent-soft font-semibold text-accent' : 'text-muted hover:text-ink'}`}
     >
       {label}
     </button>
@@ -346,21 +484,35 @@ export function EnglishPhrases() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
       <PageHeader eyebrow="Ôn tập" title="Tiếng Anh IT · QA">
-        {PHRASES.length} cụm câu giao tiếp dùng ngay trong công việc QA — họp stand-up, báo cáo bug, hỏi làm rõ yêu cầu, và cả cụm câu đi
+        {PHRASES.length} cụm câu giao tiếp dùng ngay trong công việc QA và {QA_ITEMS.length} câu hỏi–đáp kỹ thuật kèm trả lời mẫu cho
         phỏng vấn Senior QA. Học cả cụm để nói được thành câu, không học từ rời rạc.
       </PageHeader>
 
-      <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Chế độ học">
-        {modeBtn('lookup', 'Tra cứu')}
-        {modeBtn('cards', 'Thẻ')}
-        {modeBtn('quiz', 'Quiz')}
+      <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Ngân hàng nội dung">
+        {segBtn(book === 'phrases', () => setBook('phrases'), 'Cụm câu giao tiếp')}
+        {segBtn(book === 'qa', () => setBook('qa'), 'Hỏi đáp kỹ thuật QA')}
       </div>
 
-      <TopicChips value={topic} onChange={setTopic} />
+      <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Chế độ học">
+        {segBtn(effMode === 'lookup', () => setMode('lookup'), 'Tra cứu')}
+        {segBtn(effMode === 'cards', () => setMode('cards'), 'Thẻ')}
+        {book === 'phrases' && segBtn(mode === 'quiz', () => setMode('quiz'), 'Quiz')}
+      </div>
 
-      {mode === 'lookup' && <LookupView topic={topic} />}
-      {mode === 'cards' && <CardsView key={topic} topic={topic} />}
-      {mode === 'quiz' && <QuizView key={topic} topic={topic} />}
+      {book === 'phrases' ? (
+        <>
+          <TopicChips value={topic} onChange={setTopic} />
+          {effMode === 'lookup' && <LookupView topic={topic} />}
+          {effMode === 'cards' && <CardsView key={topic} topic={topic} />}
+          {effMode === 'quiz' && <QuizView key={topic} topic={topic} />}
+        </>
+      ) : (
+        <>
+          <QaCategoryChips value={qaCat} onChange={setQaCat} />
+          {effMode === 'lookup' && <QaLookupView category={qaCat} />}
+          {effMode === 'cards' && <QaCardsView key={qaCat} category={qaCat} />}
+        </>
+      )}
     </div>
   );
 }
