@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, Search, Volume2, X } from 'lucide-react';
 import { PHRASES, PHRASE_TOPICS, topicLabel, type Phrase } from '@/lib/english';
-import { QA_ITEMS, QA_CATEGORIES, type QaItem } from '@/lib/english-qa';
+import { QA_ITEMS, QA_CATEGORIES, type QaItem, type QaCategory } from '@/lib/english-qa';
+import { MOCK_ITEMS, MOCK_CATEGORIES } from '@/lib/english-mock';
 import { PageHeader } from '../ui';
 import { Btn } from './common';
 
@@ -327,13 +328,13 @@ function QuizView({ topic }: { topic: string }) {
 
 // ————————————————— Hỏi đáp kỹ thuật QA —————————————————
 
-const qaLabel = (id: string) => QA_CATEGORIES.find((c) => c.id === id)?.label ?? id;
+const catLabel = (cats: QaCategory[], id: string) => cats.find((c) => c.id === id)?.label ?? id;
 
-function byCategory(cat: string): QaItem[] {
-  return cat === 'all' ? QA_ITEMS : QA_ITEMS.filter((q) => q.category === cat);
+function byCategory(items: QaItem[], cat: string): QaItem[] {
+  return cat === 'all' ? items : items.filter((q) => q.category === cat);
 }
 
-function QaCategoryChips({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function QaCategoryChips({ value, onChange, categories }: { value: string; onChange: (v: string) => void; categories: QaCategory[] }) {
   const chip = (id: string, label: string) => (
     <button
       key={id}
@@ -350,15 +351,15 @@ function QaCategoryChips({ value, onChange }: { value: string; onChange: (v: str
   return (
     <div className="flex flex-wrap gap-2">
       {chip('all', 'Tất cả')}
-      {QA_CATEGORIES.map((c) => chip(c.id, c.label))}
+      {categories.map((c) => chip(c.id, c.label))}
     </div>
   );
 }
 
-function QaLookupView({ category }: { category: string }) {
+function QaLookupView({ category, items, categories }: { category: string; items: QaItem[]; categories: QaCategory[] }) {
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
-  const pool = byCategory(category).filter(
+  const pool = byCategory(items, category).filter(
     (it) => !query || it.question.toLowerCase().includes(query) || it.answer.toLowerCase().includes(query),
   );
   return (
@@ -374,7 +375,7 @@ function QaLookupView({ category }: { category: string }) {
         />
       </label>
       <p className="text-sm text-muted">{pool.length} câu hỏi</p>
-      {QA_CATEGORIES.map((c) => {
+      {categories.map((c) => {
         const items = pool.filter((it) => it.category === c.id);
         if (!items.length) return null;
         return (
@@ -399,8 +400,8 @@ function QaLookupView({ category }: { category: string }) {
   );
 }
 
-function QaCardsView({ category }: { category: string }) {
-  const deck = useMemo(() => byCategory(category), [category]);
+function QaCardsView({ category, items, categories }: { category: string; items: QaItem[]; categories: QaCategory[] }) {
+  const deck = useMemo(() => byCategory(items, category), [items, category]);
   const [index, setIndex] = useState(0);
   const current = deck[Math.min(index, deck.length - 1)];
 
@@ -434,7 +435,7 @@ function QaCardsView({ category }: { category: string }) {
       <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 sm:p-7">
         <div className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-            <span className="eyebrow">{qaLabel(current.category)} · Câu hỏi phỏng vấn</span>
+            <span className="eyebrow">{catLabel(categories, current.category)} · Câu hỏi phỏng vấn</span>
             <p className="text-[22px] font-bold leading-snug sm:text-[25px]">{current.question}</p>
           </div>
           <SpeakBtn text={`${current.question} ${current.answer}`} />
@@ -461,14 +462,15 @@ function QaCardsView({ category }: { category: string }) {
 // ————————————————— Trang —————————————————
 
 type Mode = 'lookup' | 'cards' | 'quiz';
-type Book = 'phrases' | 'qa';
+type Book = 'phrases' | 'qa' | 'mock';
 
 export function EnglishPhrases() {
   const [book, setBook] = useState<Book>('phrases');
   const [mode, setMode] = useState<Mode>('cards');
   const [topic, setTopic] = useState('all');
   const [qaCat, setQaCat] = useState('all');
-  const effMode: Mode = book === 'qa' && mode === 'quiz' ? 'cards' : mode;
+  const [mockCat, setMockCat] = useState('all');
+  const effMode: Mode = book !== 'phrases' && mode === 'quiz' ? 'cards' : mode;
   const segBtn = (active: boolean, onClick: () => void, label: string) => (
     <button
       key={label}
@@ -484,13 +486,15 @@ export function EnglishPhrases() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
       <PageHeader eyebrow="Ôn tập" title="Tiếng Anh IT · QA">
-        {PHRASES.length} cụm câu giao tiếp dùng ngay trong công việc QA và {QA_ITEMS.length} câu hỏi–đáp kỹ thuật kèm trả lời mẫu cho
-        phỏng vấn Senior QA. Học cả cụm để nói được thành câu, không học từ rời rạc.
+        {PHRASES.length} cụm câu giao tiếp dùng ngay trong công việc QA, {QA_ITEMS.length} câu hỏi–đáp kỹ thuật kèm trả lời mẫu, và{' '}
+        {MOCK_ITEMS.length} câu mock interview dựng theo CV (đã ẩn tên công ty, dự án) cho phỏng vấn Senior QA. Học cả cụm để nói được
+        thành câu, không học từ rời rạc.
       </PageHeader>
 
       <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Ngân hàng nội dung">
         {segBtn(book === 'phrases', () => setBook('phrases'), 'Cụm câu giao tiếp')}
         {segBtn(book === 'qa', () => setBook('qa'), 'Hỏi đáp kỹ thuật QA')}
+        {segBtn(book === 'mock', () => setBook('mock'), 'Mock interview (theo CV)')}
       </div>
 
       <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Chế độ học">
@@ -499,18 +503,26 @@ export function EnglishPhrases() {
         {book === 'phrases' && segBtn(mode === 'quiz', () => setMode('quiz'), 'Quiz')}
       </div>
 
-      {book === 'phrases' ? (
+      {book === 'phrases' && (
         <>
           <TopicChips value={topic} onChange={setTopic} />
           {effMode === 'lookup' && <LookupView topic={topic} />}
           {effMode === 'cards' && <CardsView key={topic} topic={topic} />}
           {effMode === 'quiz' && <QuizView key={topic} topic={topic} />}
         </>
-      ) : (
+      )}
+      {book === 'qa' && (
         <>
-          <QaCategoryChips value={qaCat} onChange={setQaCat} />
-          {effMode === 'lookup' && <QaLookupView category={qaCat} />}
-          {effMode === 'cards' && <QaCardsView key={qaCat} category={qaCat} />}
+          <QaCategoryChips value={qaCat} onChange={setQaCat} categories={QA_CATEGORIES} />
+          {effMode === 'lookup' && <QaLookupView category={qaCat} items={QA_ITEMS} categories={QA_CATEGORIES} />}
+          {effMode === 'cards' && <QaCardsView key={qaCat} category={qaCat} items={QA_ITEMS} categories={QA_CATEGORIES} />}
+        </>
+      )}
+      {book === 'mock' && (
+        <>
+          <QaCategoryChips value={mockCat} onChange={setMockCat} categories={MOCK_CATEGORIES} />
+          {effMode === 'lookup' && <QaLookupView category={mockCat} items={MOCK_ITEMS} categories={MOCK_CATEGORIES} />}
+          {effMode === 'cards' && <QaCardsView key={mockCat} category={mockCat} items={MOCK_ITEMS} categories={MOCK_CATEGORIES} />}
         </>
       )}
     </div>
