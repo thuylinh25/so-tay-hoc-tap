@@ -1,14 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { ArrowLeft, ChevronDown, History, Lightbulb, Loader2, MessagesSquare, Plus, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { explainAnswer } from '@/lib/explain';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { clearDraft, clearHistory, deleteHistoryEntry, deleteQaNote, recordAnswer, saveDraft, saveHistoryEntry, saveQaNote, saveSession, syncWipHistory, useLearning, type AnswerHistoryEntry } from '@/lib/store';
+import { clearDraft, clearHistory, deleteHistoryEntry, deleteQaNote, moveQaNote, recordAnswer, saveDraft, saveHistoryEntry, saveQaNote, saveSession, syncWipHistory, useLearning, type AnswerHistoryEntry } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -691,6 +691,39 @@ function QuestionNote({ itemId, variant }: { itemId: string; variant: 'side' | '
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState('');
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  // Kéo-thả note: vị trí đã lưu trong store + vị trí tạm trong lúc đang kéo.
+  const stored = note?.x != null && note?.y != null ? { x: note.x, y: note.y } : null;
+  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
+  const dragOff = useRef<{ dx: number; dy: number } | null>(null);
+  const pos = drag ?? stored;
+
+  function handleDown(e: ReactPointerEvent<HTMLDivElement>) {
+    if (!note || editing) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const el = sheetRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    dragOff.current = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+    setDrag({ x: r.left, y: r.top });
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function handleMove(e: ReactPointerEvent<HTMLDivElement>) {
+    const d = dragOff.current;
+    if (!d) return;
+    const w = sheetRef.current?.offsetWidth ?? 300;
+    setDrag({
+      x: Math.min(Math.max(e.clientX - d.dx, -w + 90), window.innerWidth - 70),
+      y: Math.min(Math.max(e.clientY - d.dy, 0), window.innerHeight - 44),
+    });
+  }
+
+  function handleUp() {
+    if (dragOff.current && drag) moveQaNote(itemId, Math.round(drag.x), Math.round(drag.y));
+    dragOff.current = null;
+    setDrag(null);
+  }
 
   // Ô nhập tự giãn chiều cao theo nội dung đang gõ.
   useEffect(() => {
@@ -725,7 +758,7 @@ function QuestionNote({ itemId, variant }: { itemId: string; variant: 'side' | '
   let content: ReactNode;
   if (editing || note) {
     content = (
-      <div className="relative rounded-[10px] bg-gradient-to-b from-[#faf3a1] via-[#f7ef97] to-[#f3ea8a] px-6 pb-5 pt-8 text-[#45400d] shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+      <div ref={sheetRef} className="relative rounded-[10px] bg-gradient-to-b from-[#faf3a1] via-[#f7ef97] to-[#f3ea8a] px-6 pb-5 pt-8 text-[#45400d] shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
         <span
           aria-hidden
           className="absolute right-0 top-0"
@@ -746,7 +779,14 @@ function QuestionNote({ itemId, variant }: { itemId: string; variant: 'side' | '
         <span aria-hidden className="absolute -top-3 left-5 -rotate-12 text-[20px]" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,0.3))' }}>
           📌
         </span>
-        <div className="mb-3 flex items-center justify-between pl-8 text-xs font-bold tracking-wide text-[#8a7a1e]">
+        <div
+          className={`mb-3 flex items-center justify-between pl-8 text-xs font-bold tracking-wide text-[#8a7a1e] ${note && !editing ? 'cursor-grab touch-none select-none active:cursor-grabbing' : ''}`}
+          title={note && !editing ? 'Kéo để di chuyển note' : undefined}
+          onPointerDown={handleDown}
+          onPointerMove={handleMove}
+          onPointerUp={handleUp}
+          onPointerCancel={handleUp}
+        >
           <span>{editing ? (note ? 'SỬA GHI CHÚ' : 'GHI CHÚ MỚI') : 'GHI CHÚ CỦA BẠN'}</span>
           {note && !editing && <span>{timeAgo(note.at)}</span>}
         </div>
@@ -805,11 +845,27 @@ function QuestionNote({ itemId, variant }: { itemId: string; variant: 'side' | '
     );
   }
 
+  // Note đã được kéo đi: nổi tự do tại vị trí đã lưu, hiện ở mọi bề rộng màn hình.
   if (variant === 'side') {
+    if (pos) {
+      return (
+        <div className="fixed z-50 w-[300px] max-w-[calc(100vw-16px)]" style={{ left: pos.x, top: pos.y }}>
+          {content}
+        </div>
+      );
+    }
     return (
       <aside className="absolute bottom-0 right-full top-0 mr-8 hidden w-[300px] min-[1680px]:block">
         <div className="sticky top-24">{content}</div>
       </aside>
+    );
+  }
+  if (stored) return null; // bản "side" đã hiển thị note nổi
+  if (pos) {
+    return (
+      <div className="fixed z-50 w-[300px] max-w-[calc(100vw-16px)]" style={{ left: pos.x, top: pos.y }}>
+        {content}
+      </div>
     );
   }
   return <div className="min-[1680px]:hidden">{content}</div>;

@@ -68,6 +68,9 @@ export interface DraftTurn {
 export interface QaNote {
   text: string;
   at: number;
+  /** Vị trí tự do (toạ độ viewport) khi người dùng đã kéo note đi nơi khác; chưa kéo thì để trống. */
+  x?: number;
+  y?: number;
 }
 
 /** Buổi QA đang làm dở (chỉ giữ một buổi gần nhất). */
@@ -369,9 +372,22 @@ export function clearDraft() {
   update((s) => ({ ...s, draft: null }));
 }
 
-/** Lưu note cho một câu hỏi QA. */
+/** Lưu note cho một câu hỏi QA (giữ nguyên vị trí đã kéo nếu có). */
 export function saveQaNote(itemId: string, text: string) {
-  update((s) => ({ ...s, qaNotes: { ...(s.qaNotes ?? {}), [itemId]: { text, at: Date.now() } } }));
+  update((s) => {
+    const prev = (s.qaNotes ?? {})[itemId];
+    const pos = prev?.x != null && prev?.y != null ? { x: prev.x, y: prev.y } : {};
+    return { ...s, qaNotes: { ...(s.qaNotes ?? {}), [itemId]: { text, at: Date.now(), ...pos } } };
+  });
+}
+
+/** Ghi vị trí mới sau khi người dùng kéo note của một câu hỏi QA. */
+export function moveQaNote(itemId: string, x: number, y: number) {
+  update((s) => {
+    const prev = (s.qaNotes ?? {})[itemId];
+    if (!prev) return s;
+    return { ...s, qaNotes: { ...(s.qaNotes ?? {}), [itemId]: { ...prev, x, y } } };
+  });
 }
 
 /** Xoá note của một câu hỏi QA. */
