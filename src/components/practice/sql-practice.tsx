@@ -346,8 +346,8 @@ export function SqlPractice() {
       .then((p) => {
         if (alive) setPreviews(p);
       })
-      .catch(() => {
-        if (alive) setEngineError('Không tải được bộ máy SQLite (file sql-wasm.wasm) — kiểm tra lại bản build.');
+      .catch((e) => {
+        if (alive) setEngineError(`Không khởi động được bộ máy SQLite: ${e instanceof Error ? e.message : String(e)}`);
       });
     return () => {
       alive = false;

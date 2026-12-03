@@ -22,11 +22,24 @@ export interface TablePreview {
 let dbPromise: Promise<Database> | null = null;
 
 function getDb(): Promise<Database> {
-  dbPromise ??= initSqlJs({ locateFile: (file) => `/${file}` }).then((SQL) => {
-    const db = new SQL.Database();
-    db.run(SEED_SQL);
-    return db;
-  });
+  if (!dbPromise) {
+    dbPromise = (async () => {
+      // Tự tải file wasm rồi đưa thẳng cho sql.js (wasmBinary) thay vì để thư viện
+      // tự tìm đường dẫn + biên dịch streaming — tránh lỗi tuỳ thuộc cách bundler
+      // đóng gói và cách host phục vụ file .wasm.
+      const res = await fetch('/sql-wasm.wasm');
+      if (!res.ok) throw new Error(`Không tải được /sql-wasm.wasm (HTTP ${res.status}).`);
+      const wasmBinary = await res.arrayBuffer();
+      const SQL = await initSqlJs({ wasmBinary });
+      const db = new SQL.Database();
+      db.run(SEED_SQL);
+      return db;
+    })();
+    // Lỗi thì bỏ promise đã hỏng để lần gọi sau thử lại từ đầu.
+    dbPromise.catch(() => {
+      dbPromise = null;
+    });
+  }
   return dbPromise;
 }
 
