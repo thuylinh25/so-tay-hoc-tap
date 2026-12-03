@@ -503,6 +503,9 @@ function main() {
   // Engine SQLite (sql.js) cho mục Practice: chép file wasm ra public/ để trang tĩnh tự phục vụ.
   const wasmSrc = path.join(ROOT, 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm');
   if (fs.existsSync(wasmSrc)) fs.copyFileSync(wasmSrc, path.join(ROOT, 'public', 'sql-wasm.wasm'));
+  // Database Chinook (MIT) cho bộ bài Practice thứ hai.
+  const chinookSrc = path.join(ROOT, 'data', 'chinook.sqlite');
+  if (fs.existsSync(chinookSrc)) fs.copyFileSync(chinookSrc, path.join(ROOT, 'public', 'chinook.sqlite'));
   else warnings.push('Thiếu node_modules/sql.js — trang Practice SQL sẽ không chạy được (chạy npm install trước).');
 
   const byKind = out.reduce((m, d) => ((m[d.kind] = (m[d.kind] ?? 0) + 1), m), {});

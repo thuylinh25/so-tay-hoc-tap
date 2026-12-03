@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Loader2, Play, X } from 'lucide-react';
 import { EXERCISES, type SqlExercise } from '@/lib/practice';
-import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type QueryResult, type TablePreview } from '@/lib/sql-engine';
+import { CHINOOK_EXERCISES } from '@/lib/practice-chinook';
+import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
 import { markPracticeDone, savePracticeAttempt, useLearning } from '@/lib/store';
 import { PageHeader } from '../ui';
 import { Btn } from './common';
@@ -72,10 +73,12 @@ function SampleTables({ previews }: { previews: TablePreview[] }) {
 }
 
 function ExerciseTiles({
+  exercises,
   current,
   doneIds,
   onJump,
 }: {
+  exercises: SqlExercise[];
   current: number;
   doneIds: Set<string>;
   onJump: (i: number) => void;
@@ -83,7 +86,7 @@ function ExerciseTiles({
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-6 gap-1.5 min-[1350px]:grid-cols-5">
-        {EXERCISES.map((ex, i) => {
+        {exercises.map((ex, i) => {
           const done = doneIds.has(ex.id);
           const cur = i === current;
           return (
@@ -110,7 +113,7 @@ function ExerciseTiles({
           <span className="size-2 rounded-full bg-success" aria-hidden /> Đã làm đúng ({doneIds.size})
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="size-2 rounded-full bg-line" aria-hidden /> Chưa làm ({EXERCISES.length - doneIds.size})
+          <span className="size-2 rounded-full bg-line" aria-hidden /> Chưa làm ({exercises.length - doneIds.size})
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="size-2 rounded-full border-2 border-accent" aria-hidden /> Bài hiện tại
@@ -122,6 +125,8 @@ function ExerciseTiles({
 
 function ExerciseView({
   exercise,
+  exercises,
+  dbId,
   index,
   previews,
   engineError,
@@ -130,6 +135,8 @@ function ExerciseView({
   onJump,
 }: {
   exercise: SqlExercise;
+  exercises: SqlExercise[];
+  dbId: PracticeDbId;
   index: number;
   previews: TablePreview[] | null;
   engineError: string;
@@ -146,7 +153,7 @@ function ExerciseView({
   const [runError, setRunError] = useState('');
   const [outcome, setOutcome] = useState<CheckOutcome | null>(null);
   const [showHint, setShowHint] = useState(false);
-  const total = EXERCISES.length;
+  const total = exercises.length;
   const isLast = index === total - 1;
 
   function edit(v: string) {
@@ -162,7 +169,7 @@ function ExerciseView({
     setRunning(true);
     setRunError('');
     try {
-      setRun(await runUserQuery(sql));
+      setRun(await runUserQuery(sql, dbId));
     } catch (e) {
       setRun(null);
       setRunError(e instanceof Error ? e.message : 'Câu SQL lỗi.');
@@ -175,7 +182,7 @@ function ExerciseView({
     if (checking) return;
     setChecking(true);
     try {
-      const o = await checkExercise(exercise, sql);
+      const o = await checkExercise(exercise, sql, dbId);
       setOutcome(o);
       if (o.ok) {
         markPracticeDone(exercise.id);
@@ -204,7 +211,7 @@ function ExerciseView({
       <div className="relative">
         <div className="mb-4 min-[1350px]:hidden">
           <span className="eyebrow mb-2 block">Danh sách bài tập</span>
-          <ExerciseTiles current={index} doneIds={doneIds} onJump={onJump} />
+          <ExerciseTiles exercises={exercises} current={index} doneIds={doneIds} onJump={onJump} />
         </div>
 
         <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 sm:p-7">
@@ -310,7 +317,7 @@ function ExerciseView({
         <aside className="absolute bottom-0 left-full top-0 ml-8 hidden w-[218px] min-[1350px]:block">
           <div className="sticky top-24 rounded-lg border border-line bg-surface p-4">
             <span className="eyebrow mb-3 block">Danh sách bài tập</span>
-            <ExerciseTiles current={index} doneIds={doneIds} onJump={onJump} />
+            <ExerciseTiles exercises={exercises} current={index} doneIds={doneIds} onJump={onJump} />
           </div>
         </aside>
       </div>
@@ -333,16 +340,27 @@ function ExerciseView({
   );
 }
 
+const DBS: { id: PracticeDbId; label: string }[] = [
+  { id: 'company', label: 'Database công ty' },
+  { id: 'chinook', label: 'Chinook · Cửa hàng nhạc' },
+];
+
 export function SqlPractice() {
   const s = useLearning();
+  const [dbId, setDbId] = useState<PracticeDbId>('company');
   const [current, setCurrent] = useState<number | null>(null);
   const [previews, setPreviews] = useState<TablePreview[] | null>(null);
   const [engineError, setEngineError] = useState('');
-  const doneIds = new Set(EXERCISES.filter((e) => s.practice?.[e.id]?.done).map((e) => e.id));
+  const exercises = dbId === 'company' ? EXERCISES : CHINOOK_EXERCISES;
+  const doneIds = new Set(exercises.filter((e) => s.practice?.[e.id]?.done).map((e) => e.id));
+  const allExercises = [...EXERCISES, ...CHINOOK_EXERCISES];
+  const allDone = allExercises.filter((e) => s.practice?.[e.id]?.done).length;
 
   useEffect(() => {
     let alive = true;
-    getTablePreviews()
+    setPreviews(null);
+    setEngineError('');
+    getTablePreviews(dbId)
       .then((p) => {
         if (alive) setPreviews(p);
       })
@@ -352,15 +370,17 @@ export function SqlPractice() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [dbId]);
 
   if (current !== null) {
-    const exercise = EXERCISES[current];
+    const exercise = exercises[current];
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
         <ExerciseView
           key={exercise.id}
           exercise={exercise}
+          exercises={exercises}
+          dbId={dbId}
           index={current}
           previews={previews}
           engineError={engineError}
@@ -376,9 +396,27 @@ export function SqlPractice() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-6">
       <PageHeader eyebrow="Ôn tập" title="Practice SQL">
-        Viết SQL thật trên database mẫu của một công ty (phòng ban + nhân viên) — SQLite chạy ngay trong trình duyệt, bấm Chạy thử là thấy
-        kết quả, bấm Kiểm tra là biết đúng sai ngay. Đã làm đúng {doneIds.size}/{EXERCISES.length} bài.
+        Viết SQL thật trên hai database mẫu — công ty (phòng ban, nhân viên, dự án) và Chinook (cửa hàng nhạc số: nghệ sĩ, album, hoá
+        đơn) — SQLite chạy ngay trong trình duyệt, bấm Chạy thử là thấy kết quả, bấm Kiểm tra là biết đúng sai ngay. Đã làm đúng{' '}
+        {allDone}/{allExercises.length} bài.
       </PageHeader>
+
+      <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Chọn database">
+        {DBS.map((d) => (
+          <button
+            key={d.id}
+            type="button"
+            onClick={() => {
+              setDbId(d.id);
+              setCurrent(null);
+            }}
+            aria-pressed={dbId === d.id}
+            className={`rounded-md px-5 py-2 text-sm transition-colors ${dbId === d.id ? 'bg-accent-soft font-semibold text-accent' : 'text-muted hover:text-ink'}`}
+          >
+            {d.label}
+          </button>
+        ))}
+      </div>
 
       <section className="flex flex-col gap-3">
         <h2 className="eyebrow">Database mẫu</h2>
@@ -391,10 +429,16 @@ export function SqlPractice() {
             <Loader2 className="size-4 animate-spin" aria-hidden /> Đang tải dữ liệu mẫu…
           </p>
         )}
+        {dbId === 'chinook' && (
+          <p className="text-xs text-muted">
+            Database Chinook © Luis Rocha — giấy phép MIT (github.com/lerocha/chinook-database). Đã làm đúng {doneIds.size}/
+            {exercises.length} bài của database này.
+          </p>
+        )}
       </section>
 
       <section className="flex flex-col gap-5">
-        {EXERCISES.map((ex, i) => {
+        {exercises.map((ex, i) => {
           const head = ex.topic !== lastTopic ? ex.topic : null;
           lastTopic = ex.topic;
           const done = doneIds.has(ex.id);

@@ -25,3 +25,4 @@ next-env.d.ts
 Thumbs.db
 desktop.ini
 /public/sql-wasm.wasm
+/public/chinook.sqlite

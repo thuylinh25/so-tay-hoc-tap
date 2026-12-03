@@ -6,6 +6,9 @@
 
 import initSqlJs, { type Database } from 'sql.js';
 import { PRACTICE_TABLES, SEED_SQL, type SqlExercise } from './practice';
+import { CHINOOK_TABLES } from './practice-chinook';
+
+export type PracticeDbId = 'company' | 'chinook';
 
 export interface QueryResult {
   columns: string[];
@@ -19,28 +22,50 @@ export interface TablePreview {
   total: number;
 }
 
-let dbPromise: Promise<Database> | null = null;
+let sqlPromise: ReturnType<typeof initSqlJs> | null = null;
 
-function getDb(): Promise<Database> {
-  if (!dbPromise) {
-    dbPromise = (async () => {
+function getSql(): ReturnType<typeof initSqlJs> {
+  if (!sqlPromise) {
+    sqlPromise = (async () => {
       // Tự tải file wasm rồi đưa thẳng cho sql.js (wasmBinary) thay vì để thư viện
       // tự tìm đường dẫn + biên dịch streaming — tránh lỗi tuỳ thuộc cách bundler
       // đóng gói và cách host phục vụ file .wasm.
       const res = await fetch('/sql-wasm.wasm');
       if (!res.ok) throw new Error(`Không tải được /sql-wasm.wasm (HTTP ${res.status}).`);
       const wasmBinary = await res.arrayBuffer();
-      const SQL = await initSqlJs({ wasmBinary });
+      return initSqlJs({ wasmBinary });
+    })();
+    // Lỗi thì bỏ promise đã hỏng để lần gọi sau thử lại từ đầu.
+    sqlPromise.catch(() => {
+      sqlPromise = null;
+    });
+  }
+  return sqlPromise;
+}
+
+const dbPromises = new Map<PracticeDbId, Promise<Database>>();
+
+function getDb(dbId: PracticeDbId): Promise<Database> {
+  let p = dbPromises.get(dbId);
+  if (!p) {
+    p = (async () => {
+      const SQL = await getSql();
+      if (dbId === 'chinook') {
+        const res = await fetch('/chinook.sqlite');
+        if (!res.ok) throw new Error(`Không tải được /chinook.sqlite (HTTP ${res.status}).`);
+        const buf = await res.arrayBuffer();
+        return new SQL.Database(new Uint8Array(buf));
+      }
       const db = new SQL.Database();
       db.run(SEED_SQL);
       return db;
     })();
-    // Lỗi thì bỏ promise đã hỏng để lần gọi sau thử lại từ đầu.
-    dbPromise.catch(() => {
-      dbPromise = null;
+    p.catch(() => {
+      dbPromises.delete(dbId);
     });
+    dbPromises.set(dbId, p);
   }
-  return dbPromise;
+  return p;
 }
 
 function execToResult(db: Database, sql: string): QueryResult {
@@ -62,11 +87,11 @@ export function validateQuery(sql: string): string | null {
   return null;
 }
 
-/** Chạy câu SQL của người học trên DB mẫu. Ném Error với thông điệp SQLite nếu lỗi. */
-export async function runUserQuery(sql: string): Promise<QueryResult> {
+/** Chạy câu SQL của người học trên DB được chọn. Ném Error với thông điệp SQLite nếu lỗi. */
+export async function runUserQuery(sql: string, dbId: PracticeDbId): Promise<QueryResult> {
   const invalid = validateQuery(sql);
   if (invalid) throw new Error(invalid);
-  const db = await getDb();
+  const db = await getDb(dbId);
   try {
     return execToResult(db, sql);
   } catch (e) {
@@ -75,9 +100,10 @@ export async function runUserQuery(sql: string): Promise<QueryResult> {
 }
 
 /** Dữ liệu mẫu để hiển thị: vài dòng đầu + tổng số dòng của từng bảng. */
-export async function getTablePreviews(): Promise<TablePreview[]> {
-  const db = await getDb();
-  return PRACTICE_TABLES.map((name) => {
+export async function getTablePreviews(dbId: PracticeDbId): Promise<TablePreview[]> {
+  const db = await getDb(dbId);
+  const tables: readonly string[] = dbId === 'chinook' ? CHINOOK_TABLES : PRACTICE_TABLES;
+  return tables.map((name) => {
     const head = execToResult(db, `SELECT * FROM ${name} LIMIT 6`);
     const count = execToResult(db, `SELECT COUNT(*) AS n FROM ${name}`);
     return { name, columns: head.columns, rows: head.rows, total: Number(count.rows[0]?.[0] ?? head.rows.length) };
@@ -104,10 +130,10 @@ export type CheckOutcome =
   | { ok: false; reason: string; result?: QueryResult; expected?: QueryResult };
 
 /** Chấm một bài: chạy câu của người học và câu đáp án, so hai tập kết quả. */
-export async function checkExercise(exercise: SqlExercise, sql: string): Promise<CheckOutcome> {
+export async function checkExercise(exercise: SqlExercise, sql: string, dbId: PracticeDbId): Promise<CheckOutcome> {
   const invalid = validateQuery(sql);
   if (invalid) return { ok: false, reason: invalid };
-  const db = await getDb();
+  const db = await getDb(dbId);
   let result: QueryResult;
   try {
     result = execToResult(db, sql);
