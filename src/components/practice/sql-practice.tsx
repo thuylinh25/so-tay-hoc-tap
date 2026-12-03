@@ -1,0 +1,429 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Loader2, Play, X } from 'lucide-react';
+import { EXERCISES, type SqlExercise } from '@/lib/practice';
+import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type QueryResult, type TablePreview } from '@/lib/sql-engine';
+import { markPracticeDone, savePracticeAttempt, useLearning } from '@/lib/store';
+import { PageHeader } from '../ui';
+import { Btn } from './common';
+
+/** Đề bài: đoạn trong dấu ` hiển thị dạng code. */
+function PromptText({ text }: { text: string }) {
+  const parts = text.split('`');
+  return (
+    <p className="leading-relaxed text-ink-2">
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <code key={i} className="rounded bg-bg px-1.5 py-0.5 font-mono text-[0.85em] text-accent">
+            {part}
+          </code>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </p>
+  );
+}
+
+function DataTable({ columns, rows }: { columns: string[]; rows: (string | number | null)[][] }) {
+  const shown = rows.slice(0, 50);
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-sm">
+        <thead>
+          <tr>
+            {columns.map((c) => (
+              <th key={c} className="border-b border-line px-3 py-2 text-left font-mono text-xs font-medium text-muted">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {shown.map((row, i) => (
+            <tr key={i} className="border-b border-line/60 last:border-0">
+              {row.map((v, j) => (
+                <td key={j} className={`px-3 py-1.5 ${typeof v === 'number' ? 'text-right tabular' : ''}`}>
+                  {v === null ? <span className="italic text-muted">NULL</span> : String(v)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {rows.length > shown.length && <p className="px-3 py-1.5 text-xs text-muted">… còn {rows.length - shown.length} dòng nữa</p>}
+    </div>
+  );
+}
+
+function SampleTables({ previews }: { previews: TablePreview[] }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {previews.map((t) => (
+        <div key={t.name} className="self-start overflow-hidden rounded-md border border-line">
+          <div className="bg-surface px-3 py-2 font-mono text-[13px] font-semibold text-accent">{t.name}</div>
+          <DataTable columns={t.columns} rows={t.rows} />
+          {t.total > t.rows.length && <p className="px-3 py-1.5 text-xs text-muted">Hiển thị {t.rows.length}/{t.total} dòng</p>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ExerciseTiles({
+  current,
+  doneIds,
+  onJump,
+}: {
+  current: number;
+  doneIds: Set<string>;
+  onJump: (i: number) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-6 gap-1.5 min-[1350px]:grid-cols-5">
+        {EXERCISES.map((ex, i) => {
+          const done = doneIds.has(ex.id);
+          const cur = i === current;
+          return (
+            <button
+              key={ex.id}
+              type="button"
+              onClick={() => onJump(i)}
+              aria-label={`Bài ${i + 1}: ${ex.title}`}
+              className={`flex h-8 items-center justify-center rounded-md border text-[13px] transition-colors ${
+                cur
+                  ? 'border-accent font-bold text-accent ring-1 ring-accent'
+                  : done
+                    ? 'border-success/50 bg-success/10 text-success hover:border-success'
+                    : 'border-line bg-surface text-muted hover:border-ink-2 hover:text-ink'
+              }`}
+            >
+              {i + 1}
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex flex-col gap-1 text-xs text-muted">
+        <span className="inline-flex items-center gap-2">
+          <span className="size-2 rounded-full bg-success" aria-hidden /> Đã làm đúng ({doneIds.size})
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="size-2 rounded-full bg-line" aria-hidden /> Chưa làm ({EXERCISES.length - doneIds.size})
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="size-2 rounded-full border-2 border-accent" aria-hidden /> Bài hiện tại
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function ExerciseView({
+  exercise,
+  index,
+  previews,
+  engineError,
+  doneIds,
+  onBack,
+  onJump,
+}: {
+  exercise: SqlExercise;
+  index: number;
+  previews: TablePreview[] | null;
+  engineError: string;
+  doneIds: Set<string>;
+  onBack: () => void;
+  onJump: (i: number) => void;
+}) {
+  const s = useLearning();
+  const attempt = s.practice?.[exercise.id];
+  const [sql, setSql] = useState(() => attempt?.sql || exercise.starter);
+  const [running, setRunning] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [run, setRun] = useState<QueryResult | null>(null);
+  const [runError, setRunError] = useState('');
+  const [outcome, setOutcome] = useState<CheckOutcome | null>(null);
+  const [showHint, setShowHint] = useState(false);
+  const total = EXERCISES.length;
+  const isLast = index === total - 1;
+
+  function edit(v: string) {
+    setSql(v);
+    savePracticeAttempt(exercise.id, v);
+    setRun(null);
+    setRunError('');
+    setOutcome(null);
+  }
+
+  async function doRun() {
+    if (running) return;
+    setRunning(true);
+    setRunError('');
+    try {
+      setRun(await runUserQuery(sql));
+    } catch (e) {
+      setRun(null);
+      setRunError(e instanceof Error ? e.message : 'Câu SQL lỗi.');
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  async function doCheck() {
+    if (checking) return;
+    setChecking(true);
+    try {
+      const o = await checkExercise(exercise, sql);
+      setOutcome(o);
+      if (o.ok) {
+        markPracticeDone(exercise.id);
+        setRun(o.result);
+        setRunError('');
+      }
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-4">
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
+          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(doneIds.size / total) * 100}%` }} />
+        </div>
+        <span className="text-sm text-muted">
+          Bài {index + 1}/{total}
+        </span>
+        <button type="button" onClick={onBack} className="text-sm text-muted underline-offset-2 hover:text-ink hover:underline">
+          Dừng
+        </button>
+      </div>
+
+      <div className="relative">
+        <div className="mb-4 min-[1350px]:hidden">
+          <span className="eyebrow mb-2 block">Danh sách bài tập</span>
+          <ExerciseTiles current={index} doneIds={doneIds} onJump={onJump} />
+        </div>
+
+        <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 sm:p-7">
+          <div className="flex flex-col gap-2">
+            <span className="eyebrow">
+              {exercise.topic} · Mức {exercise.level}
+            </span>
+            <h2 className="font-display text-[22px] font-semibold leading-snug">{exercise.title}</h2>
+            <PromptText text={exercise.prompt} />
+          </div>
+
+          {engineError ? (
+            <p className="text-sm text-danger">{engineError}</p>
+          ) : previews ? (
+            <SampleTables previews={previews} />
+          ) : (
+            <p className="inline-flex items-center gap-2 text-sm text-muted">
+              <Loader2 className="size-4 animate-spin" aria-hidden /> Đang tải dữ liệu mẫu…
+            </p>
+          )}
+
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="eyebrow">Câu SQL của bạn</span>
+              <span className="text-xs text-muted">SQLite · Ctrl+Enter để chạy thử</span>
+            </div>
+            <textarea
+              value={sql}
+              onChange={(e) => edit(e.target.value)}
+              onKeyDown={(e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                  e.preventDefault();
+                  void doRun();
+                }
+              }}
+              rows={8}
+              spellCheck={false}
+              placeholder="SELECT ..."
+              className="w-full resize-y rounded-md border border-line bg-bg px-3.5 py-3 font-mono text-sm leading-relaxed outline-none focus:border-accent"
+              aria-label="Câu SQL của bạn"
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Btn tone="primary" onClick={() => void doRun()} disabled={running}>
+              {running ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Play className="size-4" aria-hidden />}
+              {running ? 'Đang chạy…' : 'Chạy thử'}
+            </Btn>
+            <Btn onClick={() => void doCheck()} disabled={checking}>
+              {checking ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
+              {checking ? 'Đang kiểm tra…' : 'Kiểm tra'}
+            </Btn>
+            <Btn onClick={() => setShowHint((v) => !v)}>
+              <Lightbulb className="size-4" aria-hidden /> Gợi ý
+            </Btn>
+          </div>
+
+          {showHint && (
+            <p className="rounded-md border border-line bg-bg px-3.5 py-2.5 text-sm text-ink-2">{exercise.hint}</p>
+          )}
+
+          {attempt?.done && !outcome && (
+            <p className="inline-flex items-center gap-2 text-sm font-medium text-success">
+              <CheckCircle2 className="size-4" aria-hidden /> Bạn đã làm đúng bài này.
+            </p>
+          )}
+
+          {runError && (
+            <p className="rounded-md border border-danger/40 bg-danger/10 px-3.5 py-2.5 font-mono text-[13px] text-danger">{runError}</p>
+          )}
+
+          {outcome &&
+            (outcome.ok ? (
+              <p className="inline-flex items-center gap-2 rounded-md border border-success/40 bg-success/10 px-3.5 py-2.5 text-sm font-medium text-success">
+                <CheckCircle2 className="size-4 shrink-0" aria-hidden /> Chính xác! Kết quả của bạn khớp với đáp án ({outcome.result.rows.length} dòng).
+              </p>
+            ) : (
+              <p className="inline-flex items-start gap-2 rounded-md border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-sm text-danger">
+                <X className="mt-0.5 size-4 shrink-0" aria-hidden /> {outcome.reason}
+              </p>
+            ))}
+
+          {run && (
+            <div className="flex flex-col gap-2">
+              <span className="eyebrow">Kết quả của bạn</span>
+              <div className="overflow-hidden rounded-md border border-line">
+                <DataTable columns={run.columns} rows={run.rows} />
+              </div>
+              {run.rows.length === 0 && <p className="text-sm text-muted">Câu truy vấn chạy được nhưng không ra dòng nào.</p>}
+            </div>
+          )}
+
+          {outcome && !outcome.ok && outcome.expected && (
+            <div className="flex flex-col gap-2">
+              <span className="eyebrow">Kết quả kỳ vọng (đáp án)</span>
+              <div className="overflow-hidden rounded-md border border-line">
+                <DataTable columns={outcome.expected.columns} rows={outcome.expected.rows} />
+              </div>
+            </div>
+          )}
+        </article>
+
+        <aside className="absolute bottom-0 left-full top-0 ml-8 hidden w-[218px] min-[1350px]:block">
+          <div className="sticky top-24 rounded-lg border border-line bg-surface p-4">
+            <span className="eyebrow mb-3 block">Danh sách bài tập</span>
+            <ExerciseTiles current={index} doneIds={doneIds} onJump={onJump} />
+          </div>
+        </aside>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <Btn onClick={onBack}>
+          <ArrowLeft className="size-4" aria-hidden /> Quay lại
+        </Btn>
+        {!isLast ? (
+          <Btn tone="primary" onClick={() => onJump(index + 1)}>
+            Bài tiếp <ArrowRight className="size-4" aria-hidden />
+          </Btn>
+        ) : (
+          <Btn tone="primary" onClick={onBack}>
+            Về danh sách
+          </Btn>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function SqlPractice() {
+  const s = useLearning();
+  const [current, setCurrent] = useState<number | null>(null);
+  const [previews, setPreviews] = useState<TablePreview[] | null>(null);
+  const [engineError, setEngineError] = useState('');
+  const doneIds = new Set(EXERCISES.filter((e) => s.practice?.[e.id]?.done).map((e) => e.id));
+
+  useEffect(() => {
+    let alive = true;
+    getTablePreviews()
+      .then((p) => {
+        if (alive) setPreviews(p);
+      })
+      .catch(() => {
+        if (alive) setEngineError('Không tải được bộ máy SQLite (file sql-wasm.wasm) — kiểm tra lại bản build.');
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (current !== null) {
+    const exercise = EXERCISES[current];
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+        <ExerciseView
+          key={exercise.id}
+          exercise={exercise}
+          index={current}
+          previews={previews}
+          engineError={engineError}
+          doneIds={doneIds}
+          onBack={() => setCurrent(null)}
+          onJump={(i) => setCurrent(i)}
+        />
+      </div>
+    );
+  }
+
+  let lastTopic = '';
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-6">
+      <PageHeader eyebrow="Ôn tập" title="Practice SQL">
+        Viết SQL thật trên database mẫu của một công ty (phòng ban + nhân viên) — SQLite chạy ngay trong trình duyệt, bấm Chạy thử là thấy
+        kết quả, bấm Kiểm tra là biết đúng sai ngay. Đã làm đúng {doneIds.size}/{EXERCISES.length} bài.
+      </PageHeader>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="eyebrow">Database mẫu</h2>
+        {engineError ? (
+          <p className="text-sm text-danger">{engineError}</p>
+        ) : previews ? (
+          <SampleTables previews={previews} />
+        ) : (
+          <p className="inline-flex items-center gap-2 text-sm text-muted">
+            <Loader2 className="size-4 animate-spin" aria-hidden /> Đang tải dữ liệu mẫu…
+          </p>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-5">
+        {EXERCISES.map((ex, i) => {
+          const head = ex.topic !== lastTopic ? ex.topic : null;
+          lastTopic = ex.topic;
+          const done = doneIds.has(ex.id);
+          const attempted = !!s.practice?.[ex.id]?.sql && !done;
+          return (
+            <div key={ex.id} className="flex flex-col gap-2">
+              {head && <h2 className="eyebrow mt-2">{head}</h2>}
+              <button
+                type="button"
+                onClick={() => setCurrent(i)}
+                className="flex items-center gap-3.5 rounded-lg border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-accent"
+              >
+                <span
+                  className={`flex size-8 shrink-0 items-center justify-center rounded-md border text-[13px] font-semibold ${
+                    done ? 'border-success/50 bg-success/10 text-success' : 'border-line text-muted'
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="font-medium">{ex.title}</span>
+                  <span className="text-xs text-muted">Mức {ex.level}{attempted ? ' · đang làm dở' : ''}</span>
+                </span>
+                {done && <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />}
+              </button>
+            </div>
+          );
+        })}
+      </section>
+    </div>
+  );
+}

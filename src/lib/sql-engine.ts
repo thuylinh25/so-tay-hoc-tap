@@ -1,0 +1,125 @@
+'use client';
+
+// Engine SQLite chạy ngay trong trình duyệt (sql.js / WebAssembly) cho mục
+// Practice SQL: nạp một lần, dựng DB mẫu từ SEED_SQL, chạy câu SQL của người
+// học và chấm bằng cách so tập kết quả với câu đáp án trên cùng một DB.
+
+import initSqlJs, { type Database } from 'sql.js';
+import { PRACTICE_TABLES, SEED_SQL, type SqlExercise } from './practice';
+
+export interface QueryResult {
+  columns: string[];
+  rows: (string | number | null)[][];
+}
+
+export interface TablePreview {
+  name: string;
+  columns: string[];
+  rows: (string | number | null)[][];
+  total: number;
+}
+
+let dbPromise: Promise<Database> | null = null;
+
+function getDb(): Promise<Database> {
+  dbPromise ??= initSqlJs({ locateFile: (file) => `/${file}` }).then((SQL) => {
+    const db = new SQL.Database();
+    db.run(SEED_SQL);
+    return db;
+  });
+  return dbPromise;
+}
+
+function execToResult(db: Database, sql: string): QueryResult {
+  const res = db.exec(sql);
+  if (!res.length) return { columns: [], rows: [] };
+  const { columns, values } = res[res.length - 1];
+  return { columns, rows: values.map((row) => row.map((v) => (v instanceof Uint8Array ? '' : v))) };
+}
+
+const FORBIDDEN = /\b(insert|update|delete|drop|alter|create|replace|truncate|attach|detach|pragma|vacuum|reindex|grant|revoke)\b/i;
+
+/** Kiểm tra câu SQL của người học: chỉ cho SELECT/WITH, một câu lệnh duy nhất. Trả về thông báo lỗi hoặc null. */
+export function validateQuery(sql: string): string | null {
+  const cleaned = sql.replace(/--[^\n]*/g, '').trim().replace(/;+\s*$/, '');
+  if (!cleaned) return 'Hãy viết câu SQL trước đã.';
+  if (cleaned.includes(';')) return 'Chỉ chạy một câu lệnh mỗi lần (bỏ dấu ; ở giữa).';
+  if (!/^(select|with)\b/i.test(cleaned)) return 'Chỉ hỗ trợ câu truy vấn SELECT (hoặc WITH ... SELECT).';
+  if (FORBIDDEN.test(cleaned)) return 'Câu lệnh chứa từ khóa không được phép trong bài luyện truy vấn.';
+  return null;
+}
+
+/** Chạy câu SQL của người học trên DB mẫu. Ném Error với thông điệp SQLite nếu lỗi. */
+export async function runUserQuery(sql: string): Promise<QueryResult> {
+  const invalid = validateQuery(sql);
+  if (invalid) throw new Error(invalid);
+  const db = await getDb();
+  try {
+    return execToResult(db, sql);
+  } catch (e) {
+    throw new Error(e instanceof Error ? e.message : 'Câu SQL lỗi.');
+  }
+}
+
+/** Dữ liệu mẫu để hiển thị: vài dòng đầu + tổng số dòng của từng bảng. */
+export async function getTablePreviews(): Promise<TablePreview[]> {
+  const db = await getDb();
+  return PRACTICE_TABLES.map((name) => {
+    const head = execToResult(db, `SELECT * FROM ${name} LIMIT 6`);
+    const count = execToResult(db, `SELECT COUNT(*) AS n FROM ${name}`);
+    return { name, columns: head.columns, rows: head.rows, total: Number(count.rows[0]?.[0] ?? head.rows.length) };
+  });
+}
+
+function normValue(v: string | number | null): string | number | null {
+  if (typeof v === 'number') return Math.round(v * 100) / 100;
+  return v;
+}
+
+function rowsEqual(a: (string | number | null)[][], b: (string | number | null)[][], ordered: boolean): boolean {
+  const na = a.map((r) => r.map(normValue));
+  const nb = b.map((r) => r.map(normValue));
+  if (na.length !== nb.length) return false;
+  if (ordered) return na.every((r, i) => JSON.stringify(r) === JSON.stringify(nb[i]));
+  const sa = na.map((r) => JSON.stringify(r)).sort();
+  const sb = nb.map((r) => JSON.stringify(r)).sort();
+  return sa.every((r, i) => r === sb[i]);
+}
+
+export type CheckOutcome =
+  | { ok: true; result: QueryResult }
+  | { ok: false; reason: string; result?: QueryResult; expected?: QueryResult };
+
+/** Chấm một bài: chạy câu của người học và câu đáp án, so hai tập kết quả. */
+export async function checkExercise(exercise: SqlExercise, sql: string): Promise<CheckOutcome> {
+  const invalid = validateQuery(sql);
+  if (invalid) return { ok: false, reason: invalid };
+  const db = await getDb();
+  let result: QueryResult;
+  try {
+    result = execToResult(db, sql);
+  } catch (e) {
+    return { ok: false, reason: e instanceof Error ? e.message : 'Câu SQL lỗi.' };
+  }
+  const expected = execToResult(db, exercise.solution);
+  if (result.columns.length !== expected.columns.length) {
+    return {
+      ok: false,
+      reason: `Số cột chưa đúng: bạn ra ${result.columns.length} cột, đáp án có ${expected.columns.length} cột.`,
+      result,
+      expected,
+    };
+  }
+  if (!rowsEqual(result.rows, expected.rows, exercise.ordered ?? false)) {
+    return {
+      ok: false,
+      reason:
+        result.rows.length !== expected.rows.length
+          ? `Số dòng chưa đúng: bạn ra ${result.rows.length} dòng, đáp án có ${expected.rows.length} dòng.`
+          : 'Các dòng chưa khớp với đáp án — xem bảng kỳ vọng bên dưới để đối chiếu.',
+      result,
+      expected,
+    };
+  }
+  return { ok: true, result };
+}

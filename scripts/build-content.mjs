@@ -500,6 +500,11 @@ function main() {
   // Đáp án đã render khá nặng → file tĩnh, trang ôn tập tải khi cần thay vì nhúng vào bundle.
   fs.writeFileSync(path.join(ROOT, 'public', 'qa.json'), JSON.stringify(qa));
 
+  // Engine SQLite (sql.js) cho mục Practice: chép file wasm ra public/ để trang tĩnh tự phục vụ.
+  const wasmSrc = path.join(ROOT, 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm');
+  if (fs.existsSync(wasmSrc)) fs.copyFileSync(wasmSrc, path.join(ROOT, 'public', 'sql-wasm.wasm'));
+  else warnings.push('Thiếu node_modules/sql.js — trang Practice SQL sẽ không chạy được (chạy npm install trước).');
+
   const byKind = out.reduce((m, d) => ((m[d.kind] = (m[d.kind] ?? 0) + 1), m), {});
   console.log(`✓ ${out.length} tài liệu`, byKind, `· ${qa.length} câu hỏi · ${searchDocs.length} mục tìm kiếm`);
   warnings.forEach((w) => console.warn('  ! ' + w));

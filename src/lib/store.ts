@@ -97,10 +97,19 @@ export interface LearningState {
   /** Các lượt QA chưa làm xong (bản chụp cả lượt, mới nhất trước) để vào lại đúng câu đang làm từ Lịch sử. */
   sessionLog: DraftSession[];
   qaNotes: Record<string, QaNote>;
+  /** Tiến độ Practice SQL theo từng bài: bản nháp câu SQL + đã làm đúng hay chưa. */
+  practice: Record<string, PracticeAttempt>;
+}
+
+/** Một lần làm bài Practice SQL (bản nháp được lưu liên tục khi gõ). */
+export interface PracticeAttempt {
+  sql: string;
+  done: boolean;
+  at: number;
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
-const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {} };
+const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {}, practice: {} };
 
 let state: LearningState = EMPTY;
 let loaded = false;
@@ -361,5 +370,22 @@ export function deleteQaNote(itemId: string) {
     const qaNotes = { ...(s.qaNotes ?? {}) };
     delete qaNotes[itemId];
     return { ...s, qaNotes };
+  });
+}
+
+/** Lưu bản nháp câu SQL của một bài Practice (gọi liên tục khi gõ, giữ nguyên trạng thái đã đúng). */
+export function savePracticeAttempt(id: string, sql: string) {
+  update((s) => ({
+    ...s,
+    practice: { ...(s.practice ?? {}), [id]: { sql, done: s.practice?.[id]?.done ?? false, at: Date.now() } },
+  }));
+}
+
+/** Đánh dấu một bài Practice đã làm đúng. */
+export function markPracticeDone(id: string) {
+  update((s) => {
+    const prev = s.practice?.[id];
+    if (prev?.done) return s;
+    return { ...s, practice: { ...(s.practice ?? {}), [id]: { sql: prev?.sql ?? '', done: true, at: Date.now() } } };
   });
 }

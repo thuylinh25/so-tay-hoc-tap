@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Bookmark, BrainCircuit, ChevronRight, GraduationCap, Home, Layers, Library, Lock, LogOut, Map, MessagesSquare, NotebookPen, Plus } from 'lucide-react';
+import { Bookmark, BrainCircuit, ChevronRight, GraduationCap, Home, Layers, Library, Lock, LogOut, Map, MessagesSquare, NotebookPen, Plus, Terminal } from 'lucide-react';
 import { getDoc } from '@/lib/content';
 import { refreshDynamic, useIsAdmin, useMergedContent } from '@/lib/dynamic';
 import { percentDone, useLearning } from '@/lib/store';
@@ -17,6 +17,7 @@ export const navItems = [
   { href: '/flashcards', label: 'Flashcards', icon: Layers },
   { href: '/quiz', label: 'Quiz', icon: GraduationCap },
   { href: '/interview', label: 'QA', icon: MessagesSquare },
+  { href: '/practice', label: 'Practice', icon: Terminal },
 ] as const;
 
 const OPEN_KEY = 'so-tay-tree-open';
