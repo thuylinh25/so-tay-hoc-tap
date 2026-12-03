@@ -99,6 +99,8 @@ export interface LearningState {
   qaNotes: Record<string, QaNote>;
   /** Tiến độ Practice SQL theo từng bài: bản nháp câu SQL + đã làm đúng hay chưa. */
   practice: Record<string, PracticeAttempt>;
+  /** Cụm câu tiếng Anh đã thuộc theo id cụm (mục English). */
+  englishKnown: Record<string, boolean>;
 }
 
 /** Một lần làm bài Practice SQL (bản nháp được lưu liên tục khi gõ). */
@@ -109,7 +111,7 @@ export interface PracticeAttempt {
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
-const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {}, practice: {} };
+const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {}, practice: {}, englishKnown: {} };
 
 let state: LearningState = EMPTY;
 let loaded = false;
@@ -388,4 +390,9 @@ export function markPracticeDone(id: string) {
     if (prev?.done) return s;
     return { ...s, practice: { ...(s.practice ?? {}), [id]: { sql: prev?.sql ?? '', done: true, at: Date.now() } } };
   });
+}
+
+/** Ghi trạng thái đã thuộc / chưa thuộc của một cụm câu tiếng Anh. */
+export function setEnglishKnown(id: string, known: boolean) {
+  update((s) => ({ ...s, englishKnown: { ...(s.englishKnown ?? {}), [id]: known } }));
 }
