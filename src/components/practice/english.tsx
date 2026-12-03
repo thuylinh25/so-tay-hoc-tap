@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, RotateCcw, Search, Volume2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, Search, Volume2, X } from 'lucide-react';
 import { PHRASES, PHRASE_TOPICS, topicLabel, type Phrase } from '@/lib/english';
-import { setEnglishKnown, useLearning } from '@/lib/store';
 import { PageHeader } from '../ui';
 import { Btn } from './common';
 
@@ -69,7 +68,7 @@ function byTopic(topic: string): Phrase[] {
 
 // ————————————————— Tra cứu —————————————————
 
-function LookupView({ topic, known }: { topic: string; known: Record<string, boolean> }) {
+function LookupView({ topic }: { topic: string }) {
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
   const pool = byTopic(topic).filter(
@@ -99,7 +98,6 @@ function LookupView({ topic, known }: { topic: string; known: Record<string, boo
                 <li key={p.id} className="rounded-lg border border-line bg-surface px-4 py-3.5">
                   <div className="flex items-start gap-3">
                     <p className="min-w-0 flex-1 font-medium leading-relaxed">{p.phrase}</p>
-                    {known[p.id] && <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-label="Đã thuộc" />}
                     <SpeakBtn text={p.phrase} className="-mr-1 -mt-1" />
                   </div>
                   <p className="mt-1.5 text-sm italic leading-relaxed text-muted">“{p.context}”</p>
@@ -116,28 +114,20 @@ function LookupView({ topic, known }: { topic: string; known: Record<string, boo
 
 // ————————————————— Thẻ —————————————————
 
-function CardsView({ topic, known }: { topic: string; known: Record<string, boolean> }) {
+function CardsView({ topic }: { topic: string }) {
   const deck = useMemo(() => byTopic(topic), [topic]);
   const [index, setIndex] = useState(0);
   const current = deck[Math.min(index, deck.length - 1)];
-  const knownInDeck = deck.filter((p) => known[p.id]).length;
 
   function go(i: number) {
     setIndex(((i % deck.length) + deck.length) % deck.length);
-  }
-  function mark(flag: boolean) {
-    if (!current) return;
-    setEnglishKnown(current.id, flag);
-    go(index + 1);
   }
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-      if (e.key === '1') mark(false);
-      else if (e.key === '2') mark(true);
-      else if (e.key === 'ArrowLeft') go(index - 1);
+      if (e.key === 'ArrowLeft') go(index - 1);
       else if (e.key === 'ArrowRight') go(index + 1);
     }
     window.addEventListener('keydown', onKey);
@@ -149,12 +139,11 @@ function CardsView({ topic, known }: { topic: string; known: Record<string, bool
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-4">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${deck.length ? (knownInDeck / deck.length) * 100 : 0}%` }} />
+          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${deck.length ? ((Math.min(index, deck.length - 1) + 1) / deck.length) * 100 : 0}%` }} />
         </div>
         <span className="text-sm text-muted">
           Thẻ {Math.min(index + 1, deck.length)}/{deck.length}
         </span>
-        <span className="text-sm text-muted">Đã thuộc {knownInDeck}</span>
       </div>
 
       <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 sm:p-7">
@@ -165,26 +154,9 @@ function CardsView({ topic, known }: { topic: string; known: Record<string, bool
           </div>
           <SpeakBtn text={current.phrase} />
         </div>
-        {known[current.id] && (
-          <p className="inline-flex items-center gap-2 text-sm font-medium text-success">
-            <CheckCircle2 className="size-4" aria-hidden /> Bạn đã đánh dấu thuộc cụm này.
-          </p>
-        )}
         <div className="flex flex-col gap-2 border-t border-line pt-4">
           <span className="eyebrow">Ngữ cảnh</span>
           <p className="italic leading-relaxed text-ink-2">“{current.context}”</p>
-        </div>
-        <div className="flex gap-2.5">
-          <Btn onClick={() => mark(false)} className="flex-1">
-            <X className="size-4" aria-hidden /> Chưa thuộc
-          </Btn>
-          <button
-            type="button"
-            onClick={() => mark(true)}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-md border border-success/50 bg-success/10 px-4 text-sm font-medium text-success transition-colors hover:bg-success/20"
-          >
-            <Check className="size-4" aria-hidden /> Đã thuộc
-          </button>
         </div>
       </article>
 
@@ -192,7 +164,7 @@ function CardsView({ topic, known }: { topic: string; known: Record<string, bool
         <Btn onClick={() => go(index - 1)}>
           <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
         </Btn>
-        <span className="hidden text-center text-[13px] text-muted sm:block">Bấm 🔊 để nghe cả câu · phím 1 = Chưa thuộc, 2 = Đã thuộc</span>
+        <span className="hidden text-center text-[13px] text-muted sm:block">Bấm 🔊 để nghe cả câu · phím ← → để chuyển thẻ</span>
         <Btn onClick={() => go(index + 1)}>
           Thẻ tiếp <ArrowRight className="size-4" aria-hidden />
         </Btn>
@@ -357,12 +329,8 @@ function QuizView({ topic }: { topic: string }) {
 type Mode = 'lookup' | 'cards' | 'quiz';
 
 export function EnglishPhrases() {
-  const s = useLearning();
-  const known = s.englishKnown ?? {};
   const [mode, setMode] = useState<Mode>('cards');
   const [topic, setTopic] = useState('all');
-  const knownCount = PHRASES.filter((p) => known[p.id]).length;
-
   const modeBtn = (m: Mode, label: string) => (
     <button
       key={m}
@@ -379,7 +347,7 @@ export function EnglishPhrases() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
       <PageHeader eyebrow="Ôn tập" title="Tiếng Anh IT · QA">
         {PHRASES.length} cụm câu giao tiếp dùng ngay trong công việc QA — họp stand-up, báo cáo bug, hỏi làm rõ yêu cầu, và cả cụm câu đi
-        phỏng vấn Senior QA. Học cả cụm để nói được thành câu, không học từ rời rạc. Đã thuộc {knownCount}/{PHRASES.length} cụm.
+        phỏng vấn Senior QA. Học cả cụm để nói được thành câu, không học từ rời rạc.
       </PageHeader>
 
       <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Chế độ học">
@@ -390,8 +358,8 @@ export function EnglishPhrases() {
 
       <TopicChips value={topic} onChange={setTopic} />
 
-      {mode === 'lookup' && <LookupView topic={topic} known={known} />}
-      {mode === 'cards' && <CardsView key={topic} topic={topic} known={known} />}
+      {mode === 'lookup' && <LookupView topic={topic} />}
+      {mode === 'cards' && <CardsView key={topic} topic={topic} />}
       {mode === 'quiz' && <QuizView key={topic} topic={topic} />}
     </div>
   );
