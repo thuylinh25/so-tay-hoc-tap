@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { ArrowLeft, ArrowRight, History, Loader2, MessagesSquare, Plus, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { clearDraft, clearSessionLog, deleteQaNote, deleteSessionSnapshot, moveQaNote, recordAnswer, saveDraft, saveQaNote, saveSession, saveSessionSnapshot, useLearning, type DraftSession } from '@/lib/store';
+import { clearDraft, deleteQaNote, deleteSessionSnapshot, moveQaNote, recordAnswer, saveDraft, saveQaNote, saveSession, saveSessionSnapshot, useLearning, type DraftSession } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -228,22 +228,9 @@ function Session({ all }: { all: QaItem[] }) {
         )}
         {rounds.length > 0 && (
           <section className="flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="eyebrow inline-flex items-center gap-1.5">
-                <History className="size-3.5" aria-hidden /> Lịch sử làm bài
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  if (window.confirm('Xoá toàn bộ lịch sử các lượt?')) {
-                    clearSessionLog();
-                  }
-                }}
-                className="inline-flex items-center gap-1 text-xs text-muted underline-offset-2 hover:text-danger hover:underline"
-              >
-                <Trash2 className="size-3.5" aria-hidden /> Xoá lịch sử
-              </button>
-            </div>
+            <h2 className="eyebrow inline-flex items-center gap-1.5">
+              <History className="size-3.5" aria-hidden /> Lịch sử làm bài
+            </h2>
             {rounds.length > 0 && (
               <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
                 {rounds.map((snap) => {
@@ -254,7 +241,7 @@ function Session({ all }: { all: QaItem[] }) {
                       <button type="button" onClick={() => resumeFrom(snap)} className="flex min-w-0 flex-1 flex-col gap-0.5 px-4 py-3 text-left">
                         <span className="flex items-center gap-2 font-medium">
                           <RotateCcw className="size-3.5 shrink-0 text-accent" aria-hidden />
-                          Lượt {snap.turns.length} câu · {scopeLabel(snap.scope)}
+                          {scopeLabel(snap.scope)}
                         </span>
                         <span className="pl-6 text-xs text-muted">
                           Đang ở câu {atQuestion}/{snap.turns.length} · đã chốt {doneCount}/{snap.turns.length} · {timeAgo(snap.at)} — bấm để làm tiếp đúng câu này
