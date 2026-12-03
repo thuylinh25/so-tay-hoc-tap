@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { ArrowLeft, BookMarked, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
+import { BookMarked, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
 import { Sidebar } from './sidebar';
 import { SearchDialog } from '../search-dialog';
 import { ThemeToggle } from '../theme-toggle';
@@ -12,7 +12,6 @@ const COLLAPSE_KEY = 'so-tay-sidebar-collapsed';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
@@ -57,11 +56,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const closeSearch = useCallback(() => setSearch(false), []);
 
-  const goBack = () => {
-    if (typeof window !== 'undefined' && window.history.length > 1) router.back();
-    else router.push('/');
-  };
-
   return (
     <div className="min-h-dvh">
       <header className="sticky top-[env(safe-area-inset-top,0px)] z-30 flex h-14 items-center gap-2 border-b border-line bg-bg/90 px-3 backdrop-blur sm:px-4">
@@ -81,17 +75,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           title={collapsed ? 'Mở thanh bên' : 'Thu gọn thanh bên'}
         >
           {collapsed ? <PanelLeftOpen className="size-[18px]" /> : <PanelLeftClose className="size-[18px]" />}
-        </button>
-        <button
-          type="button"
-          onClick={goBack}
-          disabled={pathname === '/'}
-          className="flex h-9 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-sm text-muted hover:border-accent hover:text-ink disabled:pointer-events-none disabled:opacity-40 sm:px-3"
-          aria-label="Quay lại trang trước"
-          title="Quay lại trang trước"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          <span className="hidden sm:inline">Quay lại</span>
         </button>
         <Link href="/" className="flex items-center gap-2 font-display font-bold tracking-tight">
           <BookMarked className="size-5 text-accent" aria-hidden />
