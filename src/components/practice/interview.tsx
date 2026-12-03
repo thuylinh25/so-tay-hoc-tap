@@ -8,7 +8,7 @@ import remarkGfm from 'remark-gfm';
 import { explainAnswer } from '@/lib/explain';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { clearDraft, clearHistory, recordAnswer, saveDraft, saveHistoryEntry, saveSession, useLearning } from '@/lib/store';
+import { clearDraft, clearHistory, deleteHistoryEntry, recordAnswer, saveDraft, saveHistoryEntry, saveSession, useLearning } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -337,11 +337,23 @@ function Session({ all }: { all: QaItem[] }) {
                           <span className="eyebrow">Câu trả lời của bạn</span>
                           <p className="whitespace-pre-wrap rounded-md border border-line bg-bg px-3 py-2 text-sm">{h.answer}</p>
                         </div>
-                        {itemById.get(h.itemId) && (
-                          <Btn onClick={() => startWith([itemById.get(h.itemId)!])} className="self-start">
-                            <RotateCcw className="size-4" aria-hidden /> Làm lại câu này
-                          </Btn>
-                        )}
+                        <div className="flex flex-wrap gap-2">
+                          {itemById.get(h.itemId) && (
+                            <Btn onClick={() => startWith([itemById.get(h.itemId)!])}>
+                              <RotateCcw className="size-4" aria-hidden /> Làm lại câu này
+                            </Btn>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              deleteHistoryEntry(h.id);
+                              setOpenHistoryId(null);
+                            }}
+                            className="inline-flex items-center gap-1.5 self-center text-sm text-muted underline-offset-2 hover:text-danger hover:underline"
+                          >
+                            <Trash2 className="size-4" aria-hidden /> Xoá mục này
+                          </button>
+                        </div>
                       </div>
                     )}
                   </li>

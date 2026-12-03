@@ -320,6 +320,11 @@ export function clearHistory() {
   update((s) => ({ ...s, history: [] }));
 }
 
+/** Xoá một mục khỏi lịch sử làm bài. */
+export function deleteHistoryEntry(id: string) {
+  update((s) => ({ ...s, history: (s.history ?? []).filter((h) => h.id !== id) }));
+}
+
 /** Lưu buổi QA đang làm dở (ghi đè buổi dở trước đó). */
 export function saveDraft(draft: Omit<DraftSession, 'at'>) {
   update((s) => ({ ...s, draft: { ...draft, at: Date.now() } }));
