@@ -88,10 +88,6 @@ function Session({ all }: { all: QaItem[] }) {
     setLeft(d.limit);
   }
 
-  function resumeDraft() {
-    if (s.draft) resumeFrom(s.draft);
-  }
-
   const finished = turns !== null && index >= turns.length;
   const turn = turns && !finished ? turns[index] : null;
 
@@ -253,8 +249,6 @@ function Session({ all }: { all: QaItem[] }) {
       .map((h) => itemById.get(h.itemId))
       .filter((i): i is QaItem => !!i);
     const draft = s.draft;
-    const draftDone = draft ? draft.turns.filter((t) => t.grade !== null).length : 0;
-    const draftRemaining = draft ? draft.turns.length - draftDone : 0;
     // Các lượt chưa làm xong: nhật ký lượt + buổi dở hiện tại (nếu chưa có trong nhật ký).
     const sessionLog = s.sessionLog ?? [];
     const rounds: DraftSession[] = draft && !sessionLog.some((x) => x.sid === draft.sid) ? [draft, ...sessionLog] : sessionLog;
@@ -277,22 +271,6 @@ function Session({ all }: { all: QaItem[] }) {
         <Btn tone="primary" onClick={start} disabled={!pool.length} className="self-start">
           <MessagesSquare className="size-4" aria-hidden /> Bắt đầu {Math.min(size, pool.length)} câu
         </Btn>
-        {draft && draftRemaining > 0 && (
-          <section className="flex flex-col gap-2 rounded-lg border border-accent/40 bg-surface p-4">
-            <h2 className="eyebrow inline-flex items-center gap-1.5">
-              <History className="size-3.5" aria-hidden /> Buổi đang dở
-            </h2>
-            <p className="text-sm">
-              Đã làm <strong>{draftDone}/{draft.turns.length}</strong> câu · {scopeLabel(draft.scope)} · {timeAgo(draft.at)}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Btn tone="primary" onClick={resumeDraft}>
-                <RotateCcw className="size-4" aria-hidden /> Làm tiếp {draftRemaining} câu còn lại
-              </Btn>
-            </div>
-            <p className="text-xs text-muted">Bài làm đã xong và câu đang làm dở đều nằm trong Lịch sử làm bài bên dưới để xem lại.</p>
-          </section>
-        )}
         {recent.length > 0 && (
           <section className="flex flex-col gap-2">
             <h2 className="eyebrow">Buổi luyện gần đây</h2>
