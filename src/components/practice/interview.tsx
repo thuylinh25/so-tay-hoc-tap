@@ -624,15 +624,9 @@ function QuestionNote({ itemId, variant }: { itemId: string; variant: 'side' | '
       <button
         type="button"
         onClick={openEditor}
-        className="flex w-full items-center gap-3 rounded-[10px] bg-[#f7ef97] px-4 py-3.5 text-left text-[#45400d] shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition-transform hover:-translate-y-0.5"
+        className="inline-flex items-center gap-1.5 self-start rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
       >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#45400d] text-[#faf3a1]">
-          <Plus className="size-4" aria-hidden />
-        </span>
-        <span>
-          <span className="block text-[15px] font-bold">Tạo note cho câu này</span>
-          <span className="block text-xs opacity-70">Ghi lại kiến thức rút ra từ câu hỏi này</span>
-        </span>
+        <Plus className="size-4" aria-hidden /> Tạo note cho câu này
       </button>
     );
   }
