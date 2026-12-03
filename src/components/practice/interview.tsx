@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, History, Lightbulb, Loader2, MessagesSquare, Plus, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronDown, History, Lightbulb, Loader2, MessagesSquare, Plus, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { explainAnswer } from '@/lib/explain';
@@ -604,6 +604,17 @@ function Session({ all }: { all: QaItem[] }) {
           )}
         </div>
       )}
+
+      <div>
+        <button
+          type="button"
+          onClick={() => setTurns(null)}
+          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3.5 py-2 text-sm text-muted transition-colors hover:text-ink"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          Quay lại
+        </button>
+      </div>
 
       <QuestionNote key={`below-${t.item.id}`} itemId={t.item.id} variant="below" />
     </div>
