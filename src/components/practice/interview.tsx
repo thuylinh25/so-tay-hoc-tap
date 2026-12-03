@@ -89,7 +89,7 @@ function Session({ all }: { all: QaItem[] }) {
     }
     const firstOpen = restored.findIndex((t) => t.grade === null);
     const idx = firstOpen >= 0 ? firstOpen : restored.length - 1;
-    setSid(d.sid || `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`);
+    setSid(d.sid || `legacy-${d.at}`);
     setScope(d.scope);
     setLimit(d.limit);
     setTurns(restored);
@@ -143,6 +143,34 @@ function Session({ all }: { all: QaItem[] }) {
       }));
     syncWipHistory(sid, wips);
   }, [turns, index, scope, limit, sid]);
+
+  // Ở màn hình bắt đầu: đưa các câu đang làm dở của buổi đã lưu vào Lịch sử ngay,
+  // kể cả buổi được tạo từ trước khi có tính năng đồng bộ này.
+  useEffect(() => {
+    if (turns !== null) return;
+    const d = s.draft;
+    if (!d) return;
+    const dsid = d.sid || `legacy-${d.at}`;
+    const wips: AnswerHistoryEntry[] = [];
+    for (const dt of d.turns) {
+      if (dt.grade !== null || !dt.draft.trim()) continue;
+      const item = itemById.get(dt.itemId);
+      if (!item) continue;
+      wips.push({
+        id: `wip:${dsid}:${dt.itemId}`,
+        at: d.at,
+        itemId: dt.itemId,
+        doc: item.doc,
+        anchor: item.anchor,
+        q: item.q,
+        answer: dt.draft.trim().slice(0, 4000),
+        grade: null,
+        ...(dt.evaluation ? { score: dt.evaluation.score, method: dt.evaluation.method } : {}),
+        wip: true,
+      });
+    }
+    syncWipHistory(dsid, wips);
+  }, [turns, s.draft, itemById]);
 
   function setDraft(draft: string) {
     setTurns((ts) => ts && ts.map((t, i) => (i === index ? { ...t, draft } : t)));
