@@ -487,14 +487,14 @@ export function EnglishPhrases() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
       <PageHeader eyebrow="Ôn tập" title="Tiếng Anh IT · QA">
         {PHRASES.length} cụm câu giao tiếp dùng ngay trong công việc QA, {QA_ITEMS.length} câu hỏi–đáp kỹ thuật kèm trả lời mẫu, và{' '}
-        {MOCK_ITEMS.length} câu mock interview dựng theo CV (đã ẩn tên công ty, dự án) cho phỏng vấn Senior QA. Học cả cụm để nói được
-        thành câu, không học từ rời rạc.
+        {MOCK_ITEMS.length} câu mock interview (đã ẩn tên công ty, dự án) cho phỏng vấn Senior QA. Học cả cụm để nói được thành câu,
+        không học từ rời rạc.
       </PageHeader>
 
       <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Ngân hàng nội dung">
         {segBtn(book === 'phrases', () => setBook('phrases'), 'Cụm câu giao tiếp')}
         {segBtn(book === 'qa', () => setBook('qa'), 'Hỏi đáp kỹ thuật QA')}
-        {segBtn(book === 'mock', () => setBook('mock'), 'Mock interview (theo CV)')}
+        {segBtn(book === 'mock', () => setBook('mock'), 'Mock interview')}
       </div>
 
       <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Chế độ học">
