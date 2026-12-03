@@ -307,18 +307,32 @@ function Session({ all }: { all: QaItem[] }) {
                 const open = openHistoryId === h.id;
                 return (
                   <li key={h.id}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenHistoryId(open ? null : h.id)}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left"
-                      aria-expanded={open}
-                    >
-                      <span className={`size-2 shrink-0 rounded-full ${h.grade === 'good' ? 'bg-success' : h.grade === 'partial' ? 'bg-warn' : 'bg-danger'}`} aria-hidden />
-                      <span className="line-clamp-2 flex-1">{h.q}</span>
-                      {h.score != null && <span className={`tabular text-xs font-semibold ${meta.ink}`}>{h.score}/100</span>}
-                      <span className="hidden w-24 shrink-0 text-right text-xs text-muted sm:block">{timeAgo(h.at)}</span>
-                      <ChevronDown className={`size-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
-                    </button>
+                    <div className="flex items-center">
+                      <button
+                        type="button"
+                        onClick={() => setOpenHistoryId(open ? null : h.id)}
+                        className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left"
+                        aria-expanded={open}
+                      >
+                        <span className={`size-2 shrink-0 rounded-full ${h.grade === 'good' ? 'bg-success' : h.grade === 'partial' ? 'bg-warn' : 'bg-danger'}`} aria-hidden />
+                        <span className="line-clamp-2 flex-1">{h.q}</span>
+                        {h.score != null && <span className={`tabular text-xs font-semibold ${meta.ink}`}>{h.score}/100</span>}
+                        <span className="hidden w-24 shrink-0 text-right text-xs text-muted sm:block">{timeAgo(h.at)}</span>
+                        <ChevronDown className={`size-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Xoá mục lịch sử này"
+                        title="Xoá mục lịch sử này"
+                        onClick={() => {
+                          deleteHistoryEntry(h.id);
+                          if (open) setOpenHistoryId(null);
+                        }}
+                        className="mr-2 shrink-0 rounded-md p-2 text-muted transition-colors hover:bg-danger-soft hover:text-danger"
+                      >
+                        <Trash2 className="size-4" aria-hidden />
+                      </button>
+                    </div>
                     {open && (
                       <div className="flex flex-col gap-3 px-4 pb-4 pl-9">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
