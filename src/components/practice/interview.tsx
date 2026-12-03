@@ -8,7 +8,7 @@ import remarkGfm from 'remark-gfm';
 import { explainAnswer } from '@/lib/explain';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { clearDraft, clearHistory, deleteHistoryEntry, deleteQaNote, moveQaNote, recordAnswer, saveDraft, saveHistoryEntry, saveQaNote, saveSession, syncWipHistory, useLearning, type AnswerHistoryEntry } from '@/lib/store';
+import { clearDraft, clearHistory, clearSessionLog, deleteHistoryEntry, deleteQaNote, deleteSessionSnapshot, moveQaNote, recordAnswer, saveDraft, saveHistoryEntry, saveQaNote, saveSession, saveSessionSnapshot, syncWipHistory, useLearning, type AnswerHistoryEntry, type DraftSession } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -74,21 +74,19 @@ function Session({ all }: { all: QaItem[] }) {
     startWith(shuffle(pool).slice(0, size));
   }
 
-  /** Khôi phục buổi đang dở từ bản lưu: giữ nguyên bài làm, điểm và mức đã chốt của các câu đã làm. */
-  function resumeDraft() {
-    const d = s.draft;
-    if (!d) return;
+  /** Khôi phục một lượt từ bản lưu: giữ nguyên bài làm, điểm, mức đã chốt và mở đúng câu đang làm dở. */
+  function resumeFrom(d: DraftSession) {
     const restored: Turn[] = [];
     for (const dt of d.turns) {
       const item = itemById.get(dt.itemId);
       if (item) restored.push({ item, draft: dt.draft, grade: dt.grade, evaluation: dt.evaluation, explains: dt.explains ?? [] });
     }
     if (!restored.length) {
-      clearDraft();
+      deleteSessionSnapshot(d.sid);
+      if (s.draft?.sid === d.sid) clearDraft();
       return;
     }
-    const firstOpen = restored.findIndex((t) => t.grade === null);
-    const idx = firstOpen >= 0 ? firstOpen : restored.length - 1;
+    const idx = Math.min(Math.max(d.index ?? 0, 0), restored.length - 1);
     setSid(d.sid || `legacy-${d.at}`);
     setScope(d.scope);
     setLimit(d.limit);
@@ -98,6 +96,10 @@ function Session({ all }: { all: QaItem[] }) {
     setLeft(d.limit);
     setAskDraft('');
     setExplainError('');
+  }
+
+  function resumeDraft() {
+    if (s.draft) resumeFrom(s.draft);
   }
 
   const finished = turns !== null && index >= turns.length;
@@ -120,13 +122,15 @@ function Session({ all }: { all: QaItem[] }) {
   // Buổi đã chốt hết thì grade() tự xoá bản dở khi lưu buổi hoàn thành.
   useEffect(() => {
     if (!turns || !sid || turns.every((t) => t.grade !== null)) return;
-    saveDraft({
+    const snap = {
       sid,
       scope,
       limit,
       index,
       turns: turns.map((t) => ({ itemId: t.item.id, draft: t.draft, grade: t.grade, evaluation: t.evaluation, explains: t.explains })),
-    });
+    };
+    saveDraft(snap);
+    saveSessionSnapshot(snap);
     const wips: AnswerHistoryEntry[] = turns
       .filter((t) => t.grade === null && t.draft.trim())
       .map((t) => ({
@@ -237,6 +241,7 @@ function Session({ all }: { all: QaItem[] }) {
     setTurns(next);
     if (next.every((t) => t.grade !== null)) {
       clearDraft();
+      if (sid) deleteSessionSnapshot(sid);
       const scored = next.filter((t) => t.evaluation);
       saveSession({
         kind: 'interview',
@@ -267,6 +272,9 @@ function Session({ all }: { all: QaItem[] }) {
     const draft = s.draft;
     const draftDone = draft ? draft.turns.filter((t) => t.grade !== null).length : 0;
     const draftRemaining = draft ? draft.turns.length - draftDone : 0;
+    // Các lượt chưa làm xong: nhật ký lượt + buổi dở hiện tại (nếu chưa có trong nhật ký).
+    const sessionLog = s.sessionLog ?? [];
+    const rounds: DraftSession[] = draft && !sessionLog.some((x) => x.sid === draft.sid) ? [draft, ...sessionLog] : sessionLog;
     return (
       <div className="flex flex-col gap-6">
         <ScopeSelect items={all} value={scope} onChange={setScope} />
@@ -323,16 +331,19 @@ function Session({ all }: { all: QaItem[] }) {
             </ul>
           </section>
         )}
-        {history.length > 0 && (
+        {(history.length > 0 || rounds.length > 0) && (
           <section className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <h2 className="eyebrow inline-flex items-center gap-1.5">
-                <History className="size-3.5" aria-hidden /> Lịch sử làm bài ({history.length})
+                <History className="size-3.5" aria-hidden /> Lịch sử làm bài{history.length > 0 ? ` (${history.length})` : ''}
               </h2>
               <button
                 type="button"
                 onClick={() => {
-                  if (window.confirm('Xoá toàn bộ lịch sử câu trả lời?')) clearHistory();
+                  if (window.confirm('Xoá toàn bộ lịch sử câu trả lời?')) {
+                    clearHistory();
+                    clearSessionLog();
+                  }
                 }}
                 className="inline-flex items-center gap-1 text-xs text-muted underline-offset-2 hover:text-danger hover:underline"
               >
@@ -344,6 +355,37 @@ function Session({ all }: { all: QaItem[] }) {
                 <RotateCcw className="size-4" aria-hidden /> Luyện lại {reviewItems.length} câu chưa tốt trong lịch sử
               </Btn>
             )}
+            {rounds.length > 0 && (
+              <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+                {rounds.map((snap) => {
+                  const doneCount = snap.turns.filter((t) => t.grade !== null).length;
+                  const atQuestion = Math.min((snap.index ?? 0) + 1, snap.turns.length);
+                  return (
+                    <li key={snap.sid} className="flex items-center">
+                      <button type="button" onClick={() => resumeFrom(snap)} className="flex min-w-0 flex-1 flex-col gap-0.5 px-4 py-3 text-left">
+                        <span className="flex items-center gap-2 font-medium">
+                          <RotateCcw className="size-3.5 shrink-0 text-accent" aria-hidden />
+                          Lượt {snap.turns.length} câu · {scopeLabel(snap.scope)}
+                        </span>
+                        <span className="pl-6 text-xs text-muted">
+                          Đang ở câu {atQuestion}/{snap.turns.length} · đã chốt {doneCount}/{snap.turns.length} · {timeAgo(snap.at)} — bấm để làm tiếp đúng câu này
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Xoá lượt này"
+                        title="Xoá lượt này"
+                        onClick={() => deleteSessionSnapshot(snap.sid)}
+                        className="mr-2 shrink-0 rounded-md p-2 text-muted transition-colors hover:bg-danger-soft hover:text-danger"
+                      >
+                        <Trash2 className="size-4" aria-hidden />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {shownHistory.length > 0 && (
             <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
               {shownHistory.map((h) => {
                 const meta = h.grade ? gradeMeta(h.grade) : null;
@@ -419,6 +461,7 @@ function Session({ all }: { all: QaItem[] }) {
                 );
               })}
             </ul>
+            )}
             {history.length > 10 && (
               <button type="button" onClick={() => setShowAllHistory((v) => !v)} className="self-start text-sm text-accent underline-offset-2 hover:underline">
                 {showAllHistory ? 'Thu gọn' : `Xem tất cả ${history.length} câu`}

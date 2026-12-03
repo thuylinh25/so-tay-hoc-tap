@@ -113,11 +113,13 @@ export interface LearningState {
   sessions: PracticeSession[];
   history: AnswerHistoryEntry[];
   draft: DraftSession | null;
+  /** Các lượt QA chưa làm xong (bản chụp cả lượt, mới nhất trước) để vào lại đúng câu đang làm từ Lịch sử. */
+  sessionLog: DraftSession[];
   qaNotes: Record<string, QaNote>;
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
-const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], history: [], draft: null, qaNotes: {} };
+const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], history: [], draft: null, sessionLog: [], qaNotes: {} };
 
 let state: LearningState = EMPTY;
 let loaded = false;
@@ -370,6 +372,28 @@ export function saveDraft(draft: Omit<DraftSession, 'at'>) {
 
 export function clearDraft() {
   update((s) => ({ ...s, draft: null }));
+}
+
+/** Lưu/cập nhật bản chụp của một lượt QA chưa xong vào nhật ký lượt (tối đa 10 lượt, mới nhất trước). */
+export function saveSessionSnapshot(draft: Omit<DraftSession, 'at'>) {
+  update((s) => {
+    const rest = (s.sessionLog ?? []).filter((x) => x.sid !== draft.sid);
+    return { ...s, sessionLog: [{ ...draft, at: Date.now() }, ...rest].slice(0, 10) };
+  });
+}
+
+/** Xoá một lượt khỏi nhật ký; nếu đó là buổi đang dở hiện tại thì xoá luôn buổi dở. */
+export function deleteSessionSnapshot(sid: string) {
+  update((s) => ({
+    ...s,
+    sessionLog: (s.sessionLog ?? []).filter((x) => x.sid !== sid),
+    draft: s.draft?.sid === sid ? null : s.draft,
+  }));
+}
+
+/** Xoá toàn bộ nhật ký lượt (giữ nguyên buổi đang dở hiện tại). */
+export function clearSessionLog() {
+  update((s) => ({ ...s, sessionLog: [] }));
 }
 
 /** Lưu note cho một câu hỏi QA (giữ nguyên vị trí đã kéo nếu có). */
