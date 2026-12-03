@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { ArrowLeft, ArrowRight, ChevronDown, History, Loader2, MessagesSquare, Plus, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { clearDraft, clearHistory, clearSessionLog, deleteHistoryEntry, deleteQaNote, deleteSessionSnapshot, moveQaNote, recordAnswer, saveDraft, saveHistoryEntry, saveQaNote, saveSession, saveSessionSnapshot, syncWipHistory, useLearning, type AnswerHistoryEntry, type DraftSession } from '@/lib/store';
+import { clearDraft, clearHistory, clearSessionLog, deleteHistoryEntry, deleteQaNote, deleteSessionSnapshot, moveQaNote, recordAnswer, saveDraft, saveHistoryEntry, saveQaNote, saveSession, saveSessionSnapshot, useLearning, type DraftSession } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -102,9 +102,8 @@ function Session({ all }: { all: QaItem[] }) {
     return () => clearTimeout(t);
   }, [turn, revealed, grading, limit, left]);
 
-  // Tự lưu buổi đang làm dở để quay lại làm tiếp (đóng trang, bấm Dừng đều không mất).
-  // Đồng thời đưa các câu đã gõ/nộp nhưng chưa chốt mức vào Lịch sử làm bài (mục “đang làm dở”,
-  // tự cập nhật theo buổi; khi chốt mức, grade() thay bằng mục đã chốt).
+  // Tự lưu buổi đang làm dở để quay lại làm tiếp (đóng trang, bấm Dừng đều không mất):
+  // buổi hiện tại vào draft, đồng thời cả lượt vào sessionLog để hiện trong Lịch sử.
   // Buổi đã chốt hết thì grade() tự xoá bản dở khi lưu buổi hoàn thành.
   useEffect(() => {
     if (!turns || !sid || turns.every((t) => t.grade !== null)) return;
@@ -117,50 +116,8 @@ function Session({ all }: { all: QaItem[] }) {
     };
     saveDraft(snap);
     saveSessionSnapshot(snap);
-    const wips: AnswerHistoryEntry[] = turns
-      .filter((t) => t.grade === null && t.draft.trim())
-      .map((t) => ({
-        id: `wip:${sid}:${t.item.id}`,
-        at: Date.now(),
-        itemId: t.item.id,
-        doc: t.item.doc,
-        anchor: t.item.anchor,
-        q: t.item.q,
-        answer: t.draft.trim().slice(0, 4000),
-        grade: null,
-        ...(t.evaluation ? { score: t.evaluation.score, method: t.evaluation.method } : {}),
-        wip: true,
-      }));
-    syncWipHistory(sid, wips);
   }, [turns, index, scope, limit, sid]);
 
-  // Ở màn hình bắt đầu: đưa các câu đang làm dở của buổi đã lưu vào Lịch sử ngay,
-  // kể cả buổi được tạo từ trước khi có tính năng đồng bộ này.
-  useEffect(() => {
-    if (turns !== null) return;
-    const d = s.draft;
-    if (!d) return;
-    const dsid = d.sid || `legacy-${d.at}`;
-    const wips: AnswerHistoryEntry[] = [];
-    for (const dt of d.turns) {
-      if (dt.grade !== null || !dt.draft.trim()) continue;
-      const item = itemById.get(dt.itemId);
-      if (!item) continue;
-      wips.push({
-        id: `wip:${dsid}:${dt.itemId}`,
-        at: d.at,
-        itemId: dt.itemId,
-        doc: item.doc,
-        anchor: item.anchor,
-        q: item.q,
-        answer: dt.draft.trim().slice(0, 4000),
-        grade: null,
-        ...(dt.evaluation ? { score: dt.evaluation.score, method: dt.evaluation.method } : {}),
-        wip: true,
-      });
-    }
-    syncWipHistory(dsid, wips);
-  }, [turns, s.draft, itemById]);
 
   function setDraft(draft: string) {
     setTurns((ts) => ts && ts.map((t, i) => (i === index ? { ...t, draft } : t)));
@@ -206,7 +163,6 @@ function Session({ all }: { all: QaItem[] }) {
   function grade(g: Grade) {
     if (!turns || !turn) return;
     recordAnswer(turn.item.id, g === 'good');
-    if (sid) deleteHistoryEntry(`wip:${sid}:${turn.item.id}`);
     if (turn.draft.trim()) {
       saveHistoryEntry({
         itemId: turn.item.id,

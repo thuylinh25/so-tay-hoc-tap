@@ -130,7 +130,12 @@ function load() {
   loaded = true;
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (raw) state = { ...EMPTY, ...JSON.parse(raw) };
+    if (raw) {
+      state = { ...EMPTY, ...JSON.parse(raw) };
+      // Mục lịch sử “đang làm dở” (wip) không còn dùng nữa — lượt dở đã có dòng
+      // riêng trong Lịch sử làm bài; dọn các mục wip còn sót trong dữ liệu đã lưu.
+      state = { ...state, history: (state.history ?? []).filter((h) => !h.wip) };
+    }
   } catch {
     state = EMPTY;
   }
@@ -331,29 +336,6 @@ export function saveHistoryEntry(entry: Omit<AnswerHistoryEntry, 'id' | 'at'>) {
     ...s,
     history: [{ ...entry, answer: entry.answer.slice(0, 4000), id: uid(), at: Date.now() }, ...(s.history ?? [])].slice(0, 300),
   }));
-}
-
-/**
- * Đồng bộ các mục lịch sử “đang làm dở” (wip) của một buổi: thay toàn bộ mục wip
- * của buổi đó bằng danh sách mới (giữ nguyên thời điểm của mục đã có), để câu đang
- * gõ dở/nộp dở cũng hiện trong Lịch sử làm bài và tự cập nhật theo buổi.
- */
-export function syncWipHistory(sid: string, entries: AnswerHistoryEntry[]) {
-  update((s) => {
-    const prefix = `wip:${sid}:`;
-    const history = s.history ?? [];
-    const oldById = new Map(history.filter((h) => h.id.startsWith(prefix)).map((h) => [h.id, h]));
-    const next = entries.map((e) => {
-      const old = oldById.get(e.id);
-      return old ? { ...e, at: old.at } : e;
-    });
-    const others = history.filter((h) => !h.id.startsWith(prefix));
-    const merged = [...next, ...others].sort((a, b) => b.at - a.at).slice(0, 300);
-    const same =
-      merged.length === history.length &&
-      merged.every((h, i) => h.id === history[i].id && h.answer === history[i].answer && h.score === history[i].score && h.grade === history[i].grade);
-    return same ? s : { ...s, history: merged };
-  });
 }
 
 export function clearHistory() {
