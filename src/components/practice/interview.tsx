@@ -1,14 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, History, Lightbulb, Loader2, MessagesSquare, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ChevronDown, History, Lightbulb, Loader2, MessagesSquare, Plus, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { explainAnswer } from '@/lib/explain';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { clearDraft, clearHistory, deleteHistoryEntry, recordAnswer, saveDraft, saveHistoryEntry, saveSession, useLearning } from '@/lib/store';
+import { clearDraft, clearHistory, deleteHistoryEntry, deleteQaNote, recordAnswer, saveDraft, saveHistoryEntry, saveQaNote, saveSession, useLearning } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -425,6 +425,7 @@ function Session({ all }: { all: QaItem[] }) {
   return (
     <div className="relative flex flex-col gap-4">
       <QuestionTabs turns={turns} index={index} onJump={jump} isAnswered={isAnswered} variant="panel" />
+      <QuestionNote key={`side-${t.item.id}`} itemId={t.item.id} variant="side" />
       <QuestionTabs turns={turns} index={index} onJump={jump} isAnswered={isAnswered} variant="strip" />
       <div className="flex items-center gap-3 text-xs text-muted">
         <ProgressBar value={Math.round((index / turns.length) * 100)} className="flex-1" />
@@ -544,6 +545,8 @@ function Session({ all }: { all: QaItem[] }) {
           )}
         </div>
       )}
+
+      <QuestionNote key={`below-${t.item.id}`} itemId={t.item.id} variant="below" />
     </div>
   );
 }
@@ -605,6 +608,144 @@ function QuestionTabs({
       </div>
     </aside>
   );
+}
+
+const NOTE_FONT = "'Segoe Print','Comic Sans MS',cursive";
+
+/**
+ * Note cá nhân cho một câu hỏi QA, hiển thị như tờ note vàng nhạt (ghim 📌, góc phải gấp mép).
+ * Màn hình rất rộng: cột trái cố định (sticky) cạnh thẻ câu hỏi. Hẹp hơn: nằm dưới thẻ câu hỏi.
+ * Mặc định chỉ hiện nút “Tạo note”; bấm vào mới mở tờ note. Kích thước tờ note tự theo nội dung.
+ */
+function QuestionNote({ itemId, variant }: { itemId: string; variant: 'side' | 'below' }) {
+  const s = useLearning();
+  const note = s.qaNotes?.[itemId];
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState('');
+  const taRef = useRef<HTMLTextAreaElement>(null);
+
+  // Ô nhập tự giãn chiều cao theo nội dung đang gõ.
+  useEffect(() => {
+    const ta = taRef.current;
+    if (ta) {
+      ta.style.height = 'auto';
+      ta.style.height = `${ta.scrollHeight}px`;
+    }
+  }, [text, editing]);
+
+  function openEditor() {
+    setText(note?.text ?? '');
+    setEditing(true);
+  }
+
+  function save() {
+    const v = text.trim();
+    if (v) saveQaNote(itemId, v);
+    else if (note) deleteQaNote(itemId);
+    setEditing(false);
+  }
+
+  function remove() {
+    if (window.confirm('Xoá note của câu này?')) deleteQaNote(itemId);
+  }
+
+  const ghostBtn =
+    'rounded-lg border-[1.5px] border-[#c2b34a] px-4 py-2 text-sm font-semibold text-[#8a7a1e] transition-colors hover:bg-[#45400d]/5';
+  const darkBtn =
+    'rounded-lg bg-[#45400d] px-4 py-2 text-sm font-bold text-[#faf3a1] transition-opacity hover:opacity-90 disabled:opacity-40';
+
+  let content: ReactNode;
+  if (editing || note) {
+    content = (
+      <div className="relative rounded-[10px] bg-gradient-to-b from-[#faf3a1] via-[#f7ef97] to-[#f3ea8a] px-6 pb-5 pt-8 text-[#45400d] shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+        <span
+          aria-hidden
+          className="absolute right-0 top-0"
+          style={{ width: 0, height: 0, borderStyle: 'solid', borderWidth: '0 28px 28px 0', borderColor: 'transparent var(--bg) transparent transparent' }}
+        />
+        <span
+          aria-hidden
+          className="absolute right-0 top-0"
+          style={{
+            width: 0,
+            height: 0,
+            borderStyle: 'solid',
+            borderWidth: '28px 0 0 28px',
+            borderColor: 'transparent transparent transparent #e9df74',
+            filter: 'drop-shadow(-2px 2px 2px rgba(0,0,0,0.18))',
+          }}
+        />
+        <span aria-hidden className="absolute -top-3 left-5 -rotate-12 text-[20px]" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,0.3))' }}>
+          📌
+        </span>
+        <div className="mb-3 flex items-center justify-between pl-8 text-xs font-bold tracking-wide text-[#8a7a1e]">
+          <span>{editing ? (note ? 'SỬA GHI CHÚ' : 'GHI CHÚ MỚI') : 'GHI CHÚ CỦA BẠN'}</span>
+          {note && !editing && <span>{timeAgo(note.at)}</span>}
+        </div>
+        {editing ? (
+          <>
+            <textarea
+              ref={taRef}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              autoFocus
+              rows={3}
+              placeholder="Ghi lại kiến thức rút ra từ câu này…"
+              className="w-full resize-none bg-transparent text-[17px] leading-[1.65] outline-none placeholder:text-[#a08c2e]"
+              style={{ fontFamily: NOTE_FONT }}
+            />
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" onClick={() => setEditing(false)} className={ghostBtn}>
+                Huỷ
+              </button>
+              <button type="button" onClick={save} disabled={!text.trim() && !note} className={darkBtn}>
+                Lưu note
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="whitespace-pre-wrap text-[17px] leading-[1.65]" style={{ fontFamily: NOTE_FONT }}>
+              {note!.text}
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" onClick={remove} className={ghostBtn}>
+                Xoá
+              </button>
+              <button type="button" onClick={openEditor} className={darkBtn}>
+                Sửa note
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  } else {
+    content = (
+      <button
+        type="button"
+        onClick={openEditor}
+        className="flex w-full items-center gap-3 rounded-[10px] bg-[#f7ef97] px-4 py-3.5 text-left text-[#45400d] shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition-transform hover:-translate-y-0.5"
+      >
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#45400d] text-[#faf3a1]">
+          <Plus className="size-4" aria-hidden />
+        </span>
+        <span>
+          <span className="block text-[15px] font-bold">Tạo note cho câu này</span>
+          <span className="block text-xs opacity-70">Ghi lại kiến thức rút ra từ câu hỏi này</span>
+        </span>
+      </button>
+    );
+  }
+
+  if (variant === 'side') {
+    return (
+      <aside className="absolute bottom-0 right-full top-0 mr-8 hidden w-[300px] min-[1680px]:block">
+        <div className="sticky top-24">{content}</div>
+      </aside>
+    );
+  }
+  return <div className="min-[1680px]:hidden">{content}</div>;
 }
 
 function EvaluationPanel({ evaluation }: { evaluation: GradeResult }) {

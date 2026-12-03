@@ -64,6 +64,12 @@ export interface DraftTurn {
   explains: { ask: string; text: string }[];
 }
 
+/** Note cá nhân gắn với một câu hỏi QA (tờ note vàng). */
+export interface QaNote {
+  text: string;
+  at: number;
+}
+
 /** Buổi QA đang làm dở (chỉ giữ một buổi gần nhất). */
 export interface DraftSession {
   at: number;
@@ -99,10 +105,11 @@ export interface LearningState {
   sessions: PracticeSession[];
   history: AnswerHistoryEntry[];
   draft: DraftSession | null;
+  qaNotes: Record<string, QaNote>;
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
-const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], history: [], draft: null };
+const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], history: [], draft: null, qaNotes: {} };
 
 let state: LearningState = EMPTY;
 let loaded = false;
@@ -332,4 +339,18 @@ export function saveDraft(draft: Omit<DraftSession, 'at'>) {
 
 export function clearDraft() {
   update((s) => ({ ...s, draft: null }));
+}
+
+/** Lưu note cho một câu hỏi QA. */
+export function saveQaNote(itemId: string, text: string) {
+  update((s) => ({ ...s, qaNotes: { ...(s.qaNotes ?? {}), [itemId]: { text, at: Date.now() } } }));
+}
+
+/** Xoá note của một câu hỏi QA. */
+export function deleteQaNote(itemId: string) {
+  update((s) => {
+    const qaNotes = { ...(s.qaNotes ?? {}) };
+    delete qaNotes[itemId];
+    return { ...s, qaNotes };
+  });
 }
