@@ -84,24 +84,6 @@ export interface DraftSession {
   turns: DraftTurn[];
 }
 
-/** Một câu trả lời phỏng vấn đã làm, để xem lại trong mục Lịch sử làm bài. */
-export interface AnswerHistoryEntry {
-  id: string;
-  at: number;
-  itemId: string;
-  doc: string;
-  anchor: string | null;
-  q: string;
-  answer: string;
-  /** Mức đã chốt; null = đang làm dở (đã gõ/nộp nhưng chưa chốt mức). */
-  grade: 'good' | 'partial' | 'miss' | null;
-  /** Điểm 0–100 nếu câu này có nộp & được chấm. */
-  score?: number;
-  method?: 'ai' | 'local';
-  /** Mục làm dở: tự đồng bộ theo buổi đang dở, bị thay bằng mục đã chốt khi chốt mức. */
-  wip?: boolean;
-}
-
 export interface LearningState {
   v: 1;
   progress: Record<string, DocProgress>;
@@ -111,7 +93,6 @@ export interface LearningState {
   days: string[];
   qa: Record<string, QaState>;
   sessions: PracticeSession[];
-  history: AnswerHistoryEntry[];
   draft: DraftSession | null;
   /** Các lượt QA chưa làm xong (bản chụp cả lượt, mới nhất trước) để vào lại đúng câu đang làm từ Lịch sử. */
   sessionLog: DraftSession[];
@@ -119,7 +100,7 @@ export interface LearningState {
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
-const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], history: [], draft: null, sessionLog: [], qaNotes: {} };
+const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {} };
 
 let state: LearningState = EMPTY;
 let loaded = false;
@@ -130,12 +111,7 @@ function load() {
   loaded = true;
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (raw) {
-      state = { ...EMPTY, ...JSON.parse(raw) };
-      // Mục lịch sử “đang làm dở” (wip) không còn dùng nữa — lượt dở đã có dòng
-      // riêng trong Lịch sử làm bài; dọn các mục wip còn sót trong dữ liệu đã lưu.
-      state = { ...state, history: (state.history ?? []).filter((h) => !h.wip) };
-    }
+    if (raw) state = { ...EMPTY, ...JSON.parse(raw) };
   } catch {
     state = EMPTY;
   }
@@ -328,23 +304,6 @@ export function recordAnswer(id: string, correct: boolean) {
 
 export function saveSession(session: Omit<PracticeSession, 'at'>) {
   update((s) => ({ ...s, days: touchDay(s), sessions: [...s.sessions.slice(-49), { ...session, at: Date.now() }] }));
-}
-
-/** Lưu một câu trả lời phỏng vấn vào lịch sử (mới nhất trước, giữ tối đa 300 câu gần nhất). */
-export function saveHistoryEntry(entry: Omit<AnswerHistoryEntry, 'id' | 'at'>) {
-  update((s) => ({
-    ...s,
-    history: [{ ...entry, answer: entry.answer.slice(0, 4000), id: uid(), at: Date.now() }, ...(s.history ?? [])].slice(0, 300),
-  }));
-}
-
-export function clearHistory() {
-  update((s) => ({ ...s, history: [] }));
-}
-
-/** Xoá một mục khỏi lịch sử làm bài. */
-export function deleteHistoryEntry(id: string) {
-  update((s) => ({ ...s, history: (s.history ?? []).filter((h) => h.id !== id) }));
 }
 
 /** Lưu buổi QA đang làm dở (ghi đè buổi dở trước đó). */

@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, ChevronDown, History, Loader2, MessagesSquare, Plus, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, History, Loader2, MessagesSquare, Plus, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { clearDraft, clearHistory, clearSessionLog, deleteHistoryEntry, deleteQaNote, deleteSessionSnapshot, moveQaNote, recordAnswer, saveDraft, saveHistoryEntry, saveQaNote, saveSession, saveSessionSnapshot, useLearning, type DraftSession } from '@/lib/store';
+import { clearDraft, clearSessionLog, deleteQaNote, deleteSessionSnapshot, moveQaNote, recordAnswer, saveDraft, saveQaNote, saveSession, saveSessionSnapshot, useLearning, type DraftSession } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -46,8 +46,6 @@ function Session({ all }: { all: QaItem[] }) {
   const [revealed, setRevealed] = useState(false);
   const [left, setLeft] = useState(0);
   const [grading, setGrading] = useState(false);
-  const [openHistoryId, setOpenHistoryId] = useState<string | null>(null);
-  const [showAllHistory, setShowAllHistory] = useState(false);
   const [sid, setSid] = useState('');
 
   const pool = useMemo(() => all.filter((i) => inScope(i, scope)), [all, scope]);
@@ -163,17 +161,6 @@ function Session({ all }: { all: QaItem[] }) {
   function grade(g: Grade) {
     if (!turns || !turn) return;
     recordAnswer(turn.item.id, g === 'good');
-    if (turn.draft.trim()) {
-      saveHistoryEntry({
-        itemId: turn.item.id,
-        doc: turn.item.doc,
-        anchor: turn.item.anchor,
-        q: turn.item.q,
-        answer: turn.draft.trim(),
-        grade: g,
-        ...(turn.evaluation ? { score: turn.evaluation.score, method: turn.evaluation.method } : {}),
-      });
-    }
     const next = turns.map((t, i) => (i === index ? { ...t, grade: g } : t));
     setTurns(next);
     if (next.every((t) => t.grade !== null)) {
@@ -195,15 +182,6 @@ function Session({ all }: { all: QaItem[] }) {
 
   if (!turns) {
     const recent = s.sessions.filter((x) => x.kind === 'interview').slice(-5).reverse();
-    const history = s.history ?? [];
-    const shownHistory = showAllHistory ? history : history.slice(0, 10);
-    const gradeMeta = (g: Grade) => GRADES.find((x) => x.g === g)!;
-    const latestByItem = new Map<string, (typeof history)[number]>();
-    for (const h of history) if (!latestByItem.has(h.itemId)) latestByItem.set(h.itemId, h);
-    const reviewItems = [...latestByItem.values()]
-      .filter((h) => h.grade !== null && h.grade !== 'good')
-      .map((h) => itemById.get(h.itemId))
-      .filter((i): i is QaItem => !!i);
     const draft = s.draft;
     // Các lượt chưa làm xong: nhật ký lượt + buổi dở hiện tại (nếu chưa có trong nhật ký).
     const sessionLog = s.sessionLog ?? [];
@@ -248,17 +226,16 @@ function Session({ all }: { all: QaItem[] }) {
             </ul>
           </section>
         )}
-        {(history.length > 0 || rounds.length > 0) && (
+        {rounds.length > 0 && (
           <section className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <h2 className="eyebrow inline-flex items-center gap-1.5">
-                <History className="size-3.5" aria-hidden /> Lịch sử làm bài{history.length > 0 ? ` (${history.length})` : ''}
+                <History className="size-3.5" aria-hidden /> Lịch sử làm bài
               </h2>
               <button
                 type="button"
                 onClick={() => {
-                  if (window.confirm('Xoá toàn bộ lịch sử câu trả lời?')) {
-                    clearHistory();
+                  if (window.confirm('Xoá toàn bộ lịch sử các lượt?')) {
                     clearSessionLog();
                   }
                 }}
@@ -267,11 +244,6 @@ function Session({ all }: { all: QaItem[] }) {
                 <Trash2 className="size-3.5" aria-hidden /> Xoá lịch sử
               </button>
             </div>
-            {reviewItems.length > 0 && (
-              <Btn onClick={() => startWith(reviewItems)} className="self-start">
-                <RotateCcw className="size-4" aria-hidden /> Luyện lại {reviewItems.length} câu chưa tốt trong lịch sử
-              </Btn>
-            )}
             {rounds.length > 0 && (
               <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
                 {rounds.map((snap) => {
@@ -301,88 +273,6 @@ function Session({ all }: { all: QaItem[] }) {
                   );
                 })}
               </ul>
-            )}
-            {shownHistory.length > 0 && (
-            <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
-              {shownHistory.map((h) => {
-                const meta = h.grade ? gradeMeta(h.grade) : null;
-                const wipLabel = h.score != null ? 'Đã nộp, chưa chốt mức' : 'Chưa nộp';
-                const open = openHistoryId === h.id;
-                return (
-                  <li key={h.id}>
-                    <div className="flex items-center">
-                      <button
-                        type="button"
-                        onClick={() => setOpenHistoryId(open ? null : h.id)}
-                        className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left"
-                        aria-expanded={open}
-                      >
-                        <span className={`size-2 shrink-0 rounded-full ${h.grade === null ? 'bg-line' : h.grade === 'good' ? 'bg-success' : h.grade === 'partial' ? 'bg-warn' : 'bg-danger'}`} aria-hidden />
-                        <span className="line-clamp-2 flex-1">{h.q}</span>
-                        {h.score != null && <span className={`tabular text-xs font-semibold ${meta?.ink ?? 'text-muted'}`}>{h.score}/100</span>}
-                        {h.grade === null && <span className="shrink-0 text-xs text-muted">{wipLabel}</span>}
-                        <span className="hidden w-24 shrink-0 text-right text-xs text-muted sm:block">{timeAgo(h.at)}</span>
-                        <ChevronDown className={`size-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Xoá mục lịch sử này"
-                        title="Xoá mục lịch sử này"
-                        onClick={() => {
-                          deleteHistoryEntry(h.id);
-                          if (open) setOpenHistoryId(null);
-                        }}
-                        className="mr-2 shrink-0 rounded-md p-2 text-muted transition-colors hover:bg-danger-soft hover:text-danger"
-                      >
-                        <Trash2 className="size-4" aria-hidden />
-                      </button>
-                    </div>
-                    {open && (
-                      <div className="flex flex-col gap-3 px-4 pb-4 pl-9">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                          <span className={`font-semibold ${meta?.ink ?? 'text-muted'}`}>{meta ? meta.label : wipLabel}</span>
-                          {h.score != null && (
-                            <span>
-                              {h.score}/100 · {h.method === 'ai' ? 'AI chấm' : 'ước lượng trên máy'}
-                            </span>
-                          )}
-                          <span>{new Date(h.at).toLocaleString('vi-VN')}</span>
-                          <Link href={`/learn/${h.doc}${h.anchor ? `#${h.anchor}` : ''}`} className="text-accent underline-offset-2 hover:underline">
-                            Xem đáp án mẫu trong tài liệu
-                          </Link>
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <span className="eyebrow">Câu trả lời của bạn</span>
-                          <p className="whitespace-pre-wrap rounded-md border border-line bg-bg px-3 py-2 text-sm">{h.answer}</p>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {itemById.get(h.itemId) && (
-                            <Btn onClick={() => startWith([itemById.get(h.itemId)!])}>
-                              <RotateCcw className="size-4" aria-hidden /> Làm lại câu này
-                            </Btn>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              deleteHistoryEntry(h.id);
-                              setOpenHistoryId(null);
-                            }}
-                            className="inline-flex items-center gap-1.5 self-center text-sm text-muted underline-offset-2 hover:text-danger hover:underline"
-                          >
-                            <Trash2 className="size-4" aria-hidden /> Xoá mục này
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            )}
-            {history.length > 10 && (
-              <button type="button" onClick={() => setShowAllHistory((v) => !v)} className="self-start text-sm text-accent underline-offset-2 hover:underline">
-                {showAllHistory ? 'Thu gọn' : `Xem tất cả ${history.length} câu`}
-              </button>
             )}
           </section>
         )}
