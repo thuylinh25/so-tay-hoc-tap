@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { Bookmark, NotebookPen, Search, Trash2 } from 'lucide-react';
+import { Bookmark, MessagesSquare, NotebookPen, Search, Trash2 } from 'lucide-react';
 import { domains, getDoc, tocHeadings } from '@/lib/content';
+import { useQa } from '@/lib/qa';
 import { fold } from '@/lib/text';
-import { removeBookmark, useLearning } from '@/lib/store';
+import { deleteQaNote, removeBookmark, useLearning } from '@/lib/store';
 import { NoteCard } from '../notes';
 import { EmptyState, KindIcon, PageHeader, formatDate } from '../ui';
 
@@ -51,26 +52,78 @@ export function BookmarksPage() {
 
 export function NotesPage() {
   const s = useLearning();
+  const qa = useQa();
   const [q, setQ] = useState('');
+  const needle = fold(q.trim());
   const filtered = useMemo(() => {
-    const needle = fold(q.trim());
     if (!needle) return s.notes;
     return s.notes.filter((n) => fold(`${n.body} ${n.sectionTitle ?? ''} ${getDoc(n.docSlug)?.title ?? ''}`).includes(needle));
-  }, [s.notes, q]);
+  }, [s.notes, needle]);
+  // Ghi chú tạo trong lúc làm QA (tờ note vàng trên từng câu hỏi) cũng gom về trang này.
+  const qaEntries = useMemo(() => {
+    if (!Array.isArray(qa)) return [];
+    const byId = new Map(qa.map((i) => [i.id, i]));
+    return Object.entries(s.qaNotes ?? {})
+      .flatMap(([itemId, note]) => {
+        const item = byId.get(itemId);
+        return item ? [{ item, note }] : [];
+      })
+      .sort((a, b) => b.note.at - a.note.at);
+  }, [qa, s.qaNotes]);
+  const filteredQa = needle
+    ? qaEntries.filter(({ item, note }) => fold(`${note.text} ${item.q} ${getDoc(item.doc)?.title ?? ''}`).includes(needle))
+    : qaEntries;
+  const hasAny = s.notes.length > 0 || qaEntries.length > 0;
   const bySlug = new Map<string, typeof filtered>();
   for (const n of filtered) bySlug.set(n.docSlug, [...(bySlug.get(n.docSlug) ?? []), n]);
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8 sm:px-8">
       <PageHeader eyebrow="Ghi chú" title="Ghi chú cá nhân">
-        Tạo ghi chú trong trang đọc (nút “Ghi chú”). Ghi chú gắn với bài hoặc với một mục cụ thể và hỗ trợ Markdown.
+        Tạo ghi chú trong trang đọc (nút “Ghi chú”) hoặc ghi chú ngay trên câu hỏi khi làm QA — tất cả đều lưu về đây. Ghi chú gắn với bài hoặc với một mục cụ thể và hỗ trợ Markdown.
       </PageHeader>
       <label className="flex h-10 items-center gap-2 rounded-md border border-line bg-surface px-3 focus-within:border-accent">
         <Search className="size-4 text-muted" aria-hidden />
         <input id="notes-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm trong ghi chú…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </label>
-      {!s.notes.length && <EmptyState icon={<NotebookPen className="size-6" />} title="Chưa có ghi chú" />}
-      {s.notes.length > 0 && !filtered.length && <p className="text-sm text-muted">Không có ghi chú nào khớp “{q}”.</p>}
+      {qa !== null && !hasAny && <EmptyState icon={<NotebookPen className="size-6" />} title="Chưa có ghi chú" />}
+      {hasAny && !filtered.length && !filteredQa.length && <p className="text-sm text-muted">Không có ghi chú nào khớp “{q}”.</p>}
+      {filteredQa.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="flex items-center gap-2 font-display font-semibold">
+            <MessagesSquare className="size-4 text-muted" aria-hidden />
+            Ghi chú trong QA
+            <span className="tabular text-sm font-normal text-muted">· {filteredQa.length}</span>
+          </h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {filteredQa.map(({ item, note }) => (
+              <article key={item.id} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
+                <p className="line-clamp-2 text-sm font-medium">{item.q}</p>
+                <p className="whitespace-pre-wrap text-sm">{note.text}</p>
+                <div className="mt-auto flex items-center gap-3 pt-1 text-xs text-muted">
+                  <span>
+                    {getDoc(item.doc)?.title ?? item.doc} · {formatDate(note.at)}
+                  </span>
+                  <Link href={`/learn/${item.doc}${item.anchor ? `#${item.anchor}` : ''}`} className="shrink-0 text-accent hover:underline">
+                    Mở tài liệu →
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label="Xoá ghi chú này"
+                    title="Xoá ghi chú này"
+                    onClick={() => {
+                      if (window.confirm('Xoá ghi chú này?')) deleteQaNote(item.id);
+                    }}
+                    className="ml-auto grid size-7 shrink-0 place-items-center rounded text-muted hover:bg-sunk hover:text-danger"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       {[...bySlug.entries()].map(([slug, notes]) => {
         const d = getDoc(slug);
         if (!d) return null;
