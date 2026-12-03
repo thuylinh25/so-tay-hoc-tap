@@ -2,10 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { ArrowLeft, ChevronDown, History, Lightbulb, Loader2, MessagesSquare, Plus, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
-import Markdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { explainAnswer } from '@/lib/explain';
+import { ArrowLeft, ArrowRight, ChevronDown, History, Loader2, MessagesSquare, Plus, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
 import { clearDraft, clearHistory, clearSessionLog, deleteHistoryEntry, deleteQaNote, deleteSessionSnapshot, moveQaNote, recordAnswer, saveDraft, saveHistoryEntry, saveQaNote, saveSession, saveSessionSnapshot, syncWipHistory, useLearning, type AnswerHistoryEntry, type DraftSession } from '@/lib/store';
@@ -49,9 +46,6 @@ function Session({ all }: { all: QaItem[] }) {
   const [revealed, setRevealed] = useState(false);
   const [left, setLeft] = useState(0);
   const [grading, setGrading] = useState(false);
-  const [askDraft, setAskDraft] = useState('');
-  const [explaining, setExplaining] = useState(false);
-  const [explainError, setExplainError] = useState('');
   const [openHistoryId, setOpenHistoryId] = useState<string | null>(null);
   const [showAllHistory, setShowAllHistory] = useState(false);
   const [sid, setSid] = useState('');
@@ -66,8 +60,6 @@ function Session({ all }: { all: QaItem[] }) {
     setIndex(0);
     setRevealed(false);
     setLeft(limit);
-    setAskDraft('');
-    setExplainError('');
   }
 
   function start() {
@@ -94,8 +86,6 @@ function Session({ all }: { all: QaItem[] }) {
     setIndex(idx);
     setRevealed(restored[idx].grade !== null || restored[idx].evaluation !== null);
     setLeft(d.limit);
-    setAskDraft('');
-    setExplainError('');
   }
 
   function resumeDraft() {
@@ -192,21 +182,6 @@ function Session({ all }: { all: QaItem[] }) {
     }
   }
 
-  async function askExplain(ask: string) {
-    if (!turns || !turn || explaining) return;
-    setExplaining(true);
-    setExplainError('');
-    try {
-      const text = await explainAnswer(turn.item, ask, turn.draft.trim());
-      setTurns((ts) => ts && ts.map((t, i) => (i === index ? { ...t, explains: [...t.explains, { ask, text }] } : t)));
-      if (ask) setAskDraft('');
-    } catch (e) {
-      setExplainError(e instanceof Error ? e.message : 'Giải thích không thành công, thử lại.');
-    } finally {
-      setExplaining(false);
-    }
-  }
-
   /** Câu đã trả lời: đã chốt mức hoặc đã nộp bài được chấm. */
   const isAnswered = (t: Turn) => t.grade !== null || t.evaluation !== null;
 
@@ -216,10 +191,20 @@ function Session({ all }: { all: QaItem[] }) {
       const target = turns[n];
       setRevealed(isAnswered(target));
       setLeft(limit);
-      setAskDraft('');
-      setExplainError('');
     }
     setIndex(n);
+  }
+
+  /** Nút “Tiếp” dưới thẻ câu hỏi: đã có điểm thì ghi nhận mức theo điểm rồi sang câu tiếp;
+      chưa có điểm (chỉ xem đáp án mẫu) thì sang câu tiếp mà không chốt mức. */
+  function next() {
+    if (!turns || !turn) return;
+    if (turn.evaluation) {
+      grade(turn.evaluation.verdict);
+      return;
+    }
+    if (index < turns.length - 1) jump(index + 1);
+    else setTurns(null);
   }
 
   function grade(g: Grade) {
@@ -254,8 +239,6 @@ function Session({ all }: { all: QaItem[] }) {
     setIndex(index + 1);
     setRevealed(false);
     setLeft(limit);
-    setAskDraft('');
-    setExplainError('');
   }
 
   if (!turns) {
@@ -570,7 +553,7 @@ function Session({ all }: { all: QaItem[] }) {
             <Btn onClick={() => setRevealed(true)} disabled={grading}>
               Xem đáp án mẫu
             </Btn>
-            {!t.draft.trim() && <span className="text-xs text-muted">Gõ câu trả lời để bật nút nộp, hoặc xem đáp án mẫu và tự chấm.</span>}
+            {!t.draft.trim() && <span className="text-xs text-muted">Gõ câu trả lời để bật nút nộp, hoặc xem đáp án mẫu rồi bấm Tiếp để sang câu kế.</span>}
           </div>
         ) : (
           <>
@@ -580,60 +563,9 @@ function Session({ all }: { all: QaItem[] }) {
               <AnswerBody item={t.item} />
               <SourceLink item={t.item} />
             </div>
-            <div className="flex flex-col gap-3 border-t border-line pt-4">
-              <span className="eyebrow inline-flex items-center gap-1.5">
-                <Lightbulb className="size-3.5" aria-hidden /> Giải thích / Hỏi thêm về đáp án
-              </span>
-              {t.explains.map((x, i) => (
-                <div key={i} className="flex flex-col gap-1.5 rounded-md border border-line bg-bg p-4">
-                  {x.ask && <p className="text-sm font-medium text-accent">Hỏi: {x.ask}</p>}
-                  <div className="article text-[0.95rem]">
-                    <Markdown remarkPlugins={[remarkGfm]}>{x.text}</Markdown>
-                  </div>
-                </div>
-              ))}
-              <label className="flex flex-col gap-1.5 text-sm">
-                <span className="text-muted">Chưa rõ phần nào trong đáp án? Cứ hỏi, AI sẽ giải thích dựa trên đáp án mẫu (cần đăng nhập Admin).</span>
-                <textarea
-                  value={askDraft}
-                  onChange={(e) => setAskDraft(e.target.value)}
-                  rows={2}
-                  className="resize-y rounded-md border border-line bg-bg px-3 py-2 text-sm"
-                  placeholder="Ví dụ: throughput khác latency ở chỗ nào?"
-                />
-              </label>
-              {explainError && <p className="text-sm text-danger">{explainError}</p>}
-              <div className="flex flex-wrap gap-2">
-                <Btn tone="primary" onClick={() => askExplain(askDraft.trim())} disabled={!askDraft.trim() || explaining}>
-                  {explaining ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}
-                  {explaining ? 'Đang giải thích…' : 'Hỏi'}
-                </Btn>
-                <Btn onClick={() => askExplain('')} disabled={explaining}>
-                  <Lightbulb className="size-4" aria-hidden /> Giải thích toàn bộ đáp án
-                </Btn>
-              </div>
-            </div>
           </>
         )}
       </article>
-
-      {revealed && !t.grade && (
-        <div className="flex flex-col gap-2">
-          {t.evaluation && (
-            <Btn tone="primary" onClick={() => grade(t.evaluation!.verdict)} className="self-start">
-              Ghi nhận mức “{VERDICT_LABEL[t.evaluation.verdict]}” ({t.evaluation.score}/100) và sang câu tiếp
-            </Btn>
-          )}
-          <span className="text-xs text-muted">{t.evaluation ? 'Hoặc tự chấm lại theo mức của bạn:' : 'Tự chấm câu này:'}</span>
-          <div className="grid grid-cols-3 gap-2">
-            {GRADES.map((x) => (
-              <button key={x.g} type="button" onClick={() => grade(x.g)} className={`rounded-md border bg-surface px-3 py-2.5 text-sm font-medium ${x.tone}`}>
-                {x.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       {revealed && t.grade && (
         <div className="flex flex-wrap items-center gap-3">
@@ -648,7 +580,7 @@ function Session({ all }: { all: QaItem[] }) {
         </div>
       )}
 
-      <div>
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setTurns(null)}
@@ -657,6 +589,12 @@ function Session({ all }: { all: QaItem[] }) {
           <ArrowLeft className="size-4" aria-hidden />
           Quay lại
         </button>
+        {revealed && !t.grade && (
+          <Btn tone="primary" onClick={next}>
+            Tiếp
+            <ArrowRight className="size-4" aria-hidden />
+          </Btn>
+        )}
       </div>
 
       <QuestionNote key={`below-${t.item.id}`} itemId={t.item.id} variant="below" />
@@ -924,32 +862,6 @@ function EvaluationPanel({ evaluation }: { evaluation: GradeResult }) {
         <span className={`text-sm font-semibold ${ink}`}>{VERDICT_LABEL[evaluation.verdict]}</span>
         <span className="text-xs text-muted">{ai ? 'AI chấm theo đáp án mẫu' : 'Ước lượng trên máy theo từ khóa'}</span>
       </div>
-      {evaluation.note && <p className="text-xs text-warn">{evaluation.note}</p>}
-      {evaluation.feedback && <p className="text-sm">{evaluation.feedback}</p>}
-      {(evaluation.strengths.length > 0 || evaluation.missing.length > 0) && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {evaluation.strengths.length > 0 && (
-            <div className="flex flex-col gap-1">
-              <span className="eyebrow">{ai ? 'Ý đã đạt' : 'Từ khóa đã nhắc tới'}</span>
-              <ul className="list-disc pl-5 text-sm text-success">
-                {evaluation.strengths.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {evaluation.missing.length > 0 && (
-            <div className="flex flex-col gap-1">
-              <span className="eyebrow">{ai ? 'Ý còn thiếu / chưa đúng' : 'Từ khóa chưa nhắc tới'}</span>
-              <ul className="list-disc pl-5 text-sm text-danger">
-                {evaluation.missing.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
     </section>
   );
 }
