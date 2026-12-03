@@ -8,7 +8,7 @@ import remarkGfm from 'remark-gfm';
 import { explainAnswer } from '@/lib/explain';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { clearHistory, recordAnswer, saveHistoryEntry, saveSession, useLearning } from '@/lib/store';
+import { clearDraft, clearHistory, recordAnswer, saveDraft, saveHistoryEntry, saveSession, useLearning } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -72,6 +72,31 @@ function Session({ all }: { all: QaItem[] }) {
     startWith(shuffle(pool).slice(0, size));
   }
 
+  /** Khôi phục buổi đang dở từ bản lưu: giữ nguyên bài làm, điểm và mức đã chốt của các câu đã làm. */
+  function resumeDraft() {
+    const d = s.draft;
+    if (!d) return;
+    const restored: Turn[] = [];
+    for (const dt of d.turns) {
+      const item = itemById.get(dt.itemId);
+      if (item) restored.push({ item, draft: dt.draft, grade: dt.grade, evaluation: dt.evaluation, explains: dt.explains ?? [] });
+    }
+    if (!restored.length) {
+      clearDraft();
+      return;
+    }
+    const firstOpen = restored.findIndex((t) => t.grade === null);
+    const idx = firstOpen >= 0 ? firstOpen : restored.length - 1;
+    setScope(d.scope);
+    setLimit(d.limit);
+    setTurns(restored);
+    setIndex(idx);
+    setRevealed(restored[idx].grade !== null || restored[idx].evaluation !== null);
+    setLeft(d.limit);
+    setAskDraft('');
+    setExplainError('');
+  }
+
   const finished = turns !== null && index >= turns.length;
   const turn = turns && !finished ? turns[index] : null;
 
@@ -85,6 +110,18 @@ function Session({ all }: { all: QaItem[] }) {
     const t = setTimeout(() => setLeft((v) => v - 1), 1000);
     return () => clearTimeout(t);
   }, [turn, revealed, grading, limit, left]);
+
+  // Tự lưu buổi đang làm dở để quay lại làm tiếp (đóng trang, bấm Dừng đều không mất).
+  // Buổi đã chốt hết thì grade() tự xoá bản dở khi lưu buổi hoàn thành.
+  useEffect(() => {
+    if (!turns || turns.every((t) => t.grade !== null)) return;
+    saveDraft({
+      scope,
+      limit,
+      index,
+      turns: turns.map((t) => ({ itemId: t.item.id, draft: t.draft, grade: t.grade, evaluation: t.evaluation, explains: t.explains })),
+    });
+  }, [turns, index, scope, limit]);
 
   function setDraft(draft: string) {
     setTurns((ts) => ts && ts.map((t, i) => (i === index ? { ...t, draft } : t)));
@@ -149,6 +186,7 @@ function Session({ all }: { all: QaItem[] }) {
     const next = turns.map((t, i) => (i === index ? { ...t, grade: g } : t));
     setTurns(next);
     if (next.every((t) => t.grade !== null)) {
+      clearDraft();
       const scored = next.filter((t) => t.evaluation);
       saveSession({
         kind: 'interview',
@@ -176,6 +214,9 @@ function Session({ all }: { all: QaItem[] }) {
       .filter((h) => h.grade !== 'good')
       .map((h) => itemById.get(h.itemId))
       .filter((i): i is QaItem => !!i);
+    const draft = s.draft;
+    const draftDone = draft ? draft.turns.filter((t) => t.grade !== null).length : 0;
+    const draftRemaining = draft ? draft.turns.length - draftDone : 0;
     return (
       <div className="flex flex-col gap-6">
         <ScopeSelect items={all} value={scope} onChange={setScope} />
@@ -195,6 +236,29 @@ function Session({ all }: { all: QaItem[] }) {
         <Btn tone="primary" onClick={start} disabled={!pool.length} className="self-start">
           <MessagesSquare className="size-4" aria-hidden /> Bắt đầu {Math.min(size, pool.length)} câu
         </Btn>
+        {draft && draftRemaining > 0 && (
+          <section className="flex flex-col gap-2 rounded-lg border border-accent/40 bg-surface p-4">
+            <h2 className="eyebrow inline-flex items-center gap-1.5">
+              <History className="size-3.5" aria-hidden /> Buổi đang dở
+            </h2>
+            <p className="text-sm">
+              Đã làm <strong>{draftDone}/{draft.turns.length}</strong> câu · {scopeLabel(draft.scope)} · {timeAgo(draft.at)}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Btn tone="primary" onClick={resumeDraft}>
+                <RotateCcw className="size-4" aria-hidden /> Làm tiếp {draftRemaining} câu còn lại
+              </Btn>
+              <Btn
+                onClick={() => {
+                  if (window.confirm('Xoá buổi đang dở? Các câu đã làm vẫn còn trong Lịch sử làm bài.')) clearDraft();
+                }}
+              >
+                <Trash2 className="size-4" aria-hidden /> Xoá buổi dở
+              </Btn>
+            </div>
+            <p className="text-xs text-muted">Bài làm của {draftDone} câu đã xong nằm trong Lịch sử làm bài bên dưới để xem lại.</p>
+          </section>
+        )}
         {recent.length > 0 && (
           <section className="flex flex-col gap-2">
             <h2 className="eyebrow">Buổi luyện gần đây</h2>

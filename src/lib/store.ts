@@ -3,6 +3,7 @@
 // Tiến độ học, bookmark và ghi chú, lưu trong localStorage của trình duyệt.
 // Mọi thay đổi đi qua update(), nên sau này có thể thay bằng database mà không phải sửa giao diện.
 import { useSyncExternalStore } from 'react';
+import type { GradeResult } from './grade';
 
 export type Status = 'not-started' | 'learning' | 'completed';
 
@@ -54,6 +55,24 @@ export interface PracticeSession {
   avgScore?: number;
 }
 
+/** Một lượt trong buổi QA đang làm dở, lưu để hôm sau làm tiếp. */
+export interface DraftTurn {
+  itemId: string;
+  draft: string;
+  grade: 'good' | 'partial' | 'miss' | null;
+  evaluation: GradeResult | null;
+  explains: { ask: string; text: string }[];
+}
+
+/** Buổi QA đang làm dở (chỉ giữ một buổi gần nhất). */
+export interface DraftSession {
+  at: number;
+  scope: string;
+  limit: number;
+  index: number;
+  turns: DraftTurn[];
+}
+
 /** Một câu trả lời phỏng vấn đã làm, để xem lại trong mục Lịch sử làm bài. */
 export interface AnswerHistoryEntry {
   id: string;
@@ -79,10 +98,11 @@ export interface LearningState {
   qa: Record<string, QaState>;
   sessions: PracticeSession[];
   history: AnswerHistoryEntry[];
+  draft: DraftSession | null;
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
-const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], history: [] };
+const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], history: [], draft: null };
 
 let state: LearningState = EMPTY;
 let loaded = false;
@@ -298,4 +318,13 @@ export function saveHistoryEntry(entry: Omit<AnswerHistoryEntry, 'id' | 'at'>) {
 
 export function clearHistory() {
   update((s) => ({ ...s, history: [] }));
+}
+
+/** Lưu buổi QA đang làm dở (ghi đè buổi dở trước đó). */
+export function saveDraft(draft: Omit<DraftSession, 'at'>) {
+  update((s) => ({ ...s, draft: { ...draft, at: Date.now() } }));
+}
+
+export function clearDraft() {
+  update((s) => ({ ...s, draft: null }));
 }
