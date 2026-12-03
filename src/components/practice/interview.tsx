@@ -33,7 +33,7 @@ export function Interview() {
   const items = useQa();
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
-      <PageHeader eyebrow="Ôn tập" title="Luyện phỏng vấn" />
+      <PageHeader eyebrow="Ôn tập" title="QA" />
       <QaGate items={items}>{(all) => <Session all={all} />}</QaGate>
     </div>
   );

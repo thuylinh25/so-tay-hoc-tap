@@ -39,7 +39,7 @@ export function Flashcards() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader eyebrow="Ôn tập" title="Flashcards">
-        Lặp lại ngắt quãng: thẻ nhớ tốt sẽ lâu mới gặp lại, thẻ quên sẽ quay lại ngay. Câu trả lời sai trong Quiz và Phỏng vấn cũng được đưa vào đây.
+        Lặp lại ngắt quãng: thẻ nhớ tốt sẽ lâu mới gặp lại, thẻ quên sẽ quay lại ngay. Câu trả lời sai trong Quiz và QA cũng được đưa vào đây.
       </PageHeader>
       <QaGate items={items}>{(all) => <Deck all={all} />}</QaGate>
     </div>

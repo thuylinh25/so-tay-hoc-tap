@@ -16,7 +16,7 @@ export const navItems = [
   { href: '/notes', label: 'Ghi chú', icon: NotebookPen },
   { href: '/flashcards', label: 'Flashcards', icon: Layers },
   { href: '/quiz', label: 'Quiz', icon: GraduationCap },
-  { href: '/interview', label: 'Phỏng vấn', icon: MessagesSquare },
+  { href: '/interview', label: 'QA', icon: MessagesSquare },
 ] as const;
 
 const OPEN_KEY = 'so-tay-tree-open';
