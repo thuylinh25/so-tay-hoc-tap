@@ -59,9 +59,9 @@ function DataTable({ columns, rows }: { columns: string[]; rows: (string | numbe
 
 function SampleTables({ previews }: { previews: TablePreview[] }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="flex flex-col gap-4">
       {previews.map((t) => (
-        <div key={t.name} className="self-start overflow-hidden rounded-md border border-line">
+        <div key={t.name} className="overflow-hidden rounded-md border border-line">
           <div className="bg-surface px-3 py-2 font-mono text-[13px] font-semibold text-accent">{t.name}</div>
           <DataTable columns={t.columns} rows={t.rows} />
           {t.total > t.rows.length && <p className="px-3 py-1.5 text-xs text-muted">Hiển thị {t.rows.length}/{t.total} dòng</p>}
