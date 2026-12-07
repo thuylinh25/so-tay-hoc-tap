@@ -31,11 +31,13 @@ function DataTable({ columns, rows }: { columns: string[]; rows: (string | numbe
   const shown = rows.slice(0, 50);
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
+      {/* w-max + nowrap: bảng giữ chiều rộng tự nhiên của nội dung và cuộn ngang khi thừa,
+          thay vì bị ép vừa khung làm chữ bóp cột / cắt mất cột cuối như trước. */}
+      <table className="w-max min-w-full border-collapse text-sm">
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c} className="border-b border-line px-3 py-2 text-left font-mono text-xs font-medium text-muted">
+              <th key={c} className="border-b border-line px-3 py-2 text-left font-mono text-xs font-medium whitespace-nowrap text-muted">
                 {c}
               </th>
             ))}
@@ -45,7 +47,7 @@ function DataTable({ columns, rows }: { columns: string[]; rows: (string | numbe
           {shown.map((row, i) => (
             <tr key={i} className="border-b border-line/60 last:border-0">
               {row.map((v, j) => (
-                <td key={j} className={`px-3 py-1.5 ${typeof v === 'number' ? 'text-right tabular' : ''}`}>
+                <td key={j} className={`px-3 py-1.5 whitespace-nowrap ${typeof v === 'number' ? 'text-right tabular' : ''}`}>
                   {v === null ? <span className="italic text-muted">NULL</span> : String(v)}
                 </td>
               ))}
