@@ -157,7 +157,8 @@ function ExerciseView({
 }) {
   const s = useLearning();
   const attempt = s.practice?.[exercise.id];
-  const [sql, setSql] = useState(() => attempt?.sql || exercise.starter);
+  // Ô soạn thảo luôn bắt đầu TRỐNG (chỉ khôi phục bản nháp người học đã tự gõ và được lưu lại).
+  const [sql, setSql] = useState(() => attempt?.sql ?? '');
   const [running, setRunning] = useState(false);
   const [checking, setChecking] = useState(false);
   const [run, setRun] = useState<QueryResult | null>(null);
