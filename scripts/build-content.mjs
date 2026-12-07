@@ -507,6 +507,9 @@ function main() {
   const chinookSrc = path.join(ROOT, 'data', 'chinook.sqlite');
   if (fs.existsSync(chinookSrc)) fs.copyFileSync(chinookSrc, path.join(ROOT, 'public', 'chinook.sqlite'));
   else warnings.push('Thiếu node_modules/sql.js — trang Practice SQL sẽ không chạy được (chạy npm install trước).');
+  // Database Sakila (BSD, © Oracle) cho bộ bài Practice thứ ba.
+  const sakilaSrc = path.join(ROOT, 'data', 'sakila.sqlite');
+  if (fs.existsSync(sakilaSrc)) fs.copyFileSync(sakilaSrc, path.join(ROOT, 'public', 'sakila.sqlite'));
 
   const byKind = out.reduce((m, d) => ((m[d.kind] = (m[d.kind] ?? 0) + 1), m), {});
   console.log(`✓ ${out.length} tài liệu`, byKind, `· ${qa.length} câu hỏi · ${searchDocs.length} mục tìm kiếm`);

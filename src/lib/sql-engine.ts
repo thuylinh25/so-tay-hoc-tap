@@ -8,9 +8,10 @@
 import initSqlJs, { type Database } from 'sql.js';
 import { PRACTICE_TABLES, SEED_SQL, type SqlExercise } from './practice';
 import { CHINOOK_TABLES } from './practice-chinook';
+import { SAKILA_TABLES } from './practice-sakila';
 import { translateTsql } from './tsql';
 
-export type PracticeDbId = 'company' | 'chinook';
+export type PracticeDbId = 'company' | 'chinook' | 'sakila';
 
 export interface QueryResult {
   columns: string[];
@@ -52,9 +53,9 @@ function getDb(dbId: PracticeDbId): Promise<Database> {
   if (!p) {
     p = (async () => {
       const SQL = await getSql();
-      if (dbId === 'chinook') {
-        const res = await fetch('/chinook.sqlite');
-        if (!res.ok) throw new Error(`Không tải được /chinook.sqlite (HTTP ${res.status}).`);
+      if (dbId !== 'company') {
+        const res = await fetch(`/${dbId}.sqlite`);
+        if (!res.ok) throw new Error(`Không tải được /${dbId}.sqlite (HTTP ${res.status}).`);
         const buf = await res.arrayBuffer();
         return new SQL.Database(new Uint8Array(buf));
       }
@@ -104,7 +105,7 @@ export async function runUserQuery(sql: string, dbId: PracticeDbId): Promise<Que
 /** Dữ liệu mẫu để hiển thị: vài dòng đầu + tổng số dòng của từng bảng. */
 export async function getTablePreviews(dbId: PracticeDbId): Promise<TablePreview[]> {
   const db = await getDb(dbId);
-  const tables: readonly string[] = dbId === 'chinook' ? CHINOOK_TABLES : PRACTICE_TABLES;
+  const tables: readonly string[] = dbId === 'chinook' ? CHINOOK_TABLES : dbId === 'sakila' ? SAKILA_TABLES : PRACTICE_TABLES;
   return tables.map((name) => {
     const head = execToResult(db, `SELECT * FROM ${name} LIMIT 6`);
     const count = execToResult(db, `SELECT COUNT(*) AS n FROM ${name}`);

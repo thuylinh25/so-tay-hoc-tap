@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Loader2, Play, Trash2, X } from 'lucide-react';
 import { EXERCISES, PRACTICE_TABLES, type SqlExercise } from '@/lib/practice';
 import { CHINOOK_EXERCISES, CHINOOK_TABLES } from '@/lib/practice-chinook';
+import { SAKILA_EXERCISES } from '@/lib/practice-sakila';
 import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
 import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, useLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
@@ -378,6 +379,7 @@ function ExerciseView({
 const DBS: { id: PracticeDbId; label: string }[] = [
   { id: 'company', label: 'Database công ty' },
   { id: 'chinook', label: 'Chinook · Cửa hàng nhạc' },
+  { id: 'sakila', label: 'Sakila · Cho thuê phim' },
 ];
 
 export function SqlPractice() {
@@ -386,9 +388,9 @@ export function SqlPractice() {
   const [current, setCurrent] = useState<number | null>(null);
   const [previews, setPreviews] = useState<TablePreview[] | null>(null);
   const [engineError, setEngineError] = useState('');
-  const exercises = dbId === 'company' ? EXERCISES : CHINOOK_EXERCISES;
+  const exercises = dbId === 'company' ? EXERCISES : dbId === 'chinook' ? CHINOOK_EXERCISES : SAKILA_EXERCISES;
   const doneIds = new Set(exercises.filter((e) => s.practice?.[e.id]?.done).map((e) => e.id));
-  const allExercises = [...EXERCISES, ...CHINOOK_EXERCISES];
+  const allExercises = [...EXERCISES, ...CHINOOK_EXERCISES, ...SAKILA_EXERCISES];
   const allDone = allExercises.filter((e) => s.practice?.[e.id]?.done).length;
 
   // Mở thẳng một bài khi đến từ trang Ghi chú (/practice?ex=<exerciseId>).
@@ -399,6 +401,12 @@ export function SqlPractice() {
     if (ci >= 0) {
       setDbId('chinook');
       setCurrent(ci);
+      return;
+    }
+    const si = SAKILA_EXERCISES.findIndex((e) => e.id === ex);
+    if (si >= 0) {
+      setDbId('sakila');
+      setCurrent(si);
       return;
     }
     const i = EXERCISES.findIndex((e) => e.id === ex);
@@ -445,9 +453,9 @@ export function SqlPractice() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-6">
       <PageHeader eyebrow="Ôn tập" title="Practice SQL">
-        Viết SQL thật trên hai database mẫu — công ty (phòng ban, nhân viên, dự án) và Chinook (cửa hàng nhạc số: nghệ sĩ, album, hoá
-        đơn) — bằng cú pháp SQL Server (T-SQL): SELECT TOP, DATEPART, CONCAT…, chấm ngay trong trình duyệt, bấm Chạy thử là thấy kết
-        quả, bấm Kiểm tra là biết đúng sai ngay. Đã làm đúng{' '}
+        Viết SQL thật trên ba database mẫu — công ty (phòng ban, nhân viên, dự án), Chinook (cửa hàng nhạc số: nghệ sĩ, album, hoá
+        đơn) và Sakila (cho thuê phim: phim, diễn viên, lượt thuê, thanh toán) — bằng cú pháp SQL Server (T-SQL): SELECT TOP,
+        DATEPART, CONCAT…, chấm ngay trong trình duyệt, bấm Chạy thử là thấy kết quả, bấm Kiểm tra là biết đúng sai ngay. Đã làm đúng{' '}
         {allDone}/{allExercises.length} bài.
       </PageHeader>
 
@@ -469,10 +477,11 @@ export function SqlPractice() {
       </div>
 
       {(() => {
-        // Lịch sử làm bài (giống QA): các bài đang làm dở ở cả hai database, gần nhất trước — bấm vào là làm tiếp đúng bài đó.
+        // Lịch sử làm bài (giống QA): các bài đang làm dở ở cả ba database, gần nhất trước — bấm vào là làm tiếp đúng bài đó.
         const lookup = new Map<string, { exercise: SqlExercise; db: PracticeDbId; index: number }>();
         EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'company', index: i }));
         CHINOOK_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'chinook', index: i }));
+        SAKILA_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'sakila', index: i }));
         const inProgress = Object.entries(s.practice ?? {})
           .filter(([, a]) => a.sql?.trim() && !a.done)
           .flatMap(([id, a]) => {
@@ -553,6 +562,13 @@ export function SqlPractice() {
       {dbId === 'chinook' && (
         <p className="text-xs text-muted">
           Database Chinook © Luis Rocha — giấy phép MIT (github.com/lerocha/chinook-database). Đã làm đúng {doneIds.size}/
+          {exercises.length} bài của database này.
+        </p>
+      )}
+
+      {dbId === 'sakila' && (
+        <p className="text-xs text-muted">
+          Database Sakila © Oracle — giấy phép BSD (database mẫu chính thức của MySQL). Đã làm đúng {doneIds.size}/
           {exercises.length} bài của database này.
         </p>
       )}
