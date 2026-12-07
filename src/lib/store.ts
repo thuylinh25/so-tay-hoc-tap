@@ -411,6 +411,15 @@ export function deleteItemNote(key: string) {
   });
 }
 
+/** Xoá hẳn một lần làm bài Practice (bản nháp + trạng thái đúng) — dùng cho nút xoá ở Lịch sử làm bài. */
+export function deletePracticeAttempt(id: string) {
+  update((s) => {
+    const practice = { ...(s.practice ?? {}) };
+    delete practice[id];
+    return { ...s, practice };
+  });
+}
+
 /** Lưu bản nháp câu SQL của một bài Practice (gọi liên tục khi gõ, giữ nguyên trạng thái đã đúng). */
 export function savePracticeAttempt(id: string, sql: string) {
   update((s) => ({

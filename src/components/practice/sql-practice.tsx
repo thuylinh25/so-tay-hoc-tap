@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Loader2, Play, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Loader2, Play, Trash2, X } from 'lucide-react';
 import { EXERCISES, PRACTICE_TABLES, type SqlExercise } from '@/lib/practice';
 import { CHINOOK_EXERCISES, CHINOOK_TABLES } from '@/lib/practice-chinook';
 import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
-import { deleteItemNote, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, useLearning } from '@/lib/store';
+import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, useLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
-import { PageHeader } from '../ui';
+import { PageHeader, timeAgo } from '../ui';
 import { Btn } from './common';
 
 /** Đề bài: đoạn trong dấu ` hiển thị dạng code. */
@@ -467,24 +467,55 @@ export function SqlPractice() {
         ))}
       </div>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="eyebrow">Database mẫu</h2>
-        {engineError ? (
-          <p className="text-sm text-danger">{engineError}</p>
-        ) : previews ? (
-          <SampleTables previews={previews} />
-        ) : (
-          <p className="inline-flex items-center gap-2 text-sm text-muted">
-            <Loader2 className="size-4 animate-spin" aria-hidden /> Đang tải dữ liệu mẫu…
-          </p>
-        )}
-        {dbId === 'chinook' && (
-          <p className="text-xs text-muted">
-            Database Chinook © Luis Rocha — giấy phép MIT (github.com/lerocha/chinook-database). Đã làm đúng {doneIds.size}/
-            {exercises.length} bài của database này.
-          </p>
-        )}
-      </section>
+      {(() => {
+        // Lịch sử làm bài (giống QA): các bài đang làm dở ở cả hai database, gần nhất trước — bấm vào là làm tiếp đúng bài đó.
+        const lookup = new Map<string, { exercise: SqlExercise; db: PracticeDbId; index: number }>();
+        EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'company', index: i }));
+        CHINOOK_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'chinook', index: i }));
+        const inProgress = Object.entries(s.practice ?? {})
+          .filter(([, a]) => a.sql?.trim() && !a.done)
+          .flatMap(([id, a]) => {
+            const hit = lookup.get(id);
+            return hit ? [{ id, at: a.at, ...hit }] : [];
+          })
+          .sort((x, y) => y.at - x.at);
+        if (!inProgress.length) return null;
+        return (
+          <section className="flex flex-col gap-3">
+            <h2 className="eyebrow">Lịch sử làm bài</h2>
+            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+              {inProgress.map(({ id, at, exercise, db, index }) => (
+                <li key={id} className="flex items-center gap-2 px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDbId(db);
+                      setCurrent(index);
+                    }}
+                    className="flex min-w-0 flex-1 flex-col text-left hover:text-accent"
+                  >
+                    <span className="font-medium">{exercise.title}</span>
+                    <span className="text-xs text-muted">
+                      {db === 'chinook' ? 'Chinook' : 'Database công ty'} · Đang làm dở · {timeAgo(at)}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Xoá bản nháp này"
+                    title="Xoá bản nháp này"
+                    onClick={() => {
+                      if (window.confirm('Xoá bản nháp của bài này?')) deletePracticeAttempt(id);
+                    }}
+                    className="grid size-8 shrink-0 place-items-center rounded text-muted hover:bg-sunk hover:text-danger"
+                  >
+                    <Trash2 className="size-4" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })()}
 
       <section className="flex flex-col gap-5">
         {exercises.map((ex, i) => {
@@ -517,6 +548,13 @@ export function SqlPractice() {
           );
         })}
       </section>
+
+      {dbId === 'chinook' && (
+        <p className="text-xs text-muted">
+          Database Chinook © Luis Rocha — giấy phép MIT (github.com/lerocha/chinook-database). Đã làm đúng {doneIds.size}/
+          {exercises.length} bài của database này.
+        </p>
+      )}
     </div>
   );
 }
