@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Loader2, Play, T
 import { EXERCISES, PRACTICE_TABLES, type SqlExercise } from '@/lib/practice';
 import { CHINOOK_EXERCISES, CHINOOK_TABLES } from '@/lib/practice-chinook';
 import { SAKILA_EXERCISES } from '@/lib/practice-sakila';
+import { EMPLOYEES_EXERCISES } from '@/lib/practice-employees';
+import { MYSTERY_STEPS } from '@/lib/practice-mystery';
 import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
 import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, useLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
@@ -380,6 +382,8 @@ const DBS: { id: PracticeDbId; label: string }[] = [
   { id: 'company', label: 'Database công ty' },
   { id: 'chinook', label: 'Chinook · Cửa hàng nhạc' },
   { id: 'sakila', label: 'Sakila · Cho thuê phim' },
+  { id: 'employees', label: 'Employees · Nhân sự lớn' },
+  { id: 'mystery', label: 'Phá án · Murder Mystery' },
 ];
 
 export function SqlPractice() {
@@ -388,7 +392,16 @@ export function SqlPractice() {
   const [current, setCurrent] = useState<number | null>(null);
   const [previews, setPreviews] = useState<TablePreview[] | null>(null);
   const [engineError, setEngineError] = useState('');
-  const exercises = dbId === 'company' ? EXERCISES : dbId === 'chinook' ? CHINOOK_EXERCISES : SAKILA_EXERCISES;
+  const exercises =
+    dbId === 'company'
+      ? EXERCISES
+      : dbId === 'chinook'
+        ? CHINOOK_EXERCISES
+        : dbId === 'sakila'
+          ? SAKILA_EXERCISES
+          : dbId === 'employees'
+            ? EMPLOYEES_EXERCISES
+            : MYSTERY_STEPS;
   const doneIds = new Set(exercises.filter((e) => s.practice?.[e.id]?.done).map((e) => e.id));
   // Mở thẳng một bài khi đến từ trang Ghi chú (/practice?ex=<exerciseId>).
   useEffect(() => {
@@ -404,6 +417,18 @@ export function SqlPractice() {
     if (si >= 0) {
       setDbId('sakila');
       setCurrent(si);
+      return;
+    }
+    const ei = EMPLOYEES_EXERCISES.findIndex((e) => e.id === ex);
+    if (ei >= 0) {
+      setDbId('employees');
+      setCurrent(ei);
+      return;
+    }
+    const mi = MYSTERY_STEPS.findIndex((e) => e.id === ex);
+    if (mi >= 0) {
+      setDbId('mystery');
+      setCurrent(mi);
       return;
     }
     const i = EXERCISES.findIndex((e) => e.id === ex);
@@ -474,6 +499,8 @@ export function SqlPractice() {
         EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'company', index: i }));
         CHINOOK_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'chinook', index: i }));
         SAKILA_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'sakila', index: i }));
+        EMPLOYEES_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'employees', index: i }));
+        MYSTERY_STEPS.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'mystery', index: i }));
         const inProgress = Object.entries(s.practice ?? {})
           .filter(([, a]) => a.sql?.trim() && !a.done)
           .flatMap(([id, a]) => {
@@ -562,6 +589,22 @@ export function SqlPractice() {
         <p className="text-xs text-muted">
           Database Sakila © Oracle — giấy phép BSD (database mẫu chính thức của MySQL). Đã làm đúng {doneIds.size}/
           {exercises.length} bài của database này.
+        </p>
+      )}
+
+      {dbId === 'employees' && (
+        <p className="text-xs text-muted">
+          Database employees (test_db) — dữ liệu của Fusheng Wang & Carlo Zaniolo, lược đồ của Giuseppe Maxia, giấy phép CC
+          BY-SA 3.0. Bản ở đây là bản rút gọn (mẫu 1/60 nhân viên, giữ trọn lịch sử của họ) từ bộ đầy đủ 300.024 nhân viên. Đã
+          làm đúng {doneIds.size}/{exercises.length} bài của database này.
+        </p>
+      )}
+
+      {dbId === 'mystery' && (
+        <p className="text-xs text-muted">
+          SQL Murder Mystery của Knight Lab, Đại học Northwestern (tác giả Joon Park & Cathy He) — code theo giấy phép MIT,
+          nội dung theo CC BY-SA 4.0; phần dẫn truyện tiếng Việt là bản chuyển thể. Đã phá án được {doneIds.size}/
+          {exercises.length} bước.
         </p>
       )}
     </div>

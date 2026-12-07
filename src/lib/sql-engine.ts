@@ -9,9 +9,11 @@ import initSqlJs, { type Database } from 'sql.js';
 import { PRACTICE_TABLES, SEED_SQL, type SqlExercise } from './practice';
 import { CHINOOK_TABLES } from './practice-chinook';
 import { SAKILA_TABLES } from './practice-sakila';
+import { MYSTERY_TABLES } from './practice-mystery';
+import { EMPLOYEES_TABLES } from './practice-employees';
 import { translateTsql } from './tsql';
 
-export type PracticeDbId = 'company' | 'chinook' | 'sakila';
+export type PracticeDbId = 'company' | 'chinook' | 'sakila' | 'employees' | 'mystery';
 
 export interface QueryResult {
   columns: string[];
@@ -105,7 +107,16 @@ export async function runUserQuery(sql: string, dbId: PracticeDbId): Promise<Que
 /** Dữ liệu mẫu để hiển thị: vài dòng đầu + tổng số dòng của từng bảng. */
 export async function getTablePreviews(dbId: PracticeDbId): Promise<TablePreview[]> {
   const db = await getDb(dbId);
-  const tables: readonly string[] = dbId === 'chinook' ? CHINOOK_TABLES : dbId === 'sakila' ? SAKILA_TABLES : PRACTICE_TABLES;
+  const tables: readonly string[] =
+    dbId === 'chinook'
+      ? CHINOOK_TABLES
+      : dbId === 'sakila'
+        ? SAKILA_TABLES
+        : dbId === 'employees'
+          ? EMPLOYEES_TABLES
+          : dbId === 'mystery'
+            ? MYSTERY_TABLES
+            : PRACTICE_TABLES;
   return tables.map((name) => {
     const head = execToResult(db, `SELECT * FROM ${name} LIMIT 6`);
     const count = execToResult(db, `SELECT COUNT(*) AS n FROM ${name}`);

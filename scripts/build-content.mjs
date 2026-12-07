@@ -510,6 +510,12 @@ function main() {
   // Database Sakila (BSD, © Oracle) cho bộ bài Practice thứ ba.
   const sakilaSrc = path.join(ROOT, 'data', 'sakila.sqlite');
   if (fs.existsSync(sakilaSrc)) fs.copyFileSync(sakilaSrc, path.join(ROOT, 'public', 'sakila.sqlite'));
+  // Database employees rút gọn (CC BY-SA 3.0) cho bộ bài Practice thứ tư.
+  const employeesSrc = path.join(ROOT, 'data', 'employees.sqlite');
+  if (fs.existsSync(employeesSrc)) fs.copyFileSync(employeesSrc, path.join(ROOT, 'public', 'employees.sqlite'));
+  // Database SQL Murder Mystery (nội dung CC BY-SA 4.0, Knight Lab) cho module Phá án.
+  const mysterySrc = path.join(ROOT, 'data', 'mystery.sqlite');
+  if (fs.existsSync(mysterySrc)) fs.copyFileSync(mysterySrc, path.join(ROOT, 'public', 'mystery.sqlite'));
 
   const byKind = out.reduce((m, d) => ((m[d.kind] = (m[d.kind] ?? 0) + 1), m), {});
   console.log(`✓ ${out.length} tài liệu`, byKind, `· ${qa.length} câu hỏi · ${searchDocs.length} mục tìm kiếm`);
