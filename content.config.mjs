@@ -56,6 +56,8 @@ export const topics = [
   { id: 'mobile-testing', domain: 'automation', title: 'Mobile Testing' },
   { id: 'system-design', domain: 'cs', title: 'System Design' },
   { id: 'ba', domain: 'business-analysis', title: 'Business Analysis (BA)' },
+  { id: 'automation-testing', domain: 'automation', title: 'Automation Testing' },
+  { id: 'design', domain: 'web', title: 'Thiết kế UI/UX' },
 ];
 
 // source: đường dẫn tương đối trong SOURCE_DIR (file, hoặc folder với tài liệu dạng ảnh).
@@ -158,7 +160,7 @@ export const docs = [
   { source: 'Cơ Ức Đòn Chũm (SCM)/TÓM TẮT SINH ĐỘNG - SCM.md', slug: 'scm-tom-tat', title: 'Cơ Ức–Đòn–Chũm (SCM) — Tóm tắt sinh động', subtitle: 'Tài liệu giáo dục, không thay thế chẩn đoán/điều trị y tế', topic: 'co-giai-phau', level: 'beginner', tags: ['cột sống', 'cơ SCM', 'cổ vai gáy', 'giải phẫu', 'tác động cột sống'], related: ['scm-infographic'] },
   { source: 'Cơ Ức Đòn Chũm (SCM)', slug: 'scm-infographic', title: 'Cơ Ức–Đòn–Chũm (SCM) — Infographic gốc', topic: 'co-giai-phau', level: 'beginner', tags: ['cột sống', 'cơ SCM', 'cổ vai gáy', 'giải phẫu'], note: 'Ảnh gốc: 1,2,4,5,7 (bộ gốc không có 3 và 6).', related: ['scm-tom-tat'] },
   // ——— Notion “Work” — nhập 2026-12-07 (170 tài liệu, biên tập từ workspace Notion của Linh) ———
-  { source: "Automation Testing.md", slug: "automation-testing", title: "Automation Testing", topic: "playwright", level: "intermediate", tags: [] },
+  { source: "Automation Testing.md", slug: "automation-testing", title: "Automation Testing", topic: "automation-testing", level: "intermediate", tags: [] },
   { source: "API Testing.md", slug: "api-testing-2", title: "API Testing", topic: "api-testing", level: "intermediate", tags: [] },
   { source: "Database Testing.md", slug: "database-testing", title: "Database Testing", topic: "sql", level: "intermediate", tags: [] },
   { source: "Testing Methodologies.md", slug: "testing-methodologies", title: "Testing Methodologies", topic: "manual-testing", level: "intermediate", tags: [] },
@@ -249,7 +251,7 @@ export const docs = [
   { source: "Visual Studio Code.md", slug: "visual-studio-code", title: "Visual Studio Code", topic: "devops", level: "intermediate", tags: [] },
   { source: "Cache busting.md", slug: "cache-busting", title: "Cache busting", topic: "backend", level: "beginner", tags: [] },
   { source: "Design pattern Domain Driven Design (DDD).md", slug: "design-pattern-domain-driven-design-ddd", title: "Design pattern Domain Driven Design (DDD)", topic: "system-design", level: "intermediate", tags: [] },
-  { source: "Glossary.md", slug: "glossary", title: "Glossary", topic: "uncategorized", level: "beginner", tags: [] },
+  { source: "Glossary.md", slug: "glossary", title: "Glossary", topic: "git", level: "beginner", tags: [] },
   { source: "8 VẤN ĐỀ SYSTEM DESIGN PHỔ BIẾN VÀ CÁCH GIẢI QUYẾT.md", slug: "8-van-de-system-design-pho-bien-va-cach-giai-quyet", title: "8 VẤN ĐỀ SYSTEM DESIGN PHỔ BIẾN VÀ CÁCH GIẢI QUYẾT", topic: "system-design", level: "intermediate", tags: [] },
   { source: "20 API SECURITY TIPS.md", slug: "20-api-security-tips", title: "20 API SECURITY TIPS", topic: "cybersecurity", level: "intermediate", tags: [] },
   { source: "9 THÀNH PHẦN CỐT LÕI CỦA ỨNG DỤNG MICROSERVICES.md", slug: "9-thanh-phan-cot-loi-cua-ung-dung-microservices", title: "9 THÀNH PHẦN CỐT LÕI CỦA ỨNG DỤNG MICROSERVICES", topic: "system-design", level: "intermediate", tags: [] },
@@ -283,21 +285,20 @@ export const docs = [
   { source: "Vibe Coding 9 BƯỚC PHÁT TRIỂN CƠ BẢN.md", slug: "vibe-coding-9-buoc-phat-trien-co-ban", title: "Vibe Coding: 9 BƯỚC PHÁT TRIỂN CƠ BẢN", topic: "ai-agent", level: "beginner", tags: [] },
   { source: "Tìm hiểu về chuẩn hóa cơ sở dữ liệu.md", slug: "tim-hieu-ve-chuan-hoa-co-so-du-lieu", title: "Tìm hiểu về chuẩn hóa cơ sở dữ liệu", topic: "sql", level: "intermediate", tags: [] },
   { source: "9 lỗi thiết kế cơ sở dữ liệu phổ biến nhất.md", slug: "9-loi-thiet-ke-co-so-du-lieu-pho-bien-nhat", title: "9 lỗi thiết kế cơ sở dữ liệu phổ biến nhất", topic: "sql", level: "intermediate", tags: [] },
-  { source: "Ứng dụng của bạn giật lag, có thể là do thiết kế sản phẩm quá tệ.md", slug: "ung-dung-cua-ban-giat-lag-co-the-la-do-thiet-ke-san-pham-qua-te", title: "Ứng dụng của bạn giật lag, có thể là do thiết kế sản phẩm quá tệ", topic: "uncategorized", level: "intermediate", tags: [] },
+  { source: "Ứng dụng của bạn giật lag, có thể là do thiết kế sản phẩm quá tệ.md", slug: "ung-dung-cua-ban-giat-lag-co-the-la-do-thiet-ke-san-pham-qua-te", title: "Ứng dụng của bạn giật lag, có thể là do thiết kế sản phẩm quá tệ", topic: "design", level: "intermediate", tags: [] },
   { source: "OUTBOX PATTERN – CỨU TINH CHO MICROSERVICES KHỎI MẤT MÁT DỮ LIỆU!.md", slug: "outbox-pattern-cuu-tinh-cho-microservices-khoi-mat-mat-du-lieu", title: "OUTBOX PATTERN – \"CỨU TINH\" CHO MICROSERVICES KHỎI MẤT MÁT DỮ LIỆU!", topic: "system-design", level: "intermediate", tags: [] },
   { source: "LOCKING, BLOCKING, DEADLOCK – KHI DATABASE KẸT XE VÀ CÁCH CỨU THOÁT!.md", slug: "locking-blocking-deadlock-khi-database-ket-xe-va-cach-cuu-thoat", title: "LOCKING, BLOCKING, DEADLOCK – KHI DATABASE \"KẸT XE\" VÀ CÁCH CỨU THOÁT!", topic: "sql", level: "intermediate", tags: [] },
   { source: "CI (Continuous Integration).md", slug: "ci-continuous-integration", title: "CI (Continuous Integration)", topic: "devops", level: "beginner", tags: [] },
   { source: "Các giai đoạn trong một luồng CI.md", slug: "cac-giai-doan-trong-mot-luong-ci", title: "Các giai đoạn trong một luồng CI", topic: "devops", level: "intermediate", tags: [] },
   { source: "CD.md", slug: "cd", title: "CD", topic: "devops", level: "beginner", tags: [] },
   { source: "Quy trình CICD.md", slug: "quy-trinh-ci-cd", title: "Quy trình CI/CD", topic: "devops", level: "intermediate", tags: [] },
-  { source: "Sample.md", slug: "sample", title: "Sample", topic: "uncategorized", level: "beginner", tags: [] },
   { source: "Thẻ.md", slug: "the", title: "Thẻ", topic: "html", level: "beginner", tags: [] },
   { source: "Technical Knowledge.md", slug: "technical-knowledge", title: "Technical Knowledge", topic: "backend", level: "intermediate", tags: [] },
   { source: "Cloud-Native Architecture.md", slug: "cloud-native-architecture", title: "Cloud-Native Architecture", topic: "cloud", level: "intermediate", tags: [] },
   { source: "java.md", slug: "java", title: "java", topic: "java", level: "intermediate", tags: [] },
   { source: "Ôn phỏng vấn.md", slug: "on-phong-van", title: "Ôn phỏng vấn", topic: "automation-interview", level: "intermediate", tags: ["interview"] },
-  { source: "UIUX.md", slug: "ui-ux", title: "UI/UX", topic: "uncategorized", level: "beginner", tags: [] },
-  { source: "Figma.md", slug: "figma", title: "Figma", topic: "uncategorized", level: "beginner", tags: [] },
+  { source: "UIUX.md", slug: "ui-ux", title: "UI/UX", topic: "design", level: "beginner", tags: [] },
+  { source: "Figma.md", slug: "figma", title: "Figma", topic: "design", level: "beginner", tags: [] },
   { source: "BA level-up.md", slug: "ba-level-up", title: "BA level-up", topic: "ba", level: "intermediate", tags: [] },
   { source: "ERD Bí kíp “đọc vị” cơ sở dữ liệu cho BA.md", slug: "erd-bi-kip-doc-vi-co-so-du-lieu-cho-ba", title: "ERD: Bí kíp “đọc vị” cơ sở dữ liệu cho BA", topic: "ba", level: "beginner", tags: [] },
   { source: "Tư Duy Phân Tích Cách Chia Nhỏ Để Trị Mọi Vấn Đề Phức Tạp.md", slug: "tu-duy-phan-tich-cach-chia-nho-de-tri-moi-van-de-phuc-tap", title: "Tư Duy Phân Tích: Cách \"Chia Nhỏ Để Trị\" Mọi Vấn Đề Phức Tạp", topic: "ba", level: "intermediate", tags: [] },
@@ -331,7 +332,7 @@ export const docs = [
 ];
 
 // File trong SOURCE_DIR không phải tài liệu học.
-export const ignore = [/\.lnk$/i, /^desktop\.ini$/i, /^thumbs\.db$/i, /^~\$/];
+export const ignore = [/\.lnk$/i, /^desktop\.ini$/i, /^thumbs\.db$/i, /^~\$/, /^sample\.md$/i];
 
 export const roadmaps = [
   {
