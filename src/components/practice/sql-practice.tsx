@@ -494,7 +494,7 @@ export function SqlPractice() {
       </div>
 
       {(() => {
-        // Lịch sử làm bài (giống QA): các bài đang làm dở ở cả ba database, gần nhất trước — bấm vào là làm tiếp đúng bài đó.
+        // Lịch sử làm bài (giống QA): các bài đang làm dở ở cả năm database, gần nhất trước — bấm vào là làm tiếp đúng bài đó.
         const lookup = new Map<string, { exercise: SqlExercise; db: PracticeDbId; index: number }>();
         EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'company', index: i }));
         CHINOOK_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'chinook', index: i }));
@@ -508,11 +508,15 @@ export function SqlPractice() {
             return hit ? [{ id, at: a.at, ...hit }] : [];
           })
           .sort((x, y) => y.at - x.at);
-        if (!inProgress.length) return null;
         return (
           <section className="flex flex-col gap-3">
             <h2 className="eyebrow">Lịch sử làm bài</h2>
-            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+            {inProgress.length === 0 ? (
+              <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-muted">
+                Chưa có bài nào đang làm dở. Mở một bài và bắt đầu viết SQL — bài đang dở sẽ hiện ở đây để bạn làm tiếp.
+              </p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
               {inProgress.map(({ id, at, exercise, db, index }) => (
                 <li key={id} className="flex items-center gap-2 px-4 py-3">
                   <button
@@ -525,7 +529,7 @@ export function SqlPractice() {
                   >
                     <span className="font-medium">{exercise.title}</span>
                     <span className="text-xs text-muted">
-                      {db === 'chinook' ? 'Chinook' : 'Database công ty'} · Đang làm dở · {timeAgo(at)}
+                      {DBS.find((d) => d.id === db)?.label ?? db} · Đang làm dở · {timeAgo(at)}
                     </span>
                   </button>
                   <button
@@ -541,7 +545,8 @@ export function SqlPractice() {
                   </button>
                 </li>
               ))}
-            </ul>
+              </ul>
+            )}
           </section>
         );
       })()}
