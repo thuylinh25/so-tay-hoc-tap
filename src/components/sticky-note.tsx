@@ -42,6 +42,9 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
   const [dropped, setDropped] = useState<{ x: number; y: number } | null>(null);
   const dragOff = useRef<{ dx: number; dy: number } | null>(null);
+  // Lần nhấn chuột đang chờ trên thanh tiêu đề: chỉ thành kéo thật khi di chuột quá
+  // ngưỡng — một cú bấm thường (hay quệt chuột vô tình) không được dời note đi.
+  const pendingDrag = useRef<{ dx: number; dy: number; sx: number; sy: number } | null>(null);
   const pos = drag ?? dropped ?? stored;
   // Note thường: kéo được ở chế độ xem. Note panel (nút nổi): kéo được cả khi đang soạn,
   // kể cả note chưa lưu — cha (NoteFab) giữ tạm vị trí và áp vào ngay khi lưu.
@@ -60,18 +63,24 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
     const el = sheetRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    dragOff.current = { dx: e.clientX - r.left, dy: e.clientY - r.top };
-    setDrag({ x: r.left, y: r.top });
+    pendingDrag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY };
     e.currentTarget.setPointerCapture(e.pointerId);
   }
 
   function handleMove(e: ReactPointerEvent<HTMLDivElement>) {
     const d = dragOff.current;
-    if (!d) return;
+    if (!d) {
+      // Chưa qua ngưỡng 6px thì chưa coi là kéo — note đứng yên.
+      const p = pendingDrag.current;
+      if (!p || Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6) return;
+      dragOff.current = { dx: p.dx, dy: p.dy };
+      pendingDrag.current = null;
+    }
+    const off = dragOff.current!;
     const w = sheetRef.current?.offsetWidth ?? 300;
     setDrag({
-      x: Math.min(Math.max(e.clientX - d.dx, -w + 90), window.innerWidth - 70),
-      y: Math.min(Math.max(e.clientY - d.dy, 0), window.innerHeight - 44),
+      x: Math.min(Math.max(e.clientX - off.dx, -w + 90), window.innerWidth - 70),
+      y: Math.min(Math.max(e.clientY - off.dy, 0), window.innerHeight - 44),
     });
   }
 
@@ -82,6 +91,7 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
       onMove?.(p.x, p.y);
     }
     dragOff.current = null;
+    pendingDrag.current = null;
     setDrag(null);
   }
 
