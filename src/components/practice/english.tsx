@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, Search, Volume2, X } fr
 import { PHRASES, PHRASE_TOPICS, topicLabel, type Phrase } from '@/lib/english';
 import { QA_ITEMS, QA_CATEGORIES, type QaItem, type QaCategory } from '@/lib/english-qa';
 import { MOCK_ITEMS, MOCK_CATEGORIES } from '@/lib/english-mock';
+import { deleteItemNote, moveItemNote, saveItemNote, useLearning } from '@/lib/store';
+import { ItemNote } from '../sticky-note';
 import { PageHeader } from '../ui';
 import { Btn } from './common';
 
@@ -117,6 +119,7 @@ function LookupView({ topic }: { topic: string }) {
 // ————————————————— Thẻ —————————————————
 
 function CardsView({ topic }: { topic: string }) {
+  const s = useLearning();
   const deck = useMemo(() => byTopic(topic), [topic]);
   const [index, setIndex] = useState(0);
   const current = deck[Math.min(index, deck.length - 1)];
@@ -161,6 +164,17 @@ function CardsView({ topic }: { topic: string }) {
           <p className="italic leading-relaxed text-ink-2">“{current.context}”</p>
         </div>
       </article>
+
+      <ItemNote
+        key={current.id}
+        note={s.itemNotes?.[`english:phrases:${current.id}`]}
+        onSave={(t) => saveItemNote(`english:phrases:${current.id}`, current.phrase, t)}
+        onDelete={() => deleteItemNote(`english:phrases:${current.id}`)}
+        onMove={(x, y) => moveItemNote(`english:phrases:${current.id}`, x, y)}
+        createLabel="Tạo note cho cụm này"
+        title={current.phrase}
+        placeholder="Ghi lại cách dùng, lưu ý về cụm câu này…"
+      />
 
       <div className="flex items-center justify-between gap-3">
         <Btn onClick={() => go(index - 1)}>
@@ -400,7 +414,8 @@ function QaLookupView({ category, items, categories }: { category: string; items
   );
 }
 
-function QaCardsView({ category, items, categories }: { category: string; items: QaItem[]; categories: QaCategory[] }) {
+function QaCardsView({ category, items, categories, book }: { category: string; items: QaItem[]; categories: QaCategory[]; book: 'qa' | 'mock' }) {
+  const s = useLearning();
   const deck = useMemo(() => byCategory(items, category), [items, category]);
   const [index, setIndex] = useState(0);
   const current = deck[Math.min(index, deck.length - 1)];
@@ -445,6 +460,17 @@ function QaCardsView({ category, items, categories }: { category: string; items:
           <p className="leading-relaxed text-ink-2">{current.answer}</p>
         </div>
       </article>
+
+      <ItemNote
+        key={current.id}
+        note={s.itemNotes?.[`english:${book}:${current.id}`]}
+        onSave={(t) => saveItemNote(`english:${book}:${current.id}`, current.question, t)}
+        onDelete={() => deleteItemNote(`english:${book}:${current.id}`)}
+        onMove={(x, y) => moveItemNote(`english:${book}:${current.id}`, x, y)}
+        createLabel="Tạo note cho câu này"
+        title={current.question}
+        placeholder="Ghi lại ý chính, từ vựng hay cần nhớ cho câu này…"
+      />
 
       <div className="flex items-center justify-between gap-3">
         <Btn onClick={() => go(index - 1)}>
@@ -515,14 +541,14 @@ export function EnglishPhrases() {
         <>
           <QaCategoryChips value={qaCat} onChange={setQaCat} categories={QA_CATEGORIES} />
           {effMode === 'lookup' && <QaLookupView category={qaCat} items={QA_ITEMS} categories={QA_CATEGORIES} />}
-          {effMode === 'cards' && <QaCardsView key={qaCat} category={qaCat} items={QA_ITEMS} categories={QA_CATEGORIES} />}
+          {effMode === 'cards' && <QaCardsView key={qaCat} category={qaCat} items={QA_ITEMS} categories={QA_CATEGORIES} book="qa" />}
         </>
       )}
       {book === 'mock' && (
         <>
           <QaCategoryChips value={mockCat} onChange={setMockCat} categories={MOCK_CATEGORIES} />
           {effMode === 'lookup' && <QaLookupView category={mockCat} items={MOCK_ITEMS} categories={MOCK_CATEGORIES} />}
-          {effMode === 'cards' && <QaCardsView key={mockCat} category={mockCat} items={MOCK_ITEMS} categories={MOCK_CATEGORIES} />}
+          {effMode === 'cards' && <QaCardsView key={mockCat} category={mockCat} items={MOCK_ITEMS} categories={MOCK_CATEGORIES} book="mock" />}
         </>
       )}
     </div>

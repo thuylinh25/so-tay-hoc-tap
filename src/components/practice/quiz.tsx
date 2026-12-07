@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, GraduationCap, RotateCcw, X } from 'lucide-react';
 import { choicesFor, inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { recordAnswer, saveSession, useLearning } from '@/lib/store';
+import { deleteQaNote, moveQaNote, recordAnswer, saveQaNote, saveSession, useLearning } from '@/lib/store';
+import { ItemNote } from '../sticky-note';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, Kbd, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -173,6 +174,16 @@ function QuizRunner({ all }: { all: QaItem[] }) {
           </div>
         )}
       </article>
+
+      <ItemNote
+        key={q.item.id}
+        note={s.qaNotes?.[q.item.id]}
+        onSave={(t) => saveQaNote(q.item.id, t)}
+        onDelete={() => deleteQaNote(q.item.id)}
+        onMove={(x, y) => moveQaNote(q.item.id, x, y)}
+        createLabel="Tạo note cho câu này"
+        placeholder="Ghi lại kiến thức rút ra từ câu này…"
+      />
     </div>
   );
 }

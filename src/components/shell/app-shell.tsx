@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { BookMarked, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
 import { Sidebar } from './sidebar';
+import { NoteFab } from '../note-fab';
 import { SearchDialog } from '../search-dialog';
 import { ThemeToggle } from '../theme-toggle';
 
@@ -121,6 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <SearchDialog open={search} onClose={closeSearch} />
+      <NoteFab />
     </div>
   );
 }

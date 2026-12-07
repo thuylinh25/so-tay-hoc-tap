@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Layers, RotateCcw } from 'lucide-react';
 import { inScope, scopeLabel, shuffle, useQa, type QaItem } from '@/lib/qa';
-import { nextInterval, reviewCard, useLearning, type LearningState, type Rating } from '@/lib/store';
+import { deleteQaNote, moveQaNote, nextInterval, reviewCard, saveQaNote, useLearning, type LearningState, type Rating } from '@/lib/store';
+import { ItemNote } from '../sticky-note';
 import { EmptyState, PageHeader, ProgressBar } from '../ui';
 import { AnswerBody, Btn, Kbd, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -164,6 +165,16 @@ function Deck({ all }: { all: QaItem[] }) {
           </Btn>
         )}
       </article>
+
+      <ItemNote
+        key={current.id}
+        note={s.qaNotes?.[current.id]}
+        onSave={(t) => saveQaNote(current.id, t)}
+        onDelete={() => deleteQaNote(current.id)}
+        onMove={(x, y) => moveQaNote(current.id, x, y)}
+        createLabel="Tạo note cho câu này"
+        placeholder="Ghi lại kiến thức rút ra từ câu này…"
+      />
 
       {revealed && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

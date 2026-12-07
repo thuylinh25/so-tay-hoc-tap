@@ -1,0 +1,213 @@
+'use client';
+
+import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
+import { Plus, X } from 'lucide-react';
+import { timeAgo } from './ui';
+
+/** Dữ liệu tối thiểu của một tờ note vàng (dùng chung cho QaNote và ItemNote). */
+export interface StickyNoteData {
+  text: string;
+  at: number;
+  x?: number;
+  y?: number;
+}
+
+interface ItemNoteProps {
+  note: StickyNoteData | undefined;
+  onSave: (text: string) => void;
+  onDelete: () => void;
+  /** Bỏ qua = note không kéo đi được (dùng trong panel của nút nổi). */
+  onMove?: (x: number, y: number) => void;
+  /** Nhãn nút tạo note, vd “Tạo note cho bài này”. */
+  createLabel: string;
+  /** Dòng ngữ cảnh trên tờ note ở chế độ xem, vd “Bài 2 — 10 bài hát dài nhất”. */
+  title?: string;
+  placeholder?: string;
+  /** Chế độ panel (nút nổi): luôn hiện tờ note, không có nút tạo, có nút đóng. */
+  panel?: boolean;
+  onClose?: () => void;
+}
+
+/**
+ * Tờ note vàng dùng chung cho mọi trang (Practice, English, Flashcards, Quiz, nút nổi theo trang):
+ * mặc định chỉ hiện nút tạo note nhỏ gọn; bấm vào mới mở tờ note. Tờ note kéo đi được bằng tiêu đề
+ * (trừ chế độ panel), vị trí kéo được lưu qua onMove. Giao diện đồng nhất với note của QA.
+ */
+export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, placeholder, panel, onClose }: ItemNoteProps) {
+  const [editing, setEditing] = useState(() => Boolean(panel && !note));
+  const [text, setText] = useState('');
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const stored = !panel && note?.x != null && note?.y != null ? { x: note.x, y: note.y } : null;
+  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
+  const dragOff = useRef<{ dx: number; dy: number } | null>(null);
+  const pos = drag ?? stored;
+  const canDrag = Boolean(onMove && note && !editing && !panel);
+
+  function handleDown(e: ReactPointerEvent<HTMLDivElement>) {
+    if (!canDrag) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const el = sheetRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    dragOff.current = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+    setDrag({ x: r.left, y: r.top });
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function handleMove(e: ReactPointerEvent<HTMLDivElement>) {
+    const d = dragOff.current;
+    if (!d) return;
+    const w = sheetRef.current?.offsetWidth ?? 300;
+    setDrag({
+      x: Math.min(Math.max(e.clientX - d.dx, -w + 90), window.innerWidth - 70),
+      y: Math.min(Math.max(e.clientY - d.dy, 0), window.innerHeight - 44),
+    });
+  }
+
+  function handleUp() {
+    if (dragOff.current && drag && onMove) onMove(Math.round(drag.x), Math.round(drag.y));
+    dragOff.current = null;
+    setDrag(null);
+  }
+
+  // Ô nhập tự giãn chiều cao theo nội dung đang gõ.
+  useEffect(() => {
+    const ta = taRef.current;
+    if (ta) {
+      ta.style.height = 'auto';
+      ta.style.height = `${ta.scrollHeight}px`;
+    }
+  }, [text, editing]);
+
+  function openEditor() {
+    setText(note?.text ?? '');
+    setEditing(true);
+  }
+
+  function save() {
+    const v = text.trim();
+    if (v) onSave(v);
+    else if (note) onDelete();
+    setEditing(false);
+  }
+
+  function remove() {
+    if (window.confirm('Xoá note này?')) {
+      onDelete();
+      onClose?.();
+    }
+  }
+
+  const ghostBtn =
+    'rounded-lg border-[1.5px] border-[#c2b34a] px-4 py-2 text-sm font-semibold text-[#8a7a1e] transition-colors hover:bg-[#45400d]/5';
+  const darkBtn =
+    'rounded-lg bg-[#45400d] px-4 py-2 text-sm font-bold text-[#faf3a1] transition-opacity hover:opacity-90 disabled:opacity-40';
+
+  let content: ReactNode;
+  if (panel || editing || note) {
+    content = (
+      <div ref={sheetRef} className="relative rounded-[10px] bg-gradient-to-b from-[#faf3a1] via-[#f7ef97] to-[#f3ea8a] px-6 pb-5 pt-8 text-[#45400d] shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+        <span
+          aria-hidden
+          className="absolute right-0 top-0"
+          style={{ width: 0, height: 0, borderStyle: 'solid', borderWidth: '0 28px 28px 0', borderColor: 'transparent var(--bg) transparent transparent' }}
+        />
+        <span
+          aria-hidden
+          className="absolute right-0 top-0"
+          style={{
+            width: 0,
+            height: 0,
+            borderStyle: 'solid',
+            borderWidth: '28px 0 0 28px',
+            borderColor: 'transparent transparent transparent #e9df74',
+            filter: 'drop-shadow(-2px 2px 2px rgba(0,0,0,0.18))',
+          }}
+        />
+        <span aria-hidden className="absolute -top-3 left-5 -rotate-12 text-[20px]" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,0.3))' }}>
+          📌
+        </span>
+        <div
+          className={`mb-3 flex items-center justify-between gap-2 pl-8 text-xs font-bold tracking-wide text-[#8a7a1e] ${canDrag ? 'cursor-grab touch-none select-none active:cursor-grabbing' : ''}`}
+          title={canDrag ? 'Kéo để di chuyển note' : undefined}
+          onPointerDown={handleDown}
+          onPointerMove={handleMove}
+          onPointerUp={handleUp}
+          onPointerCancel={handleUp}
+        >
+          <span className="min-w-0 truncate">{editing ? (note ? 'SỬA GHI CHÚ' : 'GHI CHÚ MỚI') : (title ?? 'GHI CHÚ CỦA BẠN')}</span>
+          <span className="flex shrink-0 items-center gap-2">
+            {note && !editing && <span>{timeAgo(note.at)}</span>}
+            {onClose && (
+              <button type="button" onClick={onClose} aria-label="Đóng note" className="grid size-6 place-items-center rounded-full hover:bg-[#45400d]/10">
+                <X className="size-4" aria-hidden />
+              </button>
+            )}
+          </span>
+        </div>
+        {editing ? (
+          <>
+            <textarea
+              ref={taRef}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              autoFocus
+              rows={3}
+              placeholder={placeholder ?? 'Ghi lại kiến thức cần nhớ…'}
+              className="w-full resize-none bg-transparent text-[14.5px] leading-[1.6] outline-none placeholder:text-[#a08c2e]"
+            />
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(false);
+                  if (panel && !note) onClose?.();
+                }}
+                className={ghostBtn}
+              >
+                Huỷ
+              </button>
+              <button type="button" onClick={save} disabled={!text.trim() && !note} className={darkBtn}>
+                Lưu note
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="whitespace-pre-wrap text-[14.5px] leading-[1.6]">{note!.text}</p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" onClick={remove} className={ghostBtn}>
+                Xoá
+              </button>
+              <button type="button" onClick={openEditor} className={darkBtn}>
+                Sửa note
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  } else {
+    content = (
+      <button
+        type="button"
+        onClick={openEditor}
+        className="inline-flex items-center gap-1.5 self-start rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
+      >
+        <Plus className="size-4" aria-hidden /> {createLabel}
+      </button>
+    );
+  }
+
+  if (panel) return content;
+  // Note đã được kéo đi: nổi tự do tại vị trí đã lưu.
+  if (pos) {
+    return (
+      <div className="fixed z-50 w-[300px] max-w-[calc(100vw-16px)]" style={{ left: pos.x, top: pos.y }}>
+        {content}
+      </div>
+    );
+  }
+  return content;
+}

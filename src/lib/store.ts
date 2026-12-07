@@ -73,6 +73,15 @@ export interface QaNote {
   y?: number;
 }
 
+/**
+ * Note gắn với một mục ngoài QA: bài Practice (khoá `practice:<exerciseId>`), thẻ English
+ * (`english:<bank>:<itemId>`) hoặc một trang bất kỳ qua nút nổi (`page:<pathname>`).
+ * `label` là nhãn ngữ cảnh hiển thị ở trang Ghi chú.
+ */
+export interface ItemNote extends QaNote {
+  label: string;
+}
+
 /** Buổi QA đang làm dở (chỉ giữ một buổi gần nhất). */
 export interface DraftSession {
   at: number;
@@ -97,6 +106,8 @@ export interface LearningState {
   /** Các lượt QA chưa làm xong (bản chụp cả lượt, mới nhất trước) để vào lại đúng câu đang làm từ Lịch sử. */
   sessionLog: DraftSession[];
   qaNotes: Record<string, QaNote>;
+  /** Note theo mục ở Practice / English / các trang (nút nổi “Tạo note”). */
+  itemNotes: Record<string, ItemNote>;
   /** Tiến độ Practice SQL theo từng bài: bản nháp câu SQL + đã làm đúng hay chưa. */
   practice: Record<string, PracticeAttempt>;
 }
@@ -109,7 +120,7 @@ export interface PracticeAttempt {
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
-const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {}, practice: {} };
+const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {}, itemNotes: {}, practice: {} };
 
 let state: LearningState = EMPTY;
 let loaded = false;
@@ -370,6 +381,33 @@ export function deleteQaNote(itemId: string) {
     const qaNotes = { ...(s.qaNotes ?? {}) };
     delete qaNotes[itemId];
     return { ...s, qaNotes };
+  });
+}
+
+/** Lưu note theo mục (Practice / English / nút nổi theo trang), giữ nguyên vị trí đã kéo nếu có. */
+export function saveItemNote(key: string, label: string, text: string) {
+  update((s) => {
+    const prev = (s.itemNotes ?? {})[key];
+    const pos = prev?.x != null && prev?.y != null ? { x: prev.x, y: prev.y } : {};
+    return { ...s, itemNotes: { ...(s.itemNotes ?? {}), [key]: { text, at: Date.now(), label, ...pos } } };
+  });
+}
+
+/** Ghi vị trí mới sau khi người dùng kéo một note theo mục. */
+export function moveItemNote(key: string, x: number, y: number) {
+  update((s) => {
+    const prev = (s.itemNotes ?? {})[key];
+    if (!prev) return s;
+    return { ...s, itemNotes: { ...(s.itemNotes ?? {}), [key]: { ...prev, x, y } } };
+  });
+}
+
+/** Xoá note theo mục. */
+export function deleteItemNote(key: string) {
+  update((s) => {
+    const itemNotes = { ...(s.itemNotes ?? {}) };
+    delete itemNotes[key];
+    return { ...s, itemNotes };
   });
 }
 

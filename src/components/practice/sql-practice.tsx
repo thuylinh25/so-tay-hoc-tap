@@ -5,7 +5,8 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Loader2, Play, X
 import { EXERCISES, PRACTICE_TABLES, type SqlExercise } from '@/lib/practice';
 import { CHINOOK_EXERCISES, CHINOOK_TABLES } from '@/lib/practice-chinook';
 import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
-import { markPracticeDone, savePracticeAttempt, useLearning } from '@/lib/store';
+import { deleteItemNote, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, useLearning } from '@/lib/store';
+import { ItemNote } from '../sticky-note';
 import { PageHeader } from '../ui';
 import { Btn } from './common';
 
@@ -250,6 +251,23 @@ function ExerciseView({
             </p>
           )}
 
+          <ItemNote
+            key={exercise.id}
+            note={s.itemNotes?.[`practice:${exercise.id}`]}
+            onSave={(t) =>
+              saveItemNote(
+                `practice:${exercise.id}`,
+                `Bài ${index + 1} — ${exercise.title} (${dbId === 'chinook' ? 'Chinook' : 'Database công ty'})`,
+                t,
+              )
+            }
+            onDelete={() => deleteItemNote(`practice:${exercise.id}`)}
+            onMove={(x, y) => moveItemNote(`practice:${exercise.id}`, x, y)}
+            createLabel="Tạo note cho bài này"
+            title={`Bài ${index + 1} — ${exercise.title}`}
+            placeholder="Ghi lại kiến thức rút ra từ bài này…"
+          />
+
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="eyebrow">Câu SQL của bạn</span>
@@ -372,6 +390,20 @@ export function SqlPractice() {
   const doneIds = new Set(exercises.filter((e) => s.practice?.[e.id]?.done).map((e) => e.id));
   const allExercises = [...EXERCISES, ...CHINOOK_EXERCISES];
   const allDone = allExercises.filter((e) => s.practice?.[e.id]?.done).length;
+
+  // Mở thẳng một bài khi đến từ trang Ghi chú (/practice?ex=<exerciseId>).
+  useEffect(() => {
+    const ex = new URLSearchParams(window.location.search).get('ex');
+    if (!ex) return;
+    const ci = CHINOOK_EXERCISES.findIndex((e) => e.id === ex);
+    if (ci >= 0) {
+      setDbId('chinook');
+      setCurrent(ci);
+      return;
+    }
+    const i = EXERCISES.findIndex((e) => e.id === ex);
+    if (i >= 0) setCurrent(i);
+  }, []);
 
   useEffect(() => {
     let alive = true;

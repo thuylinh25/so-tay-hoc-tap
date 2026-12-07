@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { Bookmark, MessagesSquare, NotebookPen, Search, Trash2 } from 'lucide-react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Bookmark, Languages, MessagesSquare, NotebookPen, Search, StickyNote, Terminal, Trash2 } from 'lucide-react';
 import { domains, getDoc, tocHeadings } from '@/lib/content';
 import { useQa } from '@/lib/qa';
 import { fold } from '@/lib/text';
-import { deleteQaNote, removeBookmark, useLearning } from '@/lib/store';
+import { deleteItemNote, deleteQaNote, removeBookmark, useLearning, type ItemNote } from '@/lib/store';
 import { NoteCard } from '../notes';
 import { EmptyState, KindIcon, PageHeader, formatDate } from '../ui';
 
@@ -50,6 +50,57 @@ export function BookmarksPage() {
   );
 }
 
+/** Một mục note theo mục/trang trên trang Ghi chú (Practice, English, note từ nút nổi). */
+function ItemNoteSection({
+  icon,
+  title,
+  entries,
+  hrefFor,
+  openLabel,
+}: {
+  icon: ReactNode;
+  title: string;
+  entries: { key: string; note: ItemNote }[];
+  hrefFor: (key: string) => string;
+  openLabel: string;
+}) {
+  if (!entries.length) return null;
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="flex items-center gap-2 font-display font-semibold">
+        {icon}
+        {title}
+        <span className="tabular text-sm font-normal text-muted">· {entries.length}</span>
+      </h2>
+      <div className="grid gap-3 md:grid-cols-2">
+        {entries.map(({ key, note }) => (
+          <article key={key} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
+            <p className="line-clamp-2 text-sm font-medium">{note.label}</p>
+            <p className="whitespace-pre-wrap text-sm">{note.text}</p>
+            <div className="mt-auto flex items-center gap-3 pt-1 text-xs text-muted">
+              <span>{formatDate(note.at)}</span>
+              <Link href={hrefFor(key)} className="shrink-0 text-accent hover:underline">
+                {openLabel}
+              </Link>
+              <button
+                type="button"
+                aria-label="Xoá ghi chú này"
+                title="Xoá ghi chú này"
+                onClick={() => {
+                  if (window.confirm('Xoá ghi chú này?')) deleteItemNote(key);
+                }}
+                className="ml-auto grid size-7 shrink-0 place-items-center rounded text-muted hover:bg-sunk hover:text-danger"
+              >
+                <Trash2 className="size-4" />
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function NotesPage() {
   const s = useLearning();
   const qa = useQa();
@@ -73,21 +124,35 @@ export function NotesPage() {
   const filteredQa = needle
     ? qaEntries.filter(({ item, note }) => fold(`${note.text} ${item.q} ${getDoc(item.doc)?.title ?? ''}`).includes(needle))
     : qaEntries;
-  const hasAny = s.notes.length > 0 || qaEntries.length > 0;
+  // Note theo mục (Practice / English) và note theo trang (nút nổi “Tạo note”) cũng gom về trang này.
+  const itemEntries = useMemo(
+    () =>
+      Object.entries(s.itemNotes ?? {})
+        .map(([key, note]) => ({ key, note }))
+        .sort((a, b) => b.note.at - a.note.at),
+    [s.itemNotes],
+  );
+  const matchItem = (e: { key: string; note: ItemNote }) => !needle || fold(`${e.note.text} ${e.note.label}`).includes(needle);
+  const practiceEntries = itemEntries.filter((e) => e.key.startsWith('practice:') && matchItem(e));
+  const englishEntries = itemEntries.filter((e) => e.key.startsWith('english:') && matchItem(e));
+  const pageEntries = itemEntries.filter((e) => e.key.startsWith('page:') && matchItem(e));
+  const hasAny = s.notes.length > 0 || qaEntries.length > 0 || itemEntries.length > 0;
   const bySlug = new Map<string, typeof filtered>();
   for (const n of filtered) bySlug.set(n.docSlug, [...(bySlug.get(n.docSlug) ?? []), n]);
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8 sm:px-8">
       <PageHeader eyebrow="Ghi chú" title="Ghi chú cá nhân">
-        Tạo ghi chú trong trang đọc (nút “Ghi chú”) hoặc ghi chú ngay trên câu hỏi khi làm QA — tất cả đều lưu về đây. Ghi chú gắn với bài hoặc với một mục cụ thể và hỗ trợ Markdown.
+        Tạo ghi chú trong trang đọc, trên câu hỏi QA, trong từng bài Practice và thẻ English, hoặc bằng nút “Tạo note” ở góc phải dưới mọi trang — tất cả đều lưu về đây. Ghi chú gắn với bài hoặc với một mục cụ thể và hỗ trợ Markdown.
       </PageHeader>
       <label className="flex h-10 items-center gap-2 rounded-md border border-line bg-surface px-3 focus-within:border-accent">
         <Search className="size-4 text-muted" aria-hidden />
         <input id="notes-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm trong ghi chú…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </label>
       {qa !== null && !hasAny && <EmptyState icon={<NotebookPen className="size-6" />} title="Chưa có ghi chú" />}
-      {hasAny && !filtered.length && !filteredQa.length && <p className="text-sm text-muted">Không có ghi chú nào khớp “{q}”.</p>}
+      {hasAny && !filtered.length && !filteredQa.length && !practiceEntries.length && !englishEntries.length && !pageEntries.length && (
+        <p className="text-sm text-muted">Không có ghi chú nào khớp “{q}”.</p>
+      )}
       {filteredQa.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="flex items-center gap-2 font-display font-semibold">
@@ -124,6 +189,20 @@ export function NotesPage() {
           </div>
         </section>
       )}
+      <ItemNoteSection
+        icon={<Terminal className="size-4 text-muted" aria-hidden />}
+        title="Ghi chú trong Practice"
+        entries={practiceEntries}
+        hrefFor={(key) => `/practice?ex=${key.slice('practice:'.length)}`}
+        openLabel="Mở bài →"
+      />
+      <ItemNoteSection
+        icon={<Languages className="size-4 text-muted" aria-hidden />}
+        title="Ghi chú trong English"
+        entries={englishEntries}
+        hrefFor={() => '/english'}
+        openLabel="Mở English →"
+      />
       {[...bySlug.entries()].map(([slug, notes]) => {
         const d = getDoc(slug);
         if (!d) return null;
@@ -155,6 +234,13 @@ export function NotesPage() {
           </section>
         );
       })}
+      <ItemNoteSection
+        icon={<StickyNote className="size-4 text-muted" aria-hidden />}
+        title="Ghi chú tại các trang khác"
+        entries={pageEntries}
+        hrefFor={(key) => key.slice('page:'.length)}
+        openLabel="Mở trang →"
+      />
     </div>
   );
 }
