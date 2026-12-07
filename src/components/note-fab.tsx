@@ -1,9 +1,9 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pencil } from 'lucide-react';
-import { deleteItemNote, saveItemNote, useLearning } from '@/lib/store';
+import { deleteItemNote, moveItemNote, saveItemNote, useLearning } from '@/lib/store';
 import { ItemNote } from './sticky-note';
 
 const PAGE_NAMES: Record<string, string> = {
@@ -33,6 +33,8 @@ export function NoteFab() {
   const pathname = usePathname();
   const s = useLearning();
   const [open, setOpen] = useState(false);
+  // Vị trí người dùng kéo note tới khi note chưa được lưu lần đầu — áp vào ngay lúc lưu.
+  const pendingPos = useRef<{ x: number; y: number } | null>(null);
   if (pathname === '/notes') return null;
   const key = `page:${pathname}`;
   const label = pageLabel(pathname);
@@ -40,21 +42,29 @@ export function NoteFab() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-24 right-4 z-50 w-[330px] max-w-[calc(100vw-2rem)] sm:right-5">
-          <ItemNote
-            panel
-            note={note}
-            onSave={(t) => saveItemNote(key, label, t)}
-            onDelete={() => {
-              deleteItemNote(key);
-              setOpen(false);
-            }}
-            onClose={() => setOpen(false)}
-            createLabel="Tạo note"
-            title={label}
-            placeholder="Ghi nhanh điều cần nhớ ở trang này…"
-          />
-        </div>
+        <ItemNote
+          panel
+          note={note}
+          onSave={(t) => {
+            saveItemNote(key, label, t);
+            if (pendingPos.current) {
+              moveItemNote(key, pendingPos.current.x, pendingPos.current.y);
+              pendingPos.current = null;
+            }
+          }}
+          onMove={(x, y) => {
+            if (note) moveItemNote(key, x, y);
+            else pendingPos.current = { x, y };
+          }}
+          onDelete={() => {
+            deleteItemNote(key);
+            setOpen(false);
+          }}
+          onClose={() => setOpen(false)}
+          createLabel="Tạo note"
+          title={label}
+          placeholder="Ghi nhanh điều cần nhớ ở trang này…"
+        />
       )}
       <button
         type="button"

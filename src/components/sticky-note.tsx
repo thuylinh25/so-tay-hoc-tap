@@ -16,7 +16,7 @@ interface ItemNoteProps {
   note: StickyNoteData | undefined;
   onSave: (text: string) => void;
   onDelete: () => void;
-  /** Bỏ qua = note không kéo đi được (dùng trong panel của nút nổi). */
+  /** Nhận vị trí mới mỗi khi kéo thả note xong; bỏ qua = note không kéo đi được. */
   onMove?: (x: number, y: number) => void;
   /** Nhãn nút tạo note, vd “Tạo note cho bài này”. */
   createLabel: string;
@@ -30,23 +30,33 @@ interface ItemNoteProps {
 
 /**
  * Tờ note vàng dùng chung cho mọi trang (Practice, English, Flashcards, Quiz, nút nổi theo trang):
- * mặc định chỉ hiện nút tạo note nhỏ gọn; bấm vào mới mở tờ note. Tờ note kéo đi được bằng tiêu đề
- * (trừ chế độ panel), vị trí kéo được lưu qua onMove. Giao diện đồng nhất với note của QA.
+ * mặc định chỉ hiện nút tạo note nhỏ gọn; bấm vào mới mở tờ note. Tờ note kéo đi được bằng thanh
+ * tiêu đề tới bất cứ đâu trên màn hình, vị trí kéo được lưu qua onMove. Giao diện đồng nhất với note của QA.
  */
 export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, placeholder, panel, onClose }: ItemNoteProps) {
   const [editing, setEditing] = useState(() => Boolean(panel && !note));
   const [text, setText] = useState('');
   const taRef = useRef<HTMLTextAreaElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const stored = !panel && note?.x != null && note?.y != null ? { x: note.x, y: note.y } : null;
+  const stored = note?.x != null && note?.y != null ? { x: note.x, y: note.y } : null;
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
+  const [dropped, setDropped] = useState<{ x: number; y: number } | null>(null);
   const dragOff = useRef<{ dx: number; dy: number } | null>(null);
-  const pos = drag ?? stored;
-  const canDrag = Boolean(onMove && note && !editing && !panel);
+  const pos = drag ?? dropped ?? stored;
+  // Note thường: kéo được ở chế độ xem. Note panel (nút nổi): kéo được cả khi đang soạn,
+  // kể cả note chưa lưu — cha (NoteFab) giữ tạm vị trí và áp vào ngay khi lưu.
+  const canDrag = Boolean(onMove && (panel || (note && !editing)));
+
+  // Đổi sang note khác (vd nút nổi khi chuyển trang) thì bỏ vị trí thả tạm,
+  // dùng vị trí đã lưu của note mới.
+  useEffect(() => {
+    setDropped(null);
+  }, [note?.at]);
 
   function handleDown(e: ReactPointerEvent<HTMLDivElement>) {
     if (!canDrag) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('button')) return;
     const el = sheetRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -66,7 +76,11 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
   }
 
   function handleUp() {
-    if (dragOff.current && drag && onMove) onMove(Math.round(drag.x), Math.round(drag.y));
+    if (dragOff.current && drag) {
+      const p = { x: Math.round(drag.x), y: Math.round(drag.y) };
+      setDropped(p);
+      onMove?.(p.x, p.y);
+    }
     dragOff.current = null;
     setDrag(null);
   }
@@ -200,7 +214,18 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
     );
   }
 
-  if (panel) return content;
+  if (panel) {
+    // Panel của nút nổi tự định vị: mặc định neo góc phải dưới (trên nút Tạo note);
+    // đã kéo đi thì nổi tự do tại vị trí thả.
+    return (
+      <div
+        className="fixed z-50 w-[330px] max-w-[calc(100vw-2rem)]"
+        style={pos ? { left: pos.x, top: pos.y } : { right: '1rem', bottom: '6rem' }}
+      >
+        {content}
+      </div>
+    );
+  }
   // Note đã được kéo đi: nổi tự do tại vị trí đã lưu.
   if (pos) {
     return (
