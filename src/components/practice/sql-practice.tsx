@@ -271,7 +271,7 @@ function ExerciseView({
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="eyebrow">Câu SQL của bạn</span>
-              <span className="text-xs text-muted">SQLite · Ctrl+Enter để chạy thử</span>
+              <span className="text-xs text-muted">T-SQL (SQL Server) · Ctrl+Enter để chạy thử</span>
             </div>
             <textarea
               value={sql}
@@ -414,7 +414,7 @@ export function SqlPractice() {
         if (alive) setPreviews(p);
       })
       .catch((e) => {
-        if (alive) setEngineError(`Không khởi động được bộ máy SQLite: ${e instanceof Error ? e.message : String(e)}`);
+        if (alive) setEngineError(`Không khởi động được bộ máy chấm bài: ${e instanceof Error ? e.message : String(e)}`);
       });
     return () => {
       alive = false;
@@ -446,7 +446,8 @@ export function SqlPractice() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-6">
       <PageHeader eyebrow="Ôn tập" title="Practice SQL">
         Viết SQL thật trên hai database mẫu — công ty (phòng ban, nhân viên, dự án) và Chinook (cửa hàng nhạc số: nghệ sĩ, album, hoá
-        đơn) — SQLite chạy ngay trong trình duyệt, bấm Chạy thử là thấy kết quả, bấm Kiểm tra là biết đúng sai ngay. Đã làm đúng{' '}
+        đơn) — bằng cú pháp SQL Server (T-SQL): SELECT TOP, DATEPART, CONCAT…, chấm ngay trong trình duyệt, bấm Chạy thử là thấy kết
+        quả, bấm Kiểm tra là biết đúng sai ngay. Đã làm đúng{' '}
         {allDone}/{allExercises.length} bài.
       </PageHeader>
 

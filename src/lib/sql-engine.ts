@@ -1,12 +1,14 @@
 'use client';
 
-// Engine SQLite chạy ngay trong trình duyệt (sql.js / WebAssembly) cho mục
-// Practice SQL: nạp một lần, dựng DB mẫu từ SEED_SQL, chạy câu SQL của người
-// học và chấm bằng cách so tập kết quả với câu đáp án trên cùng một DB.
+// Engine chấm Practice SQL chạy ngay trong trình duyệt: người học viết cú pháp
+// T-SQL (SQL Server), câu lệnh được dịch sang SQLite (xem ./tsql) rồi chạy trên
+// sql.js (WebAssembly) với DB mẫu dựng từ SEED_SQL; chấm bằng cách so tập kết
+// quả với câu đáp án trên cùng một DB.
 
 import initSqlJs, { type Database } from 'sql.js';
 import { PRACTICE_TABLES, SEED_SQL, type SqlExercise } from './practice';
 import { CHINOOK_TABLES } from './practice-chinook';
+import { translateTsql } from './tsql';
 
 export type PracticeDbId = 'company' | 'chinook';
 
@@ -87,13 +89,13 @@ export function validateQuery(sql: string): string | null {
   return null;
 }
 
-/** Chạy câu SQL của người học trên DB được chọn. Ném Error với thông điệp SQLite nếu lỗi. */
+/** Chạy câu SQL (T-SQL) của người học trên DB được chọn. Ném Error nếu lỗi. */
 export async function runUserQuery(sql: string, dbId: PracticeDbId): Promise<QueryResult> {
   const invalid = validateQuery(sql);
   if (invalid) throw new Error(invalid);
   const db = await getDb(dbId);
   try {
-    return execToResult(db, sql);
+    return execToResult(db, translateTsql(sql));
   } catch (e) {
     throw new Error(e instanceof Error ? e.message : 'Câu SQL lỗi.');
   }
@@ -136,11 +138,11 @@ export async function checkExercise(exercise: SqlExercise, sql: string, dbId: Pr
   const db = await getDb(dbId);
   let result: QueryResult;
   try {
-    result = execToResult(db, sql);
+    result = execToResult(db, translateTsql(sql));
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : 'Câu SQL lỗi.' };
   }
-  const expected = execToResult(db, exercise.solution);
+  const expected = execToResult(db, translateTsql(exercise.solution));
   if (result.columns.length !== expected.columns.length) {
     return {
       ok: false,
