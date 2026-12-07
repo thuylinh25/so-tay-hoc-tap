@@ -5,7 +5,7 @@
 import type { SqlExercise } from './practice';
 
 /** Các bảng Chinook hiển thị ở mục dữ liệu mẫu. */
-export const CHINOOK_TABLES = ['Artist', 'Album', 'Track', 'Genre', 'Customer', 'Invoice', 'InvoiceLine'] as const;
+export const CHINOOK_TABLES = ['Artist', 'Album', 'Track', 'Genre', 'Customer', 'Employee', 'Invoice', 'InvoiceLine'] as const;
 
 export const CHINOOK_EXERCISES: SqlExercise[] = [
   {

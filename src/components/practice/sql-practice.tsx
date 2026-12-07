@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Loader2, Play, X } from 'lucide-react';
-import { EXERCISES, type SqlExercise } from '@/lib/practice';
-import { CHINOOK_EXERCISES } from '@/lib/practice-chinook';
+import { EXERCISES, PRACTICE_TABLES, type SqlExercise } from '@/lib/practice';
+import { CHINOOK_EXERCISES, CHINOOK_TABLES } from '@/lib/practice-chinook';
 import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
 import { markPracticeDone, savePracticeAttempt, useLearning } from '@/lib/store';
 import { PageHeader } from '../ui';
@@ -56,6 +56,17 @@ function DataTable({ columns, rows }: { columns: string[]; rows: (string | numbe
       {rows.length > shown.length && <p className="px-3 py-1.5 text-xs text-muted">… còn {rows.length - shown.length} dòng nữa</p>}
     </div>
   );
+}
+
+/** Các bảng một bài tập thực sự dùng tới, suy ra từ câu đáp án (FROM/JOIN) để chỉ hiển thị những bảng đó. */
+function tablesForExercise(exercise: SqlExercise, dbId: PracticeDbId): string[] {
+  const known: readonly string[] = dbId === 'chinook' ? CHINOOK_TABLES : PRACTICE_TABLES;
+  const used = new Set<string>();
+  for (const m of exercise.solution.matchAll(/\b(?:from|join)\s+([A-Za-z_][A-Za-z0-9_]*)/gi)) {
+    const hit = known.find((t) => t.toLowerCase() === m[1].toLowerCase());
+    if (hit) used.add(hit);
+  }
+  return known.filter((t) => used.has(t));
 }
 
 function SampleTables({ previews }: { previews: TablePreview[] }) {
@@ -155,6 +166,9 @@ function ExerciseView({
   const [showHint, setShowHint] = useState(false);
   const total = exercises.length;
   const isLast = index === total - 1;
+  const relevantTables = tablesForExercise(exercise, dbId);
+  const filteredPreviews = previews?.filter((t) => relevantTables.includes(t.name));
+  const tablesToShow = filteredPreviews && filteredPreviews.length > 0 ? filteredPreviews : previews;
 
   function edit(v: string) {
     setSql(v);
@@ -225,8 +239,8 @@ function ExerciseView({
 
           {engineError ? (
             <p className="text-sm text-danger">{engineError}</p>
-          ) : previews ? (
-            <SampleTables previews={previews} />
+          ) : tablesToShow ? (
+            <SampleTables previews={tablesToShow} />
           ) : (
             <p className="inline-flex items-center gap-2 text-sm text-muted">
               <Loader2 className="size-4 animate-spin" aria-hidden /> Đang tải dữ liệu mẫu…
