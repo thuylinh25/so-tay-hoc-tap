@@ -390,9 +390,6 @@ export function SqlPractice() {
   const [engineError, setEngineError] = useState('');
   const exercises = dbId === 'company' ? EXERCISES : dbId === 'chinook' ? CHINOOK_EXERCISES : SAKILA_EXERCISES;
   const doneIds = new Set(exercises.filter((e) => s.practice?.[e.id]?.done).map((e) => e.id));
-  const allExercises = [...EXERCISES, ...CHINOOK_EXERCISES, ...SAKILA_EXERCISES];
-  const allDone = allExercises.filter((e) => s.practice?.[e.id]?.done).length;
-
   // Mở thẳng một bài khi đến từ trang Ghi chú (/practice?ex=<exerciseId>).
   useEffect(() => {
     const ex = new URLSearchParams(window.location.search).get('ex');
@@ -452,12 +449,7 @@ export function SqlPractice() {
   let lastTopic = '';
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-6">
-      <PageHeader eyebrow="Ôn tập" title="Practice SQL">
-        Viết SQL thật trên ba database mẫu — công ty (phòng ban, nhân viên, dự án), Chinook (cửa hàng nhạc số: nghệ sĩ, album, hoá
-        đơn) và Sakila (cho thuê phim: phim, diễn viên, lượt thuê, thanh toán) — bằng cú pháp SQL Server (T-SQL): SELECT TOP,
-        DATEPART, CONCAT…, chấm ngay trong trình duyệt, bấm Chạy thử là thấy kết quả, bấm Kiểm tra là biết đúng sai ngay. Đã làm đúng{' '}
-        {allDone}/{allExercises.length} bài.
-      </PageHeader>
+      <PageHeader eyebrow="Ôn tập" title="Practice SQL" />
 
       <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Chọn database">
         {DBS.map((d) => (
