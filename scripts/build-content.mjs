@@ -61,6 +61,20 @@ function isIgnored(name) {
   return config.ignore.some((re) => re.test(name));
 }
 
+// Tài liệu khai trong config theo tên file: nếu không nằm ở cấp cao nhất của thư mục nguồn
+// thì tìm thêm một cấp trong các folder con (vd. file giải nén còn nguyên folder notion-work-docs/).
+function findSourceFile(source) {
+  const direct = path.join(SRC, source);
+  if (fs.existsSync(direct)) return direct;
+  if (source.includes('/')) return null;
+  for (const e of fs.readdirSync(SRC, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (!e.isDirectory()) continue;
+    const candidate = path.join(SRC, e.name, source);
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
 // Đọc kích thước JPEG/PNG từ header để trang gallery không bị nhảy layout.
 function imageSize(file) {
   const buf = fs.readFileSync(file);
@@ -369,7 +383,19 @@ function main() {
     if (configured.has(e.name) || attachmentSources.has(e.name)) continue;
     const isDir = e.isDirectory();
     if (isDir && !fs.readdirSync(path.join(SRC, e.name)).some((f) => IMAGE_EXT.test(f))) {
-      warnings.push(`Bỏ qua folder không có ảnh: ${e.name}`);
+      // Folder không có ảnh (vd. notion-work-docs/): file đã khai trong config được vòng lặp chính
+      // tự tìm qua findSourceFile; ở đây chỉ bổ sung các file chưa khai báo vào "Chưa phân loại".
+      let seenDocs = 0;
+      for (const f of fs.readdirSync(path.join(SRC, e.name)).sort()) {
+        if (!/\.(md|pdf|html?)$/i.test(f) || isIgnored(f)) continue;
+        seenDocs++;
+        if (configured.has(f) || attachmentSources.has(f)) continue;
+        const rel = `${e.name}/${f}`;
+        const title = f.replace(/\.[^.]+$/, '');
+        configured.set(rel, { source: rel, slug: slugify(title), title, topic: 'uncategorized', level: 'beginner', tags: [] });
+        warnings.push(`Tài liệu chưa phân loại: ${rel} (thêm vào content.config.mjs)`);
+      }
+      if (!seenDocs) warnings.push(`Bỏ qua folder không có ảnh: ${e.name}`);
       continue;
     }
     if (!isDir && !/\.(md|pdf|html?)$/i.test(e.name)) {
@@ -383,8 +409,8 @@ function main() {
 
   let order = 0;
   for (const d of configured.values()) {
-    const abs = path.join(SRC, d.source);
-    if (!fs.existsSync(abs)) {
+    const abs = findSourceFile(d.source);
+    if (!abs) {
       warnings.push(`Không tìm thấy: ${d.source}`);
       continue;
     }
