@@ -55,6 +55,20 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "Automation is excellent at checking what we already expect, repeatedly and fast. Manual testing finds what nobody expected: the confusing flow, the business rule that contradicts another rule, the state nobody designed for. As a senior manual tester I design the testing strategy — what to explore by hand, what to automate, and what to verify at the API and data layers. I use Playwright and Maestro myself, so I am not against automation; I just know its limits. The strongest setup is deep manual craft plus targeted automation, not one replacing the other.",
   },
+  {
+    id: 'mi-55',
+    category: 'intro',
+    question: 'What is your greatest weakness?',
+    answer:
+      "Earlier in my career I was too deep in execution — I would test thoroughly but raise risks later than I should. I have worked on that deliberately: now I flag quality risks in refinement and in status reports as soon as I see them, even when the news is uncomfortable. A second area I keep improving is automation depth: I use Playwright and Maestro and I am growing there, but my deepest strength is still manual, API, and database testing. I would rather be honest about that curve than oversell it — and my track record shows I close gaps fast when I commit to them.",
+  },
+  {
+    id: 'mi-56',
+    category: 'intro',
+    question: 'How do you keep your testing skills up to date?',
+    answer:
+      "Three habits. First, structured learning: I earned three ISTQB Advanced certifications and a CCBA in business analysis, and I took automation courses before moving into Playwright and Maestro at work. Second, building: my personal science encyclopedia platform keeps me close to how modern web software is actually built and deployed. Third, experimenting with AI in my daily testing — requirement analysis, test design, defect drafting — while reviewing everything it produces. Testing changes fast; a senior tester who stopped learning five years ago is a risk to the product, and I do not intend to be that risk.",
+  },
   // ——— Hỏi sâu về dự án ———
   {
     id: 'mi-05',
@@ -118,6 +132,20 @@ export const MOCK_ITEMS: QaItem[] = [
     question: 'What is your biggest achievement as a tester?',
     answer:
       "Being trusted to own quality end to end for a government portal that manages travel-ban and entry-restriction registrations — a system where a data error affects a real person's right to travel. I handled test planning, design, execution, and reporting, acted as business analyst with end users, ran stakeholder demos, and wrote the user manuals. The achievement was not one defect; it was that stakeholders relied on my quality assessment to decide releases. Earning three ISTQB Advanced certifications along the way also reflects how seriously I take this craft.",
+  },
+  {
+    id: 'mi-57',
+    category: 'projects',
+    question: 'Tell me about a time you improved a testing process.',
+    answer:
+      "On the ERP project, wallet defects were being found late and one by one. After my reconciliation queries exposed silent balance mismatches, I turned those checks into a standing routine: every release, wallet balances are reconciled against transaction sums before sign-off, and data-integrity checks became part of regression rather than a one-off investigation. More generally, I improve process where pain repeats: smoke criteria before builds reach QA, clearer defect evidence standards, and pruning regression suites so they stay fast and trusted. Process improvement for me is not paperwork; it is removing a recurring failure mode.",
+  },
+  {
+    id: 'mi-58',
+    category: 'projects',
+    question: 'How do you collaborate with business analysts and product owners?',
+    answer:
+      "Closely, and early. With my CCBA background I speak their language: I review requirements for ambiguity, missing business rules, and untestable statements before development starts, and I bring edge cases from the data side that screens do not show. During the sprint I keep them updated on quality risks in business terms, not test jargon. On the government portal I was both tester and BA, working directly with end users — that experience taught me that most expensive defects are born as requirement misunderstandings. A senior tester is the product owner's early-warning system, not just a defect reporter.",
   },
   // ——— Kỹ thuật ———
   {
@@ -203,6 +231,34 @@ export const MOCK_ITEMS: QaItem[] = [
     question: 'What non-functional and security checks do you do as a manual tester?',
     answer:
       "Beyond functional correctness, I check usability — is the flow clear, are error messages helpful; compatibility across browsers and devices, including responsive layout; performance behavior on key endpoints, which I did during dealer integrations; and accessibility basics like labels, contrast, and keyboard use. For security, at manual level I verify authentication and session timeout, role-based access — a normal user must not reach admin functions by changing a URL or an ID — input validation against injection attempts, and that API responses do not expose sensitive data. Deep penetration testing belongs to specialists, but a senior tester must catch the obvious holes.",
+  },
+  {
+    id: 'mi-59',
+    category: 'technical',
+    question: 'How do you test a payment or money transaction flow end to end?',
+    answer:
+      "Money flows get my deepest testing. I verify the happy path, then the dangerous paths: duplicate submission — double-click, retry, timeout and resend — must never create two transactions; partial failure must not leave money deducted without a record, or a record without deduction; amounts at boundaries, zero, negative, and maximum; and every status transition in the transaction lifecycle. Then I reconcile in the database: balances equal the sum of transactions, every debit has its matching credit, and reports match raw data. Banking and wallet projects taught me that the UI lying politely is normal — the data tells the truth.",
+  },
+  {
+    id: 'mi-60',
+    category: 'technical',
+    question: 'How do you write a good bug report?',
+    answer:
+      "A good report lets a developer reproduce and judge impact without asking me anything: a clear title stating the failure, exact steps, expected versus actual result, environment and build, test data and account role, and evidence — screenshots, video, request and response, and database records when data is involved. I add my severity assessment and the business impact: who is affected and whether a workaround exists. I also isolate before reporting: is it one user, one data state, one browser? A precise report gets fixed faster and argued about less. Defect quality is part of senior testing craft.",
+  },
+  {
+    id: 'mi-61',
+    category: 'technical',
+    question: 'How do you test third-party integrations when the partner system is unavailable?',
+    answer:
+      "I separate what I can prove now from what needs the real partner. With stubs or mocked responses I verify our side: request format, handling of success, error codes, timeouts, malformed responses, and retries. I test against the contract — field types, required data, status meanings — because integration defects are usually contract misunderstandings. When the partner environment is available, I run a focused end-to-end pass on the critical scenarios and reconciliation between the two systems. On insurance dealer integrations and microservices middleware, this layered approach kept testing moving instead of blocked. I always state clearly which parts were verified against the real system and which were not.",
+  },
+  {
+    id: 'mi-62',
+    category: 'technical',
+    question: 'What quality metrics do you track?',
+    answer:
+      "I track metrics that drive decisions: defect leakage to production and its root causes, open defects by severity and age, requirement coverage weighted by risk, regression pass rate and duration, and blocked testing time. I am careful with vanity metrics — a raw test-case count or a pass percentage alone can look green while real risk grows. Metrics should answer three questions for stakeholders: how much risk remains, where it concentrates, and whether quality is trending better or worse. If a number does not change a decision, I do not report it.",
   },
   // ——— Quy trình & tình huống ———
   {
@@ -373,6 +429,20 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "Carefully and with a checklist: smoke the core flows with a test account, verify the flag behaves for enabled and disabled users, and check the data the release creates — records, statuses, and any money movement — directly where possible. I watch logs and error rates with the team during rollout, and I confirm the rollback path works before we need it. Production verification is not a substitute for pre-release testing; it is the last safety net. On a marketplace, for instance, a booking must stay consistent across the app, vendor dashboard, and admin portal in production too, not only in the test environment.",
   },
+  {
+    id: 'mi-63',
+    category: 'situations',
+    question: 'A critical production incident happens. What is QA\'s role during the incident?',
+    answer:
+      "During the incident, QA is a fast, calm verification partner: reproduce the issue to confirm scope, help identify which users and data are affected, and verify the hotfix or rollback before and after it ships, including regression around the fix. I keep evidence and a timeline, because the post-incident review will need facts, not memories. Afterward, the incident becomes test design: a regression case, an exploratory charter, or a monitoring check so the same failure is caught earlier next time. Panic helps nobody; precise verification under pressure is a senior skill.",
+  },
+  {
+    id: 'mi-64',
+    category: 'situations',
+    question: 'A junior tester on your team keeps missing defects. How do you handle it?',
+    answer:
+      "Privately and specifically. I look at the missed defects together and find the pattern: weak test design, shallow domain knowledge, rushing, or unclear requirements nobody escalated? Then we fix the cause — pairing on exploratory sessions, reviewing test cases before execution, checklists for risky areas, and gradually increasing ownership as quality improves. I set clear expectations and follow up, because kindness without standards does not help the person or the product. Everyone misses defects; a senior's job is to build the habits and safety nets that make misses rare and visible early.",
+  },
   // ——— Kết buổi ———
   {
     id: 'mi-25',
@@ -394,5 +464,19 @@ export const MOCK_ITEMS: QaItem[] = [
     question: 'Where do you see yourself in three years?',
     answer:
       "Owning quality strategy for a product area — setting the test approach, mentoring other testers, and being the person stakeholders trust for the release decision. Technically, I want to deepen automation with Playwright and Maestro and AI-assisted testing, while keeping the manual craft that finds what scripts cannot. My ISTQB Test Manager certification points the same direction. I am not chasing a title for its own sake; I want the scope where senior-level ownership is the job, and I would like to grow into it with a team that values quality.",
+  },
+  {
+    id: 'mi-65',
+    category: 'closing',
+    question: 'Why do you want to join our company?',
+    answer:
+      "I look for three things: a product where quality genuinely matters to users, a team that treats QA as a partner in planning rather than a final checkpoint, and room to grow toward owning quality strategy. From what I have seen of your product and how this role is described, all three seem present. My background across banking, healthcare, government, and marketplace products means I ramp up in new domains quickly, and I would bring that breadth here. I am choosing my next role carefully, because I want to stay and build something, not hop.",
+  },
+  {
+    id: 'mi-66',
+    category: 'closing',
+    question: 'What are your salary expectations?',
+    answer:
+      "I have researched the market range for a Senior Tester with my experience and certifications, and I am looking for a package in line with that range and with the scope of this role — owning quality for a product area rather than only executing tests. I consider the total package: base salary, benefits, and growth opportunities. I am flexible within reason for the right role, and I would rather agree on the role's value first and then settle numbers that are fair for both sides. If you share your budgeted range, I can tell you honestly whether we are aligned.",
   },
 ];
