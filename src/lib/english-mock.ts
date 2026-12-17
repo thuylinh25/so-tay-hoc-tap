@@ -76,6 +76,13 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "In the first 30 days I learn: the product as a user, the domain rules, the team's process, and where defects and user complaints concentrate. I test real work from week one, but I do not redesign anything yet. By 60 days I own testing for my area end to end — test design, regression core, defect triage, and a quality report stakeholders trust — and I identify the top quality risks with evidence. By 90 days I bring improvements: the highest-value automation, process gaps closed, and a test approach the team has agreed on. Senior impact is not speed of opinions; it is earned context turned into ownership.",
   },
+  {
+    id: 'mi-78',
+    category: 'intro',
+    question: 'How do you measure your own effectiveness as a tester?',
+    answer:
+      "Not by how many bugs I log — that rewards noisy reporting. I look at outcomes: how few defects escape to production from areas I own, how early risks surface because of my questions, whether stakeholders trust my release assessments, and whether regression gets faster and more reliable over time. I also count influence: requirements improved before coding, developers who now test their own edge cases because we paired on them. A senior tester's effectiveness shows in the product's quality trend and the team's habits, not in a personal bug count.",
+  },
   // ——— Hỏi sâu về dự án ———
   {
     id: 'mi-05',
@@ -316,6 +323,48 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "I treat the pipeline as quality gates, not just deployment plumbing. Fast checks run on every commit — smoke and API contract tests — and the fuller regression runs before release, with results visible to the whole team. As a manual tester my role is deciding which checks belong in which gate, keeping the automated suites trustworthy, and investigating failures instead of letting people ignore red builds. A pipeline everyone ignores is worse than none. Combined with feature flags and production verification, CI/CD shortens the distance between a defect being introduced and being caught — which is the whole point.",
   },
+  {
+    id: 'mi-79',
+    category: 'technical',
+    question: 'What testing tools have you used?',
+    answer:
+      "For API testing: Postman for exploration and collections, SoapUI for SOAP services in banking, and Swagger for API documentation. For databases: SQL Server, Oracle SQL Developer, and DBeaver — I write SQL daily for verification and reconciliation. For defect and project tracking: Jira and Redmine, with Confluence for documentation. For automation: Playwright for web and Maestro for mobile flows. And recently Claude as an AI assistant across the lifecycle, always with my review. Tools change per project; what transfers is the testing thinking behind them, and I learn new tools quickly.",
+  },
+  {
+    id: 'mi-80',
+    category: 'technical',
+    question: 'What is the difference between severity and priority? Give an example.',
+    answer:
+      "Severity is the technical impact of the defect; priority is the business urgency of fixing it. They often align, but not always. A crash in an admin report used once a month is high severity, lower priority. A wrong company logo on the homepage is low severity but high priority, because every customer sees it. In triage I assess severity from evidence and help the product owner set priority with user and business impact — on the wallet project, silent balance mismatches were both critical severity and top priority because money data was wrong. Confusing the two leads to fixing loud bugs instead of dangerous ones.",
+  },
+  {
+    id: 'mi-81',
+    category: 'technical',
+    question: 'How would you test a login feature?',
+    answer:
+      "Beyond valid and invalid credentials, I test the security behavior: account lockout or throttling after repeated failures, session timeout, logout invalidating the session everywhere, and password reset flows — token expiry, single use, and no account information leaked in responses. I check role-based access after login, remember-me behavior, concurrent sessions, and error messages that help users without helping attackers. I also test the edges: empty fields, very long inputs, injection attempts, and login under slow networks. On systems handling money or legal records, authentication is a front door to sensitive data, so I test it like one.",
+  },
+  {
+    id: 'mi-82',
+    category: 'technical',
+    question: 'How would you test a file upload feature?',
+    answer:
+      "I test the boundaries first: maximum size, zero-byte files, unsupported and disguised file types — an executable renamed as an image must be rejected — and very long or special-character filenames. Then the experience: progress indication, cancel and retry, behavior when the network drops mid-upload, and duplicate uploads. I verify the result, not just the success message: the stored file opens correctly, metadata is right, and access permissions are enforced so one user cannot fetch another's file by guessing a URL. Upload features are a classic security and data-integrity risk, so I treat them with the same suspicion as money flows.",
+  },
+  {
+    id: 'mi-83',
+    category: 'technical',
+    question: 'How would you test notifications — push, email, and in-app?',
+    answer:
+      "I verify the right event triggers the right notification to the right person, exactly once — duplicates and missing notifications are the classic failures. I check content correctness: names, amounts, times, and deep links landing on the correct screen. Then the settings: opt-out respected, quiet hours, per-channel preferences, and behavior when the app is killed or the device is offline — the notification should arrive or expire gracefully, not pile up. On a marketplace, a booking confirmation to the parent and the provider must match the booking's real state; a notification that contradicts the data destroys trust faster than no notification at all.",
+  },
+  {
+    id: 'mi-84',
+    category: 'technical',
+    question: 'How do you test an AI or chatbot feature, where outputs are not deterministic?',
+    answer:
+      "You cannot assert exact answers, so you test properties and boundaries instead: responses stay on topic, refuse or escalate appropriately, never invent prices, policies, or personal data, and handle ambiguous or hostile inputs safely. I build a set of representative and adversarial prompts, run them repeatedly, and judge pass rates rather than single runs. I check the fallback paths — low confidence should hand over to a human or a safe default — and I verify the surrounding system deterministically: logging, permissions, and data access. Using AI daily in my own testing taught me both its power and how confidently it can be wrong; testing AI features means designing for that.",
+  },
   // ——— Quy trình & tình huống ———
   {
     id: 'mi-19',
@@ -512,6 +561,13 @@ export const MOCK_ITEMS: QaItem[] = [
     question: 'How do you handle criticism of your testing?',
     answer:
       "I separate the useful signal from the tone. If a developer or stakeholder says my testing missed something or my report was unclear, I look at the evidence first — often they are right about a gap I can close. I ask what they needed that they did not get, and I adjust: better evidence in reports, earlier risk warnings, deeper coverage in an area. Where I disagree, I explain my reasoning with data, calmly. Testing is a feedback profession; a senior tester who cannot receive feedback cannot credibly give it. I would rather improve visibly than defend perfectly.",
+  },
+  {
+    id: 'mi-85',
+    category: 'situations',
+    question: 'How do you collaborate effectively in a remote or distributed team?',
+    answer:
+      "Remote work raises the price of ambiguity, so I write things down: defect reports that reproduce without a call, quality status that states risks plainly, and decisions recorded where everyone can find them. I overlap hours deliberately for triage and refinement, where live discussion prevents misunderstandings, and I use async updates for status so nobody waits on me. I also demo and share findings proactively instead of assuming people saw a ticket update. The habits are the same as good testing itself: clear evidence, early signals, no surprises.",
   },
   // ——— Kết buổi ———
   {
