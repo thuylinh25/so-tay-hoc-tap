@@ -260,6 +260,13 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "I track metrics that drive decisions: defect leakage to production and its root causes, open defects by severity and age, requirement coverage weighted by risk, regression pass rate and duration, and blocked testing time. I am careful with vanity metrics — a raw test-case count or a pass percentage alone can look green while real risk grows. Metrics should answer three questions for stakeholders: how much risk remains, where it concentrates, and whether quality is trending better or worse. If a number does not change a decision, I do not report it.",
   },
+  {
+    id: 'mi-67',
+    category: 'technical',
+    question: 'How do you apply risk-based testing in practice? Give a real example.',
+    answer:
+      "Risk-based testing means I allocate testing depth by risk — how likely a failure is, multiplied by how much damage it does — instead of spreading effort evenly over everything. I identify risk areas from the requirements, change and defect history, and business impact, test the highest risks deepest and earliest, and keep updating the picture as evidence arrives. A real example: on an ERP project, the wallet module moved company money and replaced manual Excel processes. I judged data integrity the top risk — a wrong balance is silent, financial, and hard to reverse — so beyond testing screens, I designed SQL reconciliation checks: every balance must equal the sum of its transactions, and every debit needs its matching credit. Those checks found mismatches the UI never showed, and we prioritized fixes by financial impact. I applied the same thinking elsewhere: transaction records in core banking got deep API and database verification, and the healthcare system upgrade got heavy regression because errors there can affect patient results. Risk decides where my hours go.",
+  },
   // ——— Quy trình & tình huống ———
   {
     id: 'mi-19',
