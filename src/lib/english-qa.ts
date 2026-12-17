@@ -23,6 +23,8 @@ export interface QaItem {
   answer: string;
   // Câu hỏi đào sâu (follow-up) phỏng vấn viên thường hỏi tiếp + trả lời mẫu ngắn.
   followUps?: { question: string; answer: string }[];
+  // Bản rút gọn ~30 giây để luyện nói nhanh.
+  shortAnswer?: string;
 }
 
 export const QA_ITEMS: QaItem[] = [

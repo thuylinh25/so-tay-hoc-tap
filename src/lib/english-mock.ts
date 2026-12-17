@@ -815,3 +815,182 @@ for (const item of MOCK_ITEMS) {
   const followUps = MOCK_FOLLOW_UPS[item.id];
   if (followUps) item.followUps = followUps;
 }
+
+// Bản 30 giây cho từng câu: ý chính + một bằng chứng + câu chốt, để luyện nói nhanh.
+const MOCK_SHORT: Record<string, string> = {
+  'mi-01':
+    "I'm a software tester with almost five years across banking, insurance, healthcare, government, and e-commerce, now testing a family-activity marketplace. I'm ISTQB Advanced certified in three tracks and hold a CCBA, so I combine deep API and database testing with strong requirement analysis. Recently I've added Playwright, Maestro, and AI-assisted testing. I'm looking for a Senior Tester role where I own quality for a product area.",
+  'mi-02':
+    "I've already been doing senior-level work — owning all testing phases for a government portal and acting as BA. Now I want that ownership to be official: influencing test strategy and being the quality voice in planning, while growing further in automation and AI-assisted testing.",
+  'mi-03':
+    'Three strengths: requirement analysis — I find ambiguities before development starts; API and database testing with Postman, SoapUI, and SQL, catching defects UI testing misses; and fast adoption of new tools, from automation courses to Playwright, Maestro, and AI in daily work.',
+  'mi-04':
+    'My three ISTQB Advanced certifications structure how I work: Test Analyst sharpened my test design techniques, Technical strengthened API, database, and non-functional testing, and Test Manager changed how I plan — risk-based prioritization, entry and exit criteria, honest reporting.',
+  'mi-27':
+    "A mid-level tester executes testing well; a senior owns the quality outcome. That means thinking in risk, influencing requirements early, and giving stakeholders a clear release recommendation with honest risks. I've already worked that way, owning all testing phases for a government portal.",
+  'mi-28':
+    "Automation checks what we already expect, fast and repeatedly. Manual testing finds what nobody expected — confusing flows, contradictory rules, undesigned states. As a senior I design the strategy: what to explore by hand, what to automate, what to verify at API and data layers. I use Playwright and Maestro myself; it's one toolbox, not a replacement.",
+  'mi-55':
+    "Earlier I raised risks later than I should; now I flag them in refinement and status reports as soon as I see them. I'm also still deepening automation with Playwright and Maestro — my core depth is manual, API, and database testing, and I'd rather be honest about that curve than oversell it.",
+  'mi-56':
+    'Three habits: structured learning — three ISTQB Advanced certifications, a CCBA, automation courses; building — I maintain a personal science platform, which keeps me close to how software is really built; and experimenting with AI in daily testing, always reviewing its output.',
+  'mi-68':
+    'First 30 days: learn the product, domain, and where defects concentrate, while testing real work. By 60: own testing for my area — design, regression, triage, trusted quality reporting. By 90: bring improvements — highest-value automation, process gaps closed, an agreed test approach.',
+  'mi-78':
+    "Not by bug count. I measure outcomes: defects escaping from areas I own, risks surfaced early, stakeholder trust in my release assessments, and regression getting faster and more reliable. A senior's effectiveness shows in the product's quality trend and the team's habits.",
+  'mi-05':
+    'On a core card banking system, I tested card issuance and transaction processing mainly at API and database layers — Postman and SoapUI for requests, SQL to verify balances, records, and statuses. In card systems the UI can look fine while data is wrong, so verifying transaction records was critical.',
+  'mi-06':
+    'On an automotive finance and insurance platform, new dealers and products integrated continuously. I tested the integration APIs and performance behavior as dealers onboarded, reporting bottlenecks. It taught me a feature that works for one dealer but degrades with fifty is not really working.',
+  'mi-07':
+    'For an ERP wallet module handling company money, I designed SQL reconciliation checks: balances must equal transaction sums, every debit needs its matching credit, no orphan records. Mismatches were investigated with developers and prioritized by financial impact.',
+  'mi-08':
+    'I tested an upgrade of a 20-year-old hematology and urine analyzer system to cloud. With legacy systems, old behavior is the specification, so regression was critical: new features tested functionally, existing workflows verified to behave exactly as before, with careful test evidence because correctness affects patient results.',
+  'mi-09':
+    "On e-commerce middleware microservices, isolation testing verified each service's API alone, often with stubs; integration testing verified real conversations — an order must create the right warehouse reservation and shipping request. Most serious defects appeared at integration level: field mismatches and timeout handling.",
+  'mi-10':
+    'I owned all testing for a government portal registering travel-ban and entry-restriction cases — planning, design, execution, reporting — while also acting as BA with end users. I ran stakeholder demos, wrote user manuals, and supported users after release. Testing starts at the requirement, not the test case.',
+  'mi-11':
+    'I test a two-sided marketplace — parent app, vendor dashboard, admin portal — where booking data must stay consistent across three clients. I use Claude across the lifecycle for requirement analysis, test cases, and defect drafts, but I review everything: AI drafts, I decide.',
+  'mi-12':
+    'I build a multilingual science encyclopedia with Next.js and Supabase, deployed on Vercel, using AI-assisted development. Building software myself made me a better tester — I understand code paths and failure modes behind the UI, and it keeps my technical skills current.',
+  'mi-29':
+    "Being trusted to own quality end to end for a government system where data errors affect people's right to travel — testing, business analysis, stakeholder demos, user manuals. Stakeholders relied on my quality assessment for release decisions. Three ISTQB Advanced certifications reflect how seriously I take the craft.",
+  'mi-57':
+    'On the ERP project, after reconciliation queries exposed silent wallet mismatches, I made those checks a standing release routine and part of regression. Generally I improve where pain repeats: smoke criteria before builds reach QA, defect evidence standards, pruning regression so it stays trusted.',
+  'mi-58':
+    'Closely and early. With my CCBA background I review requirements for ambiguity and untestable statements before development, bring data-side edge cases, and report quality risks in business terms. Having been both tester and BA, I know most expensive defects are born as requirement misunderstandings.',
+  'mi-13':
+    'I start from Swagger and requirements, then layer tests: happy paths, negative cases, boundary values. I check status codes, response structure, and business data, then verify effects in the database with SQL. Postman for exploration and collections, SoapUI for SOAP services.',
+  'mi-14':
+    'Three things: verifying UI and API operations wrote correct data, checking integrity rules and reconciliation between tables, and validating reports against raw data. I write SQL with joins and aggregations, and test edge cases like duplicate submissions never creating duplicate records.',
+  'mi-15':
+    "Stable, repetitive, high-value checks first: smoke tests, core regression, API scenarios run every release. Not features changing daily or one-off checks. I use Playwright for web and Maestro for mobile. Automation must measurably reduce regression burden, otherwise it's just code to maintain.",
+  'mi-16':
+    'I test core booking flows on real devices, under slow networks and interruptions — calls, backgrounding mid-booking. Most importantly, consistency across clients: an app booking must appear correctly in vendor dashboard and admin portal. Maestro covers regression of main flows.',
+  'mi-17':
+    "I use Claude for test ideas, draft cases, data variations, and defect patterns — real speed gains. The risks are accuracy and complacency: AI sounds confident and can still be wrong, and it doesn't know our business rules. I review every artifact; AI never marks anything passed.",
+  'mi-18':
+    'Functional and regression everywhere; API and integration on banking, insurance, microservices; database testing with SQL on banking and ERP; performance during integrations; UAT support on the government portal. I choose the mix by risk — money and data flows get the deepest checks.',
+  'mi-30':
+    'I match technique to requirement shape: equivalence partitioning and boundaries for inputs and calculations, decision tables for combined business rules, state transition for lifecycles like card or booking statuses, use-case scenarios end to end, plus error guessing from domain experience.',
+  'mi-31':
+    'Chartered, time-boxed sessions with a clear mission — for example, booking cancellation across app, dashboard, and admin. I follow discovered risks, take notes, and turn findings into defects or scripted cases. Scripted tests confirm the known; exploration discovers the unknown.',
+  'mi-32':
+    'Selected by risk: core flows, money and data paths, previously broken areas, frequently changed modules. Layered — fast smoke first, then full regression. I prune obsolete and duplicate cases, and automate the stable core so manual effort goes to new and risky areas.',
+  'mi-33':
+    "I prepare data for every role and state — parent, provider, admin; bookings in each status — using SQL to set up precise states and boundary values. Never real production data, especially banking and healthcare. Data must be repeatable so tests don't fail from yesterday's run.",
+  'mi-34':
+    'I map requirements to test cases and review gaps with the product owner, so uncovered requirements are explicit risk decisions. But I measure coverage by risk, not just percentage, and track defect leakage to see where my coverage model is wrong.',
+  'mi-35':
+    'Usability, compatibility across browsers and devices, performance on key endpoints, accessibility basics. For security at manual level: authentication and session timeout, role-based access — changing a URL or ID must not reach admin functions — input validation, and no sensitive data exposed in API responses.',
+  'mi-59':
+    'Money flows get my deepest testing: duplicate submission must never create two transactions, partial failure must not deduct without a record, boundary amounts, every status transition — then database reconciliation: balances equal transaction sums, debits match credits. The UI can lie politely; data tells the truth.',
+  'mi-60':
+    'A report a developer can reproduce and judge without asking me anything: clear title, exact steps, expected versus actual, environment, data, role, and evidence — screenshots, requests, database records. Plus severity and business impact. Precise reports get fixed faster and argued about less.',
+  'mi-61':
+    'I separate what I can prove now from what needs the real partner. With stubs I verify our side: request format, error codes, timeouts, malformed responses, retries, and the contract itself. When the partner is available, a focused end-to-end pass plus reconciliation. I always state what was verified against the real system.',
+  'mi-62':
+    'Metrics that drive decisions: defect leakage and root causes, open defects by severity and age, risk-weighted coverage, regression pass rate and duration, blocked time. I avoid vanity metrics — pass percentage alone can look green while real risk grows.',
+  'mi-67':
+    'I allocate testing depth by risk — likelihood times damage — instead of spreading effort evenly. On the ERP wallet, data integrity was the top risk: silent, financial, hard to reverse. So I built SQL reconciliation checks that found mismatches the UI never showed, and fixes were prioritized by financial impact. Risk decides where my hours go.',
+  'mi-69':
+    'Strategy is the long-term approach: risk thinking, test levels, automation direction, entry and exit criteria, quality reporting. A plan applies it to one release: scope, schedule, resources, data, environments. Teams suffer with plans but no strategy, or strategy never turned into a plan. A senior connects both.',
+  'mi-70':
+    'Entry: requirements reviewed, environment and data ready, build passes smoke on core flows. Exit: planned tests executed, no open critical or high defects without documented risk acceptance, regression passed, high-risk coverage complete. Criteria stop quality being negotiated under deadline pressure.',
+  'mi-71':
+    "I read requirements for what's missing: ambiguous words, unstated rules, missing error handling, untestable acceptance criteria — and check consistency across documents, screens, and API contracts. Questions raised in refinement are defects that never get coded. It's the highest-return testing I do.",
+  'mi-72':
+    'Relevance first: exact, partial, synonyms, Vietnamese with and without diacritics, typos, helpful empty results. Then filters, sorting, pagination, performance, edge inputs and injection attempts. Consistency too: new items become searchable, deleted ones disappear. And usability: can a parent find a class near home in a minute?',
+  'mi-73':
+    'Reconciliation at scale: record counts source versus target, field mapping samples — dates, statuses, amounts, encoding — relationships intact, no orphans. Edge data deliberately: nulls, duplicates, ancient records. On the healthcare cloud upgrade, comparing old and new outputs on identical inputs was central. Migration is done when data proves it.',
+  'mi-74':
+    'The pipeline is quality gates: fast smoke and API contract checks every commit, fuller regression before release, results visible to everyone. My role is deciding which checks belong in which gate and keeping suites trustworthy — a pipeline everyone ignores is worse than none.',
+  'mi-79':
+    'Postman and SoapUI for APIs, Swagger for documentation; SQL Server, Oracle, and DBeaver for databases; Jira and Redmine for defects, Confluence for docs; Playwright for web automation, Maestro for mobile; Claude as AI assistant with my review. Tools change — testing thinking transfers.',
+  'mi-80':
+    'Severity is technical impact; priority is business urgency. A crash in a monthly admin report is high severity, lower priority. A wrong homepage logo is low severity, high priority — every customer sees it. In triage I assess severity from evidence and help set priority by user and business impact.',
+  'mi-81':
+    'Beyond valid and invalid credentials: lockout after repeated failures, session timeout, logout invalidating sessions, password-reset token expiry and single use, role access after login, remember-me, concurrent sessions, and error messages that help users without helping attackers. Authentication guards sensitive data, so I test it like a front door.',
+  'mi-82':
+    "Boundaries first: max size, zero-byte, disguised file types — an executable renamed as image must be rejected — long filenames. Then progress, cancel, retry, network drops, duplicates. Finally verify the stored file, metadata, and permissions so users can't fetch others' files by guessing URLs.",
+  'mi-83':
+    "Right event, right person, exactly once — duplicates and missing notifications are the classic failures. Content correctness and deep links, opt-out and quiet hours respected, graceful behavior offline or app killed. On a marketplace, confirmations to parent and provider must match the booking's real state.",
+  'mi-84':
+    "You can't assert exact answers, so test properties and boundaries: on-topic, safe refusals, never inventing prices, policies, or personal data. Representative and adversarial prompt sets, judged by pass rates over repeated runs. Low confidence must fall back safely, and logging, permissions, and data access are verified deterministically.",
+  'mi-19':
+    'Clear reports with evidence and severity, tracked in Jira or Redmine through triage, fix, retest, and regression around the fix. Triage prioritizes by user and business impact. I watch defect trends per module — clusters usually signal design problems, not individual mistakes.',
+  'mi-20':
+    'I make it an evidence discussion: reproduce live, show the requirement or business rule, show the data. Most disagreements are unclear requirements, which we clarify and document. If it persists, I escalate with risk in business terms — the defect stays visible, never quietly deleted.',
+  'mi-21':
+    'Reconciliation queries showed wallet balances not matching transaction sums while the UI looked normal — silent, data-level, nobody had reported it. I traced it to a specific transaction type and proved it with before-and-after SQL. The most dangerous defects are the silent ones.',
+  'mi-22':
+    "I list questions and assumptions explicitly and review them with the BA or product owner before writing test cases. If answers are delayed, I test what's clear and explore the ambiguous areas, raising clarifications as I go. I never silently guess expected results — a wrong guess becomes a false pass.",
+  'mi-23':
+    'I review requirements and raise questions before estimation, design cases while development progresses, prepare data and environments early, and agree entry criteria like smoke passing. During execution I report progress and risks continuously, ending with a clear quality summary and release recommendation.',
+  'mi-24':
+    "Reports focus on decisions: what's tested and passed, what's blocked and why, open defects by severity, remaining risks for the date — in plain business language. If a release is at risk, I say it early and bring options, like which scope to cut with least risk.",
+  'mi-36':
+    'Prioritize by risk immediately: core flows, changed areas, money and data paths first. Then communicate honestly — tested, not tested, what could break — with options: reduce scope, delay, or release with named risks. I never silently skip testing and report green.',
+  'mi-37':
+    'Evidence first: reproduction, affected users, data impact, workaround. Then inform the product owner with options — fix and regression with estimate, disable the feature, or release with workaround and hotfix plan — plus my clear recommendation. If it corrupts money or personal data, my recommendation is no-go.',
+  'mi-38':
+    'Own my part, verify the hotfix and regression, then root cause analysis: requirement gap, design gap, environment difference, or unconsidered path? Each answer improves something — a regression case, a charter, better data. I track defect leakage; patterns mean my coverage model needs changing.',
+  'mi-39':
+    'QA starts at refinement, not sprint end: questioning acceptance criteria, surfacing edge cases, estimating testing effort. During the sprint I test stories as they complete and keep regression sustainable. Definition of Done includes tested, with evidence. Finding a misunderstanding in refinement is cheaper than in production.',
+  'mi-40':
+    'Report with evidence — logs, steps, frequency — separating environment problems from product defects. While blocked, I continue test design, data preparation, API checks, and unaffected areas, and escalate blocked hours early. Long term, I push for a smoke gate before builds reach QA.',
+  'mi-41':
+    "Specific, constructive review of test cases and defect reports — not just what to change, but the risk behind it. Pairing on exploratory sessions, sharing domain knowledge and checklists so quality doesn't depend on one person's memory. A senior who hoards knowledge is a bottleneck; one who multiplies the team is an asset.",
+  'mi-43':
+    "I treat it as a data problem: check build version, environment, test data, role, exact steps, and share evidence — video, request and response, database state. If it still won't reproduce, we pair live on both environments. Intermittent bugs are still bugs; my job is making them happen on demand.",
+  'mi-44':
+    'Learn the product as a user, ask developers and support where it breaks, read tickets and defect history. Build a risk map: money, data, and legal flows get documented cases first, the rest exploratory charters. Within early releases: smoke suite, regression core, defect process, trusted reporting.',
+  'mi-45':
+    'Impact analysis first: what changed, which behavior and test cases it touches, what new risks appear. Update cases, add change coverage, define regression scope, then state the testing cost plainly — date moves, scope shrinks, or named risk is accepted. I price changes honestly instead of silently absorbing them.',
+  'mi-46':
+    "I've lived it — sole tester and BA on the government portal. Ruthless risk prioritization and visible coverage: stakeholders see what's tested, explored, or not covered. Lean regression core, developers' unit checks, strong quality gates. And say early when workload exceeds one person.",
+  'mi-47':
+    'I bring it back to impact: users affected, money or data at risk, reversibility, release dependencies — and state testing capacity honestly. Stakeholders rank against each other with trade-offs visible, instead of each ranking against me. If everything is priority one, nothing is.',
+  'mi-48':
+    'Ranges with stated assumptions, never one confident number built on fog. I break down review, design, data and environment preparation, execution, regression, and retest — the parts people forget. Based on similar features and risk, narrowing as requirements clarify.',
+  'mi-49':
+    "I present facts: tested, not tested, open defects by severity, specific release risks in business language — with options and my clear recommendation. If the business releases anyway, risk acceptance is documented with their name. I never mark testing passed when it wasn't; my signature must mean something.",
+  'mi-50':
+    'Triage with users: real defects, requirement misunderstandings, or training and data problems — each has a different owner. Then ask why our testing missed what users caught; usually realistic data or workflows we never simulated. Those scenarios join our test design so UAT stops being where reality first appears.',
+  'mi-51':
+    'Clustering is a signal, not bad luck. I find the pattern — one rule, one integration, unclear requirements — deepen testing there, and raise it in triage as a quality risk. Sometimes refactoring the module is the answer, and defect data is the evidence that convinces management.',
+  'mi-52':
+    'With our own numbers: manual regression time per release, feedback delay, escaped-defect cost. Then a small measurable start — automate smoke or the most painful flows — and report time saved after two releases. Management funds proven returns; I make the return visible and the first step low-risk.',
+  'mi-53':
+    'Disagree with data, in private first: risk, evidence, recommendation. Managers see constraints I may not, so I listen before insisting. If the decision goes the other way, I execute professionally with accepted risk documented. Candor upward, loyalty after the call.',
+  'mi-54':
+    "Checklist discipline: smoke core flows with a test account, flag behavior for enabled and disabled users, verify created data directly, watch logs and error rates during rollout, confirm rollback works before it's needed. Production verification is the last safety net, not a substitute for pre-release testing.",
+  'mi-63':
+    'QA becomes a fast, calm verification partner: reproduce to confirm scope, identify affected users and data, verify hotfix or rollback with regression around it, keep evidence and timeline. Afterward the incident becomes test design — a case, a charter, a monitoring check.',
+  'mi-64':
+    'Privately and specifically: review missed defects together, find the pattern — design, domain knowledge, rushing, unasked questions — then fix the cause with pairing, case reviews, checklists, gradually increasing ownership. Clear expectations with follow-up. Kindness without standards helps neither the person nor the product.',
+  'mi-75':
+    'Flaky tests are defects in the test system. Classify the cause — timing, data, environment, or a real intermittent product bug — quarantine, fix root cause, then restore. Never re-run until green; that trains everyone to ignore failures, including real ones.',
+  'mi-76':
+    "I separate signal from tone and check the evidence — often they're right about a gap I can close. I ask what they needed and adjust: better evidence, earlier warnings, deeper coverage. Where I disagree, I explain with data, calmly. A tester who can't receive feedback can't credibly give it.",
+  'mi-85':
+    'Remote work raises the price of ambiguity, so I write things down: reproducible defect reports, plain-language risk status, recorded decisions. I overlap hours for triage and refinement, use async updates for status, and demo findings proactively. Clear evidence, early signals, no surprises.',
+  'mi-25':
+    "A rare combination: deep manual craft across five domains, strong API and database testing, three ISTQB Advanced certifications plus business analysis, and current automation and AI-assisted testing. I've owned a full testing cycle and tested core banking transactions. I can own a product area's quality from the first month.",
+  'mi-26':
+    "How is the QA team structured, and what would this role own in three months? What does your automation and CI setup look like, and where should it go? What's the biggest quality challenge right now? These show I'm already thinking like an owner.",
+  'mi-42':
+    'Owning quality strategy for a product area — test approach, mentoring, trusted release decisions — while deepening Playwright, Maestro, and AI-assisted testing alongside manual craft. My ISTQB Test Manager direction points the same way. I want the scope where senior ownership is the job.',
+  'mi-65':
+    "I look for a product where quality matters to users, a team treating QA as a planning partner, and room to grow toward owning quality strategy. From your product and this role's description, all three seem present. I'm choosing carefully — I want to stay and build, not hop.",
+  'mi-66':
+    "I've researched the market range for a Senior Tester with my experience and certifications, and I'm looking for a package in line with that range and this role's ownership scope. I weigh the total package and I'm flexible within reason for the right role.",
+  'mi-77':
+    'That I can be trusted with ownership — I was given full testing and BA responsibility on a government product, including demos and user support, because my assessments were honest and reporting clear. I raise risks early and keep growing: certifications, automation, AI-assisted testing.',
+};
+
+for (const item of MOCK_ITEMS) {
+  const short = MOCK_SHORT[item.id];
+  if (short) item.shortAnswer = short;
+}

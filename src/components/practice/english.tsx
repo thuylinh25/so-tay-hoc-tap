@@ -370,6 +370,16 @@ function QaCategoryChips({ value, onChange, categories }: { value: string; onCha
   );
 }
 
+function ShortAnswer({ text, small }: { text?: string; small?: boolean }) {
+  if (!text) return null;
+  return (
+    <div className={small ? 'mt-3 flex flex-col gap-1 border-t border-line pt-3' : 'flex flex-col gap-2 border-t border-line pt-4'}>
+      <span className="eyebrow">Bản 30 giây</span>
+      <p className={small ? 'text-sm leading-relaxed text-ink-2' : 'leading-relaxed text-ink-2'}>{text}</p>
+    </div>
+  );
+}
+
 function FollowUps({ items, small }: { items?: { question: string; answer: string }[]; small?: boolean }) {
   if (!items?.length) return null;
   return (
@@ -422,6 +432,7 @@ function QaLookupView({ category, items, categories }: { category: string; items
                     <SpeakBtn text={`${it.question} ${it.answer}`} className="-mr-1 -mt-1" />
                   </div>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{it.answer}</p>
+                  <ShortAnswer text={it.shortAnswer} small />
                   <FollowUps items={it.followUps} small />
                 </li>
               ))}
@@ -479,6 +490,7 @@ function QaCardsView({ category, items, categories, book }: { category: string; 
           <span className="eyebrow">Trả lời mẫu</span>
           <p className="leading-relaxed text-ink-2">{current.answer}</p>
         </div>
+        <ShortAnswer text={current.shortAnswer} />
         <FollowUps items={current.followUps} />
       </article>
 
