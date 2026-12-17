@@ -83,6 +83,20 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "Not by how many bugs I log — that rewards noisy reporting. I look at outcomes: how few defects escape to production from areas I own, how early risks surface because of my questions, whether stakeholders trust my release assessments, and whether regression gets faster and more reliable over time. I also count influence: requirements improved before coding, developers who now test their own edge cases because we paired on them. A senior tester's effectiveness shows in the product's quality trend and the team's habits, not in a personal bug count.",
   },
+  {
+    id: 'mi-86',
+    category: 'intro',
+    question: 'Your degree is in Arabic language — how did you move into software testing?',
+    answer:
+      "My first degree is in Arabic language, and it gave me two things I still use daily: precise communication and comfort learning complex rule systems. I discovered testing, trained formally through a testing program and an automation academy, and then proved the commitment with five years of practice and three ISTQB Advanced certifications plus a CCBA. Testing turned out to fit how I think: language taught me that small differences change meaning — in software, small differences change behavior, and finding them is my job. This is not a detour; it is my career, built deliberately.",
+  },
+  {
+    id: 'mi-87',
+    category: 'intro',
+    question: 'You have changed companies and domains several times. Why?',
+    answer:
+      "Each move added a domain and a layer of responsibility: e-commerce middleware, then core banking, insurance, ERP, and healthcare at a large software company for over two years, then owning testing and business analysis for a government portal, and now a consumer marketplace. I do not move for novelty; I move when the learning curve flattens and a role offers broader ownership. The pattern to notice is growth in scope each time — from executing tests, to API and database depth, to owning quality end to end. I am now looking for a senior role to stay and build in.",
+  },
   // ——— Hỏi sâu về dự án ———
   {
     id: 'mi-05',
@@ -569,6 +583,13 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "Remote work raises the price of ambiguity, so I write things down: defect reports that reproduce without a call, quality status that states risks plainly, and decisions recorded where everyone can find them. I overlap hours deliberately for triage and refinement, where live discussion prevents misunderstandings, and I use async updates for status so nobody waits on me. I also demo and share findings proactively instead of assuming people saw a ticket update. The habits are the same as good testing itself: clear evidence, early signals, no surprises.",
   },
+  {
+    id: 'mi-88',
+    category: 'situations',
+    question: 'Tell me about a time you failed.',
+    answer:
+      "Earlier in my career I trusted the UI too much: if screens looked correct, I moved on. The wallet reconciliation work exposed that failure in my approach — balances looked plausible while the underlying data was wrong, and only SQL checks revealed it. I owned that lesson, changed how I test money and data flows permanently, and turned reconciliation into a standing routine. I still consider it a failure of my earlier method, and it is exactly why my testing now verifies data, not just appearance. Failures that change your system are tuition; failures you hide are debt.",
+  },
   // ——— Kết buổi ———
   {
     id: 'mi-25',
@@ -988,6 +1009,12 @@ const MOCK_SHORT: Record<string, string> = {
     "I've researched the market range for a Senior Tester with my experience and certifications, and I'm looking for a package in line with that range and this role's ownership scope. I weigh the total package and I'm flexible within reason for the right role.",
   'mi-77':
     'That I can be trusted with ownership — I was given full testing and BA responsibility on a government product, including demos and user support, because my assessments were honest and reporting clear. I raise risks early and keep growing: certifications, automation, AI-assisted testing.',
+  'mi-86':
+    'My Arabic degree gave me precise communication and comfort with complex rule systems. I trained formally in testing and automation, then proved commitment with five years of practice, three ISTQB Advanced certifications, and a CCBA. Language taught me small differences change meaning; in software, small differences change behavior — finding them is my job.',
+  'mi-87':
+    'Each move added a domain and responsibility: e-commerce, then banking, insurance, ERP, and healthcare for over two years, then owning testing and BA for a government portal, now a marketplace. I move when learning flattens and scope grows — from executing tests to owning quality end to end. Now I want a senior role to stay and build in.',
+  'mi-88':
+    'Early on I trusted the UI too much: screens looked correct, so I moved on. Wallet reconciliation exposed that — balances looked plausible while data was wrong, and only SQL checks revealed it. I changed how I test money and data flows permanently. Failures that change your system are tuition; failures you hide are debt.',
 };
 
 for (const item of MOCK_ITEMS) {
