@@ -6,6 +6,7 @@ import { PHRASES, PHRASE_TOPICS, topicLabel, type Phrase } from '@/lib/english';
 import { QA_ITEMS, QA_CATEGORIES, type QaItem, type QaCategory } from '@/lib/english-qa';
 import { MOCK_ITEMS, MOCK_CATEGORIES } from '@/lib/english-mock';
 import { STAR_ITEMS, STAR_CATEGORIES } from '@/lib/english-star';
+import { EXERCISE_ITEMS, EXERCISE_CATEGORIES } from '@/lib/english-exercise';
 import { deleteItemNote, moveItemNote, saveItemNote, useLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { PageHeader } from '../ui';
@@ -446,7 +447,7 @@ function QaLookupView({ category, items, categories }: { category: string; items
   );
 }
 
-function QaCardsView({ category, items, categories, book }: { category: string; items: QaItem[]; categories: QaCategory[]; book: 'qa' | 'mock' | 'star' }) {
+function QaCardsView({ category, items, categories, book }: { category: string; items: QaItem[]; categories: QaCategory[]; book: 'qa' | 'mock' | 'star' | 'exercise' }) {
   const s = useLearning();
   const deck = useMemo(() => byCategory(items, category), [items, category]);
   const [index, setIndex] = useState(0);
@@ -522,7 +523,7 @@ function QaCardsView({ category, items, categories, book }: { category: string; 
 // ————————————————— Trang —————————————————
 
 type Mode = 'lookup' | 'cards' | 'quiz';
-type Book = 'phrases' | 'qa' | 'mock' | 'star';
+type Book = 'phrases' | 'qa' | 'mock' | 'star' | 'exercise';
 
 export function EnglishPhrases() {
   const [book, setBook] = useState<Book>('phrases');
@@ -531,6 +532,7 @@ export function EnglishPhrases() {
   const [qaCat, setQaCat] = useState('all');
   const [mockCat, setMockCat] = useState('all');
   const [starCat, setStarCat] = useState('all');
+  const [exerciseCat, setExerciseCat] = useState('all');
   const effMode: Mode = book !== 'phrases' && mode === 'quiz' ? 'cards' : mode;
   const segBtn = (active: boolean, onClick: () => void, label: string) => (
     <button
@@ -548,8 +550,8 @@ export function EnglishPhrases() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
       <PageHeader eyebrow="Ôn tập" title="Tiếng Anh IT · QA">
         {PHRASES.length} cụm câu giao tiếp dùng ngay trong công việc QA, {QA_ITEMS.length} câu hỏi–đáp kỹ thuật kèm trả lời mẫu,{' '}
-        {MOCK_ITEMS.length} câu mock interview (đã ẩn tên công ty, dự án) và {STAR_ITEMS.length} STAR stories từ dự án thật cho phỏng vấn
-        Senior QA. Học cả cụm để nói được thành câu, không học từ rời rạc.
+        {MOCK_ITEMS.length} câu mock interview (đã ẩn tên công ty, dự án), {STAR_ITEMS.length} STAR stories từ dự án thật và{' '}
+        {EXERCISE_ITEMS.length} bài live exercise cho phỏng vấn Senior QA. Học cả cụm để nói được thành câu, không học từ rời rạc.
       </PageHeader>
 
       <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Ngân hàng nội dung">
@@ -557,6 +559,7 @@ export function EnglishPhrases() {
         {segBtn(book === 'qa', () => setBook('qa'), 'Hỏi đáp kỹ thuật QA')}
         {segBtn(book === 'mock', () => setBook('mock'), 'Mock interview')}
         {segBtn(book === 'star', () => setBook('star'), 'STAR stories')}
+        {segBtn(book === 'exercise', () => setBook('exercise'), 'Live exercise')}
       </div>
 
       <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Chế độ học">
@@ -592,6 +595,15 @@ export function EnglishPhrases() {
           <QaCategoryChips value={starCat} onChange={setStarCat} categories={STAR_CATEGORIES} />
           {effMode === 'lookup' && <QaLookupView category={starCat} items={STAR_ITEMS} categories={STAR_CATEGORIES} />}
           {effMode === 'cards' && <QaCardsView key={starCat} category={starCat} items={STAR_ITEMS} categories={STAR_CATEGORIES} book="star" />}
+        </>
+      )}
+      {book === 'exercise' && (
+        <>
+          <QaCategoryChips value={exerciseCat} onChange={setExerciseCat} categories={EXERCISE_CATEGORIES} />
+          {effMode === 'lookup' && <QaLookupView category={exerciseCat} items={EXERCISE_ITEMS} categories={EXERCISE_CATEGORIES} />}
+          {effMode === 'cards' && (
+            <QaCardsView key={exerciseCat} category={exerciseCat} items={EXERCISE_ITEMS} categories={EXERCISE_CATEGORIES} book="exercise" />
+          )}
         </>
       )}
     </div>
