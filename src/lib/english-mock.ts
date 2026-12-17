@@ -289,6 +289,90 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "I review test cases and defect reports with specific, constructive feedback — not just what to change, but why: the risk behind the test, the evidence a developer needs. I pair on exploratory sessions so juniors see how I follow a risk, and I share domain knowledge and checklists so quality does not depend on one person's memory. Writing user manuals and running stakeholder demos taught me to explain clearly, which is the same skill mentoring needs. A senior tester who hoards knowledge is a bottleneck; one who multiplies the team is an asset.",
   },
+  {
+    id: 'mi-43',
+    category: 'situations',
+    question: 'A developer says "it works on my machine" and cannot reproduce your bug. What do you do?',
+    answer:
+      "I treat it as a data problem, not an argument. First I check the obvious differences: build version, environment, test data, user role, and exact steps — most non-reproductions die there. I share my evidence: screenshots or video, request and response data, and the database state before and after. If it still does not reproduce, we pair on it live, on my environment and then on theirs. Intermittent bugs especially need this discipline — timing, caching, and data state are usually the hidden variables. A bug that only happens sometimes is still a bug; my job is to make it happen on demand.",
+  },
+  {
+    id: 'mi-44',
+    category: 'situations',
+    question: 'You join a project with no test documentation at all. Where do you start?',
+    answer:
+      "I start by learning the product like a user: explore the core flows, talk to developers and support about where it breaks and what users complain about, and read whatever exists — tickets, release notes, old defect history. Then I build a risk map: the flows that move money, data, or legal records get documented test cases first; the rest gets exploratory charters. I do not try to document everything at once. Within the first releases I establish the basics: a smoke suite, a regression core, defect process, and a quality report people can trust. Documentation grows where risk lives.",
+  },
+  {
+    id: 'mi-45',
+    category: 'situations',
+    question: 'Requirements change late in the sprint. How do you react?',
+    answer:
+      "First, impact analysis before emotion: what exactly changed, which existing behavior and test cases it touches, and what new risks it creates. I update the affected test cases, add cases for the change itself, and identify the regression scope around it. Then I state the testing cost plainly — this change needs this much retest, so either the date moves, the scope shrinks, or we accept named risk. Late changes are sometimes the right business call; my role is to price them honestly, not to block them or silently absorb them.",
+  },
+  {
+    id: 'mi-46',
+    category: 'situations',
+    question: 'You are the only tester on the team. How do you handle coverage and workload?',
+    answer:
+      "I have lived this — on the government portal I was the sole tester and also the business analyst. The key is ruthless prioritization by risk and making coverage visible: stakeholders see what is tested, what is only explored, and what is not covered, so nothing is silently assumed. I lean on developers for unit-level checks, keep a lean regression core, and automate the most repetitive verification. I also protect quality gates — smoke criteria, clear defect process — because when you are alone, process is your second pair of eyes. And I say early when the workload exceeds one person; pretending otherwise helps nobody.",
+  },
+  {
+    id: 'mi-47',
+    category: 'situations',
+    question: 'Every stakeholder says their feature is top priority. How do you prioritize testing?',
+    answer:
+      "I bring the conversation back to impact: how many users, how much money or data at risk, how reversible a failure is, and what the release actually depends on. I present the testing capacity honestly — this is what one cycle can cover well — and let stakeholders rank against each other with the trade-offs visible, instead of each ranking against me. Then I test in that agreed order and report against it. If everything is priority one, nothing is; a senior tester's job is to make that truth discussable with evidence, not complaints.",
+  },
+  {
+    id: 'mi-48',
+    category: 'situations',
+    question: 'How do you estimate testing effort when requirements are still vague?',
+    answer:
+      "I estimate in ranges with stated assumptions, never a single confident number built on fog. I break the work down: requirement review, test design, data and environment preparation, execution, regression, and defect retest — people forget the last three and then wonder why testing is late. I base the range on similar past features and on risk: money flows and integrations cost more than screens. As requirements clarify, I narrow the estimate and say what changed. An honest range that shrinks beats a precise number that was fiction.",
+  },
+  {
+    id: 'mi-49',
+    category: 'situations',
+    question: 'A stakeholder pressures you to sign off testing you are not confident in. How do you respond?',
+    answer:
+      "I separate the decision from the pressure. I present the facts: what was tested, what was not, the open defects by severity, and the specific risks of releasing now — in business language, not test jargon. I offer options with consequences, and I give my recommendation clearly. If the business still chooses to release, that is their right — but the risk acceptance is documented with their name on it, not buried in my sign-off. I will never mark testing as passed when it was not; my signature has to mean something, or it is worthless to everyone.",
+  },
+  {
+    id: 'mi-50',
+    category: 'situations',
+    question: 'End users in UAT find serious issues late. How do you handle it?',
+    answer:
+      "First, triage with the users: which findings are real defects, which are requirement misunderstandings, and which are training or data problems — each has a different fix and owner. Serious defects get the same treatment as any critical bug: evidence, impact, options. Then I ask the uncomfortable question: why did our testing not catch what users caught? Usually the answer is realistic data or real workflows we never simulated. I fold those scenarios into our test design so UAT stops being the first place reality appears. Supporting end users directly, as I did on the government portal, taught me how much that feedback is worth.",
+  },
+  {
+    id: 'mi-51',
+    category: 'situations',
+    question: 'One module keeps producing defects while others are clean. What do you do?',
+    answer:
+      "Defect clustering is a signal, not bad luck. I look at the pattern: are the defects around one business rule, one integration, one developer's area, or unclear requirements? I increase testing depth there — more exploratory charters, boundary and negative cases, data-level checks — and I raise it in triage as a quality risk, not just individual tickets. Sometimes the right answer is refactoring or rewriting that module, and testing data is the evidence that convinces management. Fixing twenty symptoms in a sick module is more expensive than fixing the module.",
+  },
+  {
+    id: 'mi-52',
+    category: 'situations',
+    question: 'How do you convince management to invest in automation or QA improvement?',
+    answer:
+      "With numbers from our own work, not trends. I show where manual regression time goes each release, how long feedback takes, and what escaped defects cost — hotfixes, support load, user trust. Then I propose a small, measurable start: automate the smoke suite or the most painful regression flows, and report the time saved after two releases. On my current project, mobile regression with Maestro and API collections are exactly that kind of targeted investment. Management funds proven returns; my job is to make the return visible and the first step low-risk.",
+  },
+  {
+    id: 'mi-53',
+    category: 'situations',
+    question: 'You disagree with your lead or manager on a quality decision. What do you do?',
+    answer:
+      "I disagree with data, in private first: here is the risk, here is the evidence, here is what I recommend and why. Managers often see constraints I do not — budget, contracts, deadlines — so I listen for those before insisting. If the decision still goes the other way, I execute it professionally and make sure the accepted risk is documented, so the team learns from the outcome either way. What I do not do is complain to the team or quietly sabotage the decision. Seniority means candor upward and loyalty after the call is made.",
+  },
+  {
+    id: 'mi-54',
+    category: 'situations',
+    question: 'How do you verify a release in production, for example behind a feature flag?',
+    answer:
+      "Carefully and with a checklist: smoke the core flows with a test account, verify the flag behaves for enabled and disabled users, and check the data the release creates — records, statuses, and any money movement — directly where possible. I watch logs and error rates with the team during rollout, and I confirm the rollback path works before we need it. Production verification is not a substitute for pre-release testing; it is the last safety net. On a marketplace, for instance, a booking must stay consistent across the app, vendor dashboard, and admin portal in production too, not only in the test environment.",
+  },
   // ——— Kết buổi ———
   {
     id: 'mi-25',
