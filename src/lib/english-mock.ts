@@ -613,3 +613,205 @@ export const MOCK_ITEMS: QaItem[] = [
       "That I can be trusted with ownership. I was given full responsibility for testing — and business analysis — on a government product, including stakeholder demos and end-user support, because my quality assessments were honest and my reporting was clear. I think they would also mention that I keep growing: certifications, automation, AI-assisted testing, and a personal product I maintain outside work. And that I raise risks early rather than reporting surprises late. If you call them, I expect you will hear that giving me a product area means its quality is genuinely looked after.",
   },
 ];
+
+// Câu hỏi đào sâu cho các câu chính quan trọng nhất — phỏng vấn viên thường hỏi tiếp
+// để kiểm tra chiều sâu thật, nên trả lời ngắn, cụ thể, bám ví dụ đã nêu ở câu chính.
+const MOCK_FOLLOW_UPS: Record<string, { question: string; answer: string }[]> = {
+  'mi-01': [
+    {
+      question: 'Which part of your experience is most relevant to this role?',
+      answer:
+        "The combination of API and database testing depth with end-to-end ownership. I verify behavior where data actually lives — transactions, balances, records — and I have owned the full testing cycle for a product, from requirement questions to release recommendation. That is exactly what a senior manual role needs.",
+    },
+    {
+      question: 'You have worked in many domains. Is that a strength or a lack of focus?',
+      answer:
+        "A strength. Testing principles transfer; what changes is where the risk hides — money in banking, patient results in healthcare, legal records in government. Joining a new domain quickly and finding its risk areas is itself a senior skill, and my ISTQB and business analysis training gave me a repeatable way to do it.",
+    },
+  ],
+  'mi-02': [
+    {
+      question: "Why can't you grow where you are?",
+      answer:
+        "I have grown a lot there, and I am grateful for it. The limit is scope: I want official ownership of quality for a product area and a voice in test strategy, and the current structure does not offer that next step. I would rather move toward that scope than wait and stagnate.",
+    },
+    {
+      question: 'What would make you stay in a role long term?',
+      answer:
+        "Real ownership, a team that treats quality as a shared responsibility, and room to keep growing — technically in automation and AI-assisted testing, and in influence. I am choosing carefully because I want to stay and build, not hop every year.",
+    },
+  ],
+  'mi-10': [
+    {
+      question: 'How did you balance being both BA and tester? Is that not a conflict of interest?',
+      answer:
+        "It is a real risk: you can become blind to your own assumptions. I mitigated it with evidence outside my head — demos with stakeholders, acceptance discussions with end users, and defect data. The advantage outweighed it: requirements I analyzed were testable from the start, and user feedback reached testing immediately.",
+    },
+    {
+      question: 'With no other tester, how did you decide what to test first?',
+      answer:
+        "By risk to citizens and to the agency: registration correctness and legal status data first, then core workflows, then reporting and cosmetics. I made coverage visible to stakeholders, so what was not covered was an agreed decision, never a surprise.",
+    },
+  ],
+  'mi-13': [
+    {
+      question: 'How do you test API authentication and authorization?',
+      answer:
+        "I test missing, expired, and tampered tokens; role boundaries — a normal user token must not reach admin endpoints; and object-level access, changing an ID in the request to reach another user's data. Negative authorization tests find the defects that matter most, because the happy path rarely reveals them.",
+    },
+    {
+      question: 'What do you do when the API documentation is wrong or missing?',
+      answer:
+        "I probe the API exploratorily to discover actual behavior, then confirm intent with developers — the gap between documentation and behavior is itself a defect worth logging. I record the verified contract in my test collection so the team has one source of truth until the documentation is fixed.",
+    },
+  ],
+  'mi-15': [
+    {
+      question: 'How do you maintain automated tests so they do not become a burden?',
+      answer:
+        "Stable selectors, independent test data, and tests that assert business outcomes rather than implementation details. I review the suite regularly, remove duplicates and low-value checks, and treat flaky tests as defects to fix or quarantine immediately. Automation that nobody trusts is worse than no automation.",
+    },
+    {
+      question: 'What percentage of your testing is automated?',
+      answer:
+        "I do not chase a percentage, because it measures activity, not risk reduction. My core is manual, API, and database testing; automation covers stable regression flows — API collections, Playwright for web, Maestro for mobile. The right measure is regression time saved and defects caught early, and both keep improving.",
+    },
+  ],
+  'mi-17': [
+    {
+      question: 'Give an example where AI output was wrong. How did you catch it?',
+      answer:
+        "AI can draft a test case that looks perfect but expects the wrong business result — for example, assuming a fee or a status transition our rules do not have. I catch those because I verify expected results against requirements and domain rules before anything enters the suite. AI drafts, I decide; that rule has protected quality more than once.",
+    },
+    {
+      question: 'Do you worry AI will replace manual testers?',
+      answer:
+        "No. AI is strong at generating variations and first drafts; it is weak at judgment — knowing which risk matters, what the business rule should be, and when evidence is sufficient to release. Those are senior tester skills. AI makes a good tester faster; it does not replace the accountability.",
+    },
+  ],
+  'mi-21': [
+    {
+      question: 'How did you convince the team it was critical?',
+      answer:
+        "With data, not adjectives. I showed before-and-after records: balances that did not equal the sum of their transactions, traced to a specific transaction type. Once the team saw money data silently wrong, prioritization was easy. Evidence ends arguments.",
+    },
+    {
+      question: 'What did you change afterward so it would not recur?',
+      answer:
+        "The reconciliation queries became a standing release routine, and data-integrity checks joined regression permanently. A defect found once should become a check that runs forever — that is how testing compounds instead of repeating itself.",
+    },
+  ],
+  'mi-27': [
+    {
+      question: 'Give an example of influencing quality early.',
+      answer:
+        "In refinement I question acceptance criteria and bring edge cases from the data side — duplicate submissions, invalid state transitions, reconciliation needs — before code exists. On the government portal, wearing the BA hat meant requirements were testable from the start. Every ambiguity removed in a meeting is a defect that never gets built.",
+    },
+    {
+      question: 'How do you influence without formal authority?',
+      answer:
+        "With evidence and options, in business language. I do not say 'testing needs more time'; I say 'these three risks remain, here is what each could cost, and here are the options.' People follow clarity about consequences far more than job titles.",
+    },
+  ],
+  'mi-32': [
+    {
+      question: 'How do you decide which regression tests to remove?',
+      answer:
+        "Candidates are tests that never fail, duplicate other coverage, or protect low-risk areas that no longer change. I review removals with the team and never prune money, data, or legal-record paths just to save time. The goal is a suite that is fast because it is focused, not because it is thin.",
+    },
+    {
+      question: 'How long should regression take?',
+      answer:
+        "Layered: a smoke set in minutes to accept a build, and full regression inside the release window without blocking the team for days. If full regression takes too long, that is a signal to automate the stable core and prune — not to skip it under pressure.",
+    },
+  ],
+  'mi-36': [
+    {
+      question: 'What if management still insists on releasing everything on time?',
+      answer:
+        "Then I make the risk explicit and documented: what was not tested, what could break, and my recommendation on record. If the business accepts that risk with open eyes, I support the release professionally — including production verification and a rollback plan. My job is informed decisions, not vetoes.",
+    },
+    {
+      question: 'How do you decide what to cut first?',
+      answer:
+        "By risk: user impact, money or data involvement, size of the change, and defect history of the area. Cosmetic and low-traffic areas are cut before core flows. I state the cut list openly so stakeholders see exactly what protection they are giving up.",
+    },
+  ],
+  'mi-38': [
+    {
+      question: 'How do you run a root cause analysis without blame?',
+      answer:
+        "We reconstruct the timeline and ask what in the process allowed the defect through: unclear requirement, missing test design, environment gap, or a path nobody considered. The focus stays on the system, not the person — blame makes people hide the next defect, and hidden defects are the expensive ones.",
+    },
+    {
+      question: 'How do you know your improvement actually worked?',
+      answer:
+        "I watch defect leakage and recurrence: does the same class of defect escape again? Improvements become regression cases, charters, or checklists, and I review leakage trends per release. If the trend does not move, the improvement was theater and we try something else.",
+    },
+  ],
+  'mi-48': [
+    {
+      question: 'What if your estimate is challenged as too high?',
+      answer:
+        "I show the breakdown — design, data, execution, regression, retest — and the assumptions behind it. Then I offer honest options: reduce scope, accept named risks, or add resource. What I do not do is silently compress the number and let quality absorb the difference invisibly.",
+    },
+    {
+      question: 'How accurate are your estimates usually?',
+      answer:
+        "They start as ranges and narrow as requirements clarify, which is the honest pattern. I compare estimates with actuals after releases, especially where defects and retest consumed time, so the next estimate is calibrated by evidence rather than optimism.",
+    },
+  ],
+  'mi-49': [
+    {
+      question: 'Have you ever refused to sign off a release?',
+      answer:
+        "I have given clear no-go recommendations when evidence showed unacceptable risk — for example, data-integrity defects in money flows — always with options and the cost of each. Sign-off is a professional statement; if I cannot defend it with evidence, I do not sign, and the risk decision moves to the business with documentation.",
+    },
+    {
+      question: 'What if the release goes ahead and fails?',
+      answer:
+        "Then I support the incident fully — reproduction, hotfix verification, regression — and afterward we review the decision with the documented risks on the table. The point of documentation is learning, not I-told-you-so. Teams that review honestly make better release decisions next time.",
+    },
+  ],
+  'mi-55': [
+    {
+      question: 'How exactly are you improving that weakness?',
+      answer:
+        "Two ways. On raising risks earlier: I now flag quality risks in refinement and status reports as soon as I see them, even when it is uncomfortable. On automation depth: I practice with Playwright and Maestro on real flows and keep expanding what I automate, while my manual, API, and database depth remains the core strength.",
+    },
+    {
+      question: 'Is a manual background a weakness for a senior role?',
+      answer:
+        "No — it is the foundation. Senior quality work is risk judgment, test design, and evidence; automation is one delivery mechanism for checks. I bring deep manual craft plus growing automation, which is a stronger combination than scripts without testing thinking behind them.",
+    },
+  ],
+  'mi-66': [
+    {
+      question: 'What is your current salary?',
+      answer:
+        "I would rather anchor on the value and scope of this role and the market range for it, since packages differ in structure between companies. If you share your budgeted range, I will tell you honestly whether we are aligned — that saves us both time.",
+    },
+    {
+      question: 'Is your expectation flexible?',
+      answer:
+        "Within reason, yes — I weigh the total package, the ownership scope, and growth opportunities, not only base salary. For the right role I am pragmatic, as long as the overall package is fair for a senior position.",
+    },
+  ],
+  'mi-67': [
+    {
+      question: 'How do you assess likelihood and impact in practice?',
+      answer:
+        "Likelihood from evidence: change size, code complexity, defect history of the area, and how new the integration is. Impact from the business: users affected, money or data at stake, legal exposure, and whether failure is reversible. I score them simply — high, medium, low — because false precision helps nobody; the ranking is what drives where testing depth goes.",
+    },
+    {
+      question: 'Who decides the risks with you?',
+      answer:
+        "It is shared. I bring defect and change evidence and the testing view; the product owner brings business impact; developers bring technical fragility. We agree the top risks together, so coverage decisions are owned by the team — and if a high risk goes untested, that is a documented business decision, not a QA oversight.",
+    },
+  ],
+};
+
+for (const item of MOCK_ITEMS) {
+  const followUps = MOCK_FOLLOW_UPS[item.id];
+  if (followUps) item.followUps = followUps;
+}

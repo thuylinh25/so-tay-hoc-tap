@@ -21,6 +21,8 @@ export interface QaItem {
   category: string;
   question: string;
   answer: string;
+  // Câu hỏi đào sâu (follow-up) phỏng vấn viên thường hỏi tiếp + trả lời mẫu ngắn.
+  followUps?: { question: string; answer: string }[];
 }
 
 export const QA_ITEMS: QaItem[] = [

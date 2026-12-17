@@ -370,11 +370,30 @@ function QaCategoryChips({ value, onChange, categories }: { value: string; onCha
   );
 }
 
+function FollowUps({ items, small }: { items?: { question: string; answer: string }[]; small?: boolean }) {
+  if (!items?.length) return null;
+  return (
+    <div className={small ? 'mt-3 flex flex-col gap-2.5 border-t border-line pt-3' : 'flex flex-col gap-3 border-t border-line pt-4'}>
+      <span className="eyebrow">Hỏi đào sâu</span>
+      {items.map((f) => (
+        <div key={f.question} className="flex flex-col gap-1">
+          <p className={small ? 'text-sm font-semibold leading-relaxed' : 'font-semibold leading-relaxed'}>{f.question}</p>
+          <p className={small ? 'text-sm leading-relaxed text-ink-2' : 'leading-relaxed text-ink-2'}>{f.answer}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function QaLookupView({ category, items, categories }: { category: string; items: QaItem[]; categories: QaCategory[] }) {
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
   const pool = byCategory(items, category).filter(
-    (it) => !query || it.question.toLowerCase().includes(query) || it.answer.toLowerCase().includes(query),
+    (it) =>
+      !query ||
+      it.question.toLowerCase().includes(query) ||
+      it.answer.toLowerCase().includes(query) ||
+      it.followUps?.some((f) => f.question.toLowerCase().includes(query) || f.answer.toLowerCase().includes(query)),
   );
   return (
     <div className="flex flex-col gap-6">
@@ -403,6 +422,7 @@ function QaLookupView({ category, items, categories }: { category: string; items
                     <SpeakBtn text={`${it.question} ${it.answer}`} className="-mr-1 -mt-1" />
                   </div>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{it.answer}</p>
+                  <FollowUps items={it.followUps} small />
                 </li>
               ))}
             </ul>
@@ -459,6 +479,7 @@ function QaCardsView({ category, items, categories, book }: { category: string; 
           <span className="eyebrow">Trả lời mẫu</span>
           <p className="leading-relaxed text-ink-2">{current.answer}</p>
         </div>
+        <FollowUps items={current.followUps} />
       </article>
 
       <ItemNote
