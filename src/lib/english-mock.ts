@@ -69,6 +69,13 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "Three habits. First, structured learning: I earned three ISTQB Advanced certifications and a CCBA in business analysis, and I took automation courses before moving into Playwright and Maestro at work. Second, building: my personal science encyclopedia platform keeps me close to how modern web software is actually built and deployed. Third, experimenting with AI in my daily testing — requirement analysis, test design, defect drafting — while reviewing everything it produces. Testing changes fast; a senior tester who stopped learning five years ago is a risk to the product, and I do not intend to be that risk.",
   },
+  {
+    id: 'mi-68',
+    category: 'intro',
+    question: 'What would you do in your first 30, 60, and 90 days?',
+    answer:
+      "In the first 30 days I learn: the product as a user, the domain rules, the team's process, and where defects and user complaints concentrate. I test real work from week one, but I do not redesign anything yet. By 60 days I own testing for my area end to end — test design, regression core, defect triage, and a quality report stakeholders trust — and I identify the top quality risks with evidence. By 90 days I bring improvements: the highest-value automation, process gaps closed, and a test approach the team has agreed on. Senior impact is not speed of opinions; it is earned context turned into ownership.",
+  },
   // ——— Hỏi sâu về dự án ———
   {
     id: 'mi-05',
@@ -267,6 +274,48 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "Risk-based testing means I allocate testing depth by risk — how likely a failure is, multiplied by how much damage it does — instead of spreading effort evenly over everything. I identify risk areas from the requirements, change and defect history, and business impact, test the highest risks deepest and earliest, and keep updating the picture as evidence arrives. A real example: on an ERP project, the wallet module moved company money and replaced manual Excel processes. I judged data integrity the top risk — a wrong balance is silent, financial, and hard to reverse — so beyond testing screens, I designed SQL reconciliation checks: every balance must equal the sum of its transactions, and every debit needs its matching credit. Those checks found mismatches the UI never showed, and we prioritized fixes by financial impact. I applied the same thinking elsewhere: transaction records in core banking got deep API and database verification, and the healthcare system upgrade got heavy regression because errors there can affect patient results. Risk decides where my hours go.",
   },
+  {
+    id: 'mi-69',
+    category: 'technical',
+    question: 'What is the difference between a test strategy and a test plan?',
+    answer:
+      "A test strategy is the long-term approach for a product or organization: how we think about risk, which test levels and types we use, what we automate, entry and exit criteria, and how quality is reported. A test plan applies that strategy to a specific release or project: scope, schedule, resources, test data and environments, and the risks of this particular cycle. My ISTQB Test Manager training formalized this distinction. In practice, teams suffer when they write plans without a strategy — every release starts from zero — or strategies nobody translates into a plan. A senior tester connects the two.",
+  },
+  {
+    id: 'mi-70',
+    category: 'technical',
+    question: 'What entry and exit criteria do you set for testing?',
+    answer:
+      "Entry criteria protect testing time: requirements reviewed, test environment and data ready, and the build passes a smoke test on core flows — otherwise QA becomes the first person to discover the build does not start. Exit criteria protect the release: planned tests executed, no open critical or high defects without documented risk acceptance, regression passed, and coverage of high-risk areas complete. The exact thresholds depend on the product's risk — a money system is stricter than a marketing page. Criteria are not bureaucracy; they are the agreement that stops quality from being negotiated under deadline pressure.",
+  },
+  {
+    id: 'mi-71',
+    category: 'technical',
+    question: 'How do you review requirements and designs — static testing?',
+    answer:
+      "I read requirements looking for what is missing, not only what is wrong: ambiguous words like 'fast' or 'appropriate', unstated business rules, missing error handling, and acceptance criteria nobody could test. I check consistency between documents, screens, and API contracts, and I raise questions in refinement while answers are still cheap. My business analysis background helps me review the process behind the requirement, not just the text. Every ambiguity I catch in review is a defect that never gets coded — static testing is the highest-return testing I do, and it costs no environment at all.",
+  },
+  {
+    id: 'mi-72',
+    category: 'technical',
+    question: 'How would you test a search feature?',
+    answer:
+      "I start with relevance and correctness: exact matches, partial matches, synonyms, Vietnamese diacritics with and without accents, typos, and empty results with a helpful message. Then filters and sorting combinations, pagination, and performance with large result sets. I check edge inputs — very long queries, special characters, injection attempts — and consistency: a newly created item must become searchable, a deleted one must disappear. On a marketplace, search is the front door, so I also test it as a user: can a parent find a suitable class near home in under a minute? Functional correctness plus real usability.",
+  },
+  {
+    id: 'mi-73',
+    category: 'technical',
+    question: 'How do you test a data migration?',
+    answer:
+      "Migration testing is reconciliation at scale. I verify record counts between source and target, field-level mapping on samples — especially dates, statuses, amounts, and text encoding — and that relationships survive: no orphan records, no broken references. I check the edge data deliberately: nulls, duplicates, very old records, and values outside current rules, because legacy data always contains surprises. On the healthcare upgrade from a 20-year-old system to cloud, the old behavior was effectively the specification, so comparing old and new outputs on the same inputs was central. A migration is done when the data proves it, not when the script finishes.",
+  },
+  {
+    id: 'mi-74',
+    category: 'technical',
+    question: 'How do you work with CI/CD pipelines as a tester?',
+    answer:
+      "I treat the pipeline as quality gates, not just deployment plumbing. Fast checks run on every commit — smoke and API contract tests — and the fuller regression runs before release, with results visible to the whole team. As a manual tester my role is deciding which checks belong in which gate, keeping the automated suites trustworthy, and investigating failures instead of letting people ignore red builds. A pipeline everyone ignores is worse than none. Combined with feature flags and production verification, CI/CD shortens the distance between a defect being introduced and being caught — which is the whole point.",
+  },
   // ——— Quy trình & tình huống ———
   {
     id: 'mi-19',
@@ -450,6 +499,20 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "Privately and specifically. I look at the missed defects together and find the pattern: weak test design, shallow domain knowledge, rushing, or unclear requirements nobody escalated? Then we fix the cause — pairing on exploratory sessions, reviewing test cases before execution, checklists for risky areas, and gradually increasing ownership as quality improves. I set clear expectations and follow up, because kindness without standards does not help the person or the product. Everyone misses defects; a senior's job is to build the habits and safety nets that make misses rare and visible early.",
   },
+  {
+    id: 'mi-75',
+    category: 'situations',
+    question: 'Your automated tests are flaky — sometimes pass, sometimes fail. What do you do?',
+    answer:
+      "Flaky tests destroy trust in the whole suite, so I treat them as defects in the test system. First I classify the cause: timing and synchronization, unstable test data, environment problems, or a real intermittent product bug — the last one is a finding, not a nuisance. I quarantine the flaky test so the pipeline stays meaningful, fix the root cause, and only then bring it back. I never just re-run until green and move on; that trains the team to ignore failures, including real ones. A smaller suite people trust beats a large suite everyone dismisses.",
+  },
+  {
+    id: 'mi-76',
+    category: 'situations',
+    question: 'How do you handle criticism of your testing?',
+    answer:
+      "I separate the useful signal from the tone. If a developer or stakeholder says my testing missed something or my report was unclear, I look at the evidence first — often they are right about a gap I can close. I ask what they needed that they did not get, and I adjust: better evidence in reports, earlier risk warnings, deeper coverage in an area. Where I disagree, I explain my reasoning with data, calmly. Testing is a feedback profession; a senior tester who cannot receive feedback cannot credibly give it. I would rather improve visibly than defend perfectly.",
+  },
   // ——— Kết buổi ———
   {
     id: 'mi-25',
@@ -485,5 +548,12 @@ export const MOCK_ITEMS: QaItem[] = [
     question: 'What are your salary expectations?',
     answer:
       "I have researched the market range for a Senior Tester with my experience and certifications, and I am looking for a package in line with that range and with the scope of this role — owning quality for a product area rather than only executing tests. I consider the total package: base salary, benefits, and growth opportunities. I am flexible within reason for the right role, and I would rather agree on the role's value first and then settle numbers that are fair for both sides. If you share your budgeted range, I can tell you honestly whether we are aligned.",
+  },
+  {
+    id: 'mi-77',
+    category: 'closing',
+    question: 'What would your previous manager say about you?',
+    answer:
+      "That I can be trusted with ownership. I was given full responsibility for testing — and business analysis — on a government product, including stakeholder demos and end-user support, because my quality assessments were honest and my reporting was clear. I think they would also mention that I keep growing: certifications, automation, AI-assisted testing, and a personal product I maintain outside work. And that I raise risks early rather than reporting surprises late. If you call them, I expect you will hear that giving me a product area means its quality is genuinely looked after.",
   },
 ];
