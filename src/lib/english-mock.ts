@@ -41,6 +41,20 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       'I hold the Advanced Test Analyst, Technical Test Analyst, and Test Manager certificates. The Test Analyst side sharpened my test design techniques — equivalence partitioning, boundary values, decision tables — so my coverage is systematic rather than random. The Technical side strengthened my API, database, and non-functional testing. And Test Manager training changed how I plan: risk-based prioritization, entry and exit criteria, and honest status reporting. Certifications alone don\'t make a senior, but they gave me a structured approach that matches how I already work.',
   },
+  {
+    id: 'mi-27',
+    category: 'intro',
+    question: "What makes a tester 'senior' in your view?",
+    answer:
+      "A mid-level tester executes testing well; a senior tester owns the quality outcome. For me that means three shifts. First, thinking in risk: I decide where testing effort goes based on what can hurt users and the business, not just what is in the plan. Second, influencing early: I question requirements in refinement and raise quality risks before code exists. Third, making the team better: reviewing test design, sharing domain knowledge, and giving stakeholders a clear release recommendation with the risks stated honestly. I have already worked this way — owning all testing phases for a government portal — and I want a role where that ownership is the expectation.",
+  },
+  {
+    id: 'mi-28',
+    category: 'intro',
+    question: 'Automation is trending — why do you still value manual testing?',
+    answer:
+      "Automation is excellent at checking what we already expect, repeatedly and fast. Manual testing finds what nobody expected: the confusing flow, the business rule that contradicts another rule, the state nobody designed for. As a senior manual tester I design the testing strategy — what to explore by hand, what to automate, and what to verify at the API and data layers. I use Playwright and Maestro myself, so I am not against automation; I just know its limits. The strongest setup is deep manual craft plus targeted automation, not one replacing the other.",
+  },
   // ——— Hỏi sâu về dự án ———
   {
     id: 'mi-05',
@@ -98,6 +112,13 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "In my free time I build a multilingual science encyclopedia web platform, built with Next.js and Supabase and deployed on Vercel. I built it with AI-assisted development, which gave me a developer's-eye view of how software is actually constructed — it genuinely made me a better tester, because I understand the code paths and failure modes behind the UI. It also keeps my technical skills current outside work projects. Maintaining a live site taught me about responsive design testing and real user feedback.",
   },
+  {
+    id: 'mi-29',
+    category: 'projects',
+    question: 'What is your biggest achievement as a tester?',
+    answer:
+      "Being trusted to own quality end to end for a government portal that manages travel-ban and entry-restriction registrations — a system where a data error affects a real person's right to travel. I handled test planning, design, execution, and reporting, acted as business analyst with end users, ran stakeholder demos, and wrote the user manuals. The achievement was not one defect; it was that stakeholders relied on my quality assessment to decide releases. Earning three ISTQB Advanced certifications along the way also reflects how seriously I take this craft.",
+  },
   // ——— Kỹ thuật ———
   {
     id: 'mi-13',
@@ -140,6 +161,48 @@ export const MOCK_ITEMS: QaItem[] = [
     question: 'What types of testing have you performed?',
     answer:
       "Across my projects I've performed functional and regression testing on every project; API and integration testing on the banking, insurance, and microservices projects; database testing with SQL on the banking and ERP projects; performance testing during integrations on the insurance platform; and user acceptance support — demos, manuals, and end-user support — on the government portal. I choose the mix by risk: money and data flows get deep API and database checks, while user-facing changes get broader functional and regression coverage.",
+  },
+  {
+    id: 'mi-30',
+    category: 'technical',
+    question: 'Which test design techniques do you use, and when?',
+    answer:
+      "I choose the technique by the shape of the requirement. Equivalence partitioning and boundary value analysis for input fields and calculations — amounts, dates, limits in banking and finance. Decision tables when business rules combine several conditions, like eligibility or fee rules in insurance. State transition testing for lifecycles — a card from issued to active to blocked, or a booking from pending to confirmed to cancelled — because invalid transitions are where defects hide. Use-case scenarios for end-to-end flows, and error guessing from domain experience on top. My ISTQB Test Analyst training made this selection systematic rather than habit.",
+  },
+  {
+    id: 'mi-31',
+    category: 'technical',
+    question: 'How do you approach exploratory testing?',
+    answer:
+      "I run it as chartered, time-boxed sessions: a clear mission — for example, explore booking cancellation across the app, vendor dashboard, and admin portal — then I follow the risks I discover instead of a fixed script. I take notes as I go, and every finding becomes either a defect or a new scripted test case so the knowledge is not lost. Exploratory testing is where I find the defects nobody wrote requirements for: inconsistent states between clients, unclear error handling, flows that are technically correct but unusable. Scripted tests confirm the known; exploration discovers the unknown. A senior tester needs both.",
+  },
+  {
+    id: 'mi-32',
+    category: 'technical',
+    question: 'How do you build and maintain a regression test suite?',
+    answer:
+      "I select regression tests by risk, not by habit: core business flows, money and data paths, areas that broke before, and modules that change often. The suite is layered — a fast smoke set first to accept the build, then the full regression. I prune regularly: obsolete cases, duplicates, and checks that never fail and protect nothing get removed or merged. Stable, repetitive parts move to automation — API collections, Playwright, Maestro — so manual effort goes to new and risky areas. On the legacy healthcare upgrade, regression was our safety net, and keeping it lean and trustworthy was the whole game.",
+  },
+  {
+    id: 'mi-33',
+    category: 'technical',
+    question: 'How do you manage test data?',
+    answer:
+      "I prepare data for every role and state the tests need — on the marketplace, a parent, a provider, and an admin, with bookings in each status from pending to completed. I use SQL to set up precise states and to verify results, including boundary data: zero balance, maximum amount, expired card, empty list. I never use real production data, especially in banking and healthcare, where privacy and correctness both matter. And I make data repeatable — tests should not fail because yesterday's run changed the state. Good test data is invisible; bad test data creates false defects and wasted days.",
+  },
+  {
+    id: 'mi-34',
+    category: 'technical',
+    question: 'How do you ensure test coverage and traceability?',
+    answer:
+      "I map requirements to test cases so every requirement has visible coverage, and I review the gaps with the product owner — an uncovered requirement should be an explicit risk decision, not an accident. But I measure coverage by risk, not only by percentage: one hundred percent coverage of trivial screens is worth less than deep coverage of payment and data flows. I also track defect leakage — what escaped to production and why — because that tells me where my coverage model is wrong. Traceability is what lets me answer the release question with evidence instead of opinion.",
+  },
+  {
+    id: 'mi-35',
+    category: 'technical',
+    question: 'What non-functional and security checks do you do as a manual tester?',
+    answer:
+      "Beyond functional correctness, I check usability — is the flow clear, are error messages helpful; compatibility across browsers and devices, including responsive layout; performance behavior on key endpoints, which I did during dealer integrations; and accessibility basics like labels, contrast, and keyboard use. For security, at manual level I verify authentication and session timeout, role-based access — a normal user must not reach admin functions by changing a URL or an ID — input validation against injection attempts, and that API responses do not expose sensitive data. Deep penetration testing belongs to specialists, but a senior tester must catch the obvious holes.",
   },
   // ——— Quy trình & tình huống ———
   {
@@ -184,6 +247,48 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "My reports focus on decisions, not activity: what's tested and passed, what's blocked and why, the open defect picture by severity, and the remaining risks for the release date. In earlier roles I reported progress in project meetings, and on the government portal project I went further — running demo sessions for stakeholders and supporting end users — so I learned to explain quality in plain business language. If a release is at risk, I say it early and bring options, for example which scope can be reduced with the least risk.",
   },
+  {
+    id: 'mi-36',
+    category: 'situations',
+    question: 'The release is tomorrow and testing is not finished. What do you do?',
+    answer:
+      "I prioritize by risk immediately: core user flows, changed areas, and money or data paths get tested first; low-risk cosmetic areas wait. Then I communicate honestly and early — what is tested, what is not, and what could break — and I bring options: reduce the release scope, delay, or release with named risks accepted by the business. What I never do is silently skip testing and report green. A senior tester's job in that moment is to make the risk visible so the release decision is informed, not to absorb the pressure quietly.",
+  },
+  {
+    id: 'mi-37',
+    category: 'situations',
+    question: 'You find a critical bug right before release. How do you handle it?',
+    answer:
+      "First, solid evidence: reproduction steps, affected users, data impact, and whether a workaround exists. Then I inform the product owner immediately with options — fix, retest, and regression with a time estimate; disable the feature; or release with a workaround and a hotfix plan — plus my clear recommendation. If the bug corrupts money or personal data, my recommendation is no-go, and I say so plainly. If the business still decides to release, the risk acceptance is documented. The worst outcome is not a delayed release; it is a surprise in production.",
+  },
+  {
+    id: 'mi-38',
+    category: 'situations',
+    question: 'A bug you missed reached production. What happens next?',
+    answer:
+      "I own my part without blame games: help reproduce it, verify the hotfix, and run regression around the fix. Then root cause analysis — was it a requirement gap, a test design gap, an environment difference, or a path nobody considered? Each answer leads to a different improvement: a new regression case, an exploratory charter, better test data, or a checklist update. I track defect leakage over time, because a pattern of escapes means my coverage model needs changing. Teams that punish escaped bugs get hidden bugs; teams that learn from them get better testing.",
+  },
+  {
+    id: 'mi-39',
+    category: 'situations',
+    question: "How do you work in an Agile team — what is QA's role in the sprint?",
+    answer:
+      "QA's role starts at refinement, not at the end of the sprint. I question acceptance criteria, surface edge cases, and estimate testing effort while stories are being shaped — my business analysis background is useful there. During the sprint I test stories as they complete, pair with developers on testability, and keep regression sustainable so quality does not collapse under delivery speed. Definition of Done must include tested, with evidence. Shift-left is not a slogan for me; it is simply cheaper to find a misunderstanding in a refinement meeting than in production.",
+  },
+  {
+    id: 'mi-40',
+    category: 'situations',
+    question: 'Your test environment or build is unstable and blocks testing. What do you do?',
+    answer:
+      "I report it with evidence — logs, steps, frequency — and separate environment problems from product defects so the right people fix the right thing. While blocked, I do not sit idle: test design, data preparation, API-level checks, and unaffected areas continue. I escalate the schedule impact early, in hours of blocked testing, so it is visible in planning. Long term, I push for entry criteria — a smoke test gate before a build reaches QA — because an unstable environment quietly destroys both coverage and morale.",
+  },
+  {
+    id: 'mi-41',
+    category: 'situations',
+    question: 'How do you mentor junior testers and share knowledge?',
+    answer:
+      "I review test cases and defect reports with specific, constructive feedback — not just what to change, but why: the risk behind the test, the evidence a developer needs. I pair on exploratory sessions so juniors see how I follow a risk, and I share domain knowledge and checklists so quality does not depend on one person's memory. Writing user manuals and running stakeholder demos taught me to explain clearly, which is the same skill mentoring needs. A senior tester who hoards knowledge is a bottleneck; one who multiplies the team is an asset.",
+  },
   // ——— Kết buổi ———
   {
     id: 'mi-25',
@@ -198,5 +303,12 @@ export const MOCK_ITEMS: QaItem[] = [
     question: 'What questions do you have for us?',
     answer:
       "I usually ask: How is the QA team structured, and what would this role own in the first three months? What does your current automation and CI setup look like, and where do you want it to go? And what is the biggest quality challenge the team faces right now? These answers tell me where I can contribute fastest — and they show the interviewer I'm already thinking like an owner, not just a candidate.",
+  },
+  {
+    id: 'mi-42',
+    category: 'closing',
+    question: 'Where do you see yourself in three years?',
+    answer:
+      "Owning quality strategy for a product area — setting the test approach, mentoring other testers, and being the person stakeholders trust for the release decision. Technically, I want to deepen automation with Playwright and Maestro and AI-assisted testing, while keeping the manual craft that finds what scripts cannot. My ISTQB Test Manager certification points the same direction. I am not chasing a title for its own sake; I want the scope where senior-level ownership is the job, and I would like to grow into it with a team that values quality.",
   },
 ];
