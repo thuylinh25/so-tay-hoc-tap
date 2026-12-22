@@ -3,31 +3,55 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, Search, Volume2, X } from 'lucide-react';
 import { PHRASES, PHRASE_TOPICS, topicLabel, type Phrase } from '@/lib/english';
+import { PHRASE_VI } from '@/lib/english-phrases-vi';
 import { QA_ITEMS, QA_CATEGORIES, type QaItem, type QaCategory } from '@/lib/english-qa';
+import { QA_VI } from '@/lib/english-qa-vi';
 import { MOCK_ITEMS, MOCK_CATEGORIES } from '@/lib/english-mock';
+import { MOCK_VI } from '@/lib/english-mock-vi';
 import { STAR_ITEMS, STAR_CATEGORIES } from '@/lib/english-star';
+import { STAR_VI } from '@/lib/english-star-vi';
 import { EXERCISE_ITEMS, EXERCISE_CATEGORIES } from '@/lib/english-exercise';
-import { deleteItemNote, moveItemNote, saveItemNote, useLearning } from '@/lib/store';
+import { EXERCISE_VI } from '@/lib/english-exercise-vi';
+import { deleteItemNote, moveItemNote, saveItemNote, setReviewLang, useLearning } from '@/lib/store';
+
+type ReviewLang = 'en' | 'vi';
+
+interface ViEntry {
+  q: string;
+  a: string;
+  short?: string;
+  followUps?: { question: string; answer: string }[];
+}
+
+/** Đổi nội dung ngân hàng hỏi–đáp sang tiếng Việt khi chọn VI; id giữ nguyên nên note dùng chung. */
+function localizeItems(items: QaItem[], vi: Record<string, ViEntry>, lang: ReviewLang): QaItem[] {
+  if (lang !== 'vi') return items;
+  return items.map((it) => {
+    const v = vi[it.id];
+    if (!v) return it;
+    return { ...it, question: v.q, answer: v.a, shortAnswer: v.short, followUps: v.followUps };
+  });
+}
 import { ItemNote } from '../sticky-note';
 import { PageHeader } from '../ui';
 import { Btn } from './common';
 
-/** Đọc to một câu tiếng Anh bằng giọng đọc có sẵn của trình duyệt. */
-function speak(text: string) {
+/** Đọc to một câu bằng giọng đọc có sẵn của trình duyệt, theo ngôn ngữ đang chọn. */
+function speak(text: string, lang: ReviewLang = 'en') {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US';
-  const voice = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('en'));
+  u.lang = lang === 'vi' ? 'vi-VN' : 'en-US';
+  const voice = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang));
   if (voice) u.voice = voice;
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(u);
 }
 
-function SpeakBtn({ text, className = '' }: { text: string; className?: string }) {
+function SpeakBtn({ text, className = '', lang = 'en' }: { text: string; className?: string; lang?: ReviewLang }) {
   return (
     <button
       type="button"
-      onClick={() => speak(text)}
+      onClick={() => speak(text, lang)}
       aria-label="Nghe đọc câu này"
       title="Nghe đọc câu này"
       className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-bg text-accent transition-colors hover:border-accent ${className}`}
@@ -74,11 +98,15 @@ function byTopic(topic: string): Phrase[] {
 
 // ————————————————— Tra cứu —————————————————
 
-function LookupView({ topic }: { topic: string }) {
+function LookupView({ topic, lang }: { topic: string; lang: ReviewLang }) {
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
   const pool = byTopic(topic).filter(
-    (p) => !query || p.phrase.toLowerCase().includes(query) || p.context.toLowerCase().includes(query),
+    (p) =>
+      !query ||
+      p.phrase.toLowerCase().includes(query) ||
+      p.context.toLowerCase().includes(query) ||
+      (PHRASE_VI[p.id] ?? '').toLowerCase().includes(query),
   );
   return (
     <div className="flex flex-col gap-6">
@@ -87,7 +115,7 @@ function LookupView({ topic }: { topic: string }) {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Tìm cụm câu theo tiếng Anh…"
+          placeholder="Tìm cụm câu theo tiếng Anh hoặc tiếng Việt…"
           className="h-11 w-full rounded-md border border-line bg-surface pl-9 pr-3 text-sm outline-none focus:border-accent"
           aria-label="Tìm cụm câu"
         />
@@ -103,9 +131,10 @@ function LookupView({ topic }: { topic: string }) {
               {items.map((p) => (
                 <li key={p.id} className="rounded-lg border border-line bg-surface px-4 py-3.5">
                   <div className="flex items-start gap-3">
-                    <p className="min-w-0 flex-1 font-medium leading-relaxed">{p.phrase}</p>
-                    <SpeakBtn text={p.phrase} className="-mr-1 -mt-1" />
+                    <p className="min-w-0 flex-1 font-medium leading-relaxed">{lang === 'vi' ? (PHRASE_VI[p.id] ?? p.phrase) : p.phrase}</p>
+                    <SpeakBtn text={lang === 'vi' ? (PHRASE_VI[p.id] ?? p.phrase) : p.phrase} lang={lang} className="-mr-1 -mt-1" />
                   </div>
+                  {lang === 'vi' && <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{p.phrase}</p>}
                   <p className="mt-1.5 text-sm italic leading-relaxed text-muted">“{p.context}”</p>
                 </li>
               ))}
@@ -120,7 +149,7 @@ function LookupView({ topic }: { topic: string }) {
 
 // ————————————————— Thẻ —————————————————
 
-function CardsView({ topic }: { topic: string }) {
+function CardsView({ topic, lang }: { topic: string; lang: ReviewLang }) {
   const s = useLearning();
   const deck = useMemo(() => byTopic(topic), [topic]);
   const [index, setIndex] = useState(0);
@@ -157,10 +186,19 @@ function CardsView({ topic }: { topic: string }) {
         <div className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-2.5">
             <span className="eyebrow">{topicLabel(current.topic)}</span>
-            <p className="text-[24px] font-bold leading-snug sm:text-[27px]">{current.phrase}</p>
+            <p className="text-[24px] font-bold leading-snug sm:text-[27px]">{lang === 'vi' ? (PHRASE_VI[current.id] ?? current.phrase) : current.phrase}</p>
           </div>
-          <SpeakBtn text={current.phrase} />
+          <SpeakBtn text={lang === 'vi' ? (PHRASE_VI[current.id] ?? current.phrase) : current.phrase} lang={lang} />
         </div>
+        {lang === 'vi' && (
+          <div className="flex flex-col gap-2 border-t border-line pt-4">
+            <span className="eyebrow">Cụm tiếng Anh</span>
+            <div className="flex items-start gap-3">
+              <p className="min-w-0 flex-1 leading-relaxed text-ink-2">{current.phrase}</p>
+              <SpeakBtn text={current.phrase} className="-mr-1 -mt-1" />
+            </div>
+          </div>
+        )}
         <div className="flex flex-col gap-2 border-t border-line pt-4">
           <span className="eyebrow">Ngữ cảnh</span>
           <p className="italic leading-relaxed text-ink-2">“{current.context}”</p>
@@ -397,7 +435,7 @@ function FollowUps({ items, small }: { items?: { question: string; answer: strin
   );
 }
 
-function QaLookupView({ category, items, categories }: { category: string; items: QaItem[]; categories: QaCategory[] }) {
+function QaLookupView({ category, items, categories, lang }: { category: string; items: QaItem[]; categories: QaCategory[]; lang: ReviewLang }) {
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
   const pool = byCategory(items, category).filter(
@@ -431,7 +469,7 @@ function QaLookupView({ category, items, categories }: { category: string; items
                 <li key={it.id} className="rounded-lg border border-line bg-surface px-4 py-3.5">
                   <div className="flex items-start gap-3">
                     <p className="min-w-0 flex-1 font-semibold leading-relaxed">{it.question}</p>
-                    <SpeakBtn text={`${it.question} ${it.answer}`} className="-mr-1 -mt-1" />
+                    <SpeakBtn text={`${it.question} ${it.answer}`} lang={lang} className="-mr-1 -mt-1" />
                   </div>
                   <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-ink-2">{it.answer}</p>
                   <ShortAnswer text={it.shortAnswer} small />
@@ -447,7 +485,7 @@ function QaLookupView({ category, items, categories }: { category: string; items
   );
 }
 
-function QaCardsView({ category, items, categories, book }: { category: string; items: QaItem[]; categories: QaCategory[]; book: 'qa' | 'mock' | 'star' | 'exercise' }) {
+function QaCardsView({ category, items, categories, book, lang }: { category: string; items: QaItem[]; categories: QaCategory[]; book: 'qa' | 'mock' | 'star' | 'exercise'; lang: ReviewLang }) {
   const s = useLearning();
   const deck = useMemo(() => byCategory(items, category), [items, category]);
   const [index, setIndex] = useState(0);
@@ -486,7 +524,7 @@ function QaCardsView({ category, items, categories, book }: { category: string; 
             <span className="eyebrow">{catLabel(categories, current.category)} · Câu hỏi phỏng vấn</span>
             <p className="text-[22px] font-bold leading-snug sm:text-[25px]">{current.question}</p>
           </div>
-          <SpeakBtn text={`${current.question} ${current.answer}`} />
+          <SpeakBtn text={`${current.question} ${current.answer}`} lang={lang} />
         </div>
         <div className="flex flex-col gap-2 border-t border-line pt-4">
           <span className="eyebrow">Trả lời mẫu</span>
@@ -526,6 +564,11 @@ type Mode = 'lookup' | 'cards' | 'quiz';
 type Book = 'phrases' | 'qa' | 'mock' | 'star' | 'exercise';
 
 export function EnglishPhrases() {
+  const lang = useLearning().reviewLang ?? 'en';
+  const qaItems = useMemo(() => localizeItems(QA_ITEMS, QA_VI, lang), [lang]);
+  const mockItems = useMemo(() => localizeItems(MOCK_ITEMS, MOCK_VI, lang), [lang]);
+  const starItems = useMemo(() => localizeItems(STAR_ITEMS, STAR_VI, lang), [lang]);
+  const exerciseItems = useMemo(() => localizeItems(EXERCISE_ITEMS, EXERCISE_VI, lang), [lang]);
   const [book, setBook] = useState<Book>('phrases');
   const [mode, setMode] = useState<Mode>('cards');
   const [topic, setTopic] = useState('all');
@@ -548,7 +591,7 @@ export function EnglishPhrases() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <PageHeader eyebrow="Ôn tập" title="Tiếng Anh IT · QA">
+      <PageHeader eyebrow="Tiếng Anh IT · QA" title="Ôn tập phỏng vấn">
         {PHRASES.length} cụm câu giao tiếp dùng ngay trong công việc QA, {QA_ITEMS.length} câu hỏi–đáp kỹ thuật kèm trả lời mẫu,{' '}
         {MOCK_ITEMS.length} câu mock interview (đã ẩn tên công ty, dự án), {STAR_ITEMS.length} STAR stories từ dự án thật và{' '}
         {EXERCISE_ITEMS.length} bài live exercise cho phỏng vấn Senior QA. Học cả cụm để nói được thành câu, không học từ rời rạc.
@@ -562,47 +605,53 @@ export function EnglishPhrases() {
         {segBtn(book === 'exercise', () => setBook('exercise'), 'Live exercise')}
       </div>
 
-      <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Chế độ học">
-        {segBtn(effMode === 'lookup', () => setMode('lookup'), 'Tra cứu')}
-        {segBtn(effMode === 'cards', () => setMode('cards'), 'Thẻ')}
-        {book === 'phrases' && segBtn(mode === 'quiz', () => setMode('quiz'), 'Quiz')}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Chế độ học">
+          {segBtn(effMode === 'lookup', () => setMode('lookup'), 'Tra cứu')}
+          {segBtn(effMode === 'cards', () => setMode('cards'), 'Thẻ')}
+          {book === 'phrases' && segBtn(mode === 'quiz', () => setMode('quiz'), 'Quiz')}
+        </div>
+        <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Ngôn ngữ nội dung">
+          {segBtn(lang === 'en', () => setReviewLang('en'), 'English')}
+          {segBtn(lang === 'vi', () => setReviewLang('vi'), 'Tiếng Việt')}
+        </div>
       </div>
 
       {book === 'phrases' && (
         <>
           <TopicChips value={topic} onChange={setTopic} />
-          {effMode === 'lookup' && <LookupView topic={topic} />}
-          {effMode === 'cards' && <CardsView key={topic} topic={topic} />}
+          {effMode === 'lookup' && <LookupView topic={topic} lang={lang} />}
+          {effMode === 'cards' && <CardsView key={topic} topic={topic} lang={lang} />}
           {effMode === 'quiz' && <QuizView key={topic} topic={topic} />}
         </>
       )}
       {book === 'qa' && (
         <>
           <QaCategoryChips value={qaCat} onChange={setQaCat} categories={QA_CATEGORIES} />
-          {effMode === 'lookup' && <QaLookupView category={qaCat} items={QA_ITEMS} categories={QA_CATEGORIES} />}
-          {effMode === 'cards' && <QaCardsView key={qaCat} category={qaCat} items={QA_ITEMS} categories={QA_CATEGORIES} book="qa" />}
+          {effMode === 'lookup' && <QaLookupView category={qaCat} items={qaItems} categories={QA_CATEGORIES} lang={lang} />}
+          {effMode === 'cards' && <QaCardsView key={qaCat} category={qaCat} items={qaItems} categories={QA_CATEGORIES} book="qa" lang={lang} />}
         </>
       )}
       {book === 'mock' && (
         <>
           <QaCategoryChips value={mockCat} onChange={setMockCat} categories={MOCK_CATEGORIES} />
-          {effMode === 'lookup' && <QaLookupView category={mockCat} items={MOCK_ITEMS} categories={MOCK_CATEGORIES} />}
-          {effMode === 'cards' && <QaCardsView key={mockCat} category={mockCat} items={MOCK_ITEMS} categories={MOCK_CATEGORIES} book="mock" />}
+          {effMode === 'lookup' && <QaLookupView category={mockCat} items={mockItems} categories={MOCK_CATEGORIES} lang={lang} />}
+          {effMode === 'cards' && <QaCardsView key={mockCat} category={mockCat} items={mockItems} categories={MOCK_CATEGORIES} book="mock" lang={lang} />}
         </>
       )}
       {book === 'star' && (
         <>
           <QaCategoryChips value={starCat} onChange={setStarCat} categories={STAR_CATEGORIES} />
-          {effMode === 'lookup' && <QaLookupView category={starCat} items={STAR_ITEMS} categories={STAR_CATEGORIES} />}
-          {effMode === 'cards' && <QaCardsView key={starCat} category={starCat} items={STAR_ITEMS} categories={STAR_CATEGORIES} book="star" />}
+          {effMode === 'lookup' && <QaLookupView category={starCat} items={starItems} categories={STAR_CATEGORIES} lang={lang} />}
+          {effMode === 'cards' && <QaCardsView key={starCat} category={starCat} items={starItems} categories={STAR_CATEGORIES} book="star" lang={lang} />}
         </>
       )}
       {book === 'exercise' && (
         <>
           <QaCategoryChips value={exerciseCat} onChange={setExerciseCat} categories={EXERCISE_CATEGORIES} />
-          {effMode === 'lookup' && <QaLookupView category={exerciseCat} items={EXERCISE_ITEMS} categories={EXERCISE_CATEGORIES} />}
+          {effMode === 'lookup' && <QaLookupView category={exerciseCat} items={exerciseItems} categories={EXERCISE_CATEGORIES} lang={lang} />}
           {effMode === 'cards' && (
-            <QaCardsView key={exerciseCat} category={exerciseCat} items={EXERCISE_ITEMS} categories={EXERCISE_CATEGORIES} book="exercise" />
+            <QaCardsView key={exerciseCat} category={exerciseCat} items={exerciseItems} categories={EXERCISE_CATEGORIES} book="exercise" lang={lang} />
           )}
         </>
       )}

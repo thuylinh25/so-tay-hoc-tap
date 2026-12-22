@@ -112,6 +112,8 @@ export interface LearningState {
   practice: Record<string, PracticeAttempt>;
   /** Ngôn ngữ câu hỏi QA / Flashcards / Quiz. */
   qaLang: 'vi' | 'en';
+  /** Ngôn ngữ nội dung mục Ôn tập (cụm câu, mock interview, STAR, live exercise). */
+  reviewLang: 'en' | 'vi';
 }
 
 /** Một lần làm bài Practice SQL (bản nháp được lưu liên tục khi gõ). */
@@ -122,7 +124,7 @@ export interface PracticeAttempt {
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
-const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {}, itemNotes: {}, practice: {}, qaLang: 'vi' };
+const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {}, itemNotes: {}, practice: {}, qaLang: 'vi', reviewLang: 'en' };
 
 let state: LearningState = EMPTY;
 let loaded = false;
@@ -433,6 +435,11 @@ export function savePracticeAttempt(id: string, sql: string) {
 /** Chọn ngôn ngữ câu hỏi QA / Flashcards / Quiz (tiến độ dùng chung hai ngôn ngữ). */
 export function setQaLang(lang: 'vi' | 'en') {
   update((s) => (s.qaLang === lang ? s : { ...s, qaLang: lang }));
+}
+
+/** Chọn ngôn ngữ nội dung mục Ôn tập. */
+export function setReviewLang(lang: 'en' | 'vi') {
+  update((s) => (s.reviewLang === lang ? s : { ...s, reviewLang: lang }));
 }
 
 /** Đánh dấu một bài Practice đã làm đúng. */

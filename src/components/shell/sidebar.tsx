@@ -18,7 +18,7 @@ export const navItems = [
   { href: '/quiz', label: 'Quiz', icon: GraduationCap },
   { href: '/interview', label: 'QA', icon: MessagesSquare },
   { href: '/practice', label: 'Practice', icon: Terminal },
-  { href: '/english', label: 'English', icon: Languages },
+  { href: '/english', label: 'Ôn tập', icon: Languages },
 ] as const;
 
 const OPEN_KEY = 'so-tay-tree-open';

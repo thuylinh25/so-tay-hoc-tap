@@ -143,7 +143,7 @@ export function NotesPage() {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8 sm:px-8">
       <PageHeader eyebrow="Ghi chú" title="Ghi chú cá nhân">
-        Tạo ghi chú trong trang đọc, trên câu hỏi QA, trong từng bài Practice và thẻ English, hoặc bằng nút “Tạo note” ở góc phải dưới mọi trang — tất cả đều lưu về đây. Ghi chú gắn với bài hoặc với một mục cụ thể và hỗ trợ Markdown.
+        Tạo ghi chú trong trang đọc, trên câu hỏi QA, trong từng bài Practice và thẻ Ôn tập, hoặc bằng nút “Tạo note” ở góc phải dưới mọi trang — tất cả đều lưu về đây. Ghi chú gắn với bài hoặc với một mục cụ thể và hỗ trợ Markdown.
       </PageHeader>
       <label className="flex h-10 items-center gap-2 rounded-md border border-line bg-surface px-3 focus-within:border-accent">
         <Search className="size-4 text-muted" aria-hidden />
@@ -198,10 +198,10 @@ export function NotesPage() {
       />
       <ItemNoteSection
         icon={<Languages className="size-4 text-muted" aria-hidden />}
-        title="Ghi chú trong English"
+        title="Ghi chú trong Ôn tập"
         entries={englishEntries}
         hrefFor={() => '/english'}
-        openLabel="Mở English →"
+        openLabel="Mở Ôn tập →"
       />
       {[...bySlug.entries()].map(([slug, notes]) => {
         const d = getDoc(slug);

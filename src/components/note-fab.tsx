@@ -15,7 +15,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/quiz': 'Quiz',
   '/interview': 'QA',
   '/practice': 'Practice',
-  '/english': 'English',
+  '/english': 'Ôn tập',
 };
 
 function pageLabel(pathname: string): string {
