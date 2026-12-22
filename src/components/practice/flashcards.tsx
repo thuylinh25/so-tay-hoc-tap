@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Layers, RotateCcw } from 'lucide-react';
-import { inScope, scopeLabel, shuffle, useQa, type QaItem } from '@/lib/qa';
+import { inScope, localizeAll, scopeLabel, shuffle, useQa, type QaItem } from '@/lib/qa';
 import { deleteQaNote, moveQaNote, nextInterval, reviewCard, saveQaNote, useLearning, type LearningState, type Rating } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { EmptyState, PageHeader, ProgressBar } from '../ui';
-import { AnswerBody, Btn, Kbd, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
+import { AnswerBody, Btn, Kbd, QaGate, QaLangSelect, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
 const RATINGS: { r: Rating; label: string; key: string; tone: string }[] = [
   { r: 'again', label: 'Quên', key: '1', tone: 'border-danger/40 text-danger hover:bg-danger-soft' },
@@ -37,12 +37,14 @@ function deckStats(s: LearningState, pool: QaItem[], now: number) {
 
 export function Flashcards() {
   const items = useQa();
+  const lang = useLearning().qaLang ?? 'vi';
+  const localized = useMemo(() => (Array.isArray(items) ? localizeAll(items, lang) : items), [items, lang]);
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader eyebrow="Ôn tập" title="Flashcards">
         Lặp lại ngắt quãng: thẻ nhớ tốt sẽ lâu mới gặp lại, thẻ quên sẽ quay lại ngay. Câu trả lời sai trong Quiz và QA cũng được đưa vào đây.
       </PageHeader>
-      <QaGate items={items}>{(all) => <Deck all={all} />}</QaGate>
+      <QaGate items={localized}>{(all) => <Deck all={all} />}</QaGate>
     </div>
   );
 }
@@ -103,8 +105,9 @@ function Deck({ all }: { all: QaItem[] }) {
           <Stat label="Chưa học" value={stats.fresh} tone="text-accent" />
           <Stat label="Đã thuộc" value={stats.learned} tone="text-success" />
         </div>
-        <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-          <ScopeSelect items={all} value={scope} onChange={setScope} />
+        <ScopeSelect items={all} value={scope} onChange={setScope} />
+        <div className="flex flex-wrap gap-6">
+          <QaLangSelect />
           <Segmented
             label="Thẻ mới mỗi lượt"
             value={newLimit}

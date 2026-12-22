@@ -95,13 +95,13 @@ export function localGrade(item: QaItem, answer: string, note?: string): GradeRe
 
 // ---------- gọi AI, hỏng thì dự phòng ----------
 
-export async function gradeAnswer(item: QaItem, answer: string): Promise<GradeResult> {
+export async function gradeAnswer(item: QaItem, answer: string, lang: 'vi' | 'en' = 'vi'): Promise<GradeResult> {
   try {
     const res = await fetch('/api/grade', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
-      body: JSON.stringify({ question: item.q, sample: htmlToText(item.aHtml).slice(0, 6000), answer }),
+      body: JSON.stringify({ question: item.q, sample: htmlToText(item.aHtml).slice(0, 6000), answer, lang }),
     });
     if (res.status === 401) return localGrade(item, answer, 'Chưa đăng nhập Admin nên chưa chấm bằng AI được — đây là điểm ước lượng trên máy. Đăng nhập ở mục Admin rồi nộp lại để AI chấm theo ý.');
     if (!res.ok) {

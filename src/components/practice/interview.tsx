@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, History, Loader2, MessagesSquare, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
-import { inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
+import { inScope, localizeAll, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
 import { clearDraft, deleteSessionSnapshot, recordAnswer, saveDraft, saveSession, saveSessionSnapshot, useLearning, type DraftSession } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
-import { AnswerBody, Btn, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
+import { AnswerBody, Btn, QaGate, QaLangSelect, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
 type Grade = 'good' | 'partial' | 'miss';
 const GRADES: { g: Grade; label: string; ink: string; tone: string }[] = [
@@ -28,10 +28,12 @@ const VERDICT_LABEL: Record<Grade, string> = { good: 'Trả lời tốt', partia
 
 export function Interview() {
   const items = useQa();
+  const lang = useLearning().qaLang ?? 'vi';
+  const localized = useMemo(() => (Array.isArray(items) ? localizeAll(items, lang) : items), [items, lang]);
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader eyebrow="Ôn tập" title="QA" />
-      <QaGate items={items}>{(all) => <Session all={all} />}</QaGate>
+      <QaGate items={localized}>{(all) => <Session all={all} />}</QaGate>
     </div>
   );
 }
@@ -125,7 +127,7 @@ function Session({ all }: { all: QaItem[] }) {
     if (!turns || !turn || grading || !turn.draft.trim()) return;
     setGrading(true);
     try {
-      const evaluation = await gradeAnswer(turn.item, turn.draft.trim());
+      const evaluation = await gradeAnswer(turn.item, turn.draft.trim(), s.qaLang ?? 'vi');
       setTurns((ts) => ts && ts.map((t, i) => (i === index ? { ...t, evaluation } : t)));
       setRevealed(true);
     } finally {
@@ -190,6 +192,7 @@ function Session({ all }: { all: QaItem[] }) {
       <div className="flex flex-col gap-6">
         <ScopeSelect items={all} value={scope} onChange={setScope} />
         <div className="flex flex-wrap gap-6">
+          <QaLangSelect />
           <Segmented label="Số câu" value={size} onChange={setSize} options={[10, 20, 30].map((n) => ({ value: n, label: String(n) }))} />
           <Segmented
             label="Thời gian mỗi câu"

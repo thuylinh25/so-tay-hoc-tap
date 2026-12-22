@@ -305,8 +305,18 @@ function withContext(q, ctx) {
   return `Trong ${ctx}, ${q[0].toLocaleLowerCase('vi')}${q.slice(1)}`;
 }
 
+// Ngữ cảnh cho câu hỏi bản tiếng Anh: "Two Sum: …" → "Two Sum (Python): …";
+// còn lại thêm "(Python)" trước dấu câu cuối: "What is a closure (JavaScript)?"
+function withContextEn(q, ctx) {
+  if (!ctx || new RegExp(`\\b${escapeRe(ctx)}\\b`, 'i').test(q)) return q;
+  const title = /^([^:?`]{2,40}):\s/.exec(q);
+  if (title) return `${title[1]} (${ctx}):${q.slice(title[0].length - 1)}`;
+  return q.replace(/([?.!])?\s*$/, ` (${ctx})$1`);
+}
+
 function buildQa(docsBySlug, searchDocs, warnings) {
   const dir = path.join(ROOT, 'qa');
+  const dirEn = path.join(ROOT, 'qa-en');
   const items = [];
   if (!fs.existsSync(dir)) return items;
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort()) {
@@ -318,7 +328,18 @@ function buildQa(docsBySlug, searchDocs, warnings) {
     }
     const slugger = makeSlugger();
     const ctx = config.docs.find((d) => d.slug === slug)?.qaContext;
-    for (const it of parseQa(fs.readFileSync(path.join(dir, f), 'utf8'))) {
+    const viItems = parseQa(fs.readFileSync(path.join(dir, f), 'utf8'));
+    // Bản tiếng Anh qa-en/<slug>.md ghép cặp theo thứ tự câu; lệch số câu thì bỏ bản EN của file đó.
+    let enItems = null;
+    const enPath = path.join(dirEn, f);
+    if (fs.existsSync(enPath)) {
+      enItems = parseQa(fs.readFileSync(enPath, 'utf8'));
+      if (enItems.length !== viItems.length) {
+        warnings.push(`qa-en/${f}: ${enItems.length} câu ≠ ${viItems.length} câu bản Việt — bỏ qua bản tiếng Anh của file này`);
+        enItems = null;
+      }
+    }
+    viItems.forEach((it, idx) => {
       if (!it.md) warnings.push(`qa/${f}: câu "${it.q}" chưa có đáp án`);
       // id tính từ câu gốc để tiến độ ôn tập không đổi khi thêm/đổi ngữ cảnh.
       const idText = it.q;
@@ -337,6 +358,15 @@ function buildQa(docsBySlug, searchDocs, warnings) {
         aHtml: renderMarkdown(it.md).html,
         short: shortAnswer(it.md),
       };
+      const en = enItems?.[idx];
+      if (en) {
+        const qEn = withContextEn(en.q, ctx);
+        item.groupEn = en.group;
+        item.qEn = stripMd(qEn);
+        item.qHtmlEn = inlineHtml(qEn);
+        item.aHtmlEn = renderMarkdown(en.md).html;
+        item.shortEn = shortAnswer(en.md);
+      }
       items.push(item);
       // Sổ tay ảnh không có text: câu hỏi chép lại giúp tìm kiếm được nội dung bên trong.
       if (doc.kind === 'gallery') {
@@ -344,7 +374,7 @@ function buildQa(docsBySlug, searchDocs, warnings) {
         const domainTitle = config.domains.find((x) => x.id === doc.domain)?.title ?? '';
         searchDocs.push({ id: `${slug}::qa::${items.length}`, slug, anchor, title: doc.title, category: `${domainTitle} › ${topicTitle}`, tags: (doc.tags ?? []).join(' '), heading: item.q, text: stripMd(it.md.replace(/```/g, ' ')).slice(0, 2000) });
       }
-    }
+    });
   }
   return items;
 }

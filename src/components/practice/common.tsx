@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowUpRight, CircleAlert, Loader2 } from 'lucide-react';
-import { scopeOptions, sourceHref, sourceLabel, type QaItem } from '@/lib/qa';
+import { scopeOptions, sourceHref, sourceLabel, type QaItem, type QaLang } from '@/lib/qa';
+import { setQaLang, useLearning } from '@/lib/store';
 import { EmptyState } from '../ui';
 
 export function QaGate({ items, children }: { items: QaItem[] | null | 'error'; children: (items: QaItem[]) => ReactNode }) {
@@ -62,6 +63,22 @@ export function Segmented<T extends string | number>({ label, options, value, on
         ))}
       </div>
     </div>
+  );
+}
+
+/** Chọn ngôn ngữ câu hỏi + đáp án mẫu (bản EN ghép cặp cùng id, tiến độ dùng chung). */
+export function QaLangSelect() {
+  const lang = useLearning().qaLang ?? 'vi';
+  return (
+    <Segmented<QaLang>
+      label="Ngôn ngữ câu hỏi"
+      value={lang}
+      onChange={setQaLang}
+      options={[
+        { value: 'vi', label: 'Tiếng Việt' },
+        { value: 'en', label: 'English' },
+      ]}
+    />
   );
 }
 

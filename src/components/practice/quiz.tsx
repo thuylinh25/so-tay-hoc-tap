@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, GraduationCap, RotateCcw, X } from 'lucide-react';
-import { choicesFor, inScope, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
+import { choicesFor, inScope, localizeAll, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
 import { deleteQaNote, moveQaNote, recordAnswer, saveQaNote, saveSession, useLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
-import { AnswerBody, Btn, Kbd, QaGate, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
+import { AnswerBody, Btn, Kbd, QaGate, QaLangSelect, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
 interface Question {
   item: QaItem;
@@ -19,12 +19,14 @@ const quizable = (i: QaItem) => i.short.length > 0;
 
 export function Quiz() {
   const items = useQa();
+  const lang = useLearning().qaLang ?? 'vi';
+  const localized = useMemo(() => (Array.isArray(items) ? localizeAll(items, lang) : items), [items, lang]);
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader eyebrow="Ôn tập" title="Quiz trắc nghiệm">
         Mỗi câu có 4 phương án. Phương án sai là đáp án của các câu khác cùng chủ đề trong tài liệu, không phải nội dung tự bịa. Câu trả lời sai sẽ vào Flashcards để ôn lại.
       </PageHeader>
-      <QaGate items={items}>{(all) => <QuizRunner all={all} />}</QaGate>
+      <QaGate items={localized}>{(all) => <QuizRunner all={all} />}</QaGate>
     </div>
   );
 }
@@ -80,8 +82,9 @@ function QuizRunner({ all }: { all: QaItem[] }) {
     const recent = s.sessions.filter((x) => x.kind === 'quiz').slice(-5).reverse();
     return (
       <div className="flex flex-col gap-6">
-        <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-          <ScopeSelect items={all} value={scope} onChange={setScope} filter={quizable} />
+        <ScopeSelect items={all} value={scope} onChange={setScope} filter={quizable} />
+        <div className="flex flex-wrap gap-6">
+          <QaLangSelect />
           <Segmented label="Số câu" value={size} onChange={setSize} options={[10, 20, 30].map((n) => ({ value: n, label: String(n) }))} />
         </div>
         <Btn tone="primary" onClick={start} disabled={pool.length < 4} className="self-start">

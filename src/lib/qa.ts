@@ -18,7 +18,30 @@ export interface QaItem {
   aHtml: string;
   /** Đáp án rút gọn không có code; rỗng nếu không dùng làm phương án trắc nghiệm được. */
   short: string;
+  /** Bản tiếng Anh (qa-en/<slug>.md ghép cặp theo thứ tự câu); thiếu nếu tài liệu chưa dịch. */
+  groupEn?: string | null;
+  qEn?: string;
+  qHtmlEn?: string;
+  aHtmlEn?: string;
+  shortEn?: string;
 }
+
+export type QaLang = 'vi' | 'en';
+
+/** Đổi nội dung câu sang tiếng Anh khi chọn EN; câu chưa có bản dịch giữ nguyên tiếng Việt. id không đổi nên tiến độ dùng chung. */
+export function localized(item: QaItem, lang: QaLang): QaItem {
+  if (lang !== 'en' || !item.qEn) return item;
+  return {
+    ...item,
+    group: item.groupEn ?? item.group,
+    q: item.qEn,
+    qHtml: item.qHtmlEn ?? item.qHtml,
+    aHtml: item.aHtmlEn ?? item.aHtml,
+    short: item.shortEn ?? item.short,
+  };
+}
+
+export const localizeAll = (items: QaItem[], lang: QaLang): QaItem[] => (lang === 'en' ? items.map((i) => localized(i, lang)) : items);
 
 let cache: Promise<QaItem[]> | null = null;
 

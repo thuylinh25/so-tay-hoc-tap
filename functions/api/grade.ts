@@ -20,7 +20,8 @@ const GEMINI_SCHEMA = {
   required: ['score', 'feedback', 'strengths', 'missing'],
 };
 
-function buildPrompt(question: string, sample: string, answer: string): string {
+function buildPrompt(question: string, sample: string, answer: string, lang: string): string {
+  const fbLang = lang === 'en' ? 'tiếng Anh' : 'tiếng Việt';
   return [
     'Bạn là giám khảo phỏng vấn kỹ thuật, chấm một câu trả lời dựa trên đáp án mẫu trong tài liệu học.',
     '',
@@ -29,9 +30,9 @@ function buildPrompt(question: string, sample: string, answer: string): string {
     '- Trả lời sai bản chất, lạc đề hoặc bịa ý không có trong đáp án mẫu: điểm thấp (dưới 40).',
     '- Đúng một phần, thiếu ý chính: 40–74. Đúng và đủ các ý chính: 75–100.',
     '- Nếu đáp án mẫu chứa code: chỉ yêu cầu nêu đúng ý tưởng/cú pháp cốt lõi, không cần gõ lại nguyên văn code.',
-    '- "feedback": 1–3 câu tiếng Việt, nói thẳng điểm mạnh/yếu chính và gợi ý cải thiện cụ thể.',
-    '- "strengths": các ý người học đã trả lời đúng (mỗi ý một câu ngắn, tối đa 5).',
-    '- "missing": các ý chính trong đáp án mẫu mà câu trả lời thiếu hoặc sai (mỗi ý một câu ngắn, tối đa 5). Không có thì để mảng rỗng.',
+    `- "feedback": 1–3 câu ${fbLang}, nói thẳng điểm mạnh/yếu chính và gợi ý cải thiện cụ thể.`,
+    `- "strengths": các ý người học đã trả lời đúng (mỗi ý một câu ngắn ${fbLang}, tối đa 5).`,
+    `- "missing": các ý chính trong đáp án mẫu mà câu trả lời thiếu hoặc sai (mỗi ý một câu ngắn ${fbLang}, tối đa 5). Không có thì để mảng rỗng.`,
     '- Chỉ dựa vào câu hỏi, đáp án mẫu và câu trả lời dưới đây; không bịa thêm yêu cầu ngoài đáp án mẫu.',
     '',
     `CÂU HỎI: ${question}`,
@@ -65,13 +66,14 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const question = typeof body.question === 'string' ? body.question.trim().slice(0, MAX_QUESTION) : '';
   const sample = typeof body.sample === 'string' ? body.sample.trim().slice(0, MAX_SAMPLE) : '';
   const answer = typeof body.answer === 'string' ? body.answer.trim().slice(0, MAX_ANSWER) : '';
+  const lang = body.lang === 'en' ? 'en' : 'vi';
   if (!question || !sample) return badRequest('Cần câu hỏi và đáp án mẫu để chấm.');
   if (!answer) return badRequest('Chưa có câu trả lời để chấm.');
 
   const model = ctx.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${ctx.env.GEMINI_API_KEY}`;
   const payload = {
-    contents: [{ parts: [{ text: buildPrompt(question, sample, answer) }] }],
+    contents: [{ parts: [{ text: buildPrompt(question, sample, answer, lang) }] }],
     generationConfig: { responseMimeType: 'application/json', responseSchema: GEMINI_SCHEMA, temperature: 0.2 },
   };
 

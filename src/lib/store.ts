@@ -110,6 +110,8 @@ export interface LearningState {
   itemNotes: Record<string, ItemNote>;
   /** Tiến độ Practice SQL theo từng bài: bản nháp câu SQL + đã làm đúng hay chưa. */
   practice: Record<string, PracticeAttempt>;
+  /** Ngôn ngữ câu hỏi QA / Flashcards / Quiz. */
+  qaLang: 'vi' | 'en';
 }
 
 /** Một lần làm bài Practice SQL (bản nháp được lưu liên tục khi gõ). */
@@ -120,7 +122,7 @@ export interface PracticeAttempt {
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
-const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {}, itemNotes: {}, practice: {} };
+const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {}, itemNotes: {}, practice: {}, qaLang: 'vi' };
 
 let state: LearningState = EMPTY;
 let loaded = false;
@@ -426,6 +428,11 @@ export function savePracticeAttempt(id: string, sql: string) {
     ...s,
     practice: { ...(s.practice ?? {}), [id]: { sql, done: s.practice?.[id]?.done ?? false, at: Date.now() } },
   }));
+}
+
+/** Chọn ngôn ngữ câu hỏi QA / Flashcards / Quiz (tiến độ dùng chung hai ngôn ngữ). */
+export function setQaLang(lang: 'vi' | 'en') {
+  update((s) => (s.qaLang === lang ? s : { ...s, qaLang: lang }));
 }
 
 /** Đánh dấu một bài Practice đã làm đúng. */
