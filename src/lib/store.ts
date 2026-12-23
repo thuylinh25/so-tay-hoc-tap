@@ -124,7 +124,7 @@ export interface PracticeAttempt {
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
-const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {}, itemNotes: {}, practice: {}, qaLang: 'vi', reviewLang: 'en' };
+const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {}, itemNotes: {}, practice: {}, qaLang: 'vi', reviewLang: 'vi' };
 
 let state: LearningState = EMPTY;
 let loaded = false;
