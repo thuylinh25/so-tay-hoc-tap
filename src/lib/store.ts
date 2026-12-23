@@ -114,6 +114,15 @@ export interface LearningState {
   qaLang: 'vi' | 'en';
   /** Ngôn ngữ nội dung mục Ôn tập (cụm câu, mock interview, STAR, live exercise). */
   reviewLang: 'en' | 'vi';
+  /** Vị trí đang xem ở mục Ôn tập để vào lại đúng chỗ đã dừng. */
+  reviewPos?: ReviewPos;
+}
+
+/** Chỗ đang dừng ở mục Ôn tập: tab, mục lọc của từng tab, thẻ đang xem theo "tab:mục". */
+export interface ReviewPos {
+  book: string;
+  cats: Record<string, string>;
+  cards: Record<string, string>;
 }
 
 /** Một lần làm bài Practice SQL (bản nháp được lưu liên tục khi gõ). */
@@ -449,6 +458,19 @@ export function setQaLang(lang: 'vi' | 'en') {
 /** Chọn ngôn ngữ nội dung mục Ôn tập. */
 export function setReviewLang(lang: 'en' | 'vi') {
   update((s) => (s.reviewLang === lang ? s : { ...s, reviewLang: lang }));
+}
+
+/** Lưu chỗ đang dừng ở mục Ôn tập (tab / mục lọc / thẻ) để vào lại đúng chỗ đó. */
+export function saveReviewPos(patch: { book?: string; cat?: [string, string]; card?: [string, string] }) {
+  update((s) => {
+    const prev: ReviewPos = s.reviewPos ?? { book: 'qa', cats: {}, cards: {} };
+    const next: ReviewPos = {
+      book: patch.book ?? prev.book,
+      cats: patch.cat ? { ...prev.cats, [patch.cat[0]]: patch.cat[1] } : prev.cats,
+      cards: patch.card ? { ...prev.cards, [patch.card[0]]: patch.card[1] } : prev.cards,
+    };
+    return { ...s, reviewPos: next };
+  });
 }
 
 /** Đánh dấu một bài Practice đã làm đúng. */

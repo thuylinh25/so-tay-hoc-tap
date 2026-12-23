@@ -12,7 +12,7 @@ import { STAR_ITEMS, STAR_CATEGORIES } from '@/lib/english-star';
 import { STAR_VI } from '@/lib/english-star-vi';
 import { EXERCISE_ITEMS, EXERCISE_CATEGORIES } from '@/lib/english-exercise';
 import { EXERCISE_VI } from '@/lib/english-exercise-vi';
-import { deleteItemNote, moveItemNote, saveItemNote, setReviewLang, useLearning } from '@/lib/store';
+import { deleteItemNote, moveItemNote, saveItemNote, saveReviewPos, setReviewLang, useLearning } from '@/lib/store';
 
 type ReviewLang = 'en' | 'vi';
 
@@ -88,14 +88,16 @@ function byTopic(topic: string): Phrase[] {
 
 // ————————————————— Thẻ —————————————————
 
-function CardsView({ topic, lang }: { topic: string; lang: ReviewLang }) {
+function CardsView({ topic, lang, initialId, onCard }: { topic: string; lang: ReviewLang; initialId?: string; onCard?: (id: string) => void }) {
   const s = useLearning();
   const deck = useMemo(() => byTopic(topic), [topic]);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => Math.max(0, deck.findIndex((p) => p.id === initialId)));
   const current = deck[Math.min(index, deck.length - 1)];
 
   function go(i: number) {
-    setIndex(((i % deck.length) + deck.length) % deck.length);
+    const ni = ((i % deck.length) + deck.length) % deck.length;
+    setIndex(ni);
+    if (deck[ni]) onCard?.(deck[ni].id);
   }
 
   useEffect(() => {
@@ -222,14 +224,16 @@ function FollowUps({ items, small }: { items?: { question: string; answer: strin
   );
 }
 
-function QaCardsView({ category, items, categories, book, lang }: { category: string; items: QaItem[]; categories: QaCategory[]; book: 'qa' | 'mock' | 'star' | 'exercise'; lang: ReviewLang }) {
+function QaCardsView({ category, items, categories, book, lang, initialId, onCard }: { category: string; items: QaItem[]; categories: QaCategory[]; book: 'qa' | 'mock' | 'star' | 'exercise'; lang: ReviewLang; initialId?: string; onCard?: (id: string) => void }) {
   const s = useLearning();
   const deck = useMemo(() => byCategory(items, category), [items, category]);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => Math.max(0, deck.findIndex((q) => q.id === initialId)));
   const current = deck[Math.min(index, deck.length - 1)];
 
   function go(i: number) {
-    setIndex(((i % deck.length) + deck.length) % deck.length);
+    const ni = ((i % deck.length) + deck.length) % deck.length;
+    setIndex(ni);
+    if (deck[ni]) onCard?.(deck[ni].id);
   }
 
   useEffect(() => {
@@ -299,7 +303,8 @@ function QaCardsView({ category, items, categories, book, lang }: { category: st
 type Book = 'phrases' | 'qa' | 'mock' | 'star' | 'exercise';
 
 export function EnglishPhrases() {
-  const lang = useLearning().reviewLang ?? 'en';
+  const s = useLearning();
+  const lang = s.reviewLang ?? 'en';
   const qaItems = useMemo(() => localizeItems(QA_ITEMS, QA_VI, lang), [lang]);
   const mockItems = useMemo(() => localizeItems(MOCK_ITEMS, MOCK_VI, lang), [lang]);
   const starItems = useMemo(() => localizeItems(STAR_ITEMS, STAR_VI, lang), [lang]);
@@ -311,6 +316,31 @@ export function EnglishPhrases() {
   const [mockCat, setMockCat] = useState('all');
   const [starCat, setStarCat] = useState('all');
   const [exerciseCat, setExerciseCat] = useState('all');
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    const pos = s.reviewPos;
+    if (pos) {
+      if (['phrases', 'qa', 'mock', 'star', 'exercise'].includes(pos.book)) setBook(pos.book as Book);
+      if (pos.cats?.phrases) setTopic(pos.cats.phrases);
+      if (pos.cats?.qa) setQaCat(pos.cats.qa);
+      if (pos.cats?.mock) setMockCat(pos.cats.mock);
+      if (pos.cats?.star) setStarCat(pos.cats.star);
+      if (pos.cats?.exercise) setExerciseCat(pos.cats.exercise);
+    }
+    setRestored(true);
+    // Chỉ khôi phục một lần khi vào trang.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const pickBook = (b: Book) => {
+    setBook(b);
+    saveReviewPos({ book: b });
+  };
+  const pickCat = (key: string, set: (v: string) => void) => (v: string) => {
+    set(v);
+    saveReviewPos({ cat: [key, v] });
+  };
+  const cardSaver = (key: string) => (id: string) => saveReviewPos({ card: [key, id] });
+  const savedCard = (key: string) => s.reviewPos?.cards?.[key];
   const segBtn = (active: boolean, onClick: () => void, label: string) => (
     <button
       key={label}
@@ -323,14 +353,15 @@ export function EnglishPhrases() {
     </button>
   );
 
+  if (!restored) return <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6" aria-hidden />;
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
       <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Ngân hàng nội dung">
-        {lang === 'en' && segBtn(effBook === 'phrases', () => setBook('phrases'), 'Cụm câu giao tiếp')}
-        {segBtn(effBook === 'qa', () => setBook('qa'), 'Hỏi đáp kỹ thuật QA')}
-        {segBtn(effBook === 'mock', () => setBook('mock'), 'Mock interview')}
-        {segBtn(effBook === 'star', () => setBook('star'), 'STAR stories')}
-        {segBtn(effBook === 'exercise', () => setBook('exercise'), 'Live exercise')}
+        {lang === 'en' && segBtn(effBook === 'phrases', () => pickBook('phrases'), 'Cụm câu giao tiếp')}
+        {segBtn(effBook === 'qa', () => pickBook('qa'), 'Hỏi đáp kỹ thuật QA')}
+        {segBtn(effBook === 'mock', () => pickBook('mock'), 'Mock interview')}
+        {segBtn(effBook === 'star', () => pickBook('star'), 'STAR stories')}
+        {segBtn(effBook === 'exercise', () => pickBook('exercise'), 'Live exercise')}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -342,32 +373,32 @@ export function EnglishPhrases() {
 
       {effBook === 'phrases' && (
         <>
-          <TopicChips value={topic} onChange={setTopic} />
-          <CardsView key={topic} topic={topic} lang={lang} />
+          <TopicChips value={topic} onChange={pickCat('phrases', setTopic)} />
+          <CardsView key={topic} topic={topic} lang={lang} initialId={savedCard(`phrases:${topic}`)} onCard={cardSaver(`phrases:${topic}`)} />
         </>
       )}
       {effBook === 'qa' && (
         <>
-          <QaCategoryChips value={qaCat} onChange={setQaCat} categories={QA_CATEGORIES} />
-          <QaCardsView key={qaCat} category={qaCat} items={qaItems} categories={QA_CATEGORIES} book="qa" lang={lang} />
+          <QaCategoryChips value={qaCat} onChange={pickCat('qa', setQaCat)} categories={QA_CATEGORIES} />
+          <QaCardsView key={qaCat} category={qaCat} items={qaItems} categories={QA_CATEGORIES} book="qa" lang={lang} initialId={savedCard(`qa:${qaCat}`)} onCard={cardSaver(`qa:${qaCat}`)} />
         </>
       )}
       {effBook === 'mock' && (
         <>
-          <QaCategoryChips value={mockCat} onChange={setMockCat} categories={MOCK_CATEGORIES} />
-          <QaCardsView key={mockCat} category={mockCat} items={mockItems} categories={MOCK_CATEGORIES} book="mock" lang={lang} />
+          <QaCategoryChips value={mockCat} onChange={pickCat('mock', setMockCat)} categories={MOCK_CATEGORIES} />
+          <QaCardsView key={mockCat} category={mockCat} items={mockItems} categories={MOCK_CATEGORIES} book="mock" lang={lang} initialId={savedCard(`mock:${mockCat}`)} onCard={cardSaver(`mock:${mockCat}`)} />
         </>
       )}
       {effBook === 'star' && (
         <>
-          <QaCategoryChips value={starCat} onChange={setStarCat} categories={STAR_CATEGORIES} />
-          <QaCardsView key={starCat} category={starCat} items={starItems} categories={STAR_CATEGORIES} book="star" lang={lang} />
+          <QaCategoryChips value={starCat} onChange={pickCat('star', setStarCat)} categories={STAR_CATEGORIES} />
+          <QaCardsView key={starCat} category={starCat} items={starItems} categories={STAR_CATEGORIES} book="star" lang={lang} initialId={savedCard(`star:${starCat}`)} onCard={cardSaver(`star:${starCat}`)} />
         </>
       )}
       {effBook === 'exercise' && (
         <>
-          <QaCategoryChips value={exerciseCat} onChange={setExerciseCat} categories={EXERCISE_CATEGORIES} />
-          <QaCardsView key={exerciseCat} category={exerciseCat} items={exerciseItems} categories={EXERCISE_CATEGORIES} book="exercise" lang={lang} />
+          <QaCategoryChips value={exerciseCat} onChange={pickCat('exercise', setExerciseCat)} categories={EXERCISE_CATEGORIES} />
+          <QaCardsView key={exerciseCat} category={exerciseCat} items={exerciseItems} categories={EXERCISE_CATEGORIES} book="exercise" lang={lang} initialId={savedCard(`exercise:${exerciseCat}`)} onCard={cardSaver(`exercise:${exerciseCat}`)} />
         </>
       )}
     </div>
