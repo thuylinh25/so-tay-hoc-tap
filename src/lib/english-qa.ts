@@ -299,7 +299,7 @@ export const QA_ITEMS: QaItem[] = [
     category: 'api',
     question: 'Which HTTP (HyperText Transfer Protocol) status codes do you check most often in API (Application Programming Interface) testing?',
     answer:
-      'For success paths: 200 for a successful GET or update, 201 for resource creation, and 204 for a successful delete with no content. For client errors: 400 for invalid input, 401 for missing authentication, 403 for authenticated but not authorized, 404 for a missing resource, and 409 for conflicts like duplicate creation. And 500 should never appear in normal testing — when it does, I check the server logs and raise a defect with the request that caused it.',
+      "The three I distinguish most carefully in banking APIs (Application Programming Interfaces) are 400, 401, and 403. 400 Bad Request means the payload itself is invalid — negative amount, missing required field, wrong date format. 401 Unauthorized means identity is not established — missing, wrong, or expired token. 403 Forbidden means we know who you are, but you may not do this — for example, using your own token while changing the account ID in the request to another customer's account, which is the IDOR (Insecure Direct Object Reference) security defect. Around those: 200 and 201 for success, 404 for a missing resource, 409 for conflicts like duplicate creation, and 500 should never appear in normal testing.",
   },
   {
     id: 'qa-p03',
@@ -325,16 +325,16 @@ export const QA_ITEMS: QaItem[] = [
   {
     id: 'qa-p06',
     category: 'api',
-    question: 'What tools do you use for API (Application Programming Interface) testing?',
+    question: 'Beyond the status code, what do you check when testing an API with Postman?',
     answer:
-      'For exploration and quick checks I use Postman — it is fast for building requests and sharing collections with the team. For automated regression, I prefer code-based tests: REST Assured in Java projects or Playwright’s API testing in TypeScript projects, because they live in the same repository and CI (Continuous Integration) as the UI (User Interface) tests. I validate responses with JSON (JavaScript Object Notation) schema checks and verify the resulting data in the database with SQL (Structured Query Language) when the business logic is complex.',
+      "Status code is only the beginning. In Postman I check four more things. First, the response body and schema: correct field names and types — an amount as a number, not a string — clear error messages, and no sensitive data leaked, such as full card numbers, passwords, or stack traces. Second, response time against the agreed SLA (Service-Level Agreement), for example under one to two seconds for a payment. Third, response headers: content type, security headers, and token refresh behavior. Fourth, I reconcile with the database using SQL (Structured Query Language): what the API returned must match what was actually stored. For automated regression I move these checks into code — Playwright API tests or REST (Representational State Transfer) Assured — so they run in CI (Continuous Integration) on every build.",
   },
   {
     id: 'qa-p07',
     category: 'api',
     question: 'What is idempotency, and how do you test it?',
     answer:
-      'An operation is idempotent if calling it multiple times has the same effect as calling it once. GET, PUT, and DELETE should be idempotent; POST usually is not, which is why payment APIs use idempotency keys. To test it, I send the same request several times and verify the system state does not change after the first call — for example, retrying a payment request must never create two charges. This matters a lot in real systems because networks fail and clients retry automatically.',
+      "Idempotency guarantees that repeating the same request has the same effect as sending it once. Payment APIs (Application Programming Interfaces) achieve it with an idempotency key: the client sends a unique key per intended transaction, and the server executes only the first request with that key. To test it, I simulate the real failure modes — a user double-tapping the transfer button on a weak network, and sending several identical requests concurrently with the same idempotency key via Postman or a load tool. The account must be debited exactly once; duplicate requests return the first transaction's result or a clear duplicate error, never a second charge. GET, PUT, and DELETE are idempotent by design; POST payments need the key.",
   },
   {
     id: 'qa-p08',
@@ -342,6 +342,13 @@ export const QA_ITEMS: QaItem[] = [
     question: 'How do you test an API (Application Programming Interface) that has pagination and filtering?',
     answer:
       'I verify the basics first: page size is respected, pages do not overlap, and no records are skipped between pages. Then I test edge values — page zero, a page beyond the last one, and a page size larger than the total records. For filtering, I combine filters, use values that match nothing, and check the total count in the response matches the filtered data. Finally I verify the sort order is stable across pages, because unstable sorting makes records appear twice or disappear.',
+  },
+  {
+    id: 'qa-p09',
+    category: 'api',
+    question: 'When a partner API, such as a payment gateway, is slow or times out, what do you test?',
+    answer:
+      "I simulate a delayed partner response beyond our timeout threshold, using mocks, and check the transaction state. The critical rule: on timeout the transaction must go to PENDING — awaiting reconciliation — not straight to FAILED, because the partner may already have debited the money. Then I verify the recovery paths: automatic retry behavior that does not create a duplicate payment, status inquiry or callback handling when the partner eventually responds, and the reconciliation job that settles pending transactions to their true final state. I also check what the user sees during the wait and that support staff can trace the transaction by its reference ID.",
   },
   // ——— Quy trình & lãnh đạo ———
   {
@@ -484,6 +491,34 @@ export const QA_ITEMS: QaItem[] = [
     question: 'What quality gates do you put in a CI/CD (Continuous Integration/Continuous Delivery) pipeline?',
     answer:
       'My standard pipeline has four gates: unit tests with a coverage threshold, static analysis with no new critical issues, an automated smoke suite on every pull request, and the full regression plus API (Application Programming Interface) suite before a release build is promoted. A failed gate stops the pipeline — no manual overrides without a documented decision. I also add a performance smoke check on key endpoints, because slow regressions are easy to miss. Gates only work if they are fast and trusted, so I review them every quarter and remove checks that no longer catch anything.',
+  },
+  {
+    id: 'qa-t09',
+    category: 'deep',
+    question: 'When testing a money transfer, what do you check in the database?',
+    answer:
+      "I never trust the success message on screen; I query the related tables — accounts, transactions, audit logs — and check four things. First, balance accuracy: the source account is debited exactly the transfer amount plus fee, and the destination is credited exactly the transfer amount. Second, transaction status: the record moves correctly, for example PENDING to SUCCESS or FAILED, with no stuck states. Third, integrity: if the transfer fails midway, the source must be refunded — money debited but never arriving is the worst defect in banking. Fourth, format and audit details: decimal rounding, timestamps and time zones, the reference ID, and the audit log trail. That grey-box habit is how I catch defects the UI (User Interface) hides.",
+  },
+  {
+    id: 'qa-t10',
+    category: 'deep',
+    question: 'Which SQL queries do you use to find duplicate and orphan records during reconciliation?',
+    answer:
+      "For duplicates, I group by the business key and filter groups with more than one row:\nSELECT txn_id, COUNT(*) FROM transactions GROUP BY txn_id HAVING COUNT(*) > 1;\nFor orphan records — transactions pointing at an account that does not exist — I use a left join and keep the rows with no match:\nSELECT t.txn_id FROM transactions t LEFT JOIN accounts a ON t.account_id = a.account_id WHERE a.account_id IS NULL;\nNOT EXISTS expresses the same check. In reconciliation I run these after imports, migrations, and batch jobs, because duplicates double-count money and orphans silently disappear from reports that use inner joins.",
+  },
+  {
+    id: 'qa-t11',
+    category: 'deep',
+    question: 'In SQL, how do DELETE, TRUNCATE, and DROP differ when you prepare or clean up test data?',
+    answer:
+      "DELETE removes rows matching a WHERE condition, row by row; it is logged, so it can be rolled back inside a transaction, and it does not reset the auto-increment counter. TRUNCATE empties the whole table very fast, keeps the table structure, resets auto-increment to the start, and in most databases cannot be rolled back — so I use it only on test environments I fully control. DROP removes everything: data, table structure, indexes, and constraints. For test data cleanup I prefer DELETE with a precise condition, or restoring a known snapshot; TRUNCATE is for resetting a disposable test database, and DROP almost never belongs in a test script.",
+  },
+  {
+    id: 'qa-t12',
+    category: 'deep',
+    question: 'How do you test an end-of-day batch job or ETL process in banking?',
+    answer:
+      "Three layers. First, record counts: the number of rows in the source and the target after the job must match the expected selection, with rejected rows accounted for, not silently dropped. Second, sum checks: SUM(amount) in the day's transaction system must equal the reconciliation report total to the last unit — in banking, a difference of one is a defect, not rounding noise. Third, boundaries and exceptions: transactions exactly at cut-off time such as 23:59:59, special characters, NULL values, duplicate inputs, and re-running the job to prove it does not double-count. I also verify the job's failure handling: a failed run must be visible, resumable, and never leave half-processed data presented as final.",
   },
   // ——— AI trong kiểm thử ———
   {
