@@ -613,4 +613,74 @@ export const QA_ITEMS: QaItem[] = [
     answer:
       "Black-box techniques — equivalence partitioning, boundary values, decision tables, state transitions, use cases — design tests from the specification without looking at code, so they verify what the system should do. White-box techniques use the internal structure: statement and branch coverage, and path testing, mostly at unit and component level, to verify the code that exists is actually exercised. Experience-based techniques — error guessing and exploratory testing — rely on the tester's knowledge of the domain and of typical failures. In my work the balance is mostly black-box and experience-based at system level, with white-box coverage owned by developers in unit tests, which I review for the risky modules. A senior tester chooses the mix based on risk, not habit.",
   },
+  {
+    id: 'qa-tt11',
+    category: 'techniques',
+    question: 'What is cause-effect graphing, and how does it relate to decision tables?',
+    answer:
+      "Cause-effect graphing models how combinations of input conditions — the causes — produce outputs — the effects — using logical relationships like AND, OR, and NOT, plus constraints such as mutually exclusive or required conditions. The graph is then converted into a decision table, and each column becomes a test case. I reach for it when business rules are tangled and the requirement is written as scattered sentences: drawing the graph forces every relationship and constraint to be explicit, and contradictions surface immediately. For simpler rules I go straight to a decision table; the graph earns its keep when nobody can state the rules completely in one place.",
+  },
+  {
+    id: 'qa-tt12',
+    category: 'techniques',
+    question: 'How does the classification tree method help design test cases?',
+    answer:
+      "The classification tree method breaks the input space into classifications — the aspects that matter, like payment method, customer type, and order value — and each classification into classes, such as card, wallet, or bank transfer. Test cases are then built by combining one class from each classification, systematically rather than by intuition. The tree makes coverage visible: you can see which classes have never been combined and which combinations are impossible. I find it especially useful in workshops with business analysts, because the tree is a picture everyone can challenge, and missing classes usually mean missing requirements.",
+  },
+  {
+    id: 'qa-tt13',
+    category: 'techniques',
+    question: 'What is syntax testing, and how do you test invalid input formats?',
+    answer:
+      "Syntax testing targets the format of inputs: fields, files, and messages that must follow a defined structure, like an email address, a card number, a date, or an API (Application Programming Interface) payload. I test valid formats, then systematically break the syntax — missing separators, wrong lengths, illegal characters, swapped field order, extra whitespace, and values that look right but fail checksums. The expected behavior matters as much as rejection: a clear error message, no partial data saved, and no crash. For APIs I also fuzz the payload with wrong types and oversized values, because parsers are a classic source of security and stability defects.",
+  },
+  {
+    id: 'qa-tt14',
+    category: 'techniques',
+    question: 'Explain white-box coverage criteria: statement, branch, condition, and MC/DC.',
+    answer:
+      "Statement coverage measures which lines of code were executed; branch coverage requires every decision to take both outcomes, true and false. Condition coverage goes further: each individual condition inside a decision must be true and false at least once. MC/DC — Modified Condition/Decision Coverage — requires proof that each condition independently affects the outcome, which is why it is mandated in safety-critical domains like aviation. Higher criteria find more defects but cost more effort, so I match the criterion to risk: branch coverage as a baseline for business logic, condition or MC/DC thinking for complex rules with money or safety impact. Coverage is a floor, not a goal — 100 percent coverage with weak assertions still misses defects.",
+  },
+  {
+    id: 'qa-tt15',
+    category: 'techniques',
+    question: 'What is domain testing, and how is it different from boundary value analysis?',
+    answer:
+      "Boundary value analysis looks at one variable at a time; domain testing looks at boundaries in multiple dimensions at once, where a domain is the set of input combinations that should be treated the same way. A loan rule might depend on income and loan amount together, so the boundary is a line in two dimensions, not a single number. I test points on the boundary, just inside, and just outside, especially at corners where two boundaries meet, because comparison errors hide there. It is the natural extension of equivalence partitioning and boundary values when rules combine several numeric inputs, which happens constantly in banking and insurance calculations.",
+  },
+  {
+    id: 'qa-tt16',
+    category: 'techniques',
+    question: 'What is metamorphic testing, and when do you need it?',
+    answer:
+      "Metamorphic testing is for situations where you cannot know the exact expected output — the oracle problem — but you know relationships that must hold between inputs and outputs. For a search function, adding a filter must never increase the number of results; for a currency converter, converting there and back should return approximately the original amount; for a recommendation or AI (Artificial Intelligence) feature, rephrasing the same question should not change the factual answer. I define these relations, run pairs of tests, and check the relationship instead of a fixed value. It is one of the few systematic techniques for search, optimization, and AI-driven features.",
+  },
+  {
+    id: 'qa-tt17',
+    category: 'techniques',
+    question: 'What is mutation testing, and what does it tell you?',
+    answer:
+      "Mutation testing measures the quality of the test suite itself. Tools deliberately inject small faults into the code — flipping a comparison, changing an operator, removing a statement — creating mutants, then run the tests. If the suite still passes, that mutant survived, which means the tests cannot detect that kind of defect. The mutation score is the percentage of mutants killed. It is computationally expensive, so I apply it selectively to critical modules rather than the whole codebase. Its real value is exposing weak assertions: tests that execute code and check nothing meaningful look great in coverage reports and fail mutation testing immediately.",
+  },
+  {
+    id: 'qa-tt18',
+    category: 'techniques',
+    question: 'What is model-based testing, and where does it pay off?',
+    answer:
+      "Model-based testing means building an abstract model of the system — often a state machine or workflow model — and generating test cases from the model instead of writing each one by hand. When requirements change, you update the model and regenerate, so coverage stays consistent. It pays off where behavior is state-heavy and long-lived: order lifecycles, card management, approval workflows, or protocol handling. The cost is building and maintaining the model, and the model itself can be wrong, so I validate it against the requirements with the business team. For simple CRUD (Create, Read, Update, Delete) features it is overkill; for complex state logic it finds paths humans forget.",
+  },
+  {
+    id: 'qa-tt19',
+    category: 'techniques',
+    question: 'What is robust boundary testing, and why test invalid boundaries?',
+    answer:
+      "Standard boundary testing checks the edges of valid ranges; robust boundary testing also goes beyond them, into invalid values, to verify the system rejects them safely. For an age field accepting 18 to 99, robust testing adds 17 and 100, plus extremes like negative numbers, zero, and very large values. This matters because invalid input handling is where crashes, silent data corruption, and security holes live — a negative quantity that creates a refund, or an amount overflow that wraps to a small number. I always pair the check with the expected behavior: clear error, no state change, and no partial transaction left behind.",
+  },
+  {
+    id: 'qa-tt20',
+    category: 'techniques',
+    question: 'How do you choose the strength of combinatorial testing — pairwise or higher?',
+    answer:
+      "Pairwise covers all two-way interactions; three-way covers all triples, at a much higher test count. I choose based on failure history and risk: most field defects come from one or two factors, so pairwise is my default for configuration testing. I go to three-way, or force specific combinations, where three factors genuinely interact — for example payment method, currency, and customer segment deciding fees and limits together. Tools generate the combinations either way; the senior decision is where to spend the budget. I also seed the generated set with the combinations the business fears most, so systematic coverage never crowds out known risks.",
+  },
 ];

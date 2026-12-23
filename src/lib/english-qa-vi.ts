@@ -328,4 +328,44 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
     q: 'Kỹ thuật hộp đen, hộp trắng và dựa trên kinh nghiệm khác nhau thế nào?',
     a: 'Kỹ thuật hộp đen — phân vùng tương đương, giá trị biên, bảng quyết định, chuyển trạng thái, ca sử dụng — thiết kế test từ đặc tả mà không nhìn vào code, nên nó kiểm chứng hệ thống phải làm gì. Kỹ thuật hộp trắng dùng cấu trúc bên trong: độ phủ câu lệnh và độ phủ nhánh, kiểm thử đường chạy, chủ yếu ở mức unit và component, để kiểm chứng code hiện có thật sự được chạy qua. Kỹ thuật dựa trên kinh nghiệm — đoán lỗi và kiểm thử thăm dò — dựa vào hiểu biết của tester về lĩnh vực và các lỗi thường gặp. Trong công việc của tôi, tỉ trọng chủ yếu là hộp đen và dựa trên kinh nghiệm ở mức hệ thống, còn độ phủ hộp trắng do lập trình viên phụ trách trong unit test, tôi rà lại ở các module rủi ro. Tester senior chọn tỉ lệ kết hợp theo rủi ro, không theo thói quen.',
   },
+  'qa-tt11': {
+    q: 'Đồ thị nguyên nhân–kết quả là gì, nó liên quan thế nào tới bảng quyết định?',
+    a: 'Đồ thị nguyên nhân–kết quả mô hình hóa cách các tổ hợp điều kiện đầu vào — nguyên nhân — tạo ra đầu ra — kết quả — bằng các quan hệ logic như AND, OR, NOT, cộng thêm các ràng buộc như điều kiện loại trừ lẫn nhau hay điều kiện bắt buộc. Sau đó đồ thị được chuyển thành bảng quyết định, mỗi cột thành một test case. Tôi dùng nó khi quy tắc nghiệp vụ rối và yêu cầu viết rải rác thành từng câu: vẽ đồ thị buộc mọi quan hệ và ràng buộc phải lộ rõ, mâu thuẫn hiện ra ngay. Với quy tắc đơn giản hơn, tôi đi thẳng tới bảng quyết định; đồ thị phát huy tác dụng khi không ai nêu được đầy đủ các quy tắc ở một chỗ.',
+  },
+  'qa-tt12': {
+    q: 'Phương pháp cây phân loại giúp thiết kế test case thế nào?',
+    a: 'Phương pháp cây phân loại chia không gian đầu vào thành các khía cạnh phân loại — những mặt quan trọng như phương thức thanh toán, loại khách hàng, giá trị đơn hàng — và mỗi khía cạnh thành các lớp, chẳng hạn thẻ, ví điện tử hay chuyển khoản. Test case được dựng bằng cách kết hợp một lớp từ mỗi khía cạnh, một cách có hệ thống thay vì theo cảm tính. Cây làm độ phủ hiện rõ: bạn thấy lớp nào chưa từng được kết hợp và tổ hợp nào không thể xảy ra. Tôi thấy nó đặc biệt hữu ích trong các buổi làm việc với chuyên viên phân tích nghiệp vụ, vì cây là một bức tranh ai cũng phản biện được, và lớp bị thiếu thường nghĩa là yêu cầu bị thiếu.',
+  },
+  'qa-tt13': {
+    q: 'Kiểm thử cú pháp là gì, bạn test định dạng đầu vào không hợp lệ thế nào?',
+    a: 'Kiểm thử cú pháp nhắm vào định dạng của đầu vào: các ô nhập, tập tin và thông điệp phải theo một cấu trúc định sẵn, như địa chỉ email, số thẻ, ngày tháng hay dữ liệu gửi tới API (Application Programming Interface — giao diện lập trình ứng dụng). Tôi test định dạng đúng, rồi phá cú pháp một cách có hệ thống — thiếu dấu phân cách, sai độ dài, ký tự không hợp lệ, đảo thứ tự trường, thừa khoảng trắng, và những giá trị trông đúng nhưng sai mã kiểm tra. Hành vi mong đợi quan trọng không kém việc từ chối: thông báo lỗi rõ ràng, không lưu dữ liệu dở dang, không sập hệ thống. Với API, tôi còn fuzz dữ liệu bằng sai kiểu và giá trị quá lớn, vì bộ phân tích cú pháp là nguồn lỗi bảo mật và ổn định kinh điển.',
+  },
+  'qa-tt14': {
+    q: 'Giải thích các tiêu chí độ phủ hộp trắng: câu lệnh, nhánh, điều kiện và MC/DC.',
+    a: 'Độ phủ câu lệnh đo những dòng code nào đã được chạy; độ phủ nhánh yêu cầu mỗi quyết định phải đi cả hai hướng đúng và sai. Độ phủ điều kiện đi xa hơn: từng điều kiện riêng lẻ trong một quyết định phải đúng và sai ít nhất một lần. MC/DC — Modified Condition/Decision Coverage, độ phủ điều kiện/quyết định sửa đổi — yêu cầu chứng minh mỗi điều kiện độc lập ảnh hưởng tới kết quả, đó là lý do nó bắt buộc trong các lĩnh vực an toàn trọng yếu như hàng không. Tiêu chí càng cao càng tìm được nhiều lỗi nhưng càng tốn công, nên tôi chọn tiêu chí theo rủi ro: độ phủ nhánh làm nền cho logic nghiệp vụ, tư duy điều kiện hoặc MC/DC cho quy tắc phức tạp liên quan tiền bạc hay an toàn. Độ phủ là sàn, không phải đích — phủ 100% mà khẳng định kiểm chứng yếu vẫn bỏ sót lỗi.',
+  },
+  'qa-tt15': {
+    q: 'Kiểm thử miền dữ liệu là gì, khác phân tích giá trị biên thế nào?',
+    a: 'Phân tích giá trị biên nhìn một biến tại một thời điểm; kiểm thử miền dữ liệu nhìn biên trên nhiều chiều cùng lúc, trong đó một miền là tập hợp các tổ hợp đầu vào được xử lý giống nhau. Một quy tắc cho vay có thể phụ thuộc đồng thời vào thu nhập và số tiền vay, nên biên là một đường thẳng trong không gian hai chiều, không phải một con số đơn lẻ. Tôi test các điểm trên biên, vừa trong biên và vừa ngoài biên, đặc biệt ở các góc nơi hai biên gặp nhau, vì lỗi so sánh ẩn ở đó. Đây là phần mở rộng tự nhiên của phân vùng tương đương và giá trị biên khi quy tắc kết hợp nhiều đầu vào số, điều xảy ra liên tục trong các phép tính ngân hàng và bảo hiểm.',
+  },
+  'qa-tt16': {
+    q: 'Kiểm thử metamorphic là gì, khi nào bạn cần nó?',
+    a: 'Kiểm thử metamorphic dành cho tình huống không biết chính xác đầu ra mong đợi — bài toán thiếu tiêu chí kiểm chứng — nhưng biết các quan hệ phải luôn đúng giữa đầu vào và đầu ra. Với chức năng tìm kiếm, thêm bộ lọc không bao giờ được làm tăng số kết quả; với bộ chuyển đổi tiền tệ, đổi đi rồi đổi lại phải cho xấp xỉ số tiền ban đầu; với tính năng gợi ý hay AI (Artificial Intelligence — trí tuệ nhân tạo), diễn đạt lại cùng một câu hỏi không được làm thay đổi câu trả lời về mặt sự thật. Tôi định nghĩa các quan hệ đó, chạy từng cặp test và kiểm tra quan hệ thay vì một giá trị cố định. Đây là một trong số ít kỹ thuật có hệ thống cho tìm kiếm, tối ưu hóa và các tính năng dùng AI.',
+  },
+  'qa-tt17': {
+    q: 'Kiểm thử đột biến (mutation testing) là gì, nó cho bạn biết điều gì?',
+    a: 'Kiểm thử đột biến đo chất lượng của chính bộ test. Công cụ cố tình tiêm những lỗi nhỏ vào code — lật một phép so sánh, đổi một toán tử, xóa một câu lệnh — tạo ra các bản đột biến, rồi chạy bộ test. Nếu bộ test vẫn pass, bản đột biến đó sống sót, nghĩa là bộ test không phát hiện được loại lỗi ấy. Điểm đột biến là tỉ lệ phần trăm bản đột biến bị giết. Kỹ thuật này tốn tài nguyên tính toán, nên tôi áp dụng chọn lọc cho các module trọng yếu thay vì toàn bộ code. Giá trị thật của nó là phơi bày khẳng định kiểm chứng yếu: test chạy qua code mà không kiểm tra gì có ý nghĩa trông rất đẹp trong báo cáo độ phủ, nhưng lộ ngay khi kiểm thử đột biến.',
+  },
+  'qa-tt18': {
+    q: 'Kiểm thử dựa trên mô hình là gì, nó phát huy ở đâu?',
+    a: 'Kiểm thử dựa trên mô hình là xây một mô hình trừu tượng của hệ thống — thường là máy trạng thái hay mô hình luồng công việc — rồi sinh test case từ mô hình thay vì viết tay từng case. Khi yêu cầu thay đổi, bạn cập nhật mô hình và sinh lại, độ phủ giữ nhất quán. Nó phát huy ở nơi hành vi nặng về trạng thái và sống lâu: vòng đời đơn hàng, quản lý thẻ, luồng phê duyệt, hay xử lý giao thức. Cái giá là xây và bảo trì mô hình, và chính mô hình cũng có thể sai, nên tôi đối chiếu nó với yêu cầu cùng đội nghiệp vụ. Với tính năng CRUD (Create, Read, Update, Delete — tạo, đọc, sửa, xóa) đơn giản thì thừa; với logic trạng thái phức tạp, nó tìm ra những đường đi con người hay quên.',
+  },
+  'qa-tt19': {
+    q: 'Kiểm thử biên mở rộng (robust boundary) là gì, vì sao test cả biên không hợp lệ?',
+    a: 'Kiểm thử biên thông thường kiểm tra rìa của khoảng hợp lệ; kiểm thử biên mở rộng đi xa hơn, vào vùng giá trị không hợp lệ, để chắc chắn hệ thống từ chối chúng an toàn. Với ô tuổi nhận từ 18 đến 99, kiểm thử mở rộng thêm 17 và 100, cộng các cực trị như số âm, số 0 và giá trị rất lớn. Điều này quan trọng vì xử lý đầu vào không hợp lệ là nơi trú ngụ của sập hệ thống, hỏng dữ liệu âm thầm và lỗ hổng bảo mật — số lượng âm tạo ra khoản hoàn tiền, hay số tiền tràn làm giá trị quay vòng thành số nhỏ. Tôi luôn kèm kiểm tra hành vi mong đợi: lỗi rõ ràng, không thay đổi trạng thái, không để lại giao dịch dở dang.',
+  },
+  'qa-tt20': {
+    q: 'Bạn chọn độ mạnh kiểm thử tổ hợp thế nào — pairwise hay cao hơn?',
+    a: 'Pairwise phủ mọi tương tác hai yếu tố; tổ hợp ba yếu tố phủ mọi bộ ba, với số test cao hơn nhiều. Tôi chọn dựa trên lịch sử lỗi và rủi ro: hầu hết lỗi ngoài thực tế đến từ một hoặc hai yếu tố, nên pairwise là mặc định của tôi cho kiểm thử cấu hình. Tôi nâng lên ba yếu tố, hoặc ép các tổ hợp cụ thể, ở nơi ba yếu tố thật sự tương tác — ví dụ phương thức thanh toán, loại tiền và phân khúc khách hàng cùng quyết định phí và hạn mức. Công cụ sinh tổ hợp theo cách nào cũng được; quyết định của tester senior là tiêu ngân sách ở đâu. Tôi cũng gieo vào bộ sinh tự động những tổ hợp nghiệp vụ sợ nhất, để độ phủ hệ thống không bao giờ lấn át rủi ro đã biết.',
+  },
 };
