@@ -6,6 +6,7 @@ import type { QaCategory, QaItem } from './english-qa';
 export const MOCK_CATEGORIES: QaCategory[] = [
   { id: 'intro', label: 'Giới thiệu & định hướng' },
   { id: 'projects', label: 'Hỏi sâu về dự án' },
+  { id: 'current', label: 'Dự án hiện tại' },
   { id: 'technical', label: 'Kỹ thuật' },
   { id: 'situations', label: 'Quy trình & tình huống' },
   { id: 'closing', label: 'Kết buổi' },
@@ -633,6 +634,77 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "That I can be trusted with ownership. I was given full responsibility for testing — and business analysis — on a government product, including stakeholder demos and end-user support, because my quality assessments were honest and my reporting was clear. I think they would also mention that I keep growing: certifications, automation, AI-assisted testing, and a personal product I maintain outside work. And that I raise risks early rather than reporting surprises late. If you call them, I expect you will hear that giving me a product area means its quality is genuinely looked after.",
   },
+  // ——— Dự án hiện tại (ẩn danh: hệ sinh thái nền tảng B2B nội bộ) ———
+  {
+    id: 'mi-89',
+    category: 'current',
+    question: 'Describe your current project.',
+    answer:
+      "I'm testing a large internal B2B (Business-to-Business) platform ecosystem built over a thirteen-sprint programme. It has several connected modules: an identity service handling login, accounts, and activation; an operations console for managing users, organizational units, roles, and permissions; a marketplace where units list products, request quotations, and place orders; a contract module covering templates, review, signing files, and liquidation; project management with configurable calculation formulas; and a wallet with an internal token used for advances, payments, and acceptance. My testing spans these modules, so I constantly verify that data stays consistent as it flows from marketplace order to contract to wallet transaction.",
+  },
+  {
+    id: 'mi-90',
+    category: 'current',
+    question: 'What is your role and responsibility in this project?',
+    answer:
+      "I work sprint by sprint with the development team: analysing each sprint's scope early, designing test cases for new modules, executing functional and regression testing, and supporting UAT (User Acceptance Testing) when business users verify the system. Because the platform has many modules, a big part of my job is impact analysis — when the contract module changes, I check what it does to orders and wallet flows. I also report quality status per sprint: what is covered, what risks remain, and whether the release is safe. It is end-to-end ownership of quality for my areas, not just executing cases someone else wrote.",
+  },
+  {
+    id: 'mi-91',
+    category: 'current',
+    question: 'How do you test the marketplace flow: product listing, quotation, and order?',
+    answer:
+      "I test it as one connected journey, not isolated screens. A unit lists a product, another unit sees it in the catalogue, requests a quotation, the seller responds, and the buyer creates an order from the accepted quotation — or orders directly. At each step I check visibility rules: who can see a product — only their unit, or the whole system — and approval flows for listing, editing, and rejecting products. I test the negative paths too: rejecting a quotation, cancelling an order, accepting an order twice. And I verify the data behind the screens, because an order created from a quotation must carry exactly the agreed price and terms.",
+  },
+  {
+    id: 'mi-92',
+    category: 'current',
+    question: 'How do you test the contract lifecycle in your project?',
+    answer:
+      "The contract module covers the full lifecycle: contract templates, requests to create contracts from templates, a review and approval flow, uploading and downloading signed contract files and appendices, versioning when a contract changes, and finally liquidation when the contract ends. I test state transitions carefully — a contract under review must not be editable, a liquidated contract must not accept new payments — and permission checks at every step, because different units and roles act on the same contract. File handling gets special attention: upload limits, file types, downloading the correct version, and making sure an appendix never replaces the main contract by mistake.",
+  },
+  {
+    id: 'mi-93',
+    category: 'current',
+    question: 'Your system has units, roles, and switch-role. How do you test permissions?',
+    answer:
+      "Permission testing is central because the platform is multi-unit: each organizational unit has its own users and data, roles define what a user can do, and some users can switch roles. I build a permission matrix — role against function and data scope — and test both directions: allowed actions succeed, and forbidden actions are blocked in the UI (User Interface) and at the API (Application Programming Interface) level, because hiding a button is not security. The risky cases are data leakage between units, a switched role keeping the previous role's access, and approval rights: the person who creates a request must not approve their own request. I test those explicitly every release.",
+  },
+  {
+    id: 'mi-94',
+    category: 'current',
+    question: 'How do you test the wallet and internal token flows?',
+    answer:
+      "The wallet holds an internal token that units use for project advances, payments, and acceptance settlements; tokens can be issued, transferred between units, converted to money, and locked while a conversion request is pending. I treat it like real money: every operation must balance. I verify balances before and after each transaction, check that a locked amount cannot be spent twice, test boundary amounts and duplicate submissions, and reconcile transaction history against balance changes with SQL (Structured Query Language). The dangerous defects are partial failures — money deducted but no record, or a request cancelled while the lock stays — so I test interruption and cancellation paths as carefully as the happy path.",
+  },
+  {
+    id: 'mi-95',
+    category: 'current',
+    question: 'Your project has configurable formulas for project calculations. How do you test them?',
+    answer:
+      "The project module lets users define calculation formulas that drive project figures, so testing is about correctness of rules, not just screens. I start from worked examples: calculate the expected result by hand or spreadsheet for known inputs, then compare with the system. I test boundary values, division by zero, empty or missing inputs, and formula changes after data already exists — recalculation must be consistent and auditable. I also check who can create or edit formulas and whether changes are tracked, because a silent formula change alters money figures across many projects. Decision tables help when formula conditions branch on project type or status.",
+  },
+  {
+    id: 'mi-96',
+    category: 'current',
+    question: 'Your contract module includes an AI agent. How do you test it?',
+    answer:
+      "The AI (Artificial Intelligence) agent assists with contract work, so I test it differently from deterministic features. First, the surrounding behavior is fully testable: permissions, file handling, error states, and that the agent only sees contracts the user may access. For the AI output itself, I use a set of representative contracts with known key points — parties, values, dates, obligations — and check the agent extracts or answers them correctly, watching for hallucinated clauses that are not in the document. I repeat the same inputs to measure consistency, and I make sure the UI (User Interface) presents AI output as assistance for human review, never as an automatic approval.",
+  },
+  {
+    id: 'mi-97',
+    category: 'current',
+    question: 'How do you handle UAT and regression across so many modules?',
+    answer:
+      "The programme includes dedicated UAT (User Acceptance Testing) and bug-fix sprints, and my job is to make them productive: preparing test data that mirrors real units and contracts, supporting business users during UAT, reproducing and classifying their findings, and verifying fixes. For regression, I maintain a risk-based suite per module — marketplace, contract, wallet, permissions — with the cross-module journeys always included, because that is where integration defects appear. When a fix touches shared logic like permissions or wallet balances, regression expands beyond the changed module. The goal is that UAT finds business-fit issues, not basic functional defects we should have caught earlier.",
+  },
+  {
+    id: 'mi-98',
+    category: 'current',
+    question: 'What is the biggest testing challenge in your current project?',
+    answer:
+      "The interconnection. A single business flow crosses identity, permissions, marketplace, contract, project, and wallet, so a small change in one module can break a journey three modules away — and the defect often appears as wrong data, not an error message. My response is to test journeys end to end with realistic multi-unit data, verify data directly rather than trusting screens, and keep a permission and state-transition checklist for every module. The second challenge is pace: thirteen sprints of new scope means regression must be risk-based and partly automated, or quality work drowns in repetition. Both challenges are exactly what senior testing ownership is for.",
+  },
 ];
 
 // Câu hỏi đào sâu cho các câu chính quan trọng nhất — phỏng vấn viên thường hỏi tiếp
@@ -1015,6 +1087,26 @@ const MOCK_SHORT: Record<string, string> = {
     'Each move added a domain and responsibility: e-commerce, then banking, insurance, ERP (Enterprise Resource Planning), and healthcare for over two years, then owning testing and BA (Business Analyst) for a government portal, now a marketplace. I move when learning flattens and scope grows — from executing tests to owning quality end to end. Now I want a senior role to stay and build in.',
   'mi-88':
     'Early on I trusted the UI (User Interface) too much: screens looked correct, so I moved on. Wallet reconciliation exposed that — balances looked plausible while data was wrong, and only SQL (Structured Query Language) checks revealed it. I changed how I test money and data flows permanently. Failures that change your system are tuition; failures you hide are debt.',
+  'mi-89':
+    'I test a large internal B2B (Business-to-Business) platform built over thirteen sprints: identity, operations and permissions, a marketplace for products, quotations and orders, contract lifecycle, project management with formulas, and a wallet with an internal token. I verify data consistency as it flows from order to contract to wallet.',
+  'mi-90':
+    'Sprint by sprint I analyse scope, design and execute functional and regression tests, support UAT (User Acceptance Testing), and report quality status and release risk. With many modules, impact analysis is a big part of my job — a contract change means checking orders and wallet flows too.',
+  'mi-91':
+    'I test listing, quotation, and order as one journey: visibility rules per unit, approval of listing and edits, quotation acceptance and rejection, order creation carrying exactly the agreed price, plus negative paths like double acceptance. Data behind the screens is verified, not just the screens.',
+  'mi-92':
+    'Templates, creation requests, review and approval, signed-file upload and download, versioning, and liquidation. I focus on state transitions — no editing under review, no payment after liquidation — permissions per step, and file handling: correct version, appendices never replacing the main contract.',
+  'mi-93':
+    'I build a role-versus-function-and-data-scope matrix and test both directions, in the UI (User Interface) and at the API (Application Programming Interface), because hiding a button is not security. Risky cases: data leakage between units, switched roles keeping old access, and self-approval.',
+  'mi-94':
+    'The internal token funds advances, payments, and acceptance; it can be issued, transferred, converted, and locked. I treat it like real money: balances verified before and after, locked amounts cannot be spent twice, duplicate submissions blocked, and history reconciled against balances with SQL (Structured Query Language).',
+  'mi-95':
+    'With worked examples calculated independently first, then boundary values, division by zero, missing inputs, and formula changes over existing data. I also check who can edit formulas and whether changes are tracked, because a silent formula change alters money figures across projects.',
+  'mi-96':
+    'The deterministic shell — permissions, file handling, error states — is tested normally. For AI (Artificial Intelligence) output I use contracts with known key points, check extraction accuracy and hallucinated clauses, repeat inputs for consistency, and ensure output is assistance for human review, never auto-approval.',
+  'mi-97':
+    'I prepare realistic multi-unit data, support business users, reproduce and classify findings, and verify fixes. Regression is risk-based per module with cross-module journeys always included; shared-logic fixes expand regression beyond the changed module. UAT (User Acceptance Testing) should find business-fit issues, not basic defects.',
+  'mi-98':
+    'Interconnection: one flow crosses identity, permissions, marketplace, contract, project, and wallet, so small changes break journeys modules away, usually as wrong data. I answer with end-to-end journeys, direct data verification, and risk-based regression that keeps pace with thirteen sprints of new scope.',
 };
 
 for (const item of MOCK_ITEMS) {
