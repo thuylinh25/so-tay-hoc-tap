@@ -15,6 +15,7 @@ export const QA_CATEGORIES: QaCategory[] = [
   { id: 'leadership', label: 'Quy trình & lãnh đạo' },
   { id: 'deep', label: 'Kỹ thuật chuyên sâu' },
   { id: 'ai', label: 'AI trong kiểm thử' },
+  { id: 'techniques', label: 'Kỹ thuật kiểm thử' },
 ];
 
 export interface QaItem {
@@ -540,5 +541,76 @@ export const QA_ITEMS: QaItem[] = [
     question: 'How would you introduce AI tools to a QA (Quality Assurance) team?',
     answer:
       "I would start small, with one low-risk, high-volume task — for example, drafting test cases from requirements or summarizing regression results — and agree on review rules before anyone uses it. Then I would set guardrails: approved tools only, no production data, and a human owner for every output. I would measure the pilot honestly for a few sprints: time saved, defects found, defects escaped. If the numbers support it, I expand usage and share prompt templates and examples with the team. Adoption fails when it is mandated top-down without evidence; it works when testers see it remove work they dislike.",
+  },
+  // ——— Kỹ thuật kiểm thử ———
+  {
+    id: 'qa-tt01',
+    category: 'techniques',
+    question: 'What is equivalence partitioning, and how do you apply it?',
+    answer:
+      "Equivalence partitioning means grouping inputs that the system should treat the same way, then testing one representative from each group instead of every value. For example, if a discount applies to orders from 500,000 to 2,000,000 VND, I create partitions below, inside, and above that range, plus invalid partitions like negative amounts or text in a numeric field. The assumption is that if one value in a partition works, the others behave the same — which is why choosing the partitions from the business rules matters more than the number of test cases. I use it for input fields, user roles, account types, and any rule with categories.",
+  },
+  {
+    id: 'qa-tt02',
+    category: 'techniques',
+    question: 'How do you use boundary value analysis in practice?',
+    answer:
+      "Defects cluster at the edges of ranges, so I test exactly on the boundary and one step on each side. For a field accepting 1 to 100 characters, that means 0, 1, 2, 99, 100, and 101. In banking and e-commerce I apply it to amounts, limits, dates, and quantities: minimum and maximum transfer amounts, the last day of a promotion, a cart with zero items, or a balance exactly equal to the payment. I combine it with equivalence partitioning — partitions tell me the groups, boundaries tell me where each group is most likely to break. Off-by-one errors and wrong comparison operators are exactly what this technique catches.",
+  },
+  {
+    id: 'qa-tt03',
+    category: 'techniques',
+    question: 'When do you use decision table testing?',
+    answer:
+      "When the outcome depends on combinations of conditions, a decision table is the clearest way to make sure no combination is missed or contradictory. Each column is one rule: the conditions on top, the expected action below. I use it for eligibility and pricing rules — for example, whether a customer gets free shipping based on order value, membership level, and region — and for insurance or fee rules with several interacting conditions. Building the table often exposes gaps in the requirement itself, like a combination nobody defined. Once the table is agreed, each column becomes a test case, and impossible combinations can be removed deliberately instead of by accident.",
+  },
+  {
+    id: 'qa-tt04',
+    category: 'techniques',
+    question: 'How do you test a workflow with state transition testing?',
+    answer:
+      "I first draw the states and the allowed transitions: for a booking, pending to confirmed to completed, or pending to cancelled. Then I test every valid transition, and just as importantly the invalid ones — a completed booking must not go back to pending, a cancelled order must not be payable. Invalid transitions are where real defects hide, because developers implement the happy path and forget to block the rest. I also test who can trigger each transition, since a customer and an admin usually have different rights, and what happens with double actions, like confirming twice or cancelling while payment is processing. Card lifecycles in banking — issued, active, blocked, expired — are a classic case where this technique pays off.",
+  },
+  {
+    id: 'qa-tt05',
+    category: 'techniques',
+    question: 'What is use case testing, and where does it fit?',
+    answer:
+      "Use case testing follows the scenarios a real user performs to achieve a goal, including the alternative and exception flows, not just the main success path. For checkout, the main flow is pay and receive confirmation; the alternatives are payment declined, voucher expired, item out of stock at the last step, or the session timing out mid-payment. This technique is strong at finding integration and business-flow defects that field-level techniques miss, because it tests the system the way users actually experience it. I use it for end-to-end coverage of critical journeys, and combine it with boundary and negative cases inside each step.",
+  },
+  {
+    id: 'qa-tt06',
+    category: 'techniques',
+    question: 'What is pairwise testing, and when is it worth using?',
+    answer:
+      "Pairwise testing covers every pair of parameter values with far fewer combinations than testing everything. If a form has five fields with four options each, full combination is over a thousand cases; pairwise usually needs only a few dozen, based on the observation that most defects are triggered by one or two interacting factors. I use it for configuration-heavy areas: payment methods crossed with currencies and customer types, or device, operating system, and browser combinations. It is not a substitute for risk analysis — the highest-risk combinations still get tested explicitly — but it gives systematic coverage where exhaustive testing is impossible.",
+  },
+  {
+    id: 'qa-tt07',
+    category: 'techniques',
+    question: 'What is error guessing, and how do you make it systematic?',
+    answer:
+      "Error guessing is using experience to predict where developers and systems typically fail: empty inputs, duplicate submissions, very long text, special characters, expired sessions, negative numbers, or actions repeated quickly. On its own it can sound unstructured, so I make it systematic with a personal checklist built from defects I have actually seen, organized by area — input handling, money flows, dates and time zones, permissions, and concurrency. I apply the checklist to every feature and update it after each escaped defect. It complements formal techniques: they give coverage of what is specified, error guessing attacks what nobody specified.",
+  },
+  {
+    id: 'qa-tt08',
+    category: 'techniques',
+    question: 'How do you run exploratory testing so it is not just random clicking?',
+    answer:
+      "I run it in time-boxed sessions with a charter: a clear mission, such as exploring refund behavior for partially paid orders, and I take notes on what I tried, what I found, and what questions remain. Before the session I prepare test data and think about risks; during it, I follow clues — a strange message or a slow response often leads to the real defect. Afterwards I debrief: defects logged, areas covered, and what deserves a scripted regression case. Exploratory testing is where I find the defects nobody wrote a test case for, especially in new features and complex workflows, but the charter and notes are what make it accountable rather than random.",
+  },
+  {
+    id: 'qa-tt09',
+    category: 'techniques',
+    question: 'How do you combine test techniques for one feature? Walk me through an example.',
+    answer:
+      "Take a money transfer feature. I start with the business rules and use equivalence partitioning for account types and amount ranges, then boundary values at the minimum, maximum, and daily limit. Decision tables handle the combinations of sender status, receiver status, and currency that decide whether the transfer is allowed and what fee applies. State transition testing covers the transfer lifecycle — created, pending, completed, failed, reversed — including invalid moves. Use case scenarios run the full journey from login to confirmation, and error guessing adds duplicate submission, session expiry mid-transfer, and double-tapping the confirm button. Finally I verify the data directly: balances before and after, and the transaction records in the database. Each technique covers a different shape of risk, so together they give deep coverage without an explosion of test cases.",
+  },
+  {
+    id: 'qa-tt10',
+    category: 'techniques',
+    question: 'What is the difference between black-box, white-box, and experience-based techniques?',
+    answer:
+      "Black-box techniques — equivalence partitioning, boundary values, decision tables, state transitions, use cases — design tests from the specification without looking at code, so they verify what the system should do. White-box techniques use the internal structure: statement and branch coverage, and path testing, mostly at unit and component level, to verify the code that exists is actually exercised. Experience-based techniques — error guessing and exploratory testing — rely on the tester's knowledge of the domain and of typical failures. In my work the balance is mostly black-box and experience-based at system level, with white-box coverage owned by developers in unit tests, which I review for the risky modules. A senior tester chooses the mix based on risk, not habit.",
   },
 ];

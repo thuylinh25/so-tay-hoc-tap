@@ -288,4 +288,44 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
     q: 'Bạn sẽ đưa công cụ AI (Artificial Intelligence / trí tuệ nhân tạo) vào một đội QA (Quality Assurance — đảm bảo chất lượng) như thế nào?',
     a: 'Tôi bắt đầu nhỏ, với một việc ít rủi ro mà khối lượng lớn — chẳng hạn soạn nháp test case từ yêu cầu hoặc tóm tắt kết quả regression — và thống nhất quy tắc rà soát trước khi bất kỳ ai dùng. Sau đó đặt hàng rào bảo vệ: chỉ dùng công cụ đã được phê duyệt, không đưa dữ liệu production vào, và mọi đầu ra đều có người chịu trách nhiệm. Tôi đo thử nghiệm một cách trung thực trong vài sprint: thời gian tiết kiệm được, defect tìm thấy, defect lọt ra. Nếu số liệu ủng hộ, tôi mở rộng phạm vi và chia sẻ mẫu prompt cùng ví dụ cho cả đội. Việc áp dụng sẽ thất bại nếu bị ép từ trên xuống mà không có bằng chứng; nó thành công khi tester thấy nó gỡ bỏ đúng những việc họ không thích làm.',
   },
+  'qa-tt01': {
+    q: 'Phân vùng tương đương là gì, bạn áp dụng thế nào?',
+    a: 'Phân vùng tương đương là gom các dữ liệu đầu vào mà hệ thống xử lý giống nhau thành từng nhóm, rồi chỉ test một giá trị đại diện cho mỗi nhóm thay vì test mọi giá trị. Ví dụ, nếu giảm giá áp dụng cho đơn hàng từ 500.000 đến 2.000.000 đồng, tôi chia các vùng dưới mức, trong mức và trên mức đó, cộng thêm các vùng không hợp lệ như số tiền âm hay nhập chữ vào ô số. Giả định ở đây là một giá trị trong vùng chạy đúng thì các giá trị còn lại cũng vậy — vì thế việc chia vùng dựa trên quy tắc nghiệp vụ quan trọng hơn số lượng test case. Tôi dùng kỹ thuật này cho các ô nhập liệu, vai trò người dùng, loại tài khoản và mọi quy tắc có phân loại.',
+  },
+  'qa-tt02': {
+    q: 'Bạn dùng phân tích giá trị biên trong thực tế như thế nào?',
+    a: 'Lỗi thường tụ ở rìa của các khoảng giá trị, nên tôi test đúng tại điểm biên và một bước ở mỗi phía. Với ô nhập nhận từ 1 đến 100 ký tự, đó là 0, 1, 2, 99, 100 và 101. Trong ngân hàng và thương mại điện tử, tôi áp dụng cho số tiền, hạn mức, ngày tháng và số lượng: số tiền chuyển tối thiểu và tối đa, ngày cuối của chương trình khuyến mãi, giỏ hàng không có món nào, hay số dư vừa đúng bằng khoản thanh toán. Tôi kết hợp nó với phân vùng tương đương — phân vùng cho tôi các nhóm, giá trị biên chỉ ra chỗ mỗi nhóm dễ hỏng nhất. Lỗi lệch một đơn vị và dùng sai toán tử so sánh là đúng thứ kỹ thuật này bắt được.',
+  },
+  'qa-tt03': {
+    q: 'Khi nào bạn dùng kiểm thử bảng quyết định?',
+    a: 'Khi kết quả phụ thuộc vào tổ hợp nhiều điều kiện, bảng quyết định là cách rõ ràng nhất để chắc chắn không tổ hợp nào bị bỏ sót hay mâu thuẫn. Mỗi cột là một quy tắc: điều kiện ở trên, hành động mong đợi ở dưới. Tôi dùng nó cho các quy tắc điều kiện hưởng và tính giá — ví dụ khách có được miễn phí vận chuyển hay không dựa trên giá trị đơn hàng, hạng thành viên và khu vực — và cho các quy tắc bảo hiểm hay tính phí có nhiều điều kiện tương tác với nhau. Việc dựng bảng thường làm lộ ra lỗ hổng ngay trong yêu cầu, như một tổ hợp chưa ai định nghĩa. Khi bảng đã thống nhất, mỗi cột thành một test case, và các tổ hợp không thể xảy ra được loại bỏ có chủ đích chứ không phải do vô tình.',
+  },
+  'qa-tt04': {
+    q: 'Bạn test một luồng công việc bằng kiểm thử chuyển trạng thái như thế nào?',
+    a: 'Trước hết tôi vẽ các trạng thái và những chuyển đổi được phép: với một lượt đặt chỗ là chờ xác nhận sang đã xác nhận sang hoàn thành, hoặc chờ xác nhận sang đã hủy. Sau đó tôi test mọi chuyển đổi hợp lệ, và quan trọng không kém là các chuyển đổi không hợp lệ — đặt chỗ đã hoàn thành không được quay về chờ xác nhận, đơn đã hủy không được thanh toán. Chuyển đổi không hợp lệ là nơi lỗi thật ẩn náu, vì lập trình viên thường làm đường thuận lợi mà quên chặn phần còn lại. Tôi cũng test ai được phép kích hoạt từng chuyển đổi, vì khách hàng và quản trị viên thường có quyền khác nhau, và điều gì xảy ra khi thao tác trùng lặp, như xác nhận hai lần hay hủy trong lúc thanh toán đang xử lý. Vòng đời thẻ ngân hàng — đã phát hành, đang hoạt động, bị khóa, hết hạn — là trường hợp kinh điển mà kỹ thuật này phát huy tác dụng.',
+  },
+  'qa-tt05': {
+    q: 'Kiểm thử theo ca sử dụng là gì, nó phù hợp ở đâu?',
+    a: 'Kiểm thử theo ca sử dụng đi theo các kịch bản người dùng thật thực hiện để đạt một mục tiêu, bao gồm cả luồng thay thế và luồng ngoại lệ, không chỉ đường thành công chính. Với thanh toán, luồng chính là trả tiền và nhận xác nhận; các luồng thay thế là thẻ bị từ chối, mã giảm giá hết hạn, hàng hết ở bước cuối, hay phiên đăng nhập hết hạn giữa chừng. Kỹ thuật này mạnh ở việc tìm lỗi tích hợp và lỗi luồng nghiệp vụ mà các kỹ thuật mức ô nhập liệu bỏ sót, vì nó test hệ thống đúng cách người dùng trải nghiệm. Tôi dùng nó để phủ đầu-cuối các hành trình quan trọng, kết hợp thêm case biên và case âm trong từng bước.',
+  },
+  'qa-tt06': {
+    q: 'Kiểm thử pairwise là gì, khi nào đáng dùng?',
+    a: 'Kiểm thử pairwise phủ mọi cặp giá trị của các tham số với số tổ hợp ít hơn nhiều so với test toàn bộ. Nếu một biểu mẫu có năm trường, mỗi trường bốn lựa chọn, tổ hợp đầy đủ là hơn một nghìn case; pairwise thường chỉ cần vài chục, dựa trên quan sát rằng hầu hết lỗi do một hoặc hai yếu tố tương tác gây ra. Tôi dùng nó cho những vùng nhiều cấu hình: phương thức thanh toán chéo với loại tiền và loại khách hàng, hay tổ hợp thiết bị, hệ điều hành và trình duyệt. Nó không thay thế phân tích rủi ro — các tổ hợp rủi ro cao nhất vẫn được test đích danh — nhưng nó cho độ phủ có hệ thống ở nơi không thể test toàn bộ.',
+  },
+  'qa-tt07': {
+    q: 'Đoán lỗi (error guessing) là gì, bạn làm cho nó có hệ thống thế nào?',
+    a: 'Đoán lỗi là dùng kinh nghiệm để dự đoán nơi lập trình viên và hệ thống thường hỏng: dữ liệu trống, gửi trùng lặp, văn bản rất dài, ký tự đặc biệt, phiên hết hạn, số âm, hay thao tác lặp lại thật nhanh. Tự nó nghe có vẻ thiếu cấu trúc, nên tôi biến nó thành hệ thống bằng một danh sách kiểm tra cá nhân xây từ những lỗi tôi đã thật sự gặp, chia theo vùng — xử lý đầu vào, luồng tiền, ngày tháng và múi giờ, phân quyền, và đồng thời. Tôi áp dụng danh sách này cho mọi tính năng và cập nhật nó sau mỗi lỗi lọt ra ngoài. Nó bổ trợ cho các kỹ thuật hình thức: kỹ thuật hình thức phủ những gì đã đặc tả, đoán lỗi tấn công những gì không ai đặc tả.',
+  },
+  'qa-tt08': {
+    q: 'Bạn chạy kiểm thử thăm dò (exploratory) thế nào để không thành bấm ngẫu nhiên?',
+    a: 'Tôi chạy theo phiên có giới hạn thời gian với một bản giao việc rõ ràng, chẳng hạn khám phá hành vi hoàn tiền cho đơn thanh toán một phần, và ghi lại mình đã thử gì, tìm thấy gì, còn câu hỏi nào. Trước phiên, tôi chuẩn bị dữ liệu test và nghĩ về rủi ro; trong phiên, tôi đi theo dấu vết — một thông báo lạ hay phản hồi chậm thường dẫn tới lỗi thật. Sau phiên, tôi tổng kết: lỗi đã ghi nhận, vùng đã phủ, và phần nào xứng đáng thành case regression có kịch bản. Kiểm thử thăm dò là nơi tôi tìm ra những lỗi không ai viết test case cho, nhất là ở tính năng mới và luồng phức tạp, nhưng bản giao việc và ghi chép mới là thứ làm nó có trách nhiệm thay vì ngẫu nhiên.',
+  },
+  'qa-tt09': {
+    q: 'Bạn kết hợp các kỹ thuật kiểm thử cho một tính năng thế nào? Cho một ví dụ.',
+    a: 'Lấy tính năng chuyển tiền làm ví dụ. Tôi bắt đầu từ quy tắc nghiệp vụ, dùng phân vùng tương đương cho loại tài khoản và khoảng số tiền, rồi giá trị biên ở mức tối thiểu, tối đa và hạn mức ngày. Bảng quyết định xử lý tổ hợp trạng thái người gửi, trạng thái người nhận và loại tiền để quyết định chuyển tiền có được phép không và phí bao nhiêu. Kiểm thử chuyển trạng thái phủ vòng đời giao dịch — đã tạo, đang chờ, hoàn thành, thất bại, đã đảo ngược — gồm cả các chuyển đổi không hợp lệ. Kịch bản ca sử dụng chạy trọn hành trình từ đăng nhập tới xác nhận, và đoán lỗi bổ sung gửi trùng lặp, phiên hết hạn giữa chừng, bấm đúp nút xác nhận. Cuối cùng tôi kiểm chứng dữ liệu trực tiếp: số dư trước và sau, cùng bản ghi giao dịch trong database. Mỗi kỹ thuật phủ một hình dạng rủi ro khác nhau, nên kết hợp lại cho độ phủ sâu mà không làm test case bùng nổ.',
+  },
+  'qa-tt10': {
+    q: 'Kỹ thuật hộp đen, hộp trắng và dựa trên kinh nghiệm khác nhau thế nào?',
+    a: 'Kỹ thuật hộp đen — phân vùng tương đương, giá trị biên, bảng quyết định, chuyển trạng thái, ca sử dụng — thiết kế test từ đặc tả mà không nhìn vào code, nên nó kiểm chứng hệ thống phải làm gì. Kỹ thuật hộp trắng dùng cấu trúc bên trong: độ phủ câu lệnh và độ phủ nhánh, kiểm thử đường chạy, chủ yếu ở mức unit và component, để kiểm chứng code hiện có thật sự được chạy qua. Kỹ thuật dựa trên kinh nghiệm — đoán lỗi và kiểm thử thăm dò — dựa vào hiểu biết của tester về lĩnh vực và các lỗi thường gặp. Trong công việc của tôi, tỉ trọng chủ yếu là hộp đen và dựa trên kinh nghiệm ở mức hệ thống, còn độ phủ hộp trắng do lập trình viên phụ trách trong unit test, tôi rà lại ở các module rủi ro. Tester senior chọn tỉ lệ kết hợp theo rủi ro, không theo thói quen.',
+  },
 };
