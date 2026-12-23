@@ -78,7 +78,7 @@ export const QA_ITEMS: QaItem[] = [
     category: 'fundamentals',
     question: 'What are entry and exit criteria in testing?',
     answer:
-      'Entry criteria are the conditions that must be met before testing can start — for example, requirements are reviewed, the test environment is ready, and the build passes the smoke test. Exit criteria define when testing is considered complete — for example, all high-priority test cases are executed, the pass rate is above 95 percent, and no critical defects remain open. Having both in the test plan prevents starting too early and stopping on gut feeling.',
+      "Entry criteria are the conditions that must hold before testing starts: requirements or user stories reviewed and agreed, the test environment stable, test data ready, and the build passing a smoke test — they stop testers wasting time on a build that is not ready. Exit criteria define when testing is complete: all critical and high-priority test cases executed, the pass rate at the agreed level such as 95 percent or above, no blocker or critical defects still open, and the test summary report finished. Both belong in the test plan, agreed with stakeholders upfront, so starting and stopping are decisions based on evidence, not gut feeling or deadline pressure.",
   },
   {
     id: 'qa-f08',
@@ -99,7 +99,7 @@ export const QA_ITEMS: QaItem[] = [
     category: 'fundamentals',
     question: 'What should a good test plan contain?',
     answer:
-      'A good test plan covers the scope — what will and will not be tested — the test approach and types of testing, entry and exit criteria, the environments and test data needed, resources and responsibilities, the schedule, and the risks with mitigation plans. It should also define deliverables like the test summary report and the defect management process. I keep it a living document: short, updated every release, and actually read by the team — not a fifty-page file nobody opens.',
+      "A test plan can have ten sections, but four decide success or failure. First, scope — what is in and explicitly out of scope — so there is no misunderstanding with the project manager or customer. Second, entry and exit criteria: when testing may start, so we never accept a broken build, and when it may finish, so release is a decision, not a hope. Third, test environment and test data, which is where integration and API (Application Programming Interface) testing usually succeeds or fails. Fourth, risks and mitigation, agreed before incidents happen. Around those sit the approach, schedule, responsibilities, and deliverables like the test summary report. I keep the plan short, living, and actually read.",
   },
   // ——— Thiết kế & chiến lược test ———
   {
@@ -135,14 +135,14 @@ export const QA_ITEMS: QaItem[] = [
     category: 'design',
     question: 'What is a test strategy, and how is it different from a test plan?',
     answer:
-      'A test strategy is a high-level, usually organization- or product-level document: it defines the overall approach to quality — the types of testing we do, the tools we standardize on, the environments, and how we measure quality. A test plan is specific to one project or release: scope, schedule, resources, and entry and exit criteria. I think of the strategy as the playbook and the plan as the match schedule. As a senior QA, I have owned the strategy for my product and written plans per release.',
+      "They differ in three ways. Scope: a test strategy sits at organization or programme level and defines the overall approach to quality — types of testing, standard tools, environments, quality measures — while a test plan is specific to one project or release. Stability: the strategy is relatively static and shared across projects; the plan is dynamic and updated as the project moves. Purpose: the strategy answers how we test; the plan answers what will be tested, by whom, and by when — scope, schedule, resources, entry and exit criteria. In lean Agile teams the strategy is often folded into the test plan as its opening section. As a senior QA (Quality Assurance), I have owned the strategy for my product and written plans per release.",
   },
   {
     id: 'qa-d06',
     category: 'design',
     question: 'How do you estimate testing effort?',
     answer:
-      'I break the work into pieces: requirement analysis, test design, environment and data preparation, execution, regression, and reporting. For each piece I estimate based on the size and complexity of the feature and on historical data from similar tasks. I add a buffer for defect retesting and environment issues, which are the two most common surprises. Then I track the estimate against the actual time and adjust my model — my estimates have become accurate within about 15 percent.',
+      "I combine structure with experience. First, a work breakdown: requirement analysis, test design, environment and data preparation including SQL (Structured Query Language) work, first execution, retest and regression, and reporting — each estimated separately, because one big guess hides where time really goes. For uncertain pieces I use three-point estimation: optimistic, most likely, and pessimistic, combined as (O + 4M + P) / 6. Then I add a buffer of 15 to 20 percent for defect fixing cycles and requirement clarification, the two most common surprises. Finally I track estimate against actuals and adjust; that feedback loop is what makes estimates trustworthy.",
   },
   {
     id: 'qa-d07',
@@ -171,6 +171,34 @@ export const QA_ITEMS: QaItem[] = [
     question: 'What makes a good bug report?',
     answer:
       'A good bug report lets a developer reproduce the problem without asking the tester anything. It has a clear title with the area and symptom, the environment and build number, exact steps to reproduce, the expected result versus the actual result, and evidence like screenshots, videos, or logs. I also add how often it happens and a first severity assessment. When my reports follow this format, developers fix issues faster and almost never send tickets back for more information.',
+  },
+  {
+    id: 'qa-d11',
+    category: 'design',
+    question: 'How do you handle the test plan when requirements change or development delivers late, close to release?',
+    answer:
+      "I treat it as risk-based testing. First, impact analysis: which modules, data tables, and journeys does the change touch? Then I renegotiate scope or timeline with the project manager — if the release date cannot move, I propose cutting low-risk scope or deferring it to the next release, and I update the out-of-scope section of the test plan explicitly. Execution focuses on the happy path and core flows like money transactions and balance calculations, plus sanity and regression on the affected areas instead of spreading thin everywhere. Finally, the updated plan goes back for approval, so the remaining risk is a shared, documented decision — not a surprise discovered after release.",
+  },
+  {
+    id: 'qa-d12',
+    category: 'design',
+    question: 'What do you personally contribute to a test plan?',
+    answer:
+      "In my roles I have owned test planning for my product areas, so my contribution is end to end: defining scope with stakeholders, estimating the testing effort, specifying environment and test data needs, and listing the technical and business risks I find while reading the requirements. During execution I keep the plan alive — updating scope when requirements change, tracking entry and exit criteria, and reporting residual risk for the release decision. Even when a test lead owns the overall document, a senior tester contributes the estimates, data needs, risk list, and scenario coverage for their area; a plan written without the people who execute it is fiction.",
+  },
+  {
+    id: 'qa-d13',
+    category: 'design',
+    question: 'When do you suspend testing — what are suspension criteria?',
+    answer:
+      "Suspension criteria are the conditions under which testing stops and the build goes back to development, instead of testers wasting time on a broken build. Typical triggers: a blocker defect in the main flow, such as users cannot log in; the test environment is down or unstable; a core API (Application Programming Interface) returns 500 errors repeatedly; or database data is so inconsistent that later steps cannot be tested meaningfully. I define these criteria in the test plan upfront, together with resumption criteria — what must be fixed and smoke-tested before testing restarts. Suspending early protects the schedule far better than pretending to test.",
+  },
+  {
+    id: 'qa-d14',
+    category: 'design',
+    question: 'In Agile or Scrum with one-to-two-week sprints, do you still need a test plan?',
+    answer:
+      "Yes, but not a fifty-page Waterfall document. In Agile the test plan becomes a lean sprint test plan, usually one or two pages on the team wiki or attached to the sprint board: the sprint goal, the user stories to test, environment and data to prepare, the Definition of Done, entry and exit criteria scaled to the sprint, and the regression plan for the end of the sprint. The stable parts — overall approach, tools, quality gates — live in the test strategy, so each sprint plan only covers what changes. Short and current beats long and ignored.",
   },
   // ——— Automation testing ———
   {

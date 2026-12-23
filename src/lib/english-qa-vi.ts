@@ -26,7 +26,7 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-f07': {
     q: 'Entry criteria và exit criteria là gì?',
-    a: 'Entry criteria là điều kiện phải đủ mới bắt đầu test được, ví dụ yêu cầu đã review xong, môi trường đã sẵn sàng, build đã qua smoke test. Exit criteria là tiêu chí để coi như test xong, ví dụ test case quan trọng đã chạy hết, tỉ lệ pass trên 95%, không còn bug critical nào đang mở. Có cả hai ghi rõ trong test plan thì tránh được cảnh bắt đầu test khi chưa sẵn sàng, và cũng không dừng test theo cảm tính.',
+    a: 'Entry criteria là điều kiện phải đủ trước khi bắt đầu test: yêu cầu hoặc user story đã review và chốt, môi trường test ổn định, dữ liệu mẫu sẵn sàng, bản build đã qua smoke test — chúng ngăn tester lãng phí thời gian trên bản build chưa sẵn sàng. Exit criteria định nghĩa khi nào test được coi là xong: toàn bộ test case mức critical và high đã chạy, tỉ lệ pass đạt mức đã cam kết như từ 95% trở lên, không còn bug blocker hay critical đang mở, và báo cáo tổng kết test đã hoàn tất. Cả hai đều nằm trong test plan, thống nhất với các bên từ đầu, để bắt đầu và kết thúc là quyết định dựa trên bằng chứng, không phải cảm tính hay áp lực deadline.',
   },
   'qa-f08': {
     q: 'Black-box, white-box và grey-box testing khác nhau ở điểm nào?',
@@ -38,7 +38,7 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-f10': {
     q: 'Một test plan tốt cần có những gì?',
-    a: 'Test plan tốt cần nói rõ phạm vi (test cái gì, không test cái gì), cách test và các loại test sẽ làm, entry và exit criteria, môi trường và dữ liệu cần chuẩn bị, ai làm việc gì, lịch trình, và các rủi ro kèm cách xử lý. Ngoài ra cần ghi rõ đầu ra bàn giao, như báo cáo tổng kết test, và quy trình quản lý bug. Tôi giữ test plan ngắn gọn, cập nhật mỗi release và đảm bảo team thật sự đọc — chứ không phải file 50 trang không ai mở.',
+    a: 'Test plan có thể có mười mục, nhưng bốn phần quyết định thành bại. Thứ nhất, phạm vi — test cái gì và ghi rõ không test cái gì — để không hiểu lầm với quản lý dự án hay khách hàng. Thứ hai, entry và exit criteria: khi nào được bắt đầu test, để không nhận bản build hỏng, và khi nào được kết thúc, để release là quyết định chứ không phải hy vọng. Thứ ba, môi trường và dữ liệu test, nơi kiểm thử tích hợp và API (Application Programming Interface — giao diện lập trình ứng dụng) thường thành hay bại. Thứ tư, rủi ro và phương án xử lý, thống nhất trước khi sự cố xảy ra. Bao quanh đó là cách tiếp cận, lịch trình, người phụ trách và đầu ra bàn giao như báo cáo tổng kết. Tôi giữ kế hoạch ngắn, sống và thật sự được đọc.',
   },
   'qa-d01': {
     q: 'Bạn test một trang đăng nhập như thế nào?',
@@ -58,11 +58,11 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-d05': {
     q: 'Test strategy là gì, khác test plan ở điểm nào?',
-    a: 'Test strategy là định hướng ở cấp cao, thường cho cả sản phẩm hoặc cả tổ chức: cách tiếp cận chất lượng tổng thể, sẽ làm những loại test nào, dùng công cụ gì, môi trường ra sao, đo chất lượng bằng cách nào. Test plan thì cụ thể cho từng dự án hoặc từng release: phạm vi, lịch, người phụ trách, entry và exit criteria. Tôi hay ví strategy là sách chiến thuật, còn plan là lịch thi đấu của từng trận. Ở vai trò senior QA, tôi phụ trách strategy cho sản phẩm của mình và viết plan cho từng release.',
+    a: 'Chúng khác nhau ở ba điểm. Phạm vi: test strategy ở cấp tổ chức hoặc chương trình, định nghĩa cách tiếp cận chất lượng tổng thể — các loại test, công cụ chuẩn, môi trường, cách đo chất lượng — còn test plan cụ thể cho một dự án hay một release. Tính ổn định: strategy tương đối tĩnh và dùng chung cho nhiều dự án; plan mang tính động, cập nhật theo tiến độ thực tế. Mục tiêu: strategy trả lời test như thế nào; plan trả lời test cái gì, ai làm và khi nào xong — phạm vi, lịch, người phụ trách, entry và exit criteria. Trong đội Agile tinh gọn, strategy thường được lồng thành phần mở đầu của test plan. Ở vai trò senior QA (Quality Assurance — đảm bảo chất lượng), tôi phụ trách strategy cho sản phẩm của mình và viết plan cho từng release.',
   },
   'qa-d06': {
     q: 'Bạn ước lượng công sức test như thế nào?',
-    a: 'Tôi chia việc thành từng phần: phân tích yêu cầu, thiết kế test, chuẩn bị môi trường và dữ liệu, chạy test, regression và báo cáo. Mỗi phần ước lượng dựa trên quy mô, độ phức tạp của tính năng và số liệu từ những việc tương tự đã làm. Tôi cộng thêm phần dự phòng cho việc retest bug và sự cố môi trường — hai thứ hay phát sinh nhất. Sau đó đối chiếu ước lượng với thời gian thực tế để chỉnh dần; giờ ước lượng của tôi lệch khoảng 15% là cùng.',
+    a: 'Tôi kết hợp cấu trúc với kinh nghiệm. Trước hết là chia nhỏ công việc: phân tích yêu cầu, thiết kế test, chuẩn bị môi trường và dữ liệu gồm cả việc SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu), chạy test lần đầu, retest và regression, rồi báo cáo — mỗi phần ước lượng riêng, vì một con số đoán gộp sẽ giấu mất thời gian thật sự đi đâu. Với phần bất định, tôi dùng ước lượng ba điểm: tốt nhất, khả thi nhất và xấu nhất, kết hợp theo công thức (O + 4M + P) / 6. Sau đó cộng thêm 15 đến 20% dự phòng cho vòng sửa bug và làm rõ nghiệp vụ — hai thứ hay phát sinh nhất. Cuối cùng tôi đối chiếu ước lượng với thực tế và điều chỉnh; vòng phản hồi đó mới làm ước lượng đáng tin.',
   },
   'qa-d07': {
     q: 'Bạn test một tính năng thanh toán từ đầu đến cuối như thế nào?',
@@ -367,5 +367,21 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   'qa-tt20': {
     q: 'Bạn chọn độ mạnh kiểm thử tổ hợp thế nào — pairwise hay cao hơn?',
     a: 'Pairwise phủ mọi tương tác hai yếu tố; tổ hợp ba yếu tố phủ mọi bộ ba, với số test cao hơn nhiều. Tôi chọn dựa trên lịch sử lỗi và rủi ro: hầu hết lỗi ngoài thực tế đến từ một hoặc hai yếu tố, nên pairwise là mặc định của tôi cho kiểm thử cấu hình. Tôi nâng lên ba yếu tố, hoặc ép các tổ hợp cụ thể, ở nơi ba yếu tố thật sự tương tác — ví dụ phương thức thanh toán, loại tiền và phân khúc khách hàng cùng quyết định phí và hạn mức. Công cụ sinh tổ hợp theo cách nào cũng được; quyết định của tester senior là tiêu ngân sách ở đâu. Tôi cũng gieo vào bộ sinh tự động những tổ hợp nghiệp vụ sợ nhất, để độ phủ hệ thống không bao giờ lấn át rủi ro đã biết.',
+  },
+  'qa-d11': {
+    q: 'Khi yêu cầu thay đổi hoặc Dev bàn giao code trễ sát ngày release, bạn xử lý test plan thế nào?',
+    a: 'Tôi xử lý theo tư duy kiểm thử dựa trên rủi ro. Trước hết là phân tích tác động: thay đổi chạm vào module, bảng dữ liệu và hành trình nào? Sau đó thương lượng lại phạm vi hoặc tiến độ với quản lý dự án — nếu ngày release không lùi được, tôi đề xuất cắt phần ít rủi ro hoặc chuyển sang đợt sau, và cập nhật rõ mục ngoài phạm vi trong test plan. Khi chạy test, tập trung vào luồng chính và các tính năng cốt lõi như giao dịch tiền, tính toán số dư, cộng sanity và regression cho vùng bị ảnh hưởng, thay vì chạy dàn trải khắp nơi. Cuối cùng, bản kế hoạch đã cập nhật được gửi phê duyệt lại, để rủi ro còn lại là quyết định chung có ghi nhận — không phải bất ngờ phát hiện sau release.',
+  },
+  'qa-d12': {
+    q: 'Bạn trực tiếp đóng góp gì vào một bản test plan?',
+    a: 'Ở các vai trò của mình, tôi chịu trách nhiệm lập kế hoạch kiểm thử cho mảng sản phẩm phụ trách, nên đóng góp của tôi là trọn vẹn: chốt phạm vi với các bên liên quan, ước lượng công sức kiểm thử, nêu nhu cầu môi trường và dữ liệu test, và liệt kê rủi ro kỹ thuật, nghiệp vụ phát hiện được khi đọc yêu cầu. Trong lúc thực thi, tôi giữ kế hoạch sống — cập nhật phạm vi khi yêu cầu thay đổi, theo dõi entry và exit criteria, báo cáo rủi ro còn lại cho quyết định release. Ngay cả khi test lead giữ tài liệu tổng thể, tester senior vẫn đóng góp ước lượng, nhu cầu dữ liệu, danh sách rủi ro và độ phủ kịch bản cho phần việc của mình; kế hoạch viết mà không có người thực thi tham gia chỉ là tưởng tượng.',
+  },
+  'qa-d13': {
+    q: 'Khi nào bạn quyết định tạm dừng kiểm thử — suspension criteria là gì?',
+    a: 'Suspension criteria là điều kiện để dừng kiểm thử và trả bản build về cho Dev, thay vì tester lãng phí thời gian trên một bản build hỏng. Các tình huống điển hình: lỗi chặn ở luồng chính, chẳng hạn không đăng nhập được; môi trường test sập hoặc không ổn định; API (Application Programming Interface — giao diện lập trình ứng dụng) lõi liên tục trả lỗi 500; hoặc dữ liệu database sai lệch đến mức các bước sau không thể test có ý nghĩa. Tôi định nghĩa các tiêu chí này ngay trong test plan từ đầu, kèm tiêu chí tiếp tục lại — phải sửa gì và smoke test đạt gì mới test tiếp. Dừng sớm bảo vệ tiến độ tốt hơn nhiều so với giả vờ đang test.',
+  },
+  'qa-d14': {
+    q: 'Trong Agile/Scrum với sprint một đến hai tuần, có cần test plan không?',
+    a: 'Vẫn cần, nhưng không phải tài liệu Waterfall dài năm mươi trang. Trong Agile, test plan thành sprint test plan gọn nhẹ, thường một đến hai trang trên wiki của đội hoặc đính kèm bảng sprint: mục tiêu sprint, các user story cần test, môi trường và dữ liệu cần chuẩn bị, Definition of Done (định nghĩa hoàn thành), entry và exit criteria thu nhỏ theo sprint, và kế hoạch regression cuối sprint. Phần ổn định — cách tiếp cận tổng thể, công cụ, cổng chất lượng — nằm trong test strategy, nên kế hoạch mỗi sprint chỉ gồm phần thay đổi. Ngắn mà cập nhật thắng dài mà không ai đọc.',
   },
 };
