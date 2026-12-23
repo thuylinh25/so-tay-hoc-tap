@@ -61,7 +61,7 @@ function SpeakBtn({ text, className = '', lang = 'en' }: { text: string; classNa
 }
 
 function TopicChips({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const chip = (id: string, label: string) => (
+  const chip = (id: string, label: string, count: number) => (
     <button
       key={id}
       type="button"
@@ -71,13 +71,13 @@ function TopicChips({ value, onChange }: { value: string; onChange: (v: string) 
         value === id ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-surface text-ink-2 hover:border-ink-2'
       }`}
     >
-      {label}
+      {label} <span className="tabular opacity-60">({count})</span>
     </button>
   );
   return (
     <div className="flex flex-wrap gap-2">
-      {chip('all', 'Tất cả')}
-      {PHRASE_TOPICS.map((t) => chip(t.id, t.label))}
+      {chip('all', 'Tất cả', PHRASES.length)}
+      {PHRASE_TOPICS.map((t) => chip(t.id, t.label, PHRASES.filter((p) => p.topic === t.id).length))}
     </div>
   );
 }
@@ -177,8 +177,8 @@ function byCategory(items: QaItem[], cat: string): QaItem[] {
   return cat === 'all' ? items : items.filter((q) => q.category === cat);
 }
 
-function QaCategoryChips({ value, onChange, categories }: { value: string; onChange: (v: string) => void; categories: QaCategory[] }) {
-  const chip = (id: string, label: string) => (
+function QaCategoryChips({ value, onChange, categories, items }: { value: string; onChange: (v: string) => void; categories: QaCategory[]; items: QaItem[] }) {
+  const chip = (id: string, label: string, count: number) => (
     <button
       key={id}
       type="button"
@@ -188,13 +188,13 @@ function QaCategoryChips({ value, onChange, categories }: { value: string; onCha
         value === id ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-surface text-ink-2 hover:border-ink-2'
       }`}
     >
-      {label}
+      {label} <span className="tabular opacity-60">({count})</span>
     </button>
   );
   return (
     <div className="flex flex-wrap gap-2">
-      {chip('all', 'Tất cả')}
-      {categories.map((c) => chip(c.id, c.label))}
+      {chip('all', 'Tất cả', items.length)}
+      {categories.map((c) => chip(c.id, c.label, items.filter((q) => q.category === c.id).length))}
     </div>
   );
 }
@@ -379,25 +379,25 @@ export function EnglishPhrases() {
       )}
       {effBook === 'qa' && (
         <>
-          <QaCategoryChips value={qaCat} onChange={pickCat('qa', setQaCat)} categories={QA_CATEGORIES} />
+          <QaCategoryChips value={qaCat} onChange={pickCat('qa', setQaCat)} categories={QA_CATEGORIES} items={qaItems} />
           <QaCardsView key={qaCat} category={qaCat} items={qaItems} categories={QA_CATEGORIES} book="qa" lang={lang} initialId={savedCard(`qa:${qaCat}`)} onCard={cardSaver(`qa:${qaCat}`)} />
         </>
       )}
       {effBook === 'mock' && (
         <>
-          <QaCategoryChips value={mockCat} onChange={pickCat('mock', setMockCat)} categories={MOCK_CATEGORIES} />
+          <QaCategoryChips value={mockCat} onChange={pickCat('mock', setMockCat)} categories={MOCK_CATEGORIES} items={mockItems} />
           <QaCardsView key={mockCat} category={mockCat} items={mockItems} categories={MOCK_CATEGORIES} book="mock" lang={lang} initialId={savedCard(`mock:${mockCat}`)} onCard={cardSaver(`mock:${mockCat}`)} />
         </>
       )}
       {effBook === 'star' && (
         <>
-          <QaCategoryChips value={starCat} onChange={pickCat('star', setStarCat)} categories={STAR_CATEGORIES} />
+          <QaCategoryChips value={starCat} onChange={pickCat('star', setStarCat)} categories={STAR_CATEGORIES} items={starItems} />
           <QaCardsView key={starCat} category={starCat} items={starItems} categories={STAR_CATEGORIES} book="star" lang={lang} initialId={savedCard(`star:${starCat}`)} onCard={cardSaver(`star:${starCat}`)} />
         </>
       )}
       {effBook === 'exercise' && (
         <>
-          <QaCategoryChips value={exerciseCat} onChange={pickCat('exercise', setExerciseCat)} categories={EXERCISE_CATEGORIES} />
+          <QaCategoryChips value={exerciseCat} onChange={pickCat('exercise', setExerciseCat)} categories={EXERCISE_CATEGORIES} items={exerciseItems} />
           <QaCardsView key={exerciseCat} category={exerciseCat} items={exerciseItems} categories={EXERCISE_CATEGORIES} book="exercise" lang={lang} initialId={savedCard(`exercise:${exerciseCat}`)} onCard={cardSaver(`exercise:${exerciseCat}`)} />
         </>
       )}
