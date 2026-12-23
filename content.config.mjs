@@ -7,7 +7,7 @@ export const SOURCE_DIR = 'Tài liệu học';
 // layout: 'tree'  → category chứa domain → topic → bài (phân cấp đầy đủ).
 // layout: 'flat'  → bài nằm trực tiếp dưới category (không ép topic); phân loại sâu dùng tags của từng bài.
 export const categories = [
-  { id: 'lap-trinh', title: 'Lập trình', layout: 'tree', description: 'Automation, ngôn ngữ, web, database, DevOps, data/AI và khoa học máy tính.' },
+  { id: 'lap-trinh', title: 'Công nghệ thông tin', layout: 'tree', description: 'Automation, ngôn ngữ, web, database, DevOps, data/AI và khoa học máy tính.' },
   { id: 'suc-khoe', title: 'Sức khỏe', layout: 'tree', description: 'Kiến thức sức khỏe sưu tập tự do. Tài liệu giáo dục, không thay thế chẩn đoán hoặc điều trị y tế.' },
 ];
 

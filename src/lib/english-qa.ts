@@ -14,6 +14,7 @@ export const QA_CATEGORIES: QaCategory[] = [
   { id: 'api', label: 'API testing' },
   { id: 'leadership', label: 'Quy trình & lãnh đạo' },
   { id: 'deep', label: 'Kỹ thuật chuyên sâu' },
+  { id: 'ai', label: 'AI trong kiểm thử' },
 ];
 
 export interface QaItem {
@@ -34,7 +35,7 @@ export const QA_ITEMS: QaItem[] = [
     category: 'fundamentals',
     question: 'What is the difference between severity and priority?',
     answer:
-      "Severity is about the technical impact of a defect on the system — how badly it breaks functionality. Priority is about the business urgency of fixing it — how soon it should be fixed. For example, a crash on the payment page is high severity and high priority, while a typo on the homepage might be low severity but high priority if it's very visible to customers. As a QA, I assess severity, and the final priority is usually decided together with the product owner.",
+      "Severity is about the technical impact of a defect on the system — how badly it breaks functionality. Priority is about the business urgency of fixing it — how soon it should be fixed. For example, a crash on the payment page is high severity and high priority, while a typo on the homepage might be low severity but high priority if it's very visible to customers. As a QA (Quality Assurance), I assess severity, and the final priority is usually decided together with the product owner.",
   },
   {
     id: 'qa-f02',
@@ -83,7 +84,7 @@ export const QA_ITEMS: QaItem[] = [
     category: 'fundamentals',
     question: 'What is the difference between black-box, white-box, and grey-box testing?',
     answer:
-      'In black-box testing, we test the functionality without knowing the internal code, focusing on inputs and outputs. In white-box testing, we know the code structure and design tests around paths, branches, and statements — this is usually done by developers with unit tests. Grey-box is in between: the tester has partial knowledge, like access to the database or API contracts, which is exactly how I often work when I verify data directly with SQL while testing the UI as a user.',
+      'In black-box testing, we test the functionality without knowing the internal code, focusing on inputs and outputs. In white-box testing, we know the code structure and design tests around paths, branches, and statements — this is usually done by developers with unit tests. Grey-box is in between: the tester has partial knowledge, like access to the database or API (Application Programming Interface) contracts, which is exactly how I often work when I verify data directly with SQL (Structured Query Language) while testing the UI (User Interface) as a user.',
   },
   {
     id: 'qa-f09',
@@ -105,7 +106,7 @@ export const QA_ITEMS: QaItem[] = [
     category: 'design',
     question: 'How would you test a login page?',
     answer:
-      'I start with the happy path: valid username and password log the user in and land on the right page. Then I cover negative cases — wrong password, empty fields, unregistered email — and check the error messages are clear and do not reveal which part was wrong. Next I test boundaries and security: password masking, SQL injection attempts, brute-force lockout after several failed attempts, and session timeout. Finally I check usability and compatibility: tab order, the Enter key, remember-me behavior, and the layout on mobile browsers.',
+      'I start with the happy path: valid username and password log the user in and land on the right page. Then I cover negative cases — wrong password, empty fields, unregistered email — and check the error messages are clear and do not reveal which part was wrong. Next I test boundaries and security: password masking, SQL (Structured Query Language) injection attempts, brute-force lockout after several failed attempts, and session timeout. Finally I check usability and compatibility: tab order, the Enter key, remember-me behavior, and the layout on mobile browsers.',
   },
   {
     id: 'qa-d02',
@@ -126,7 +127,7 @@ export const QA_ITEMS: QaItem[] = [
     category: 'design',
     question: 'How do you test a feature when the requirements are unclear or missing?',
     answer:
-      'First, I ask questions early and write down my assumptions so the team can correct them. I look for any available sources: design mockups, similar features in the product, competitor behavior, and the API documentation. Then I test with exploratory sessions focused on the riskiest assumptions, and I raise defects or clarification tickets for anything ambiguous. I never silently guess the expected result — an undocumented assumption that turns out wrong is much more expensive later.',
+      'First, I ask questions early and write down my assumptions so the team can correct them. I look for any available sources: design mockups, similar features in the product, competitor behavior, and the API (Application Programming Interface) documentation. Then I test with exploratory sessions focused on the riskiest assumptions, and I raise defects or clarification tickets for anything ambiguous. I never silently guess the expected result — an undocumented assumption that turns out wrong is much more expensive later.',
   },
   {
     id: 'qa-d05',
@@ -147,7 +148,7 @@ export const QA_ITEMS: QaItem[] = [
     category: 'design',
     question: 'How would you test a payment feature end to end?',
     answer:
-      'I start with the happy path: a successful payment with each supported method, verifying the confirmation, the order status, and the data in the database. Then the negative paths: declined cards, insufficient funds, expired cards, and network timeouts mid-payment — making sure no double charge can happen. I test idempotency by submitting the same payment twice, check refunds and partial refunds, and verify the amounts with SQL against the transactions table. Finally I coordinate with the payment gateway sandbox and test webhook callbacks, because asynchronous notifications are where payment bugs usually hide.',
+      'I start with the happy path: a successful payment with each supported method, verifying the confirmation, the order status, and the data in the database. Then the negative paths: declined cards, insufficient funds, expired cards, and network timeouts mid-payment — making sure no double charge can happen. I test idempotency by submitting the same payment twice, check refunds and partial refunds, and verify the amounts with SQL (Structured Query Language) against the transactions table. Finally I coordinate with the payment gateway sandbox and test webhook callbacks, because asynchronous notifications are where payment bugs usually hide.',
   },
   {
     id: 'qa-d08',
@@ -176,7 +177,7 @@ export const QA_ITEMS: QaItem[] = [
     category: 'automation',
     question: 'How do you design an automation framework?',
     answer:
-      'I build it in layers: a core layer with the driver setup, configuration, and reporting; a page or component layer that hides the UI structure; a test data layer; and the tests themselves, written in business language. I use the Page Object Model so that when the UI changes, I fix one place instead of fifty tests. The framework reads configuration from environment files, supports parallel execution, and produces readable reports with screenshots on failure. Most importantly, it is treated as a product: code-reviewed, versioned, and refactored regularly.',
+      'I build it in layers: a core layer with the driver setup, configuration, and reporting; a page or component layer that hides the UI (User Interface) structure; a test data layer; and the tests themselves, written in business language. I use the Page Object Model so that when the UI changes, I fix one place instead of fifty tests. The framework reads configuration from environment files, supports parallel execution, and produces readable reports with screenshots on failure. Most importantly, it is treated as a product: code-reviewed, versioned, and refactored regularly.',
   },
   {
     id: 'qa-a02',
@@ -209,28 +210,28 @@ export const QA_ITEMS: QaItem[] = [
   {
     id: 'qa-a06',
     category: 'automation',
-    question: 'How do you integrate automated tests into CI/CD?',
+    question: 'How do you integrate automated tests into CI/CD (Continuous Integration/Continuous Delivery)?',
     answer:
-      'On every pull request, we run unit tests and a fast smoke suite — if those fail, the merge is blocked. The full regression suite runs nightly and on release branches, in parallel, so it finishes in about twenty minutes. Results are published as reports and sent to the team channel, and failures create investigation tasks the same morning. The principle is fast feedback: developers hear about a break within minutes for critical checks, not days later from a QA report.',
+      'On every pull request, we run unit tests and a fast smoke suite — if those fail, the merge is blocked. The full regression suite runs nightly and on release branches, in parallel, so it finishes in about twenty minutes. Results are published as reports and sent to the team channel, and failures create investigation tasks the same morning. The principle is fast feedback: developers hear about a break within minutes for critical checks, not days later from a QA (Quality Assurance) report.',
   },
   {
     id: 'qa-a07',
     category: 'automation',
     question: 'How do you handle test data in automation?',
     answer:
-      'Tests should create their own data and not depend on shared, pre-existing records — that is the rule that prevents most flakiness. I use API calls or database seeding to set up data quickly instead of clicking through the UI, and each test gets unique data, often with a random suffix, so parallel runs never collide. For cleanup, tests delete what they created, and the environment is refreshed regularly. Sensitive data is never real customer data; we generate synthetic data that behaves the same.',
+      'Tests should create their own data and not depend on shared, pre-existing records — that is the rule that prevents most flakiness. I use API (Application Programming Interface) calls or database seeding to set up data quickly instead of clicking through the UI (User Interface), and each test gets unique data, often with a random suffix, so parallel runs never collide. For cleanup, tests delete what they created, and the environment is refreshed regularly. Sensitive data is never real customer data; we generate synthetic data that behaves the same.',
   },
   {
     id: 'qa-a08',
     category: 'automation',
     question: 'How do you handle dynamic elements and waits?',
     answer:
-      'I avoid fixed sleeps completely — they make tests slow and still flaky. Modern frameworks like Playwright auto-wait for elements to be actionable, and for the rest I use explicit waits on a meaningful condition: an element becomes visible, a network request completes, or a URL changes. I also prefer stable locators — roles, labels, and test IDs agreed with developers — over fragile XPath based on layout. If an element is genuinely hard to reach, I raise it as a testability issue, because hard-to-automate usually means hard-to-use as well.',
+      'I avoid fixed sleeps completely — they make tests slow and still flaky. Modern frameworks like Playwright auto-wait for elements to be actionable, and for the rest I use explicit waits on a meaningful condition: an element becomes visible, a network request completes, or a URL (Uniform Resource Locator) changes. I also prefer stable locators — roles, labels, and test IDs agreed with developers — over fragile XPath based on layout. If an element is genuinely hard to reach, I raise it as a testability issue, because hard-to-automate usually means hard-to-use as well.',
   },
   {
     id: 'qa-a09',
     category: 'automation',
-    question: 'How do you measure the ROI of test automation?',
+    question: 'How do you measure the ROI (Return on Investment) of test automation?',
     answer:
       'I compare the cost of building and maintaining the suite against the manual effort it replaces and the cost of the defects it catches early. A simple view: if a regression cycle takes two days manually and three hours automated, and we release every two weeks, the saved time is easy to calculate. I also count escaped defects in automated areas versus manual ones. I report these numbers to management every quarter, because automation that cannot show its value tends to lose its maintenance budget.',
   },
@@ -253,51 +254,51 @@ export const QA_ITEMS: QaItem[] = [
     category: 'automation',
     question: 'How do you run automated tests in parallel?',
     answer:
-      'First, the tests must be independent: no shared accounts, no shared data, no ordering assumptions. Then the framework can split tests across workers or machines — Playwright does this natively, and in CI I shard the suite across several jobs. I also keep individual tests short, because one ten-minute test becomes the bottleneck no matter how many workers I add. With this setup, our full regression dropped from three hours to about twenty minutes.',
+      'First, the tests must be independent: no shared accounts, no shared data, no ordering assumptions. Then the framework can split tests across workers or machines — Playwright does this natively, and in CI (Continuous Integration) I shard the suite across several jobs. I also keep individual tests short, because one ten-minute test becomes the bottleneck no matter how many workers I add. With this setup, our full regression dropped from three hours to about twenty minutes.',
   },
 
   // ——— API testing ———
   {
     id: 'qa-p01',
     category: 'api',
-    question: 'How is API testing different from UI testing?',
+    question: 'How is API (Application Programming Interface) testing different from UI (User Interface) testing?',
     answer:
       'API testing validates the business logic directly at the service layer, without the user interface. It is faster, more stable, and can run much earlier — even before the UI exists. UI testing verifies the full user experience but is slower and more fragile. In a healthy test pyramid, most logic checks live at the API level, and the UI layer keeps a smaller set of end-to-end journeys. I use API tests heavily for data validation with different input combinations that would be painful through the UI.',
   },
   {
     id: 'qa-p02',
     category: 'api',
-    question: 'Which HTTP status codes do you check most often in API testing?',
+    question: 'Which HTTP (HyperText Transfer Protocol) status codes do you check most often in API (Application Programming Interface) testing?',
     answer:
       'For success paths: 200 for a successful GET or update, 201 for resource creation, and 204 for a successful delete with no content. For client errors: 400 for invalid input, 401 for missing authentication, 403 for authenticated but not authorized, 404 for a missing resource, and 409 for conflicts like duplicate creation. And 500 should never appear in normal testing — when it does, I check the server logs and raise a defect with the request that caused it.',
   },
   {
     id: 'qa-p03',
     category: 'api',
-    question: 'How do you test API authentication and authorization?',
+    question: 'How do you test API (Application Programming Interface) authentication and authorization?',
     answer:
-      'For authentication, I test valid and invalid tokens, expired tokens, and no token at all — each should give the right status code. For authorization, I use accounts with different roles and verify a normal user cannot access admin endpoints or another user’s data by changing an ID in the URL. That last check, insecure direct object reference, is one of the most common real security bugs I find. I also verify that tokens are rejected after logout or password change.',
+      'For authentication, I test valid and invalid tokens, expired tokens, and no token at all — each should give the right status code. For authorization, I use accounts with different roles and verify a normal user cannot access admin endpoints or another user’s data by changing an ID in the URL (Uniform Resource Locator). That last check, insecure direct object reference, is one of the most common real security bugs I find. I also verify that tokens are rejected after logout or password change.',
   },
   {
     id: 'qa-p04',
     category: 'api',
-    question: 'What negative tests do you run on an API?',
+    question: 'What negative tests do you run on an API (Application Programming Interface)?',
     answer:
-      'I send missing required fields, wrong data types, values beyond the boundaries, and malformed JSON — the API should return clean 400 responses, never a 500. I test with empty bodies, very long strings, and special characters to probe validation and injection safety. I also check behavior under wrong HTTP methods and unsupported content types. A well-built API fails gracefully and consistently, and negative testing is how we prove it.',
+      'I send missing required fields, wrong data types, values beyond the boundaries, and malformed JSON (JavaScript Object Notation) — the API should return clean 400 responses, never a 500. I test with empty bodies, very long strings, and special characters to probe validation and injection safety. I also check behavior under wrong HTTP (HyperText Transfer Protocol) methods and unsupported content types. A well-built API fails gracefully and consistently, and negative testing is how we prove it.',
   },
   {
     id: 'qa-p05',
     category: 'api',
     question: 'What is contract testing, and why does it matter?',
     answer:
-      'Contract testing verifies that a consumer and a provider of an API agree on the shape of their communication — the endpoints, fields, and types — without needing a full integration environment. It matters in microservices, where one team changing a field can silently break five other teams. With tools like Pact, the consumer records its expectations and the provider verifies them in CI, so breaking changes are caught in minutes instead of during a painful integration phase.',
+      'Contract testing verifies that a consumer and a provider of an API (Application Programming Interface) agree on the shape of their communication — the endpoints, fields, and types — without needing a full integration environment. It matters in microservices, where one team changing a field can silently break five other teams. With tools like Pact, the consumer records its expectations and the provider verifies them in CI (Continuous Integration), so breaking changes are caught in minutes instead of during a painful integration phase.',
   },
   {
     id: 'qa-p06',
     category: 'api',
-    question: 'What tools do you use for API testing?',
+    question: 'What tools do you use for API (Application Programming Interface) testing?',
     answer:
-      'For exploration and quick checks I use Postman — it is fast for building requests and sharing collections with the team. For automated regression, I prefer code-based tests: REST Assured in Java projects or Playwright’s API testing in TypeScript projects, because they live in the same repository and CI as the UI tests. I validate responses with JSON schema checks and verify the resulting data in the database with SQL when the business logic is complex.',
+      'For exploration and quick checks I use Postman — it is fast for building requests and sharing collections with the team. For automated regression, I prefer code-based tests: REST Assured in Java projects or Playwright’s API testing in TypeScript projects, because they live in the same repository and CI (Continuous Integration) as the UI (User Interface) tests. I validate responses with JSON (JavaScript Object Notation) schema checks and verify the resulting data in the database with SQL (Structured Query Language) when the business logic is complex.',
   },
   {
     id: 'qa-p07',
@@ -309,7 +310,7 @@ export const QA_ITEMS: QaItem[] = [
   {
     id: 'qa-p08',
     category: 'api',
-    question: 'How do you test an API that has pagination and filtering?',
+    question: 'How do you test an API (Application Programming Interface) that has pagination and filtering?',
     answer:
       'I verify the basics first: page size is respected, pages do not overlap, and no records are skipped between pages. Then I test edge values — page zero, a page beyond the last one, and a page size larger than the total records. For filtering, I combine filters, use values that match nothing, and check the total count in the response matches the filtered data. Finally I verify the sort order is stable across pages, because unstable sorting makes records appear twice or disappear.',
   },
@@ -326,12 +327,12 @@ export const QA_ITEMS: QaItem[] = [
     category: 'leadership',
     question: 'Tell me about a time you pushed back on a release.',
     answer:
-      'Two days before a major release, our regression found a payment bug that failed about twenty percent of transactions under load. The business wanted to ship anyway. I presented the data clearly: the failure rate, the estimated revenue impact, and the fact that the fix needed only one day plus retesting. The release was delayed by two days, the fix went in, and we shipped with confidence. I learned that stakeholders accept pushback when QA brings numbers and options, not just a "no".',
+      'Two days before a major release, our regression found a payment bug that failed about twenty percent of transactions under load. The business wanted to ship anyway. I presented the data clearly: the failure rate, the estimated revenue impact, and the fact that the fix needed only one day plus retesting. The release was delayed by two days, the fix went in, and we shipped with confidence. I learned that stakeholders accept pushback when QA (Quality Assurance) brings numbers and options, not just a "no".',
   },
   {
     id: 'qa-l03',
     category: 'leadership',
-    question: 'How do you mentor junior QA engineers?',
+    question: 'How do you mentor junior QA (Quality Assurance) engineers?',
     answer:
       'I start by pairing: we test together, and I explain my thinking out loud — how I choose scenarios and spot risks. Then I review their test cases and bug reports with specific, kind feedback, and gradually give them their own areas to own. I also set small goals, like automating their first test or leading a test cycle for a minor release. Two juniors I mentored now run their own product areas independently, which I consider one of my best results as a senior.',
   },
@@ -347,7 +348,7 @@ export const QA_ITEMS: QaItem[] = [
     category: 'leadership',
     question: 'What does "shift left" mean in practice?',
     answer:
-      'Shift left means moving quality activities earlier in development, where defects are cheapest to fix. In practice, my QA team joins requirement reviews and design discussions, asks testability questions before any code exists, and agrees on acceptance criteria with examples. Developers write unit tests, and API tests are ready when the endpoints are. The result is not just fewer bugs — it is fewer wrong features built, because misunderstandings are caught when they are still just sentences in a document.',
+      'Shift left means moving quality activities earlier in development, where defects are cheapest to fix. In practice, my QA (Quality Assurance) team joins requirement reviews and design discussions, asks testability questions before any code exists, and agrees on acceptance criteria with examples. Developers write unit tests, and API (Application Programming Interface) tests are ready when the endpoints are. The result is not just fewer bugs — it is fewer wrong features built, because misunderstandings are caught when they are still just sentences in a document.',
   },
   {
     id: 'qa-l06',
@@ -361,14 +362,14 @@ export const QA_ITEMS: QaItem[] = [
     category: 'leadership',
     question: 'How do you improve a testing process that is not working?',
     answer:
-      'I start by finding the biggest pain with data: where do defects escape, where does the team wait, what repeats every release. Then I change one thing at a time with a clear goal — for example, adding a smoke suite to CI when builds kept arriving broken. I pilot the change on one team or one release, measure it, and only then roll it out. Big-bang process changes fail; small, proven improvements stick. In my last role this approach cut our regression time from two days to three hours over two quarters.',
+      'I start by finding the biggest pain with data: where do defects escape, where does the team wait, what repeats every release. Then I change one thing at a time with a clear goal — for example, adding a smoke suite to CI (Continuous Integration) when builds kept arriving broken. I pilot the change on one team or one release, measure it, and only then roll it out. Big-bang process changes fail; small, proven improvements stick. In my last role this approach cut our regression time from two days to three hours over two quarters.',
   },
   {
     id: 'qa-l08',
     category: 'leadership',
-    question: 'How do you work with product owners and developers as a QA lead?',
+    question: 'How do you work with product owners and developers as a QA (Quality Assurance) lead?',
     answer:
-      'With product owners, I focus on clarity: I join refinement early, ask for acceptance criteria in concrete examples, and flag risky or untestable requirements before development starts. With developers, I focus on partnership: sharing test ideas, agreeing on test IDs and API contracts, and reviewing each other’s work. I also run a short weekly quality sync where we look at defect trends together. Quality improves fastest when QA is a collaborator from day one, not an inspector at the end.',
+      'With product owners, I focus on clarity: I join refinement early, ask for acceptance criteria in concrete examples, and flag risky or untestable requirements before development starts. With developers, I focus on partnership: sharing test ideas, agreeing on test IDs and API (Application Programming Interface) contracts, and reviewing each other’s work. I also run a short weekly quality sync where we look at defect trends together. Quality improves fastest when QA is a collaborator from day one, not an inspector at the end.',
   },
   {
     id: 'qa-l09',
@@ -396,22 +397,22 @@ export const QA_ITEMS: QaItem[] = [
     category: 'leadership',
     question: 'Why should we hire you for this Senior QA role?',
     answer:
-      'Because I combine deep hands-on testing with the habits of a lead. I can design a test strategy, build the automation framework, and still jump into exploratory testing when a release is at risk. My results are measurable: regression time cut from two days to three hours, escaped defects down 40 percent, and two junior testers mentored into independent owners. And I communicate quality in business language, which is what turns QA from a cost center into a partner the team trusts.',
+      'Because I combine deep hands-on testing with the habits of a lead. I can design a test strategy, build the automation framework, and still jump into exploratory testing when a release is at risk. My results are measurable: regression time cut from two days to three hours, escaped defects down 40 percent, and two junior testers mentored into independent owners. And I communicate quality in business language, which is what turns QA (Quality Assurance) from a cost center into a partner the team trusts.',
   },
   // ——— Kỹ thuật chuyên sâu ———
   {
     id: 'qa-t01',
     category: 'deep',
-    question: 'How do you use SQL in your testing work?',
+    question: 'How do you use SQL (Structured Query Language) in your testing work?',
     answer:
-      'I use SQL in three ways: to prepare and verify test data, to validate that the application wrote the correct values — for example, checking order totals and statuses after a payment — and to investigate bugs by comparing what the database holds against what the UI shows. I write joins, aggregations, and subqueries comfortably; for instance, finding the second-highest salary per department is a classic query I can write on the spot. Direct data verification makes my bug reports much stronger because I can point to the exact wrong record.',
+      'I use SQL in three ways: to prepare and verify test data, to validate that the application wrote the correct values — for example, checking order totals and statuses after a payment — and to investigate bugs by comparing what the database holds against what the UI (User Interface) shows. I write joins, aggregations, and subqueries comfortably; for instance, finding the second-highest salary per department is a classic query I can write on the spot. Direct data verification makes my bug reports much stronger because I can point to the exact wrong record.',
   },
   {
     id: 'qa-t02',
     category: 'deep',
     question: 'How do you debug a failure — what is your approach?',
     answer:
-      'I start by reproducing it reliably and narrowing the scope: does it happen on one environment, one browser, one account, one data set? Then I check the layers in order — the browser console and network tab, the API responses, the server logs, and finally the database. I change one variable at a time and write down what I learn, so I do not chase my own tail. A failure I can reproduce in three exact steps is already half fixed.',
+      'I start by reproducing it reliably and narrowing the scope: does it happen on one environment, one browser, one account, one data set? Then I check the layers in order — the browser console and network tab, the API (Application Programming Interface) responses, the server logs, and finally the database. I change one variable at a time and write down what I learn, so I do not chase my own tail. A failure I can reproduce in three exact steps is already half fixed.',
   },
   {
     id: 'qa-t03',
@@ -423,7 +424,7 @@ export const QA_ITEMS: QaItem[] = [
   {
     id: 'qa-t04',
     category: 'deep',
-    question: 'What security testing do you do as a QA?',
+    question: 'What security testing do you do as a QA (Quality Assurance)?',
     answer:
       'I am not a penetration tester, but every QA should cover the basics: authentication and session handling, authorization checks like accessing another user’s data by changing an ID, input validation against injection and cross-site scripting, and sensitive data exposure in responses and logs. I also verify that error messages do not leak system details. For deeper checks I work with security specialists, but these basics catch a surprising number of real vulnerabilities before release.',
   },
@@ -432,7 +433,7 @@ export const QA_ITEMS: QaItem[] = [
     category: 'deep',
     question: 'How do you test a microservices system?',
     answer:
-      'The challenge is that failures hide in the interactions, not the individual services. I test each service’s API on its own, then use contract testing so a provider change cannot silently break consumers. For end-to-end flows, I keep a small set of critical journeys and rely on observability — tracing IDs in logs — to debug across services. I also test failure behavior: what happens when one service is down or slow, because resilience is a feature users feel immediately.',
+      'The challenge is that failures hide in the interactions, not the individual services. I test each service’s API (Application Programming Interface) on its own, then use contract testing so a provider change cannot silently break consumers. For end-to-end flows, I keep a small set of critical journeys and rely on observability — tracing IDs in logs — to debug across services. I also test failure behavior: what happens when one service is down or slow, because resilience is a feature users feel immediately.',
   },
   {
     id: 'qa-t06',
@@ -446,13 +447,98 @@ export const QA_ITEMS: QaItem[] = [
     category: 'deep',
     question: 'How do you test data migration?',
     answer:
-      'First, I agree on the mapping rules and the acceptance criteria with examples: which old records become which new records. Then I test with a copy of production-like data — volume matters, because migration bugs often appear only at scale or on rare legacy records. I verify counts, totals, and spot-check transformed records with SQL, and I test the rollback plan, not just the happy path. Finally, I check that the application works correctly on migrated data, especially old records with missing optional fields.',
+      'First, I agree on the mapping rules and the acceptance criteria with examples: which old records become which new records. Then I test with a copy of production-like data — volume matters, because migration bugs often appear only at scale or on rare legacy records. I verify counts, totals, and spot-check transformed records with SQL (Structured Query Language), and I test the rollback plan, not just the happy path. Finally, I check that the application works correctly on migrated data, especially old records with missing optional fields.',
   },
   {
     id: 'qa-t08',
     category: 'deep',
-    question: 'What quality gates do you put in a CI/CD pipeline?',
+    question: 'What quality gates do you put in a CI/CD (Continuous Integration/Continuous Delivery) pipeline?',
     answer:
-      'My standard pipeline has four gates: unit tests with a coverage threshold, static analysis with no new critical issues, an automated smoke suite on every pull request, and the full regression plus API suite before a release build is promoted. A failed gate stops the pipeline — no manual overrides without a documented decision. I also add a performance smoke check on key endpoints, because slow regressions are easy to miss. Gates only work if they are fast and trusted, so I review them every quarter and remove checks that no longer catch anything.',
+      'My standard pipeline has four gates: unit tests with a coverage threshold, static analysis with no new critical issues, an automated smoke suite on every pull request, and the full regression plus API (Application Programming Interface) suite before a release build is promoted. A failed gate stops the pipeline — no manual overrides without a documented decision. I also add a performance smoke check on key endpoints, because slow regressions are easy to miss. Gates only work if they are fast and trusted, so I review them every quarter and remove checks that no longer catch anything.',
+  },
+  // ——— AI trong kiểm thử ———
+  {
+    id: 'qa-ai01',
+    category: 'ai',
+    question: 'How do you use AI in your testing work today?',
+    answer:
+      "I use AI across the whole test lifecycle, but always as an assistant, not a replacement for judgment. When I read a requirement, I ask AI to list ambiguities, missing rules, and edge cases I might have missed. For test design, it drafts test cases and test data from the specification, and I review, cut, and add the risky cases myself. During execution it helps me analyze logs and failed automation runs, and afterwards it drafts the test summary from my notes. My rule is simple: AI drafts, I decide — nothing goes into the test plan or the report without my review.",
+  },
+  {
+    id: 'qa-ai02',
+    category: 'ai',
+    question: 'How do you make sure AI-generated test cases are trustworthy?',
+    answer:
+      "I treat AI output like work from a fast but inexperienced tester: useful, but never trusted blindly. First, I check coverage against the requirement myself — AI is good at happy paths and obvious negatives, but it often misses business rules that live outside the document. Second, I remove duplicates and vague cases that cannot actually be executed or verified. Third, for high-risk areas I design the cases myself and only use AI to challenge them. The final test set is mine; AI just helps me get to a first draft faster.",
+  },
+  {
+    id: 'qa-ai03',
+    category: 'ai',
+    question: 'What are the risks of using AI in testing, and how do you mitigate them?',
+    answer:
+      "The biggest risk is confident wrongness — AI can invent a business rule, a field, or an expected result that sounds plausible but is false, which is dangerous in a test oracle. There is also the risk of shallow coverage: generated cases look complete while missing the one scenario that loses money. And there is data privacy, if testers paste real customer data into external tools. I mitigate by reviewing everything against the source documents, keeping a human-owned risk list, using anonymized or synthetic data, and never letting AI be the only source of an expected result.",
+  },
+  {
+    id: 'qa-ai04',
+    category: 'ai',
+    question: 'How would you test a feature powered by AI or an LLM (Large Language Model)?',
+    answer:
+      "The hard part is that the output is not deterministic, so I cannot assert one exact expected result. Instead, I test properties: the answer must stay within the allowed topics, must not leak system instructions or other users' data, must refuse or escalate on out-of-scope requests, and must be factually consistent with the source data. I build a fixed evaluation set of representative and adversarial prompts, run it on every model or prompt change, and score the results with clear criteria — sometimes with a human review sample. I also test the surrounding system normally: latency, timeouts, fallback behavior when the model is down, and cost limits.",
+  },
+  {
+    id: 'qa-ai05',
+    category: 'ai',
+    question: 'What is the difference between AI-assisted testing and test automation?',
+    answer:
+      "Test automation executes predefined checks repeatedly and deterministically — the same script gives the same verdict every run, which is exactly what regression testing needs. AI assistance is generative: it helps me think, draft, and analyze, but its output varies and needs human review. In practice they combine well: AI helps me write and maintain automation scripts, for example with Playwright, and helps triage failures, while the automated suite itself stays deterministic. I would never replace a regression suite with an AI that 'looks at' the app and gives an opinion.",
+  },
+  {
+    id: 'qa-ai06',
+    category: 'ai',
+    question: 'How do you prompt AI effectively for QA (Quality Assurance) tasks?',
+    answer:
+      "Context and constraints matter more than clever wording. I give the AI the actual requirement, the user role, the business rules, and the format I want the output in — for example, a table with precondition, steps, and expected result. I ask it to list assumptions and open questions separately, so gaps become visible instead of being silently invented. Then I iterate: I challenge the draft with 'what could go wrong here?' and 'which cases are missing for refunds and partial payments?' A good prompt is really a clear test brief; if I cannot brief the AI, I probably do not understand the requirement well enough yet.",
+  },
+  {
+    id: 'qa-ai07',
+    category: 'ai',
+    question: 'How do you handle data privacy and security when using AI tools?',
+    answer:
+      "I never paste production data, real customer information, credentials, or unreleased business-sensitive documents into external AI tools. For test design I use anonymized examples or synthetic data that keeps the structure but not the real values. Before adopting a tool for the team, I check the company's policy: where the data goes, whether it is used for training, and whether an enterprise version with data controls is required. In regulated domains like banking and healthcare, this is not bureaucracy — a single paste can be a compliance incident.",
+  },
+  {
+    id: 'qa-ai08',
+    category: 'ai',
+    question: 'How do you measure whether AI is actually helping your testing?',
+    answer:
+      "I measure outcomes, not usage. Useful signals are: time from requirement to reviewed test cases, defect detection rate before release, escaped defects, and how much of the AI draft survives review unchanged. If drafting is faster but escaped defects rise, AI is not helping — it is just producing volume. I also track where AI suggestions actually found real issues, like a missing edge case that became a defect. After a few sprints the data usually shows AI helps most in drafting and analysis, and least in final judgment, which matches how I use it.",
+  },
+  {
+    id: 'qa-ai09',
+    category: 'ai',
+    question: 'Can AI generate your test data? What are the limits?',
+    answer:
+      "Yes, and it is one of the safest uses: AI is good at producing varied, realistic-looking data — names, addresses, boundary values, invalid formats, and combinations I might not think of. The limits are consistency and realism at scale. Generated data often breaks referential integrity across tables, and it does not reproduce the dirty patterns of real legacy data. So for database-heavy testing I still build data with SQL (Structured Query Language) and scripts against the real schema, and use AI mainly for input variety and edge values. I also verify generated data before use — a wrong checksum or invalid ID format can waste hours.",
+  },
+  {
+    id: 'qa-ai10',
+    category: 'ai',
+    question: 'How can AI help with defect analysis and root-cause investigation?',
+    answer:
+      "AI is strong at pattern work: clustering similar defects, summarizing long logs, and suggesting likely causes from an error message and a stack trace. When an automation suite fails overnight, it can group fifty failures into three probable causes, which saves real triage time. But I verify every suggested cause against evidence — logs, data, and reproduction — because a plausible explanation is not a root cause. Used that way, AI speeds up investigation without replacing the discipline of proving why something broke.",
+  },
+  {
+    id: 'qa-ai11',
+    category: 'ai',
+    question: 'Will AI replace manual testers?',
+    answer:
+      "It will replace some manual work, not testers. Repetitive checking, drafting routine cases, and summarizing reports are exactly what AI does well, and I am happy to give those away. What remains is the core of senior testing: understanding risk, questioning requirements, noticing what nobody specified, and making release decisions with incomplete information. A tester who only executes steps is at risk; a tester who owns quality and uses AI as a force multiplier becomes more valuable. That is the direction I have been deliberately moving in.",
+  },
+  {
+    id: 'qa-ai12',
+    category: 'ai',
+    question: 'How would you introduce AI tools to a QA (Quality Assurance) team?',
+    answer:
+      "I would start small, with one low-risk, high-volume task — for example, drafting test cases from requirements or summarizing regression results — and agree on review rules before anyone uses it. Then I would set guardrails: approved tools only, no production data, and a human owner for every output. I would measure the pilot honestly for a few sprints: time saved, defects found, defects escaped. If the numbers support it, I expand usage and share prompt templates and examples with the team. Adoption fails when it is mandated top-down without evidence; it works when testers see it remove work they dislike.",
   },
 ];

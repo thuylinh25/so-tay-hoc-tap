@@ -2,14 +2,14 @@
 export const QA_VI: Record<string, { q: string; a: string }> = {
   'qa-f01': {
     q: 'Severity và priority khác nhau ở điểm nào?',
-    a: 'Severity nói về mức độ nghiêm trọng về mặt kỹ thuật: lỗi làm hỏng chức năng đến đâu. Priority nói về độ gấp về mặt nghiệp vụ: cần sửa sớm đến mức nào. Ví dụ trang thanh toán bị crash thì cả severity lẫn priority đều cao. Còn lỗi chính tả ở trang chủ severity thấp, nhưng nếu khách hàng nhìn thấy ngay thì priority lại cao. Thường QA đánh giá severity, còn priority thì chốt cùng product owner.',
+    a: 'Severity nói về mức độ nghiêm trọng về mặt kỹ thuật: lỗi làm hỏng chức năng đến đâu. Priority nói về độ gấp về mặt nghiệp vụ: cần sửa sớm đến mức nào. Ví dụ trang thanh toán bị crash thì cả severity lẫn priority đều cao. Còn lỗi chính tả ở trang chủ severity thấp, nhưng nếu khách hàng nhìn thấy ngay thì priority lại cao. Thường QA (Quality Assurance — đảm bảo chất lượng) đánh giá severity, còn priority thì chốt cùng product owner.',
   },
   'qa-f02': {
     q: 'Verification và validation khác nhau ở điểm nào?',
     a: 'Verification là kiểm tra xem mình có đang làm đúng cách không: rà tài liệu, thiết kế, code so với yêu cầu, chưa cần chạy phần mềm. Validation là kiểm tra xem mình có đang làm đúng thứ người dùng cần không: phải chạy phần mềm thật để xem nó có đáp ứng nhu cầu không. Tôi hay nhớ thế này: verification hỏi "Làm có đúng không?", validation hỏi "Làm có đúng cái cần làm không?".',
   },
   'qa-f03': {
-    q: 'STLC gồm những giai đoạn nào?',
+    q: 'STLC (Software Testing Life Cycle — vòng đời kiểm thử phần mềm) gồm những giai đoạn nào?',
     a: 'STLC có 6 giai đoạn: phân tích yêu cầu, lập kế hoạch test, thiết kế test case, chuẩn bị môi trường, chạy test và tổng kết. Lúc phân tích yêu cầu, mình đọc kỹ xem cần test những gì, chỗ nào chưa rõ thì hỏi sớm. Sau đó lên kế hoạch, viết test case, chuẩn bị môi trường và dữ liệu, chạy test và log bug, cuối cùng viết báo cáo tổng kết kèm bài học rút ra. Làm Agile thì 6 giai đoạn này lặp lại trong mỗi sprint, chỉ là thu nhỏ lại.',
   },
   'qa-f04': {
@@ -30,7 +30,7 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-f08': {
     q: 'Black-box, white-box và grey-box testing khác nhau ở điểm nào?',
-    a: 'Black-box là test chức năng mà không biết code bên trong, chỉ nhìn đầu vào và đầu ra. White-box thì biết cấu trúc code, thiết kế test theo các nhánh, các đường chạy trong code — phần này thường dev làm bằng unit test. Grey-box nằm ở giữa: tester biết một phần bên trong, ví dụ được vào database hay xem API contract. Tôi hay làm kiểu này: vừa test UI như người dùng thật, vừa chọc vào database bằng SQL để kiểm tra dữ liệu.',
+    a: 'Black-box là test chức năng mà không biết code bên trong, chỉ nhìn đầu vào và đầu ra. White-box thì biết cấu trúc code, thiết kế test theo các nhánh, các đường chạy trong code — phần này thường dev làm bằng unit test. Grey-box nằm ở giữa: tester biết một phần bên trong, ví dụ được vào database hay xem API (Application Programming Interface — giao diện lập trình ứng dụng) contract. Tôi hay làm kiểu này: vừa test UI (User Interface — giao diện người dùng) như người dùng thật, vừa chọc vào database bằng SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu) để kiểm tra dữ liệu.',
   },
   'qa-f09': {
     q: 'Exploratory testing là gì, khi nào bạn dùng?',
@@ -42,7 +42,7 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-d01': {
     q: 'Bạn test một trang đăng nhập như thế nào?',
-    a: 'Đầu tiên là happy path: nhập đúng username, password thì đăng nhập được và vào đúng trang. Sau đó đến các trường hợp sai: sai mật khẩu, bỏ trống, email chưa đăng ký — và kiểm tra thông báo lỗi có rõ ràng không, có để lộ là sai ở phần nào không. Tiếp theo là các điểm biên và bảo mật: mật khẩu có được che không, thử SQL injection, nhập sai nhiều lần có bị khóa không, session có hết hạn đúng lúc không. Cuối cùng kiểm tra trải nghiệm và tương thích: thứ tự phím Tab, phím Enter, chức năng ghi nhớ đăng nhập, giao diện trên điện thoại.',
+    a: 'Đầu tiên là happy path: nhập đúng username, password thì đăng nhập được và vào đúng trang. Sau đó đến các trường hợp sai: sai mật khẩu, bỏ trống, email chưa đăng ký — và kiểm tra thông báo lỗi có rõ ràng không, có để lộ là sai ở phần nào không. Tiếp theo là các điểm biên và bảo mật: mật khẩu có được che không, thử SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu) injection, nhập sai nhiều lần có bị khóa không, session có hết hạn đúng lúc không. Cuối cùng kiểm tra trải nghiệm và tương thích: thứ tự phím Tab, phím Enter, chức năng ghi nhớ đăng nhập, giao diện trên điện thoại.',
   },
   'qa-d02': {
     q: 'Không đủ thời gian test hết mọi thứ thì bạn quyết định test cái gì?',
@@ -54,7 +54,7 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-d04': {
     q: 'Yêu cầu chưa rõ hoặc thiếu thì bạn test tính năng đó thế nào?',
-    a: 'Việc đầu tiên là hỏi sớm, và ghi lại các giả định của mình để team sửa nếu tôi hiểu sai. Tôi tìm mọi nguồn có sẵn: bản thiết kế, tính năng tương tự đã có trong sản phẩm, cách đối thủ làm, tài liệu API. Sau đó test exploratory, tập trung vào những giả định rủi ro nhất, đồng thời tạo ticket hỏi rõ những chỗ còn mơ hồ. Tôi không bao giờ tự đoán kết quả mong đợi rồi im lặng — giả định sai mà không ai biết thì về sau sửa rất tốn kém.',
+    a: 'Việc đầu tiên là hỏi sớm, và ghi lại các giả định của mình để team sửa nếu tôi hiểu sai. Tôi tìm mọi nguồn có sẵn: bản thiết kế, tính năng tương tự đã có trong sản phẩm, cách đối thủ làm, tài liệu API (Application Programming Interface — giao diện lập trình ứng dụng). Sau đó test exploratory, tập trung vào những giả định rủi ro nhất, đồng thời tạo ticket hỏi rõ những chỗ còn mơ hồ. Tôi không bao giờ tự đoán kết quả mong đợi rồi im lặng — giả định sai mà không ai biết thì về sau sửa rất tốn kém.',
   },
   'qa-d05': {
     q: 'Test strategy là gì, khác test plan ở điểm nào?',
@@ -66,7 +66,7 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-d07': {
     q: 'Bạn test một tính năng thanh toán từ đầu đến cuối như thế nào?',
-    a: 'Bắt đầu bằng happy path: thanh toán thành công với từng phương thức được hỗ trợ, kiểm tra thông báo xác nhận, trạng thái đơn hàng và dữ liệu trong database. Sau đó là các trường hợp lỗi: thẻ bị từ chối, không đủ số dư, thẻ hết hạn, mất mạng giữa chừng — và quan trọng nhất là không được trừ tiền hai lần. Tôi test tính idempotency bằng cách gửi cùng một yêu cầu thanh toán hai lần, kiểm tra hoàn tiền toàn bộ và một phần, đối chiếu số tiền bằng SQL với bảng giao dịch. Cuối cùng là test với sandbox của cổng thanh toán và webhook callback, vì thông báo bất đồng bộ là chỗ bug thanh toán hay trốn nhất.',
+    a: 'Bắt đầu bằng happy path: thanh toán thành công với từng phương thức được hỗ trợ, kiểm tra thông báo xác nhận, trạng thái đơn hàng và dữ liệu trong database. Sau đó là các trường hợp lỗi: thẻ bị từ chối, không đủ số dư, thẻ hết hạn, mất mạng giữa chừng — và quan trọng nhất là không được trừ tiền hai lần. Tôi test tính idempotency bằng cách gửi cùng một yêu cầu thanh toán hai lần, kiểm tra hoàn tiền toàn bộ và một phần, đối chiếu số tiền bằng SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu) với bảng giao dịch. Cuối cùng là test với sandbox của cổng thanh toán và webhook callback, vì thông báo bất đồng bộ là chỗ bug thanh toán hay trốn nhất.',
   },
   'qa-d08': {
     q: 'Risk-based testing là gì? Cho một ví dụ.',
@@ -82,7 +82,7 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-a01': {
     q: 'Bạn thiết kế một automation framework như thế nào?',
-    a: 'Tôi chia framework thành các lớp: lớp lõi lo driver, cấu hình và báo cáo; lớp page/component che đi cấu trúc UI; lớp dữ liệu test; và trên cùng là các test viết theo ngôn ngữ nghiệp vụ. Tôi dùng Page Object Model để UI thay đổi thì sửa một chỗ, thay vì sửa 50 test. Framework đọc cấu hình theo môi trường, chạy song song được, và xuất báo cáo dễ đọc, có ảnh chụp màn hình khi test fail. Quan trọng nhất là coi framework như một sản phẩm thật: có review code, quản lý phiên bản và refactor thường xuyên.',
+    a: 'Tôi chia framework thành các lớp: lớp lõi lo driver, cấu hình và báo cáo; lớp page/component che đi cấu trúc UI (User Interface — giao diện người dùng); lớp dữ liệu test; và trên cùng là các test viết theo ngôn ngữ nghiệp vụ. Tôi dùng Page Object Model để UI thay đổi thì sửa một chỗ, thay vì sửa 50 test. Framework đọc cấu hình theo môi trường, chạy song song được, và xuất báo cáo dễ đọc, có ảnh chụp màn hình khi test fail. Quan trọng nhất là coi framework như một sản phẩm thật: có review code, quản lý phiên bản và refactor thường xuyên.',
   },
   'qa-a02': {
     q: 'Nên tự động hóa cái gì, không nên tự động hóa cái gì?',
@@ -101,16 +101,16 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
     a: 'Page Object Model là một mẫu thiết kế trong đó mỗi trang hoặc component của ứng dụng được gói thành một class, chứa các element và thao tác của nó. Test gọi những hàm có ý nghĩa như loginPage.loginAs(user) thay vì tự mò locator. Lợi ích là dễ bảo trì: locator của một nút thay đổi thì sửa một class, mọi test dùng nó vẫn chạy tốt. Bộ test lớn hơn thì tôi tách nhỏ thành các component object, vì class trang phình quá to cũng khó bảo trì.',
   },
   'qa-a06': {
-    q: 'Bạn tích hợp test tự động vào CI/CD như thế nào?',
-    a: 'Mỗi pull request đều chạy unit test và một bộ smoke nhanh — fail là chặn merge. Bộ regression đầy đủ chạy hằng đêm và trên release branch, chạy song song nên xong trong khoảng 20 phút. Kết quả được xuất báo cáo và gửi vào kênh của team, test nào fail thì sáng hôm sau có người điều tra ngay. Nguyên tắc là phản hồi nhanh: kiểm tra quan trọng thì dev biết lỗi trong vài phút, chứ không phải vài ngày sau mới nghe QA báo.',
+    q: 'Bạn tích hợp test tự động vào CI/CD (Continuous Integration/Continuous Delivery — tích hợp và triển khai liên tục) như thế nào?',
+    a: 'Mỗi pull request đều chạy unit test và một bộ smoke nhanh — fail là chặn merge. Bộ regression đầy đủ chạy hằng đêm và trên release branch, chạy song song nên xong trong khoảng 20 phút. Kết quả được xuất báo cáo và gửi vào kênh của team, test nào fail thì sáng hôm sau có người điều tra ngay. Nguyên tắc là phản hồi nhanh: kiểm tra quan trọng thì dev biết lỗi trong vài phút, chứ không phải vài ngày sau mới nghe QA (Quality Assurance — đảm bảo chất lượng) báo.',
   },
   'qa-a07': {
     q: 'Bạn xử lý dữ liệu test trong automation như thế nào?',
-    a: 'Test phải tự tạo dữ liệu của mình, không dựa vào dữ liệu có sẵn dùng chung — đó là quy tắc tránh được phần lớn flaky. Tôi tạo dữ liệu bằng API hoặc seed thẳng vào database cho nhanh, thay vì click qua UI, và mỗi test dùng dữ liệu riêng, thường thêm hậu tố ngẫu nhiên, để chạy song song không đụng nhau. Chạy xong test tự xóa dữ liệu đã tạo, môi trường cũng được làm mới thường xuyên. Dữ liệu nhạy cảm thì tuyệt đối không dùng dữ liệu khách hàng thật, mà tạo dữ liệu giả có hành vi tương tự.',
+    a: 'Test phải tự tạo dữ liệu của mình, không dựa vào dữ liệu có sẵn dùng chung — đó là quy tắc tránh được phần lớn flaky. Tôi tạo dữ liệu bằng API (Application Programming Interface — giao diện lập trình ứng dụng) hoặc seed thẳng vào database cho nhanh, thay vì click qua UI (User Interface — giao diện người dùng), và mỗi test dùng dữ liệu riêng, thường thêm hậu tố ngẫu nhiên, để chạy song song không đụng nhau. Chạy xong test tự xóa dữ liệu đã tạo, môi trường cũng được làm mới thường xuyên. Dữ liệu nhạy cảm thì tuyệt đối không dùng dữ liệu khách hàng thật, mà tạo dữ liệu giả có hành vi tương tự.',
   },
   'qa-a08': {
     q: 'Bạn xử lý element động và việc chờ (wait) như thế nào?',
-    a: 'Tôi không dùng fixed sleep bao giờ — nó làm test chậm mà vẫn flaky. Framework hiện đại như Playwright tự chờ element sẵn sàng để thao tác; phần còn lại tôi dùng explicit wait theo một điều kiện có ý nghĩa: element hiện ra, một request mạng xong, hay URL thay đổi. Tôi cũng ưu tiên locator ổn định — role, label và test ID thống nhất với dev — thay vì XPath bám vào bố cục rất dễ vỡ. Element nào thật sự khó chạm tới, tôi nêu thành vấn đề về khả năng kiểm thử (testability), vì khó tự động hóa thường cũng đồng nghĩa khó dùng.',
+    a: 'Tôi không dùng fixed sleep bao giờ — nó làm test chậm mà vẫn flaky. Framework hiện đại như Playwright tự chờ element sẵn sàng để thao tác; phần còn lại tôi dùng explicit wait theo một điều kiện có ý nghĩa: element hiện ra, một request mạng xong, hay URL (Uniform Resource Locator) thay đổi. Tôi cũng ưu tiên locator ổn định — role, label và test ID thống nhất với dev — thay vì XPath bám vào bố cục rất dễ vỡ. Element nào thật sự khó chạm tới, tôi nêu thành vấn đề về khả năng kiểm thử (testability), vì khó tự động hóa thường cũng đồng nghĩa khó dùng.',
   },
   'qa-a09': {
     q: 'Bạn đo hiệu quả đầu tư (ROI) của automation như thế nào?',
@@ -126,38 +126,38 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-a12': {
     q: 'Bạn chạy test tự động song song như thế nào?',
-    a: 'Trước hết các test phải độc lập với nhau: không dùng chung tài khoản, không dùng chung dữ liệu, không phụ thuộc thứ tự chạy. Sau đó framework mới chia test cho nhiều worker hoặc nhiều máy được — Playwright làm việc này sẵn, còn trên CI tôi chia bộ test thành nhiều job (shard). Tôi cũng giữ từng test ngắn, vì một test chạy 10 phút sẽ thành nút thắt dù có thêm bao nhiêu worker đi nữa. Nhờ vậy bộ regression đầy đủ của team giảm từ 3 giờ xuống khoảng 20 phút.',
+    a: 'Trước hết các test phải độc lập với nhau: không dùng chung tài khoản, không dùng chung dữ liệu, không phụ thuộc thứ tự chạy. Sau đó framework mới chia test cho nhiều worker hoặc nhiều máy được — Playwright làm việc này sẵn, còn trên CI (Continuous Integration — tích hợp liên tục) tôi chia bộ test thành nhiều job (shard). Tôi cũng giữ từng test ngắn, vì một test chạy 10 phút sẽ thành nút thắt dù có thêm bao nhiêu worker đi nữa. Nhờ vậy bộ regression đầy đủ của team giảm từ 3 giờ xuống khoảng 20 phút.',
   },
   'qa-p01': {
-    q: 'Test API khác test UI ở điểm nào?',
+    q: 'Test API (Application Programming Interface — giao diện lập trình ứng dụng) khác test UI (User Interface — giao diện người dùng) ở điểm nào?',
     a: 'Test API kiểm tra logic nghiệp vụ thẳng ở tầng service, không qua giao diện. Nó nhanh hơn, ổn định hơn và chạy được sớm hơn nhiều — kể cả khi UI chưa có. Test UI kiểm tra toàn bộ trải nghiệm người dùng nhưng chậm và dễ vỡ hơn. Trong kim tự tháp kiểm thử (test pyramid) lành mạnh, phần lớn kiểm tra logic nằm ở tầng API, còn tầng UI chỉ giữ một số ít luồng end-to-end. Tôi dùng test API nhiều cho việc kiểm tra dữ liệu với đủ tổ hợp đầu vào, những thứ mà test qua UI sẽ rất cực.',
   },
   'qa-p02': {
-    q: 'Khi test API, bạn hay kiểm tra những mã trạng thái HTTP nào nhất?',
+    q: 'Khi test API (Application Programming Interface — giao diện lập trình ứng dụng), bạn hay kiểm tra những mã trạng thái HTTP (HyperText Transfer Protocol) nào nhất?',
     a: 'Trường hợp thành công: 200 cho GET hoặc cập nhật thành công, 201 cho tạo mới, 204 cho xóa thành công mà không trả nội dung. Lỗi từ phía client: 400 khi dữ liệu gửi lên không hợp lệ, 401 khi chưa xác thực, 403 khi đã xác thực nhưng không có quyền, 404 khi không tìm thấy, 409 khi xung đột như tạo trùng. Còn 500 thì trong test bình thường không bao giờ được xuất hiện — thấy 500 là tôi xem log server và log bug kèm request gây ra nó.',
   },
   'qa-p03': {
-    q: 'Bạn test xác thực (authentication) và phân quyền (authorization) của API như thế nào?',
-    a: 'Về xác thực, tôi test token đúng, token sai, token hết hạn và không gửi token — mỗi trường hợp phải trả đúng mã trạng thái. Về phân quyền, tôi dùng các tài khoản với vai trò khác nhau và kiểm tra người dùng thường không vào được endpoint của admin, cũng không xem được dữ liệu của người khác bằng cách sửa ID trên URL. Kiểm tra cuối này — lỗi IDOR (insecure direct object reference) — là một trong những bug bảo mật thực tế tôi gặp nhiều nhất. Tôi cũng kiểm tra token bị từ chối sau khi đăng xuất hoặc đổi mật khẩu.',
+    q: 'Bạn test xác thực (authentication) và phân quyền (authorization) của API (Application Programming Interface — giao diện lập trình ứng dụng) như thế nào?',
+    a: 'Về xác thực, tôi test token đúng, token sai, token hết hạn và không gửi token — mỗi trường hợp phải trả đúng mã trạng thái. Về phân quyền, tôi dùng các tài khoản với vai trò khác nhau và kiểm tra người dùng thường không vào được endpoint của admin, cũng không xem được dữ liệu của người khác bằng cách sửa ID trên URL (Uniform Resource Locator). Kiểm tra cuối này — lỗi IDOR (insecure direct object reference) — là một trong những bug bảo mật thực tế tôi gặp nhiều nhất. Tôi cũng kiểm tra token bị từ chối sau khi đăng xuất hoặc đổi mật khẩu.',
   },
   'qa-p04': {
-    q: 'Bạn chạy những test negative nào cho API?',
-    a: 'Tôi gửi thiếu trường bắt buộc, sai kiểu dữ liệu, giá trị vượt giới hạn, JSON sai định dạng — API phải trả 400 gọn gàng, tuyệt đối không phải 500. Tôi test body rỗng, chuỗi rất dài, ký tự đặc biệt để dò khả năng kiểm tra dữ liệu và chống injection. Tôi cũng kiểm tra khi gọi sai HTTP method hoặc content type không được hỗ trợ. API làm tốt là API hỏng một cách nhẹ nhàng và nhất quán, và test negative là cách chứng minh điều đó.',
+    q: 'Bạn chạy những test negative nào cho API (Application Programming Interface — giao diện lập trình ứng dụng)?',
+    a: 'Tôi gửi thiếu trường bắt buộc, sai kiểu dữ liệu, giá trị vượt giới hạn, JSON (JavaScript Object Notation) sai định dạng — API phải trả 400 gọn gàng, tuyệt đối không phải 500. Tôi test body rỗng, chuỗi rất dài, ký tự đặc biệt để dò khả năng kiểm tra dữ liệu và chống injection. Tôi cũng kiểm tra khi gọi sai HTTP (HyperText Transfer Protocol) method hoặc content type không được hỗ trợ. API làm tốt là API hỏng một cách nhẹ nhàng và nhất quán, và test negative là cách chứng minh điều đó.',
   },
   'qa-p05': {
     q: 'Contract testing là gì, vì sao nó quan trọng?',
-    a: 'Contract testing là kiểm tra xem bên gọi API (consumer) và bên cung cấp API (provider) có thống nhất với nhau về hình dạng giao tiếp không — endpoint, các trường dữ liệu, kiểu dữ liệu — mà không cần dựng môi trường tích hợp đầy đủ. Nó quan trọng trong microservices, nơi một team sửa một trường dữ liệu có thể âm thầm làm hỏng năm team khác. Với công cụ như Pact, consumer ghi lại kỳ vọng của mình, provider kiểm chứng các kỳ vọng đó ngay trong CI, nên thay đổi gây vỡ được phát hiện trong vài phút thay vì đến giai đoạn tích hợp mới tá hỏa.',
+    a: 'Contract testing là kiểm tra xem bên gọi API (Application Programming Interface — giao diện lập trình ứng dụng) (consumer) và bên cung cấp API (provider) có thống nhất với nhau về hình dạng giao tiếp không — endpoint, các trường dữ liệu, kiểu dữ liệu — mà không cần dựng môi trường tích hợp đầy đủ. Nó quan trọng trong microservices, nơi một team sửa một trường dữ liệu có thể âm thầm làm hỏng năm team khác. Với công cụ như Pact, consumer ghi lại kỳ vọng của mình, provider kiểm chứng các kỳ vọng đó ngay trong CI (Continuous Integration — tích hợp liên tục), nên thay đổi gây vỡ được phát hiện trong vài phút thay vì đến giai đoạn tích hợp mới tá hỏa.',
   },
   'qa-p06': {
-    q: 'Bạn dùng công cụ nào để test API?',
-    a: 'Khám phá và kiểm tra nhanh thì tôi dùng Postman — dựng request nhanh, chia sẻ collection với team tiện. Regression tự động thì tôi thích viết code: REST Assured cho dự án Java, hoặc API testing của Playwright cho dự án TypeScript, vì chúng nằm cùng repo và cùng CI với test UI. Tôi kiểm tra response bằng JSON schema, và khi logic nghiệp vụ phức tạp thì kiểm tra luôn dữ liệu ghi xuống database bằng SQL.',
+    q: 'Bạn dùng công cụ nào để test API (Application Programming Interface — giao diện lập trình ứng dụng)?',
+    a: 'Khám phá và kiểm tra nhanh thì tôi dùng Postman — dựng request nhanh, chia sẻ collection với team tiện. Regression tự động thì tôi thích viết code: REST Assured cho dự án Java, hoặc API testing của Playwright cho dự án TypeScript, vì chúng nằm cùng repo và cùng CI (Continuous Integration — tích hợp liên tục) với test UI (User Interface — giao diện người dùng). Tôi kiểm tra response bằng JSON (JavaScript Object Notation) schema, và khi logic nghiệp vụ phức tạp thì kiểm tra luôn dữ liệu ghi xuống database bằng SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu).',
   },
   'qa-p07': {
     q: 'Idempotency là gì, bạn test nó như thế nào?',
-    a: 'Một thao tác gọi là idempotent nếu gọi nhiều lần vẫn cho kết quả như gọi một lần. GET, PUT, DELETE phải idempotent; POST thường không, nên API thanh toán mới dùng idempotency key. Cách test là gửi cùng một request nhiều lần và kiểm tra trạng thái hệ thống không thay đổi sau lần đầu — ví dụ gửi lại yêu cầu thanh toán thì tuyệt đối không được trừ tiền hai lần. Chuyện này rất quan trọng ngoài thực tế, vì mạng hay chập chờn và client tự động gửi lại.',
+    a: 'Một thao tác gọi là idempotent nếu gọi nhiều lần vẫn cho kết quả như gọi một lần. GET, PUT, DELETE phải idempotent; POST thường không, nên API (Application Programming Interface — giao diện lập trình ứng dụng) thanh toán mới dùng idempotency key. Cách test là gửi cùng một request nhiều lần và kiểm tra trạng thái hệ thống không thay đổi sau lần đầu — ví dụ gửi lại yêu cầu thanh toán thì tuyệt đối không được trừ tiền hai lần. Chuyện này rất quan trọng ngoài thực tế, vì mạng hay chập chờn và client tự động gửi lại.',
   },
   'qa-p08': {
-    q: 'API có phân trang và lọc dữ liệu thì bạn test thế nào?',
+    q: 'API (Application Programming Interface — giao diện lập trình ứng dụng) có phân trang và lọc dữ liệu thì bạn test thế nào?',
     a: 'Trước hết kiểm tra những điều cơ bản: kích thước trang có đúng không, các trang có chồng lấn nhau không, có bản ghi nào bị nhảy mất giữa hai trang không. Sau đó là các giá trị biên: trang 0, trang vượt quá trang cuối, kích thước trang lớn hơn tổng số bản ghi. Với lọc dữ liệu, tôi kết hợp nhiều điều kiện lọc, thử giá trị không khớp bản ghi nào, và kiểm tra tổng số lượng trong response có khớp dữ liệu đã lọc không. Cuối cùng kiểm tra thứ tự sắp xếp có ổn định giữa các trang không, vì sắp xếp không ổn định làm bản ghi lúc xuất hiện hai lần, lúc biến mất.',
   },
   'qa-l01': {
@@ -166,10 +166,10 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-l02': {
     q: 'Kể một lần bạn phản đối việc release.',
-    a: 'Hai ngày trước một đợt release lớn, regression phát hiện bug thanh toán làm khoảng 20% giao dịch thất bại khi tải cao. Phía nghiệp vụ vẫn muốn phát hành. Tôi trình bày số liệu rõ ràng: tỉ lệ thất bại, thiệt hại doanh thu ước tính, và bản sửa chỉ cần một ngày cộng thời gian test lại. Release lùi 2 ngày, bản sửa được đưa vào, và chúng tôi phát hành trong yên tâm. Tôi rút ra là stakeholder chấp nhận phản đối khi QA đưa ra con số và phương án, chứ không chỉ nói "không".',
+    a: 'Hai ngày trước một đợt release lớn, regression phát hiện bug thanh toán làm khoảng 20% giao dịch thất bại khi tải cao. Phía nghiệp vụ vẫn muốn phát hành. Tôi trình bày số liệu rõ ràng: tỉ lệ thất bại, thiệt hại doanh thu ước tính, và bản sửa chỉ cần một ngày cộng thời gian test lại. Release lùi 2 ngày, bản sửa được đưa vào, và chúng tôi phát hành trong yên tâm. Tôi rút ra là stakeholder chấp nhận phản đối khi QA (Quality Assurance — đảm bảo chất lượng) đưa ra con số và phương án, chứ không chỉ nói "không".',
   },
   'qa-l03': {
-    q: 'Bạn hướng dẫn các bạn QA junior như thế nào?',
+    q: 'Bạn hướng dẫn các bạn QA (Quality Assurance — đảm bảo chất lượng) junior như thế nào?',
     a: 'Tôi bắt đầu bằng cách làm cùng: hai người test chung, tôi nói to cách mình suy nghĩ — chọn scenario thế nào, nhận diện rủi ro ra sao. Sau đó tôi review test case và bug report của các bạn với góp ý cụ thể, nhẹ nhàng, rồi dần giao hẳn một khu vực để các bạn tự chịu trách nhiệm. Tôi cũng đặt mục tiêu nhỏ, như tự động hóa test đầu tiên, hay dẫn dắt một vòng test cho release nhỏ. Hai bạn junior tôi hướng dẫn giờ đã tự vận hành khu vực sản phẩm của mình — đó là một trong những kết quả tôi hài lòng nhất ở vai trò senior.',
   },
   'qa-l04': {
@@ -178,7 +178,7 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-l05': {
     q: '"Shift left" trong thực tế nghĩa là gì?',
-    a: 'Shift left là đưa các hoạt động chất lượng lên sớm hơn trong quá trình phát triển, nơi sửa lỗi rẻ nhất. Cụ thể, team QA của tôi tham gia review yêu cầu và thảo luận thiết kế, hỏi về khả năng kiểm thử (testability) trước khi có dòng code nào, và thống nhất tiêu chí chấp nhận (acceptance criteria) kèm ví dụ. Developer viết unit test, test API sẵn sàng ngay khi endpoint xong. Kết quả không chỉ là ít bug hơn, mà còn ít tính năng làm sai hướng hơn, vì hiểu lầm được phát hiện khi nó vẫn chỉ là mấy dòng chữ trong tài liệu.',
+    a: 'Shift left là đưa các hoạt động chất lượng lên sớm hơn trong quá trình phát triển, nơi sửa lỗi rẻ nhất. Cụ thể, team QA (Quality Assurance — đảm bảo chất lượng) của tôi tham gia review yêu cầu và thảo luận thiết kế, hỏi về khả năng kiểm thử (testability) trước khi có dòng code nào, và thống nhất tiêu chí chấp nhận (acceptance criteria) kèm ví dụ. Developer viết unit test, test API (Application Programming Interface — giao diện lập trình ứng dụng) sẵn sàng ngay khi endpoint xong. Kết quả không chỉ là ít bug hơn, mà còn ít tính năng làm sai hướng hơn, vì hiểu lầm được phát hiện khi nó vẫn chỉ là mấy dòng chữ trong tài liệu.',
   },
   'qa-l06': {
     q: 'Bạn quyết định một release đã sẵn sàng hay chưa — quyết định sign-off — như thế nào?',
@@ -186,11 +186,11 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-l07': {
     q: 'Quy trình test đang không hiệu quả thì bạn cải thiện thế nào?',
-    a: 'Tôi bắt đầu bằng cách tìm điểm đau lớn nhất bằng số liệu: bug hay lọt ra ở đâu, team hay phải chờ ở đâu, việc gì lặp lại mỗi release. Sau đó thay đổi từng thứ một với mục tiêu rõ ràng — ví dụ build gửi sang hay hỏng thì thêm smoke suite vào CI. Tôi thử thay đổi trên một team hoặc một release, đo kết quả, rồi mới nhân rộng. Đổi quy trình kiểu đập đi xây lại thường thất bại; cải tiến nhỏ mà chứng minh được hiệu quả mới bền. Ở công ty trước, cách này giúp team cắt thời gian regression từ 2 ngày xuống 3 giờ trong hai quý.',
+    a: 'Tôi bắt đầu bằng cách tìm điểm đau lớn nhất bằng số liệu: bug hay lọt ra ở đâu, team hay phải chờ ở đâu, việc gì lặp lại mỗi release. Sau đó thay đổi từng thứ một với mục tiêu rõ ràng — ví dụ build gửi sang hay hỏng thì thêm smoke suite vào CI (Continuous Integration — tích hợp liên tục). Tôi thử thay đổi trên một team hoặc một release, đo kết quả, rồi mới nhân rộng. Đổi quy trình kiểu đập đi xây lại thường thất bại; cải tiến nhỏ mà chứng minh được hiệu quả mới bền. Ở công ty trước, cách này giúp team cắt thời gian regression từ 2 ngày xuống 3 giờ trong hai quý.',
   },
   'qa-l08': {
-    q: 'Ở vai trò QA lead, bạn làm việc với product owner và developer như thế nào?',
-    a: 'Với product owner, tôi tập trung vào sự rõ ràng: tham gia refinement từ sớm, yêu cầu tiêu chí chấp nhận bằng ví dụ cụ thể, và cảnh báo những yêu cầu rủi ro hoặc không test được trước khi bắt đầu làm. Với developer, tôi tập trung vào tinh thần đồng đội: chia sẻ ý tưởng test, thống nhất test ID và API contract, review việc của nhau. Tôi cũng tổ chức buổi đồng bộ chất lượng ngắn hằng tuần để cùng xem xu hướng bug. Chất lượng cải thiện nhanh nhất khi QA là cộng sự ngay từ ngày đầu, chứ không phải người kiểm tra ở cuối quy trình.',
+    q: 'Ở vai trò QA (Quality Assurance — đảm bảo chất lượng) lead, bạn làm việc với product owner và developer như thế nào?',
+    a: 'Với product owner, tôi tập trung vào sự rõ ràng: tham gia refinement từ sớm, yêu cầu tiêu chí chấp nhận bằng ví dụ cụ thể, và cảnh báo những yêu cầu rủi ro hoặc không test được trước khi bắt đầu làm. Với developer, tôi tập trung vào tinh thần đồng đội: chia sẻ ý tưởng test, thống nhất test ID và API (Application Programming Interface — giao diện lập trình ứng dụng) contract, review việc của nhau. Tôi cũng tổ chức buổi đồng bộ chất lượng ngắn hằng tuần để cùng xem xu hướng bug. Chất lượng cải thiện nhanh nhất khi QA là cộng sự ngay từ ngày đầu, chứ không phải người kiểm tra ở cuối quy trình.',
   },
   'qa-l09': {
     q: 'Kể về một sự cố production nghiêm trọng bạn từng tham gia xử lý.',
@@ -206,27 +206,27 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-l12': {
     q: 'Vì sao chúng tôi nên tuyển bạn cho vị trí Senior QA này?',
-    a: 'Vì tôi kết hợp được tay nghề test thực tế với thói quen của một người dẫn dắt. Tôi thiết kế được chiến lược test, xây được automation framework, và khi release gặp rủi ro thì vẫn nhảy vào test exploratory như thường. Kết quả của tôi đo được bằng số: thời gian regression từ 2 ngày xuống 3 giờ, bug lọt ra production giảm 40%, hai bạn tester junior được hướng dẫn thành người tự chịu trách nhiệm độc lập. Và tôi trao đổi về chất lượng bằng ngôn ngữ nghiệp vụ — đó là điều biến QA từ một khoản chi phí thành đối tác mà team tin tưởng.',
+    a: 'Vì tôi kết hợp được tay nghề test thực tế với thói quen của một người dẫn dắt. Tôi thiết kế được chiến lược test, xây được automation framework, và khi release gặp rủi ro thì vẫn nhảy vào test exploratory như thường. Kết quả của tôi đo được bằng số: thời gian regression từ 2 ngày xuống 3 giờ, bug lọt ra production giảm 40%, hai bạn tester junior được hướng dẫn thành người tự chịu trách nhiệm độc lập. Và tôi trao đổi về chất lượng bằng ngôn ngữ nghiệp vụ — đó là điều biến QA (Quality Assurance — đảm bảo chất lượng) từ một khoản chi phí thành đối tác mà team tin tưởng.',
   },
   'qa-t01': {
-    q: 'Bạn dùng SQL trong công việc test như thế nào?',
-    a: 'Tôi dùng SQL vào ba việc: chuẩn bị và kiểm tra dữ liệu test; xác minh ứng dụng ghi đúng giá trị, ví dụ kiểm tra tổng tiền và trạng thái đơn hàng sau thanh toán; và điều tra bug bằng cách so sánh database đang chứa gì với UI đang hiển thị gì. Tôi viết join, hàm tổng hợp (aggregation) và subquery thoải mái — chẳng hạn tìm mức lương cao thứ hai theo từng phòng ban là câu query kinh điển tôi viết được ngay tại chỗ. Kiểm tra dữ liệu trực tiếp làm bug report của tôi thuyết phục hơn nhiều, vì tôi chỉ ra được đúng bản ghi nào sai.',
+    q: 'Bạn dùng SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu) trong công việc test như thế nào?',
+    a: 'Tôi dùng SQL vào ba việc: chuẩn bị và kiểm tra dữ liệu test; xác minh ứng dụng ghi đúng giá trị, ví dụ kiểm tra tổng tiền và trạng thái đơn hàng sau thanh toán; và điều tra bug bằng cách so sánh database đang chứa gì với UI (User Interface — giao diện người dùng) đang hiển thị gì. Tôi viết join, hàm tổng hợp (aggregation) và subquery thoải mái — chẳng hạn tìm mức lương cao thứ hai theo từng phòng ban là câu query kinh điển tôi viết được ngay tại chỗ. Kiểm tra dữ liệu trực tiếp làm bug report của tôi thuyết phục hơn nhiều, vì tôi chỉ ra được đúng bản ghi nào sai.',
   },
   'qa-t02': {
     q: 'Gặp một lỗi, bạn debug theo cách nào?',
-    a: 'Tôi bắt đầu bằng cách tái hiện lỗi cho ổn định và thu hẹp phạm vi: lỗi chỉ xảy ra ở một môi trường, một trình duyệt, một tài khoản hay một bộ dữ liệu? Sau đó kiểm tra từng lớp theo thứ tự: console và tab network của trình duyệt, response của API, log server, cuối cùng là database. Mỗi lần tôi chỉ thay đổi một biến và ghi lại những gì đã biết, để không tự đuổi theo chính mình. Một lỗi tái hiện được trong đúng 3 bước thì coi như đã sửa được một nửa.',
+    a: 'Tôi bắt đầu bằng cách tái hiện lỗi cho ổn định và thu hẹp phạm vi: lỗi chỉ xảy ra ở một môi trường, một trình duyệt, một tài khoản hay một bộ dữ liệu? Sau đó kiểm tra từng lớp theo thứ tự: console và tab network của trình duyệt, response của API (Application Programming Interface — giao diện lập trình ứng dụng), log server, cuối cùng là database. Mỗi lần tôi chỉ thay đổi một biến và ghi lại những gì đã biết, để không tự đuổi theo chính mình. Một lỗi tái hiện được trong đúng 3 bước thì coi như đã sửa được một nửa.',
   },
   'qa-t03': {
     q: 'Load test, stress test và performance test khác nhau ở điểm nào?',
     a: 'Performance test là khái niệm bao trùm: hệ thống nhanh và ổn định đến đâu khi có tải. Load test kiểm tra hệ thống ở mức tải đỉnh dự kiến — ví dụ 1.000 người dùng cùng lúc — để xác nhận thời gian phản hồi vẫn trong giới hạn đã thống nhất. Stress test đẩy tải vượt mức đỉnh để tìm điểm gãy và xem hệ thống có hồi phục nhẹ nhàng không. Tôi đã dùng JMeter cho cả hai, và luôn test với khối lượng dữ liệu giống production, vì hệ thống chạy nhanh trên database trống thì chẳng chứng minh được gì.',
   },
   'qa-t04': {
-    q: 'Là QA, bạn làm những kiểm tra bảo mật nào?',
+    q: 'Là QA (Quality Assurance — đảm bảo chất lượng), bạn làm những kiểm tra bảo mật nào?',
     a: 'Tôi không phải chuyên gia kiểm thử xâm nhập (penetration tester), nhưng QA nào cũng nên bao phủ những điều cơ bản: xác thực và xử lý session, kiểm tra phân quyền như xem dữ liệu của người khác bằng cách sửa ID, kiểm tra dữ liệu đầu vào chống injection và cross-site scripting, và việc lộ dữ liệu nhạy cảm trong response hay log. Tôi cũng kiểm tra thông báo lỗi có làm lộ chi tiết hệ thống không. Kiểm tra sâu hơn thì tôi phối hợp với chuyên gia bảo mật, nhưng riêng những điều cơ bản này đã bắt được kha khá lỗ hổng thật trước khi release.',
   },
   'qa-t05': {
     q: 'Bạn test một hệ thống microservices như thế nào?',
-    a: 'Cái khó là lỗi hay ẩn ở chỗ các service tương tác với nhau, chứ không nằm trong từng service riêng lẻ. Tôi test API của từng service độc lập, rồi dùng contract testing để thay đổi ở phía provider không âm thầm làm hỏng consumer. Với luồng end-to-end, tôi giữ một số ít hành trình critical và dựa vào khả năng quan sát hệ thống — tracing ID trong log — để debug xuyên qua các service. Tôi cũng test hành vi khi có sự cố: một service sập hoặc chậm thì chuyện gì xảy ra, vì khả năng chống chịu là thứ người dùng cảm nhận ngay lập tức.',
+    a: 'Cái khó là lỗi hay ẩn ở chỗ các service tương tác với nhau, chứ không nằm trong từng service riêng lẻ. Tôi test API (Application Programming Interface — giao diện lập trình ứng dụng) của từng service độc lập, rồi dùng contract testing để thay đổi ở phía provider không âm thầm làm hỏng consumer. Với luồng end-to-end, tôi giữ một số ít hành trình critical và dựa vào khả năng quan sát hệ thống — tracing ID trong log — để debug xuyên qua các service. Tôi cũng test hành vi khi có sự cố: một service sập hoặc chậm thì chuyện gì xảy ra, vì khả năng chống chịu là thứ người dùng cảm nhận ngay lập tức.',
   },
   'qa-t06': {
     q: 'Bạn tiếp cận kiểm thử đa trình duyệt, đa thiết bị như thế nào?',
@@ -234,10 +234,58 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   },
   'qa-t07': {
     q: 'Bạn test việc migrate dữ liệu như thế nào?',
-    a: 'Trước hết tôi thống nhất quy tắc chuyển đổi và tiêu chí chấp nhận kèm ví dụ: bản ghi cũ nào sẽ thành bản ghi mới nào. Sau đó test trên bản sao dữ liệu giống production — khối lượng rất quan trọng, vì bug migrate thường chỉ lộ ra khi dữ liệu lớn hoặc gặp bản ghi cũ hiếm. Tôi kiểm tra số lượng, tổng số và lấy mẫu bản ghi đã chuyển đổi bằng SQL, đồng thời test cả kế hoạch rollback chứ không chỉ đường thuận lợi. Cuối cùng, kiểm tra ứng dụng chạy đúng trên dữ liệu đã migrate, nhất là các bản ghi cũ thiếu trường tùy chọn.',
+    a: 'Trước hết tôi thống nhất quy tắc chuyển đổi và tiêu chí chấp nhận kèm ví dụ: bản ghi cũ nào sẽ thành bản ghi mới nào. Sau đó test trên bản sao dữ liệu giống production — khối lượng rất quan trọng, vì bug migrate thường chỉ lộ ra khi dữ liệu lớn hoặc gặp bản ghi cũ hiếm. Tôi kiểm tra số lượng, tổng số và lấy mẫu bản ghi đã chuyển đổi bằng SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu), đồng thời test cả kế hoạch rollback chứ không chỉ đường thuận lợi. Cuối cùng, kiểm tra ứng dụng chạy đúng trên dữ liệu đã migrate, nhất là các bản ghi cũ thiếu trường tùy chọn.',
   },
   'qa-t08': {
-    q: 'Bạn đặt những quality gate nào trong pipeline CI/CD?',
-    a: 'Pipeline chuẩn của tôi có bốn gate: unit test kèm ngưỡng coverage, phân tích tĩnh (static analysis) không có vấn đề critical mới, bộ smoke tự động chạy trên mỗi pull request, và regression đầy đủ cộng bộ test API trước khi bản release được duyệt qua. Gate nào fail là pipeline dừng — không bỏ qua bằng tay nếu không có quyết định ghi lại rõ ràng. Tôi cũng thêm kiểm tra hiệu năng nhanh cho các endpoint chính, vì hệ thống chậm dần rất dễ bị bỏ sót. Gate chỉ có tác dụng khi nó nhanh và đáng tin, nên mỗi quý tôi rà lại và bỏ những kiểm tra không còn bắt được lỗi gì nữa.',
+    q: 'Bạn đặt những quality gate nào trong pipeline CI/CD (Continuous Integration/Continuous Delivery — tích hợp và triển khai liên tục)?',
+    a: 'Pipeline chuẩn của tôi có bốn gate: unit test kèm ngưỡng coverage, phân tích tĩnh (static analysis) không có vấn đề critical mới, bộ smoke tự động chạy trên mỗi pull request, và regression đầy đủ cộng bộ test API (Application Programming Interface — giao diện lập trình ứng dụng) trước khi bản release được duyệt qua. Gate nào fail là pipeline dừng — không bỏ qua bằng tay nếu không có quyết định ghi lại rõ ràng. Tôi cũng thêm kiểm tra hiệu năng nhanh cho các endpoint chính, vì hệ thống chậm dần rất dễ bị bỏ sót. Gate chỉ có tác dụng khi nó nhanh và đáng tin, nên mỗi quý tôi rà lại và bỏ những kiểm tra không còn bắt được lỗi gì nữa.',
+  },
+  'qa-ai01': {
+    q: 'Hiện tại bạn dùng AI (Artificial Intelligence / trí tuệ nhân tạo) trong công việc test như thế nào?',
+    a: 'Tôi dùng AI xuyên suốt vòng đời kiểm thử, nhưng luôn coi nó là trợ lý chứ không thay thế phán đoán của mình. Khi đọc yêu cầu, tôi nhờ AI liệt kê những điểm chưa rõ, quy tắc còn thiếu và các trường hợp biên mình có thể bỏ sót. Khi thiết kế test, AI soạn nháp test case và dữ liệu test từ tài liệu, còn tôi rà lại, cắt bớt và tự bổ sung những case rủi ro. Lúc chạy test, AI giúp phân tích log và các lần chạy automation bị fail; sau đó nó soạn nháp báo cáo tổng kết từ ghi chú của tôi. Nguyên tắc của tôi rất đơn giản: AI soạn nháp, tôi quyết định — không có gì vào kế hoạch test hay báo cáo mà chưa qua tay tôi kiểm tra.',
+  },
+  'qa-ai02': {
+    q: 'Làm sao bạn chắc chắn test case do AI (Artificial Intelligence / trí tuệ nhân tạo) tạo ra là đáng tin?',
+    a: 'Tôi đối xử với đầu ra của AI như việc của một tester nhanh nhẹn nhưng còn ít kinh nghiệm: hữu ích, nhưng không bao giờ tin mù quáng. Trước hết, tôi tự đối chiếu độ phủ với yêu cầu — AI giỏi đường thuận lợi và các trường hợp âm hiển nhiên, nhưng hay bỏ sót quy tắc nghiệp vụ nằm ngoài tài liệu. Sau đó tôi loại bỏ case trùng lặp và những case mơ hồ, không thực thi hay kiểm chứng được. Với những vùng rủi ro cao, tôi tự thiết kế case và chỉ dùng AI để phản biện. Bộ test cuối cùng là của tôi; AI chỉ giúp tôi có bản nháp đầu tiên nhanh hơn.',
+  },
+  'qa-ai03': {
+    q: 'Rủi ro khi dùng AI (Artificial Intelligence / trí tuệ nhân tạo) trong kiểm thử là gì, và bạn giảm thiểu thế nào?',
+    a: 'Rủi ro lớn nhất là sai mà rất tự tin — AI có thể bịa ra một quy tắc nghiệp vụ, một trường dữ liệu hay một kết quả mong đợi nghe rất hợp lý nhưng hoàn toàn sai, và điều đó rất nguy hiểm khi nó nằm trong tiêu chí kiểm chứng. Rủi ro thứ hai là độ phủ hời hợt: bộ case trông đầy đủ nhưng thiếu đúng kịch bản làm mất tiền. Thứ ba là bảo mật dữ liệu, nếu tester dán dữ liệu khách hàng thật vào công cụ bên ngoài. Tôi giảm thiểu bằng cách đối chiếu mọi thứ với tài liệu gốc, tự giữ danh sách rủi ro của riêng mình, chỉ dùng dữ liệu đã ẩn danh hoặc dữ liệu giả, và không bao giờ để AI là nguồn duy nhất của kết quả mong đợi.',
+  },
+  'qa-ai04': {
+    q: 'Bạn sẽ test một tính năng dùng AI (Artificial Intelligence / trí tuệ nhân tạo) hoặc LLM (Large Language Model — mô hình ngôn ngữ lớn) như thế nào?',
+    a: 'Cái khó là đầu ra không cố định, nên không thể khẳng định một kết quả mong đợi duy nhất. Thay vào đó, tôi kiểm tra các tính chất: câu trả lời phải nằm trong phạm vi chủ đề cho phép, không được lộ chỉ dẫn hệ thống hay dữ liệu của người dùng khác, phải từ chối hoặc chuyển cho người xử lý khi yêu cầu ngoài phạm vi, và phải đúng với dữ liệu nguồn. Tôi xây một bộ đánh giá cố định gồm các prompt tiêu biểu và cả prompt cố tình phá, chạy lại mỗi khi đổi model hay đổi prompt, và chấm theo tiêu chí rõ ràng — đôi khi kèm mẫu rà soát thủ công. Phần hệ thống xung quanh vẫn test bình thường: độ trễ, timeout, hành vi dự phòng khi model sập, và giới hạn chi phí.',
+  },
+  'qa-ai05': {
+    q: 'Kiểm thử có AI (Artificial Intelligence / trí tuệ nhân tạo) hỗ trợ khác gì với automation testing?',
+    a: 'Automation thực thi các kiểm tra đã định sẵn, lặp lại được và cho kết quả cố định — cùng một script cho cùng một phán quyết ở mọi lần chạy, đúng điều regression testing cần. AI hỗ trợ thì mang tính tạo sinh: nó giúp tôi suy nghĩ, soạn nháp và phân tích, nhưng đầu ra thay đổi và cần người rà lại. Trong thực tế hai thứ kết hợp rất tốt: AI giúp tôi viết và bảo trì script automation, chẳng hạn với Playwright, và giúp phân loại lỗi khi suite fail, trong khi bản thân bộ automation vẫn cố định và đáng tin. Tôi sẽ không bao giờ thay một bộ regression bằng một AI "nhìn" ứng dụng rồi đưa ra ý kiến.',
+  },
+  'qa-ai06': {
+    q: 'Bạn viết prompt cho AI (Artificial Intelligence / trí tuệ nhân tạo) thế nào để hiệu quả trong việc QA (Quality Assurance — đảm bảo chất lượng)?',
+    a: 'Ngữ cảnh và ràng buộc quan trọng hơn câu chữ khéo léo. Tôi đưa cho AI yêu cầu thật, vai trò người dùng, các quy tắc nghiệp vụ và định dạng đầu ra tôi muốn — ví dụ một bảng gồm điều kiện tiên quyết, các bước và kết quả mong đợi. Tôi yêu cầu nó liệt kê riêng các giả định và câu hỏi còn mở, để những chỗ thiếu lộ rõ thay vì bị âm thầm bịa lấp. Sau đó tôi đào sâu tiếp: "chỗ này có thể hỏng theo cách nào?" và "còn thiếu case nào cho hoàn tiền và thanh toán một phần?". Một prompt tốt thực chất là một bản giao việc test rõ ràng; nếu tôi chưa giao việc được cho AI, có lẽ chính tôi chưa hiểu yêu cầu đủ sâu.',
+  },
+  'qa-ai07': {
+    q: 'Bạn xử lý vấn đề bảo mật dữ liệu thế nào khi dùng công cụ AI (Artificial Intelligence / trí tuệ nhân tạo)?',
+    a: 'Tôi không bao giờ dán dữ liệu production, thông tin khách hàng thật, mật khẩu hay tài liệu nhạy cảm chưa công bố vào công cụ AI bên ngoài. Khi thiết kế test, tôi dùng ví dụ đã ẩn danh hoặc dữ liệu giả giữ đúng cấu trúc nhưng không chứa giá trị thật. Trước khi đưa một công cụ vào dùng cho cả đội, tôi kiểm tra chính sách của công ty: dữ liệu đi đâu, có bị dùng để huấn luyện không, và có cần bản doanh nghiệp với kiểm soát dữ liệu hay không. Trong những lĩnh vực bị quản chặt như ngân hàng và y tế, đây không phải thủ tục rườm rà — một lần dán nhầm có thể thành sự cố tuân thủ.',
+  },
+  'qa-ai08': {
+    q: 'Bạn đo thế nào để biết AI (Artificial Intelligence / trí tuệ nhân tạo) có thật sự giúp ích cho việc test không?',
+    a: 'Tôi đo kết quả, không đo mức độ sử dụng. Những tín hiệu đáng tin là: thời gian từ lúc có yêu cầu đến khi có bộ test case đã rà xong, tỉ lệ phát hiện defect trước khi release, số defect lọt ra production, và bao nhiêu phần bản nháp của AI sống sót qua vòng rà soát mà không phải sửa. Nếu soạn nhanh hơn nhưng defect lọt ra nhiều hơn, AI không giúp gì cả — nó chỉ tạo ra số lượng. Tôi cũng ghi lại những gợi ý của AI thật sự tìm ra vấn đề, chẳng hạn một trường hợp biên bị thiếu rồi thành defect thật. Sau vài sprint, số liệu thường cho thấy AI giúp nhiều nhất ở khâu soạn nháp và phân tích, ít nhất ở phán đoán cuối cùng — đúng với cách tôi đang dùng nó.',
+  },
+  'qa-ai09': {
+    q: 'AI (Artificial Intelligence / trí tuệ nhân tạo) có tạo được dữ liệu test không? Giới hạn của nó là gì?',
+    a: 'Có, và đó là một trong những cách dùng an toàn nhất: AI giỏi tạo dữ liệu đa dạng, trông giống thật — tên, địa chỉ, giá trị biên, định dạng không hợp lệ và những tổ hợp tôi có thể không nghĩ ra. Giới hạn nằm ở tính nhất quán và độ thật ở quy mô lớn. Dữ liệu do AI tạo thường phá vỡ quan hệ giữa các bảng, và nó không tái hiện được những mẫu dữ liệu bẩn của hệ thống cũ thật. Vì vậy, với những bài test nặng về database, tôi vẫn dựng dữ liệu bằng SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu) và script trên schema thật, còn AI chủ yếu dùng cho sự đa dạng của dữ liệu đầu vào và các giá trị biên. Tôi cũng kiểm tra dữ liệu AI tạo trước khi dùng — một mã kiểm tra sai hay định dạng số định danh không hợp lệ có thể làm mất hàng giờ.',
+  },
+  'qa-ai10': {
+    q: 'AI (Artificial Intelligence / trí tuệ nhân tạo) giúp gì được trong phân tích defect và tìm nguyên nhân gốc rễ?',
+    a: 'AI mạnh ở việc nhận diện mẫu: gom các defect giống nhau, tóm tắt log dài, và gợi ý nguyên nhân khả thi từ thông báo lỗi và stack trace. Khi bộ automation fail qua đêm, nó có thể gom năm mươi lỗi thành ba nguyên nhân khả thi nhất, tiết kiệm rất nhiều thời gian phân loại. Nhưng tôi kiểm chứng mọi nguyên nhân được gợi ý bằng bằng chứng — log, dữ liệu và tái hiện lỗi — vì một lời giải thích nghe hợp lý chưa phải là nguyên nhân gốc rễ. Dùng theo cách đó, AI tăng tốc việc điều tra mà không thay thế kỷ luật chứng minh vì sao hệ thống hỏng.',
+  },
+  'qa-ai11': {
+    q: 'AI (Artificial Intelligence / trí tuệ nhân tạo) có thay thế tester manual không?',
+    a: 'Nó sẽ thay thế một phần công việc manual, chứ không thay thế tester. Kiểm tra lặp đi lặp lại, soạn những case thường quy và tóm tắt báo cáo là đúng việc AI làm tốt, và tôi sẵn lòng giao những việc đó đi. Phần còn lại là cốt lõi của kiểm thử cấp senior: hiểu rủi ro, chất vấn yêu cầu, nhận ra điều không ai đặc tả, và ra quyết định release khi thông tin chưa đầy đủ. Tester chỉ biết thực thi từng bước thì gặp rủi ro; tester chịu trách nhiệm chất lượng và dùng AI như một đòn bẩy thì càng có giá trị. Đó là hướng tôi đã chủ động đi theo.',
+  },
+  'qa-ai12': {
+    q: 'Bạn sẽ đưa công cụ AI (Artificial Intelligence / trí tuệ nhân tạo) vào một đội QA (Quality Assurance — đảm bảo chất lượng) như thế nào?',
+    a: 'Tôi bắt đầu nhỏ, với một việc ít rủi ro mà khối lượng lớn — chẳng hạn soạn nháp test case từ yêu cầu hoặc tóm tắt kết quả regression — và thống nhất quy tắc rà soát trước khi bất kỳ ai dùng. Sau đó đặt hàng rào bảo vệ: chỉ dùng công cụ đã được phê duyệt, không đưa dữ liệu production vào, và mọi đầu ra đều có người chịu trách nhiệm. Tôi đo thử nghiệm một cách trung thực trong vài sprint: thời gian tiết kiệm được, defect tìm thấy, defect lọt ra. Nếu số liệu ủng hộ, tôi mở rộng phạm vi và chia sẻ mẫu prompt cùng ví dụ cho cả đội. Việc áp dụng sẽ thất bại nếu bị ép từ trên xuống mà không có bằng chứng; nó thành công khi tester thấy nó gỡ bỏ đúng những việc họ không thích làm.',
   },
 };

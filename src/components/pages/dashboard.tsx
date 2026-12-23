@@ -28,7 +28,7 @@ export function Dashboard() {
     { label: 'Đang học', value: learningCount },
     { label: 'Chưa học', value: docs.length - completed - learningCount },
     { label: 'Bookmark', value: s.bookmarks.length },
-    { label: 'Ghi chú', value: s.notes.length },
+    { label: 'Ghi chú', value: s.notes.length + Object.keys(s.qaNotes ?? {}).length + Object.keys(s.itemNotes ?? {}).length },
     { label: 'Chuỗi ngày học', value: streak(s), sub: 'ngày', icon: <Flame className="size-4 text-warn" aria-hidden /> },
   ];
 
@@ -38,7 +38,7 @@ export function Dashboard() {
         <div className="eyebrow" suppressHydrationWarning>{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
         <h1 className="font-display text-3xl font-bold tracking-tight">Sổ tay học tập</h1>
         <p className="text-ink-2">
-          {docs.length} tài liệu trong {domains.length} lĩnh vực. Nhấn <kbd className="rounded border border-line px-1 font-mono text-xs">Ctrl K</kbd> để tìm.
+          {docs.length} tài liệu trong {domains.length - 1} lĩnh vực.
         </p>
       </header>
 
@@ -113,7 +113,7 @@ export function Dashboard() {
         <section className="flex flex-col gap-4">
           <h2 className="font-display text-lg font-semibold">Tiến độ theo lĩnh vực</h2>
           <ul className="flex flex-col gap-3">
-            {domains.map((dm) => {
+            {domains.filter((dm) => dm.id !== 'giai-phau').map((dm) => {
               const list = docsInDomain(dm.id);
               const pct = percentDone(
                 s,

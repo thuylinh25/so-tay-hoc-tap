@@ -149,6 +149,16 @@ export function Sidebar() {
               </li>
             );
           })}
+          <li>
+            <Link
+              href="/english"
+              className={`flex items-center gap-2 rounded-md px-2.5 py-1.5 ${pathname.startsWith('/english') ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-sunk hover:text-ink'}`}
+              aria-current={pathname.startsWith('/english') ? 'page' : undefined}
+            >
+              <ChevronRight className="size-3.5 shrink-0 text-muted" aria-hidden />
+              <span className="flex-1 font-semibold">English</span>
+            </Link>
+          </li>
         </ul>
       </div>
 

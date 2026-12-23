@@ -14,15 +14,15 @@ export const STAR_ITEMS: QaItem[] = [
   {
     id: 'star-01',
     category: 'defect',
-    question: 'The silent wallet defect — ERP wallet module',
+    question: 'The silent wallet defect — ERP (Enterprise Resource Planning) wallet module',
     answer:
       'Situation: On an ERP project, a new wallet module handled internal company money, replacing manual Excel processes. The screens looked correct and users reported nothing.\n' +
       'Task: I judged data integrity the top risk — a wrong balance is silent, financial, and hard to reverse — and I needed proof the money data was right, not just plausible.\n' +
-      'Action: Instead of only testing screens, I designed SQL reconciliation checks: every balance must equal the sum of its transactions, every debit needs its matching credit, and no orphan records may exist. The checks found balances that did not match their transactions. I traced the mismatch to a specific transaction type and proved it with before-and-after data, then worked with developers to prioritize the fix by financial impact.\n' +
+      'Action: Instead of only testing screens, I designed SQL (Structured Query Language) reconciliation checks: every balance must equal the sum of its transactions, every debit needs its matching credit, and no orphan records may exist. The checks found balances that did not match their transactions. I traced the mismatch to a specific transaction type and proved it with before-and-after data, then worked with developers to prioritize the fix by financial impact.\n' +
       'Result: A critical, invisible defect was caught and fixed before it scaled, and reconciliation became a standing release routine in regression. It permanently changed how I test: verify data, not appearance.\n' +
       'Use for: difficult defect, risk-based testing, data integrity, failure and learning, process improvement.',
     shortAnswer:
-      'On an ERP wallet module moving company money, the UI looked fine, but I judged data integrity the top risk and built SQL reconciliation checks — balances versus transaction sums, debits versus credits. They exposed silent mismatches nobody had reported. I proved them with data, we fixed by financial impact, and reconciliation became a permanent release routine.',
+      'On an ERP (Enterprise Resource Planning) wallet module moving company money, the UI (User Interface) looked fine, but I judged data integrity the top risk and built SQL (Structured Query Language) reconciliation checks — balances versus transaction sums, debits versus credits. They exposed silent mismatches nobody had reported. I proved them with data, we fixed by financial impact, and reconciliation became a permanent release routine.',
   },
   {
     id: 'star-02',
@@ -31,11 +31,11 @@ export const STAR_ITEMS: QaItem[] = [
     answer:
       'Situation: A government portal registered individuals subject to temporary travel bans and entry restrictions — data errors affect a real person\'s right to travel. I was the only tester, and also the business analyst.\n' +
       'Task: Own quality end to end and give stakeholders assessments they could trust for release decisions.\n' +
-      'Action: I ran the full cycle — test planning, design, execution, reporting — prioritized by risk to citizens and the agency, and made coverage visible so gaps were agreed decisions. Wearing the BA hat, I analyzed issues directly with end users, proposed improvements, ran stakeholder demos, wrote the user manuals, and supported users after release.\n' +
+      'Action: I ran the full cycle — test planning, design, execution, reporting — prioritized by risk to citizens and the agency, and made coverage visible so gaps were agreed decisions. Wearing the BA (Business Analyst) hat, I analyzed issues directly with end users, proposed improvements, ran stakeholder demos, wrote the user manuals, and supported users after release.\n' +
       'Result: Stakeholders relied on my quality assessment to decide releases. It remains my clearest proof of senior ownership: one person, full accountability, honest risk reporting.\n' +
       'Use for: ownership, leadership, sole tester, stakeholder management, unclear requirements, biggest achievement.',
     shortAnswer:
-      'For a government portal managing travel-ban registrations, I was the sole tester and also the BA. I owned planning, design, execution, and reporting, prioritized by risk, ran stakeholder demos, wrote manuals, and supported end users. Stakeholders trusted my assessment for release decisions — full ownership, honestly reported.',
+      'For a government portal managing travel-ban registrations, I was the sole tester and also the BA (Business Analyst). I owned planning, design, execution, and reporting, prioritized by risk, ran stakeholder demos, wrote manuals, and supported end users. Stakeholders trusted my assessment for release decisions — full ownership, honestly reported.',
   },
   {
     id: 'star-03',
@@ -55,13 +55,13 @@ export const STAR_ITEMS: QaItem[] = [
     category: 'defect',
     question: 'Verifying money at the data layer — core card banking',
     answer:
-      'Situation: On a core card banking system, new features for card issuance and transaction processing were being developed. In card systems, the UI can look perfect while the underlying data is wrong.\n' +
+      'Situation: On a core card banking system, new features for card issuance and transaction processing were being developed. In card systems, the UI (User Interface) can look perfect while the underlying data is wrong.\n' +
       'Task: Verify that processing rules were applied correctly, not just that screens responded.\n' +
-      'Action: I tested mainly at the API and database layers: requests through Postman and SoapUI for issuance and transaction flows, then SQL verification of balances, transaction records, and statuses. Before testing each feature, I clarified the processing rules with the product owner and developers, so expected results came from business rules, not assumptions.\n' +
+      'Action: I tested mainly at the API (Application Programming Interface) and database layers: requests through Postman and SoapUI for issuance and transaction flows, then SQL (Structured Query Language) verification of balances, transaction records, and statuses. Before testing each feature, I clarified the processing rules with the product owner and developers, so expected results came from business rules, not assumptions.\n' +
       'Result: Data-level defects were caught that UI testing alone would have missed. This project built my conviction that money flows must be verified where the data lives.\n' +
       'Use for: API testing, database testing, payment flows, technical depth, attention to detail.',
     shortAnswer:
-      'On core card banking, I tested issuance and transactions at API and database layers — Postman and SoapUI for requests, SQL to verify balances, records, and statuses — clarifying processing rules with the product owner first. In card systems the UI can look fine while data is wrong; verifying records was the critical part.',
+      'On core card banking, I tested issuance and transactions at API (Application Programming Interface) and database layers — Postman and SoapUI for requests, SQL (Structured Query Language) to verify balances, records, and statuses — clarifying processing rules with the product owner first. In card systems the UI (User Interface) can look fine while data is wrong; verifying records was the critical part.',
   },
   {
     id: 'star-05',
@@ -83,7 +83,7 @@ export const STAR_ITEMS: QaItem[] = [
     answer:
       'Situation: An e-commerce middleware connected the web app with warehouse and shipping systems as microservices. Each service could look correct alone while the whole flow failed.\n' +
       'Task: Verify both individual service logic and the real conversations between services.\n' +
-      'Action: In isolation testing I exercised each service\'s API on its own, often with dependencies stubbed, for fast logic verification. In integration testing I followed real orders end to end: an order in the web app must produce the right warehouse reservation and shipping request, with correct fields and timeout handling.\n' +
+      'Action: In isolation testing I exercised each service\'s API (Application Programming Interface) on its own, often with dependencies stubbed, for fast logic verification. In integration testing I followed real orders end to end: an order in the web app must produce the right warehouse reservation and shipping request, with correct fields and timeout handling.\n' +
       'Result: The most serious defects appeared at integration level — mismatched field formats and timeout behavior — which is why I always push for clear contracts between services. Systems fail at their seams; senior testing looks there first.\n' +
       'Use for: integration testing, API testing, systems thinking, third-party dependencies.',
     shortAnswer:

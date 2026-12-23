@@ -165,9 +165,18 @@ function subscribe(l: () => void) {
     l();
   };
   window.addEventListener('storage', onStorage);
+  const onFocus = () => {
+    loaded = false;
+    load();
+    l();
+  };
+  window.addEventListener('focus', onFocus);
+  document.addEventListener('visibilitychange', onFocus);
   return () => {
     listeners.delete(l);
     window.removeEventListener('storage', onStorage);
+    window.removeEventListener('focus', onFocus);
+    document.removeEventListener('visibilitychange', onFocus);
   };
 }
 

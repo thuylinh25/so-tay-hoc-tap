@@ -23,12 +23,12 @@ export const EXERCISE_VI: Record<string, { q: string; a: string; short: string }
       'Tôi hỏi rõ trước: thanh toán bằng cách nào, voucher dùng ra sao, tồn kho xử lý thế nào. Rủi ro lớn nhất là trừ tiền mà không có đơn, tạo hai đơn trùng nhau và tính sai tổng tiền. Tôi test luồng mua bình thường kèm kiểm tra tổng tiền, bấm gửi hai lần, và trường hợp thanh toán lỗi, đồng thời kiểm tra bản ghi trong database chứ không chỉ màn hình báo thành công.',
   },
   'ex-03': {
-    q: 'Bài tập trực tiếp: Test tính năng rút tiền mặt tại ATM.',
+    q: 'Bài tập trực tiếp: Test tính năng rút tiền mặt tại ATM (Automated Teller Machine — máy rút tiền tự động).',
     a:
       'Trước hết, tôi làm rõ: Hạn mức rút theo ngày và theo lần là bao nhiêu? Máy có những mệnh giá nào? Phí tính ra sao? Số dư không đủ, hoặc máy hết tiền, thì xử lý thế nào?\n' +
       'Rủi ro cao nhất: máy nhả tiền mà tài khoản không bị trừ, tài khoản bị trừ mà máy không nhả tiền, và số dư lệch với thực tế. Sai lệch tiền kiểu này rất âm thầm và nghiêm trọng.\n' +
       'Tôi test trước: rút tiền thành công và kiểm tra lại số dư cùng bản ghi giao dịch; số dư không đủ; số tiền rút vượt hạn mức hoặc không khớp với mệnh giá máy đang có; và các trường hợp thẻ bị nuốt.\n' +
-      'Tiếp theo: nhập sai PIN nhiều lần thì khóa thẻ thế nào, hết thời gian chờ giữa chừng, biên lai và thông báo có đúng không, và đối soát số liệu của máy ATM với sổ cái tài khoản. Dù giao dịch thành công hay thất bại, tiền và bản ghi cũng phải khớp nhau.\n' +
+      'Tiếp theo: nhập sai PIN (Personal Identification Number — mã số cá nhân) nhiều lần thì khóa thẻ thế nào, hết thời gian chờ giữa chừng, biên lai và thông báo có đúng không, và đối soát số liệu của máy ATM với sổ cái tài khoản. Dù giao dịch thành công hay thất bại, tiền và bản ghi cũng phải khớp nhau.\n' +
       'Tôi báo cáo: phần đúng đắn của tiền trước, rồi mới đến trải nghiệm sử dụng và các trường hợp biên.',
     short:
       'Tôi hỏi rõ hạn mức, mệnh giá và phí trước. Rủi ro đáng sợ nhất là máy nhả tiền mà không trừ tài khoản, hoặc trừ tài khoản mà không nhả tiền. Tôi test rút thành công kèm kiểm tra số dư, số dư không đủ, các mốc hạn mức và những trường hợp giao dịch dở dang — kể cả timeout và nuốt thẻ — để chắc chắn tiền và bản ghi luôn khớp nhau.',
@@ -45,12 +45,12 @@ export const EXERCISE_VI: Record<string, { q: string; a: string; short: string }
       'Tôi hỏi rõ trước: token sống bao lâu, quy định mật khẩu thế nào, đổi mật khẩu xong các phiên cũ có bị đăng xuất không. Rủi ro lớn nhất là bị chiếm tài khoản. Tôi test dùng lại token, token hết hạn, xin đặt lại bằng email không tồn tại mà không để lộ thông tin, giới hạn số lần xin, và phiên cũ có chết sau khi đổi mật khẩu không. Bảo mật trước, trải nghiệm sau.',
   },
   'ex-05': {
-    q: 'Bài tập trực tiếp: Đây là một API endpoint POST /orders dùng để tạo đơn hàng. Bạn sẽ test nó thế nào?',
+    q: 'Bài tập trực tiếp: Đây là một API (Application Programming Interface — giao diện lập trình ứng dụng) endpoint POST /orders dùng để tạo đơn hàng. Bạn sẽ test nó thế nào?',
     a:
       'Trước hết, tôi làm rõ: Contract của API gồm những gì — trường nào bắt buộc, kiểu dữ liệu ra sao, kiểm tra hợp lệ thế nào, xác thực bằng cách nào, có hỗ trợ idempotency không, và lỗi trả về theo định dạng nào.\n' +
       'Rủi ro cao nhất: gửi lại request thành hai đơn trùng nhau, dữ liệu sai vẫn được nhận, vượt được phân quyền, và dữ liệu lệch nhau khi service phía sau gặp lỗi.\n' +
       'Tôi test trước: tạo đơn hợp lệ và kiểm tra cả response lẫn dữ liệu trong database; thiếu trường hoặc trường sai; số lượng và số tiền ở các mốc biên; và gửi cùng một request hai lần, cả khi có và không có idempotency key.\n' +
-      'Tiếp theo: xác thực và phân quyền theo vai trò, payload chứa dữ liệu của người dùng khác, JSON sai định dạng, payload quá lớn, và khi service tồn kho hay thanh toán bị timeout thì sao. Tôi kiểm tra status code, nội dung lỗi và mọi tác động kèm theo, chứ không chỉ nhìn mã 201.\n' +
+      'Tiếp theo: xác thực và phân quyền theo vai trò, payload chứa dữ liệu của người dùng khác, JSON (JavaScript Object Notation — định dạng dữ liệu dạng đối tượng JavaScript) sai định dạng, payload quá lớn, và khi service tồn kho hay thanh toán bị timeout thì sao. Tôi kiểm tra status code, nội dung lỗi và mọi tác động kèm theo, chứ không chỉ nhìn mã 201.\n' +
       'Tôi báo cáo: những chỗ vi phạm contract và rủi ro sai lệch dữ liệu trước.',
     short:
       'Tôi hỏi rõ contract trước: trường bắt buộc, kiểm tra hợp lệ, xác thực, idempotency. Rủi ro lớn nhất là gửi lại thành hai đơn và dữ liệu sai vẫn được nhận. Tôi test tạo đơn hợp lệ kèm kiểm tra database, các trường hợp dữ liệu sai và mốc biên, gửi trùng request và phân quyền — kiểm tra cả status code, nội dung lỗi và tác động kèm theo, không chỉ mã 201.',

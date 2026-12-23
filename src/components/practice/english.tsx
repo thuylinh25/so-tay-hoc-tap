@@ -12,7 +12,7 @@ import { STAR_ITEMS, STAR_CATEGORIES } from '@/lib/english-star';
 import { STAR_VI } from '@/lib/english-star-vi';
 import { EXERCISE_ITEMS, EXERCISE_CATEGORIES } from '@/lib/english-exercise';
 import { EXERCISE_VI } from '@/lib/english-exercise-vi';
-import { deleteItemNote, moveItemNote, saveItemNote, setReviewLang, useLearning } from '@/lib/store';
+import { setReviewLang, useLearning } from '@/lib/store';
 
 type ReviewLang = 'en' | 'vi';
 
@@ -32,7 +32,6 @@ function localizeItems(items: QaItem[], vi: Record<string, ViEntry>, lang: Revie
     return { ...it, question: v.q, answer: v.a, shortAnswer: v.short, followUps: v.followUps };
   });
 }
-import { ItemNote } from '../sticky-note';
 import { PageHeader } from '../ui';
 import { Btn } from './common';
 
@@ -150,7 +149,6 @@ function LookupView({ topic, lang }: { topic: string; lang: ReviewLang }) {
 // ————————————————— Thẻ —————————————————
 
 function CardsView({ topic, lang }: { topic: string; lang: ReviewLang }) {
-  const s = useLearning();
   const deck = useMemo(() => byTopic(topic), [topic]);
   const [index, setIndex] = useState(0);
   const current = deck[Math.min(index, deck.length - 1)];
@@ -205,22 +203,11 @@ function CardsView({ topic, lang }: { topic: string; lang: ReviewLang }) {
         </div>
       </article>
 
-      <ItemNote
-        key={current.id}
-        note={s.itemNotes?.[`english:phrases:${current.id}`]}
-        onSave={(t) => saveItemNote(`english:phrases:${current.id}`, current.phrase, t)}
-        onDelete={() => deleteItemNote(`english:phrases:${current.id}`)}
-        onMove={(x, y) => moveItemNote(`english:phrases:${current.id}`, x, y)}
-        createLabel="Tạo note cho cụm này"
-        title={current.phrase}
-        placeholder="Ghi lại cách dùng, lưu ý về cụm câu này…"
-      />
 
       <div className="flex items-center justify-between gap-3">
         <Btn onClick={() => go(index - 1)}>
           <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
         </Btn>
-        <span className="hidden text-center text-[13px] text-muted sm:block">Bấm 🔊 để nghe cả câu · phím ← → để chuyển thẻ</span>
         <Btn onClick={() => go(index + 1)}>
           Thẻ tiếp <ArrowRight className="size-4" aria-hidden />
         </Btn>
@@ -486,7 +473,6 @@ function QaLookupView({ category, items, categories, lang }: { category: string;
 }
 
 function QaCardsView({ category, items, categories, book, lang }: { category: string; items: QaItem[]; categories: QaCategory[]; book: 'qa' | 'mock' | 'star' | 'exercise'; lang: ReviewLang }) {
-  const s = useLearning();
   const deck = useMemo(() => byCategory(items, category), [items, category]);
   const [index, setIndex] = useState(0);
   const current = deck[Math.min(index, deck.length - 1)];
@@ -534,22 +520,11 @@ function QaCardsView({ category, items, categories, book, lang }: { category: st
         <FollowUps items={current.followUps} />
       </article>
 
-      <ItemNote
-        key={current.id}
-        note={s.itemNotes?.[`english:${book}:${current.id}`]}
-        onSave={(t) => saveItemNote(`english:${book}:${current.id}`, current.question, t)}
-        onDelete={() => deleteItemNote(`english:${book}:${current.id}`)}
-        onMove={(x, y) => moveItemNote(`english:${book}:${current.id}`, x, y)}
-        createLabel="Tạo note cho câu này"
-        title={current.question}
-        placeholder="Ghi lại ý chính, từ vựng hay cần nhớ cho câu này…"
-      />
 
       <div className="flex items-center justify-between gap-3">
         <Btn onClick={() => go(index - 1)}>
           <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
         </Btn>
-        <span className="hidden text-center text-[13px] text-muted sm:block">Bấm 🔊 để nghe cả câu hỏi và trả lời · phím ← → để chuyển thẻ</span>
         <Btn onClick={() => go(index + 1)}>
           Thẻ tiếp <ArrowRight className="size-4" aria-hidden />
         </Btn>
@@ -591,11 +566,7 @@ export function EnglishPhrases() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <PageHeader eyebrow="Tiếng Anh IT · QA" title="Ôn tập phỏng vấn">
-        {PHRASES.length} cụm câu giao tiếp dùng ngay trong công việc QA, {QA_ITEMS.length} câu hỏi–đáp kỹ thuật kèm trả lời mẫu,{' '}
-        {MOCK_ITEMS.length} câu mock interview (đã ẩn tên công ty, dự án), {STAR_ITEMS.length} STAR stories từ dự án thật và{' '}
-        {EXERCISE_ITEMS.length} bài live exercise cho phỏng vấn Senior QA. Học cả cụm để nói được thành câu, không học từ rời rạc.
-      </PageHeader>
+      <PageHeader eyebrow="Tiếng Anh IT · QA" title="Ôn tập phỏng vấn" />
 
       <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Ngân hàng nội dung">
         {segBtn(book === 'phrases', () => setBook('phrases'), 'Cụm câu giao tiếp')}

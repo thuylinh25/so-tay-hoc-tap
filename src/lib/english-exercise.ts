@@ -40,12 +40,12 @@ export const EXERCISE_ITEMS: QaItem[] = [
   {
     id: 'ex-03',
     category: 'feature',
-    question: 'Live exercise: Test an ATM cash withdrawal feature.',
+    question: 'Live exercise: Test an ATM (Automated Teller Machine) cash withdrawal feature.',
     answer:
       'First, I clarify: daily and per-transaction limits, denominations available, fees, and what happens on insufficient balance or machine cash shortage.\n' +
       'Highest risks: cash dispensed without debit, debit without cash, and balance inconsistency — money discrepancies are silent and serious.\n' +
       'I test first: successful withdrawal with balance and record verification, insufficient funds, amount above limit and above available denominations, and card retained scenarios.\n' +
-      'Then: wrong PIN lockout, session timeout mid-transaction, receipt and notification accuracy, and reconciliation between ATM records and account ledger. Every path must leave money and records consistent, including failure paths.\n' +
+      'Then: wrong PIN (Personal Identification Number) lockout, session timeout mid-transaction, receipt and notification accuracy, and reconciliation between ATM records and account ledger. Every path must leave money and records consistent, including failure paths.\n' +
       'I report: money-integrity results first, then usability and edge cases.',
     shortAnswer:
       "I'd clarify limits, denominations, and fees first. The critical risks are cash without debit and debit without cash. I'd test successful withdrawal with balance verification, insufficient funds, limit boundaries, and failure paths — every path must leave money and records consistent, including timeouts and retained cards.",
@@ -66,12 +66,12 @@ export const EXERCISE_ITEMS: QaItem[] = [
   {
     id: 'ex-05',
     category: 'api-data',
-    question: 'Live exercise: Here is an API endpoint, POST /orders, that creates an order. How do you test it?',
+    question: 'Live exercise: Here is an API (Application Programming Interface) endpoint, POST /orders, that creates an order. How do you test it?',
     answer:
       'First, I clarify: the contract — required fields, types, validation rules, authentication, idempotency support, and error format.\n' +
       'Highest risks: duplicate orders on retry, invalid data accepted, authorization bypass, and inconsistent state when downstream services fail.\n' +
       'I test first: valid creation with response and database verification, missing and invalid fields, boundary quantities and amounts, and the same request sent twice — with and without an idempotency key.\n' +
-      'Then: authentication and role checks, another user\'s data in the payload, malformed JSON, oversized payloads, and behavior when inventory or payment services time out. Status codes, error bodies, and side effects all get verified, not just the 201.\n' +
+      'Then: authentication and role checks, another user\'s data in the payload, malformed JSON (JavaScript Object Notation), oversized payloads, and behavior when inventory or payment services time out. Status codes, error bodies, and side effects all get verified, not just the 201.\n' +
       'I report: contract violations and data-integrity risks first.',
     shortAnswer:
       "I'd clarify the contract first: required fields, validation, auth, idempotency. Biggest risks are duplicate orders on retry and invalid data accepted. I'd test valid creation with database verification, negative and boundary cases, duplicate submission, and authorization — checking status codes, error bodies, and side effects, not just the 201.",
