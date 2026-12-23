@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Bookmark, Check, ChevronDown, Info, NotebookPen, Paperclip, RotateCcw } from 'lucide-react';
 import { getDoc, getDomain, getTopic, neighbours, tocHeadings, type Doc } from '@/lib/content';
-import { isBookmarked, markOpened, recordReading, setStatus, statusOf, toggleBookmark, useLearning } from '@/lib/store';
+import { isBookmarked, markOpened, recordReading, recordScroll, setStatus, statusOf, toggleBookmark, useLearning } from '@/lib/store';
 import { GalleryView, HtmlFrame, MarkdownBody, PdfView, scrollToHeading, type BodyHandle } from './bodies';
 import { Toc } from './toc';
 import { NotesPanel } from '../notes';
@@ -59,6 +59,7 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
         if (now - lastSave > 1500) {
           lastSave = now;
           recordReading(slug, pct);
+          recordScroll(slug, window.scrollY);
         }
       });
     };
@@ -93,6 +94,21 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
       window.removeEventListener('hashchange', go);
       window.removeEventListener('go-anchor', go);
     };
+  }, [bodyReady, slug]);
+
+  // Mở lại bài đúng chỗ đang đọc dở (trừ khi có #hash chỉ định mục).
+  useEffect(() => {
+    if (!bodyReady || window.location.hash) return;
+    const y = learning.progress[slug]?.scrollY ?? 0;
+    if (y < 200) return;
+    let tries = 0;
+    const attempt = () => {
+      window.scrollTo(0, y);
+      if (++tries < 4 && Math.abs(window.scrollY - y) > 80) setTimeout(attempt, 150 * tries);
+    };
+    attempt();
+    // Chỉ khôi phục một lần khi mở bài.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bodyReady, slug]);
 
   const jump = useCallback((id: string) => {

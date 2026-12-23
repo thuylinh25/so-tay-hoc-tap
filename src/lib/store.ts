@@ -12,6 +12,8 @@ export interface DocProgress {
   lastOpened: number;
   readPct: number;
   completedAt?: number;
+  /** Vị trí cuộn khi rời bài, để mở lại đúng chỗ đang đọc. */
+  scrollY?: number;
 }
 
 export interface Bookmark {
@@ -116,6 +118,8 @@ export interface LearningState {
   reviewLang: 'en' | 'vi';
   /** Vị trí đang xem ở mục Ôn tập để vào lại đúng chỗ đã dừng. */
   reviewPos?: ReviewPos;
+  /** Chỗ đã dừng của các mục còn lại (Flashcards, Quiz, QA, Practice, Thư viện, Ghi chú…). */
+  resume?: Record<string, unknown>;
 }
 
 /** Chỗ đang dừng ở mục Ôn tập: tab, mục lọc của từng tab, thẻ đang xem theo "tab:mục". */
@@ -246,9 +250,16 @@ export function markOpened(slug: string) {
     return {
       ...s,
       days: touchDay(s),
-      progress: { ...s.progress, [slug]: { status: p?.status ?? 'learning', readPct: p?.readPct ?? 0, completedAt: p?.completedAt, lastOpened: Date.now() } },
+      progress: { ...s.progress, [slug]: { status: p?.status ?? 'learning', readPct: p?.readPct ?? 0, completedAt: p?.completedAt, scrollY: p?.scrollY, lastOpened: Date.now() } },
     };
   });
+}
+
+/** Lưu vị trí cuộn của bài đang đọc để mở lại đúng chỗ đã dừng. */
+export function recordScroll(slug: string, y: number) {
+  const p = getSnapshot().progress[slug];
+  if (!p || Math.abs((p.scrollY ?? 0) - y) < 40) return;
+  update((s) => ({ ...s, progress: { ...s.progress, [slug]: { ...s.progress[slug], scrollY: Math.round(y) } } }));
 }
 
 export function recordReading(slug: string, pct: number) {
@@ -471,6 +482,11 @@ export function saveReviewPos(patch: { book?: string; cat?: [string, string]; ca
     };
     return { ...s, reviewPos: next };
   });
+}
+
+/** Lưu chỗ đã dừng của một mục (Flashcards, Quiz, QA, Practice…) để vào lại đúng chỗ đó. */
+export function saveResume(key: string, value: unknown) {
+  update((s) => ({ ...s, resume: { ...(s.resume ?? {}), [key]: value } }));
 }
 
 /** Đánh dấu một bài Practice đã làm đúng. */

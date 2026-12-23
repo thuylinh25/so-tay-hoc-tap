@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Layers, RotateCcw } from 'lucide-react';
 import { inScope, localizeAll, scopeLabel, shuffle, useQa, type QaItem } from '@/lib/qa';
-import { deleteQaNote, moveQaNote, nextInterval, reviewCard, saveQaNote, useLearning, type LearningState, type Rating } from '@/lib/store';
+import { deleteQaNote, moveQaNote, nextInterval, reviewCard, saveQaNote, saveResume, useLearning, type LearningState, type Rating } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { EmptyState, PageHeader, ProgressBar } from '../ui';
 import { AnswerBody, Btn, Kbd, QaGate, QaLangSelect, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
@@ -56,6 +56,25 @@ function Deck({ all }: { all: QaItem[] }) {
   const [queue, setQueue] = useState<string[] | null>(null);
   const [done, setDone] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [restored, setRestored] = useState(false);
+  // Vào lại đúng chỗ đã dừng: phạm vi, số thẻ mới và lượt ôn đang dở.
+  useEffect(() => {
+    const pos = s.resume?.flashcards as { scope?: string; newLimit?: number; queue?: string[] | null; done?: number } | undefined;
+    if (pos) {
+      if (pos.scope) setScope(pos.scope);
+      if (pos.newLimit) setNewLimit(pos.newLimit);
+      if (pos.queue?.length) {
+        setQueue(pos.queue.filter((id) => byId.has(id)));
+        setDone(pos.done ?? 0);
+      }
+    }
+    setRestored(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!restored) return;
+    saveResume('flashcards', { scope, newLimit, queue: queue?.length ? queue : null, done });
+  }, [restored, scope, newLimit, queue, done]);
 
   const byId = useMemo(() => new Map(all.map((i) => [i.id, i])), [all]);
   const pool = useMemo(() => all.filter((i) => inScope(i, scope)), [all, scope]);

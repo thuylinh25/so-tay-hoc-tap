@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Bookmark, Languages, MessagesSquare, NotebookPen, Search, StickyNote, Terminal, Trash2 } from 'lucide-react';
 import { domains, getDoc, tocHeadings } from '@/lib/content';
 import { useQa } from '@/lib/qa';
 import { fold } from '@/lib/text';
-import { deleteItemNote, deleteQaNote, removeBookmark, useLearning, type ItemNote } from '@/lib/store';
+import { deleteItemNote, deleteQaNote, removeBookmark, saveResume, useLearning, type ItemNote } from '@/lib/store';
 import { NoteCard } from '../notes';
 import { EmptyState, KindIcon, PageHeader, formatDate } from '../ui';
 
@@ -105,6 +105,16 @@ export function NotesPage() {
   const s = useLearning();
   const qa = useQa();
   const [q, setQ] = useState('');
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    const pos = s.resume?.notes as { q?: string } | undefined;
+    if (pos?.q) setQ(pos.q);
+    setRestored(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (restored) saveResume('notes', { q });
+  }, [restored, q]);
   const needle = fold(q.trim());
   const filtered = useMemo(() => {
     if (!needle) return s.notes;

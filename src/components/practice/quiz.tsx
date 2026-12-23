@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, GraduationCap, RotateCcw, X } from 'lucide-react';
 import { choicesFor, inScope, localizeAll, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { deleteQaNote, moveQaNote, recordAnswer, saveQaNote, saveSession, useLearning } from '@/lib/store';
+import { deleteQaNote, moveQaNote, recordAnswer, saveQaNote, saveResume, saveSession, useLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, Kbd, QaGate, QaLangSelect, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
@@ -38,6 +38,40 @@ function QuizRunner({ all }: { all: QaItem[] }) {
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [index, setIndex] = useState(0);
   const [showWhy, setShowWhy] = useState(false);
+  const [restored, setRestored] = useState(false);
+  // Vào lại đúng chỗ đã dừng: phạm vi, số câu và lượt làm đang dở (câu nào đã chọn gì).
+  useEffect(() => {
+    const pos = s.resume?.quiz as
+      | { scope?: string; size?: number; index?: number; questions?: { id: string; choices: string[]; picked: number | null }[] | null }
+      | undefined;
+    if (pos) {
+      if (pos.scope) setScope(pos.scope);
+      if (pos.size) setSize(pos.size);
+      if (pos.questions?.length) {
+        const byId = new Map(all.map((i) => [i.id, i]));
+        const restoredQs = pos.questions.flatMap((q) => {
+          const item = byId.get(q.id);
+          return item ? [{ item, choices: q.choices, picked: q.picked }] : [];
+        });
+        if (restoredQs.length && (pos.index ?? 0) < restoredQs.length) {
+          setQuestions(restoredQs);
+          setIndex(pos.index ?? 0);
+        }
+      }
+    }
+    setRestored(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!restored) return;
+    const active = questions && index < questions.length ? questions : null;
+    saveResume('quiz', {
+      scope,
+      size,
+      index,
+      questions: active ? active.map((q) => ({ id: q.item.id, choices: q.choices, picked: q.picked })) : null,
+    });
+  }, [restored, scope, size, questions, index]);
 
   const usable = useMemo(() => all.filter(quizable), [all]);
   const pool = useMemo(() => usable.filter((i) => inScope(i, scope)), [usable, scope]);

@@ -8,7 +8,7 @@ import { SAKILA_EXERCISES } from '@/lib/practice-sakila';
 import { EMPLOYEES_EXERCISES } from '@/lib/practice-employees';
 import { MYSTERY_STEPS } from '@/lib/practice-mystery';
 import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
-import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, useLearning } from '@/lib/store';
+import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, saveResume, useLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { PageHeader, timeAgo } from '../ui';
 import { Btn } from './common';
@@ -392,6 +392,7 @@ export function SqlPractice() {
   const [current, setCurrent] = useState<number | null>(null);
   const [previews, setPreviews] = useState<TablePreview[] | null>(null);
   const [engineError, setEngineError] = useState('');
+  const [restored, setRestored] = useState(false);
   const exercises =
     dbId === 'company'
       ? EXERCISES
@@ -406,7 +407,14 @@ export function SqlPractice() {
   // Mở thẳng một bài khi đến từ trang Ghi chú (/practice?ex=<exerciseId>).
   useEffect(() => {
     const ex = new URLSearchParams(window.location.search).get('ex');
-    if (!ex) return;
+    if (!ex) {
+      // Vào lại đúng chỗ đã dừng: database và bài đang làm dở.
+      const pos = s.resume?.practice as { dbId?: PracticeDbId; current?: number | null } | undefined;
+      if (pos?.dbId) setDbId(pos.dbId);
+      if (pos?.current != null) setCurrent(pos.current);
+      setRestored(true);
+      return;
+    }
     const ci = CHINOOK_EXERCISES.findIndex((e) => e.id === ex);
     if (ci >= 0) {
       setDbId('chinook');
@@ -433,7 +441,12 @@ export function SqlPractice() {
     }
     const i = EXERCISES.findIndex((e) => e.id === ex);
     if (i >= 0) setCurrent(i);
+    setRestored(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (restored) saveResume('practice', { dbId, current });
+  }, [restored, dbId, current]);
 
   useEffect(() => {
     let alive = true;
