@@ -36,6 +36,8 @@ export function NoteFab() {
   // Vị trí người dùng kéo note tới khi note chưa được lưu lần đầu — áp vào ngay lúc lưu.
   const pendingPos = useRef<{ x: number; y: number } | null>(null);
   if (pathname === '/notes') return null;
+  // Ở trang Lộ trình, hành động chính là bắt đầu/tiếp tục học: nút tạo note lùi thành thứ cấp.
+  const secondary = pathname === '/roadmaps' || pathname.startsWith('/roadmaps/');
   const key = `page:${pathname}`;
   const label = pageLabel(pathname);
   const note = s.itemNotes?.[key];
@@ -70,7 +72,11 @@ export function NoteFab() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label="Tạo note tại trang này"
-        className="fixed bottom-5 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-accent bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink shadow-[0_10px_24px_rgba(0,0,0,0.3)] transition-opacity hover:opacity-90 sm:right-5"
+        className={`fixed bottom-5 right-4 z-50 inline-flex items-center gap-2 rounded-full text-sm motion-safe:transition sm:right-5 ${
+          secondary
+            ? 'border border-line bg-surface px-3.5 py-2 font-medium text-ink-2 shadow-pop hover:border-accent hover:text-ink'
+            : 'border border-accent bg-accent px-4 py-2.5 font-semibold text-accent-ink shadow-[0_10px_24px_rgba(0,0,0,0.3)] transition-opacity hover:opacity-90'
+        }`}
       >
         <Pencil className="size-4" aria-hidden /> Tạo note
       </button>

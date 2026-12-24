@@ -21,6 +21,13 @@ export const navItems = [
   { href: '/english', label: 'Ôn tập', icon: Languages },
 ] as const;
 
+// Nhóm điều hướng chỉ để dễ quét mắt: giữ nguyên nhãn, route và thứ tự tương đối của từng mục.
+const navGroups: { title: string; hrefs: readonly string[] }[] = [
+  { title: 'Khám phá', hrefs: ['/', '/library', '/roadmaps'] },
+  { title: 'Học tập', hrefs: ['/notes', '/flashcards', '/quiz', '/practice'] },
+  { title: 'Cá nhân', hrefs: ['/bookmarks', '/english', '/interview'] },
+];
+
 const OPEN_KEY = 'so-tay-tree-open';
 const SUBLIST = 'mb-1 ml-[1.05rem] flex flex-col gap-0.5 border-l border-line pl-2';
 
@@ -94,24 +101,30 @@ export function Sidebar() {
 
   return (
     <nav className="flex flex-col gap-6 px-3 py-4 text-sm" aria-label="Điều hướng chính">
-      <ul className="flex flex-col gap-0.5">
-        {navItems.map((item) => {
-          const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
-          const Icon = item.icon;
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 ${active ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-sunk hover:text-ink'}`}
-                aria-current={active ? 'page' : undefined}
-              >
-                <Icon className="size-4 shrink-0" aria-hidden />
-                <span className="flex-1">{item.label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      {navGroups.map((group) => (
+        <div key={group.title} className="flex flex-col gap-1">
+          <div className="eyebrow px-2.5 pb-1">{group.title}</div>
+          <ul className="flex flex-col gap-0.5">
+            {group.hrefs.map((href) => {
+              const item = navItems.find((n) => n.href === href)!;
+              const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+              const Icon = item.icon;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 ${active ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-sunk hover:text-ink'}`}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <Icon className="size-4 shrink-0" aria-hidden />
+                    <span className="flex-1">{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
 
       <div className="flex flex-col gap-1">
         <div className="eyebrow flex items-center gap-2 px-2.5 pb-1">
