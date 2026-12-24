@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { LogIn, LogOut } from 'lucide-react';
+import { Lock, LogIn, LogOut } from 'lucide-react';
 import { refreshDynamic, useDynamicState } from '@/lib/dynamic';
 import { PageHeader } from '../ui';
 
@@ -43,24 +43,24 @@ export function AdminLogin() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 px-4 py-10 sm:px-8">
-      <PageHeader eyebrow="Admin" title="Đăng nhập quản trị">
+      <PageHeader eyebrow="Admin" title="Đăng nhập quản trị" icon={<Lock className="size-6" />}>
         Chỉ admin mới tạo/sửa/xóa bài. Phiên được giữ bằng cookie; API được bảo vệ ở server.
       </PageHeader>
 
       {loaded && admin ? (
-        <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
+        <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 shadow-pop">
           <p className="text-sm text-success">Đang đăng nhập với quyền admin.</p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => router.push('/new')} className="inline-flex items-center gap-2 rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-ink hover:opacity-90">
+            <button type="button" onClick={() => router.push('/new')} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink motion-safe:transition hover:opacity-90">
               Tạo bài viết
             </button>
-            <button type="button" onClick={logout} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm hover:border-accent">
+            <button type="button" onClick={logout} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium motion-safe:transition-colors hover:border-accent">
               <LogOut className="size-4" /> Đăng xuất
             </button>
           </div>
         </div>
       ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
+        <form onSubmit={submit} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 shadow-pop">
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium">Mật khẩu admin</span>
             <input
@@ -68,12 +68,12 @@ export function AdminLogin() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
-              className="h-10 rounded-md border border-line bg-surface px-3 outline-none focus:border-accent"
+              className="h-11 rounded-lg border border-line bg-surface px-3 outline-none motion-safe:transition-colors focus:border-accent"
               required
             />
           </label>
           {error && <p className="text-sm text-danger">{error}</p>}
-          <button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2 rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-ink hover:opacity-90 disabled:opacity-60">
+          <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink motion-safe:transition hover:opacity-90 disabled:opacity-60">
             <LogIn className="size-4" /> {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
           </button>
         </form>

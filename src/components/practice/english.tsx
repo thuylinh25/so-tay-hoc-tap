@@ -67,7 +67,7 @@ function TopicChips({ value, onChange }: { value: string; onChange: (v: string) 
       type="button"
       onClick={() => onChange(id)}
       aria-pressed={value === id}
-      className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
+      className={`inline-flex min-h-9 items-center rounded-full border px-3.5 py-1.5 text-[13px] motion-safe:transition-colors ${
         value === id ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-surface text-ink-2 hover:border-ink-2'
       }`}
     >
@@ -115,15 +115,15 @@ function CardsView({ topic, lang, initialId, onCard }: { topic: string; lang: Re
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-4">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${deck.length ? ((Math.min(index, deck.length - 1) + 1) / deck.length) * 100 : 0}%` }} />
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunk">
+          <div className="h-full rounded-full bg-accent motion-safe:transition-[width]" style={{ width: `${deck.length ? ((Math.min(index, deck.length - 1) + 1) / deck.length) * 100 : 0}%` }} />
         </div>
-        <span className="text-sm text-muted">
+        <span className="tabular text-sm text-muted">
           Thẻ {Math.min(index + 1, deck.length)}/{deck.length}
         </span>
       </div>
 
-      <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 sm:p-7">
+      <article className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-pop sm:p-7">
         <div className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-2.5">
             <span className="eyebrow">{topicLabel(current.topic)}</span>
@@ -184,7 +184,7 @@ function QaCategoryChips({ value, onChange, categories, items }: { value: string
       type="button"
       onClick={() => onChange(id)}
       aria-pressed={value === id}
-      className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
+      className={`inline-flex min-h-9 items-center rounded-full border px-3.5 py-1.5 text-[13px] motion-safe:transition-colors ${
         value === id ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-surface text-ink-2 hover:border-ink-2'
       }`}
     >
@@ -251,15 +251,15 @@ function QaCardsView({ category, items, categories, book, lang, initialId, onCar
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-4">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${deck.length ? ((Math.min(index, deck.length - 1) + 1) / deck.length) * 100 : 0}%` }} />
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunk">
+          <div className="h-full rounded-full bg-accent motion-safe:transition-[width]" style={{ width: `${deck.length ? ((Math.min(index, deck.length - 1) + 1) / deck.length) * 100 : 0}%` }} />
         </div>
-        <span className="text-sm text-muted">
+        <span className="tabular text-sm text-muted">
           Thẻ {Math.min(index + 1, deck.length)}/{deck.length}
         </span>
       </div>
 
-      <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 sm:p-7">
+      <article className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-pop sm:p-7">
         <div className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-2.5">
             <span className="eyebrow">{catLabel(categories, current.category)} · Câu hỏi phỏng vấn</span>
@@ -347,16 +347,16 @@ export function EnglishPhrases() {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-md px-5 py-2 text-sm transition-colors ${active ? 'bg-accent-soft font-semibold text-accent' : 'text-muted hover:text-ink'}`}
+      className={`min-h-10 rounded-lg px-3.5 py-2 text-sm motion-safe:transition-colors sm:px-5 ${active ? 'bg-accent-soft font-semibold text-accent' : 'text-muted hover:text-ink'}`}
     >
       {label}
     </button>
   );
 
-  if (!restored) return <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6" aria-hidden />;
+  if (!restored) return <div className="mx-auto w-full max-w-[860px] px-4 py-8 sm:px-6" aria-hidden />;
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Ngân hàng nội dung">
+    <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-6">
+      <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-surface p-1" role="tablist" aria-label="Ngân hàng nội dung">
         {lang === 'en' && segBtn(effBook === 'phrases', () => pickBook('phrases'), 'Cụm câu giao tiếp')}
         {segBtn(effBook === 'qa', () => pickBook('qa'), 'Hỏi đáp kỹ thuật QA')}
         {segBtn(effBook === 'mock', () => pickBook('mock'), 'Mock interview')}
@@ -365,7 +365,7 @@ export function EnglishPhrases() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Ngôn ngữ nội dung">
+        <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-surface p-1" role="tablist" aria-label="Ngôn ngữ nội dung">
           {segBtn(lang === 'vi', () => setReviewLang('vi'), 'Tiếng Việt')}
           {segBtn(lang === 'en', () => setReviewLang('en'), 'English')}
         </div>

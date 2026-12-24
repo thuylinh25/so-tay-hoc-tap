@@ -8,13 +8,13 @@ import { useQa } from '@/lib/qa';
 import { fold } from '@/lib/text';
 import { deleteItemNote, deleteQaNote, removeBookmark, saveResume, useLearning, type ItemNote } from '@/lib/store';
 import { NoteCard } from '../notes';
-import { EmptyState, KindIcon, PageHeader, formatDate } from '../ui';
+import { cardHover, EmptyState, KindIcon, PageHeader, formatDate } from '../ui';
 
 export function BookmarksPage() {
   const s = useLearning();
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8 sm:px-8">
-      <PageHeader eyebrow="Bookmark" title="Đã đánh dấu">
+    <div className="mx-auto flex w-full max-w-[880px] flex-col gap-8 px-4 py-8 sm:px-8">
+      <PageHeader eyebrow="Bookmark" title="Đã đánh dấu" icon={<Bookmark className="size-6" />} stat={{ value: String(s.bookmarks.length), label: 'bookmark' }}>
         Bookmark cả bài bằng nút trong trang đọc, hoặc bookmark từng mục bằng biểu tượng cạnh mục đó trong mục lục.
       </PageHeader>
       {!s.bookmarks.length && <EmptyState icon={<Bookmark className="size-6" />} title="Chưa có bookmark" />}
@@ -26,17 +26,17 @@ export function BookmarksPage() {
             <h2 className="font-display text-lg font-semibold">
               {dm.title} <span className="tabular text-sm font-normal text-muted">· {list.length}</span>
             </h2>
-            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
               {list.map((b) => {
                 const d = getDoc(b.docSlug)!;
                 return (
-                  <li key={b.id} className="flex items-center gap-3 px-4 py-3">
+                  <li key={b.id} className="flex items-center gap-3 px-4 py-3 motion-safe:transition-colors hover:bg-sunk">
                     <KindIcon kind={d.kind} className="size-4 text-muted" />
                     <Link href={`/learn/${d.slug}${b.sectionId ? `#${b.sectionId}` : ''}`} className="flex min-w-0 flex-1 flex-col hover:text-accent">
                       <span className="font-medium">{b.sectionTitle ?? d.title}</span>
                       <span className="truncate text-xs text-muted">{b.sectionTitle ? d.title : 'Cả bài'} · {formatDate(b.createdAt)}</span>
                     </Link>
-                    <button type="button" onClick={() => removeBookmark(b.id)} className="grid size-8 place-items-center rounded text-muted hover:bg-sunk hover:text-danger" aria-label="Bỏ bookmark">
+                    <button type="button" onClick={() => removeBookmark(b.id)} className="grid size-9 shrink-0 place-items-center rounded-lg text-muted motion-safe:transition-colors hover:bg-danger-soft hover:text-danger" aria-label="Bỏ bookmark">
                       <Trash2 className="size-4" />
                     </button>
                   </li>
@@ -74,7 +74,7 @@ function ItemNoteSection({
       </h2>
       <div className="grid gap-3 md:grid-cols-2">
         {entries.map(({ key, note }) => (
-          <article key={key} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
+          <article key={key} className={`flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 ${cardHover}`}>
             <p className="line-clamp-2 text-sm font-medium">{note.label}</p>
             <p className="whitespace-pre-wrap text-sm">{note.text}</p>
             <div className="mt-auto flex items-center gap-3 pt-1 text-xs text-muted">
@@ -151,11 +151,16 @@ export function NotesPage() {
   for (const n of filtered) bySlug.set(n.docSlug, [...(bySlug.get(n.docSlug) ?? []), n]);
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8 sm:px-8">
-      <PageHeader eyebrow="Ghi chú" title="Ghi chú cá nhân">
+    <div className="mx-auto flex w-full max-w-[880px] flex-col gap-8 px-4 py-8 sm:px-8">
+      <PageHeader
+        eyebrow="Ghi chú"
+        title="Ghi chú cá nhân"
+        icon={<NotebookPen className="size-6" />}
+        stat={{ value: String(s.notes.length + qaEntries.length + itemEntries.length), label: 'ghi chú' }}
+      >
         Tạo ghi chú trong trang đọc, trên câu hỏi QA, trong từng bài Practice và thẻ Ôn tập, hoặc bằng nút “Tạo note” ở góc phải dưới mọi trang — tất cả đều lưu về đây. Ghi chú gắn với bài hoặc với một mục cụ thể và hỗ trợ Markdown.
       </PageHeader>
-      <label className="flex h-10 items-center gap-2 rounded-md border border-line bg-surface px-3 focus-within:border-accent">
+      <label className="flex h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 motion-safe:transition-colors focus-within:border-accent">
         <Search className="size-4 text-muted" aria-hidden />
         <input id="notes-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm trong ghi chú…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </label>
@@ -172,7 +177,7 @@ export function NotesPage() {
           </h2>
           <div className="grid gap-3 md:grid-cols-2">
             {filteredQa.map(({ item, note }) => (
-              <article key={item.id} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
+              <article key={item.id} className={`flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 ${cardHover}`}>
                 <p className="line-clamp-2 text-sm font-medium">{item.q}</p>
                 <p className="whitespace-pre-wrap text-sm">{note.text}</p>
                 <div className="mt-auto flex items-center gap-3 pt-1 text-xs text-muted">

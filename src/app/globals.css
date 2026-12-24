@@ -114,6 +114,10 @@
 html {
   scroll-padding-top: 80px;
 }
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
 body {
   background: var(--bg);
   color: var(--ink);
@@ -132,6 +136,9 @@ h3 {
 }
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+p {
+  text-wrap: pretty;
 }
 .eyebrow {
   font-family: var(--font-mono);

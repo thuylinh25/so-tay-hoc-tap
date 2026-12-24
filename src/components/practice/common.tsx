@@ -10,7 +10,7 @@ import { EmptyState } from '../ui';
 export function QaGate({ items, children }: { items: QaItem[] | null | 'error'; children: (items: QaItem[]) => ReactNode }) {
   if (items === null)
     return (
-      <div className="flex items-center gap-2 py-12 text-sm text-muted">
+      <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-surface px-6 py-12 text-sm text-muted" role="status">
         <Loader2 className="size-4 animate-spin" aria-hidden /> Đang tải câu hỏi…
       </div>
     );
@@ -28,7 +28,7 @@ export function ScopeSelect({ items, value, onChange, filter }: { items: QaItem[
   return (
     <label className="flex flex-col gap-1.5 text-sm">
       <span className="eyebrow">Phạm vi</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="h-10 rounded-md border border-line bg-surface px-2">
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="h-11 rounded-lg border border-line bg-surface px-3 motion-safe:transition-colors hover:border-ink-2 focus:border-accent">
         <option value="all">Tất cả ({pool.length} câu)</option>
         {scopeOptions(pool).map((g) => (
           <optgroup key={g.label} label={g.label}>
@@ -56,7 +56,7 @@ export function Segmented<T extends string | number>({ label, options, value, on
             role="radio"
             aria-checked={value === o.value}
             onClick={() => onChange(o.value)}
-            className={`h-10 rounded-md border px-3 ${value === o.value ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-surface text-ink-2 hover:border-ink-2'}`}
+            className={`min-h-11 rounded-lg border px-3.5 text-sm motion-safe:transition-colors ${value === o.value ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-surface text-ink-2 hover:border-ink-2'}`}
           >
             {o.label}
           </button>
@@ -102,7 +102,7 @@ export function SourceLink({ item }: { item: QaItem }) {
 export function Btn({ children, onClick, tone = 'default', className = '', ...rest }: { children: ReactNode; onClick?: () => void; tone?: 'primary' | 'default'; className?: string; disabled?: boolean; type?: 'button' | 'submit' }) {
   const t = tone === 'primary' ? 'border-accent bg-accent text-accent-ink hover:opacity-90' : 'border-line bg-surface text-ink hover:border-ink-2';
   return (
-    <button type="button" onClick={onClick} className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium disabled:opacity-50 ${t} ${className}`} {...rest}>
+    <button type="button" onClick={onClick} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium motion-safe:transition disabled:opacity-50 ${t} ${className}`} {...rest}>
       {children}
     </button>
   );

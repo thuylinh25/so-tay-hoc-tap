@@ -22,8 +22,13 @@ export function Quiz() {
   const lang = useLearning().qaLang ?? 'vi';
   const localized = useMemo(() => (Array.isArray(items) ? localizeAll(items, lang) : items), [items, lang]);
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
-      <PageHeader eyebrow="Ôn tập" title="Quiz trắc nghiệm">
+    <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
+      <PageHeader
+        eyebrow="Ôn tập"
+        title="Quiz trắc nghiệm"
+        icon={<GraduationCap className="size-6" />}
+        stat={Array.isArray(localized) ? { value: String(localized.filter((i) => i.short.length > 0).length), label: 'câu hỏi' } : undefined}
+      >
         Mỗi câu có 4 phương án. Phương án sai là đáp án của các câu khác cùng chủ đề trong tài liệu, không phải nội dung tự bịa. Câu trả lời sai sẽ vào Flashcards để ôn lại.
       </PageHeader>
       <QaGate items={localized}>{(all) => <QuizRunner all={all} />}</QaGate>
@@ -116,18 +121,20 @@ function QuizRunner({ all }: { all: QaItem[] }) {
     const recent = s.sessions.filter((x) => x.kind === 'quiz').slice(-5).reverse();
     return (
       <div className="flex flex-col gap-6">
-        <ScopeSelect items={all} value={scope} onChange={setScope} filter={quizable} />
+        <div className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+          <ScopeSelect items={all} value={scope} onChange={setScope} filter={quizable} />
         <div className="flex flex-wrap gap-6">
           <QaLangSelect />
           <Segmented label="Số câu" value={size} onChange={setSize} options={[10, 20, 30].map((n) => ({ value: n, label: String(n) }))} />
         </div>
-        <Btn tone="primary" onClick={start} disabled={pool.length < 4} className="self-start">
-          <GraduationCap className="size-4" aria-hidden /> Làm {Math.min(size, pool.length)} câu
-        </Btn>
+          <Btn tone="primary" onClick={start} disabled={pool.length < 4} className="self-start">
+            <GraduationCap className="size-4" aria-hidden /> Làm {Math.min(size, pool.length)} câu
+          </Btn>
+        </div>
         {recent.length > 0 && (
           <section className="flex flex-col gap-2">
             <h2 className="eyebrow">Lần làm gần đây</h2>
-            <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface text-sm">
               {recent.map((r) => (
                 <li key={r.at} className="flex items-center gap-3 px-4 py-2.5">
                   <span className="flex-1">{scopeLabel(r.scope)}</span>
@@ -160,7 +167,7 @@ function QuizRunner({ all }: { all: QaItem[] }) {
         </button>
       </div>
 
-      <article className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 shadow-(--shadow) sm:p-7">
+      <article className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-pop sm:p-7">
         <span className="eyebrow">{q.item.group ?? scopeLabel(`doc:${q.item.doc}`)}</span>
         <QuestionText item={q.item} />
         <ol className="flex flex-col gap-2">
@@ -179,7 +186,7 @@ function QuizRunner({ all }: { all: QaItem[] }) {
                   type="button"
                   disabled={answered}
                   onClick={() => pick(n)}
-                  className={`flex w-full items-start gap-3 rounded-md border px-3 py-2.5 text-left text-sm ${tone}`}
+                  className={`flex min-h-11 w-full items-start gap-3 rounded-lg border px-3.5 py-3 text-left text-sm motion-safe:transition-colors ${tone}`}
                 >
                   <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-current/40 font-mono text-[0.7rem]">
                     {answered && isRight ? <Check className="size-3.5 text-success" /> : answered && n === q.picked ? <X className="size-3.5 text-danger" /> : n + 1}
@@ -244,7 +251,7 @@ function Result({ questions, scope, onRestart, onBack }: { questions: Question[]
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col items-center gap-1 rounded-lg border border-line bg-surface px-6 py-8 text-center">
+      <section className="flex flex-col items-center gap-1 rounded-2xl border border-line bg-gradient-to-br from-accent-soft via-surface to-surface px-6 py-8 text-center">
         <span className="eyebrow">{scopeLabel(scope)}</span>
         <span className={`font-display text-5xl font-bold tabular ${pct >= 80 ? 'text-success' : pct >= 50 ? 'text-warn' : 'text-danger'}`}>
           {right}/{questions.length}
@@ -261,7 +268,7 @@ function Result({ questions, scope, onRestart, onBack }: { questions: Question[]
       {groups.size > 1 && (
         <section className="flex flex-col gap-2">
           <h2 className="eyebrow">Theo chủ đề (yếu nhất trước)</h2>
-          <ul className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 text-sm">
+          <ul className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 text-sm">
             {ranked.map(([g, v]) => (
               <li key={g} className="grid grid-cols-[1fr_6rem_3rem] items-center gap-3">
                 <span className="truncate">{g}</span>
@@ -278,7 +285,7 @@ function Result({ questions, scope, onRestart, onBack }: { questions: Question[]
       {wrong.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="eyebrow">Câu trả lời sai ({wrong.length}), đã thêm vào Flashcards</h2>
-          <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface text-sm">
             {wrong.map((q) => (
               <li key={q.item.id} className="flex flex-col gap-1 px-4 py-3">
                 <Link href={sourceHref(q.item)} className="font-medium hover:text-accent">

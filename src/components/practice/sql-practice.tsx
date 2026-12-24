@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Loader2, Play, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Loader2, Play, Terminal, Trash2, X } from 'lucide-react';
 import { EXERCISES, PRACTICE_TABLES, type SqlExercise } from '@/lib/practice';
 import { CHINOOK_EXERCISES, CHINOOK_TABLES } from '@/lib/practice-chinook';
 import { SAKILA_EXERCISES } from '@/lib/practice-sakila';
@@ -10,7 +10,7 @@ import { MYSTERY_STEPS } from '@/lib/practice-mystery';
 import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
 import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, saveResume, useLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
-import { PageHeader, timeAgo } from '../ui';
+import { cardHover, PageHeader, ProgressBar, timeAgo } from '../ui';
 import { Btn } from './common';
 
 /** Đề bài: đoạn trong dấu ` hiển thị dạng code. */
@@ -112,7 +112,7 @@ function ExerciseTiles({
               type="button"
               onClick={() => onJump(i)}
               aria-label={`Bài ${i + 1}: ${ex.title}`}
-              className={`flex h-8 items-center justify-center rounded-md border text-[13px] transition-colors ${
+              className={`flex h-9 items-center justify-center rounded-lg border text-[13px] motion-safe:transition-colors ${
                 cur
                   ? 'border-accent font-bold text-accent ring-1 ring-accent'
                   : done
@@ -218,11 +218,9 @@ function ExerciseView({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-4">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(doneIds.size / total) * 100}%` }} />
-        </div>
-        <span className="text-sm text-muted">
-          Bài {index + 1}/{total}
+        <ProgressBar value={total ? Math.round((doneIds.size / total) * 100) : 0} className="flex-1" />
+        <span className="tabular text-sm text-muted">
+          Bài {index + 1}/{total} · đã đúng {doneIds.size}/{total}
         </span>
         <button type="button" onClick={onBack} className="text-sm text-muted underline-offset-2 hover:text-ink hover:underline">
           Dừng
@@ -235,7 +233,7 @@ function ExerciseView({
           <ExerciseTiles exercises={exercises} current={index} doneIds={doneIds} onJump={onJump} />
         </div>
 
-        <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 sm:p-7">
+        <article className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-pop sm:p-7">
           <div className="flex flex-col gap-2">
             <span className="eyebrow">
               {exercise.topic} · Mức {exercise.level}
@@ -271,7 +269,7 @@ function ExerciseView({
               rows={8}
               spellCheck={false}
               placeholder="SELECT ..."
-              className="w-full resize-y rounded-md border border-line bg-bg px-3.5 py-3 font-mono text-sm leading-relaxed outline-none focus:border-accent"
+              className="w-full resize-y rounded-lg border border-line bg-bg px-3.5 py-3 font-mono text-sm leading-relaxed outline-none motion-safe:transition-colors focus:border-accent"
               aria-label="Câu SQL của bạn"
             />
           </div>
@@ -308,7 +306,7 @@ function ExerciseView({
           />
 
           {showHint && (
-            <p className="rounded-md border border-line bg-bg px-3.5 py-2.5 text-sm text-ink-2">{exercise.hint}</p>
+            <p className="rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm text-ink-2">{exercise.hint}</p>
           )}
 
           {attempt?.done && !outcome && (
@@ -318,16 +316,16 @@ function ExerciseView({
           )}
 
           {runError && (
-            <p className="rounded-md border border-danger/40 bg-danger/10 px-3.5 py-2.5 font-mono text-[13px] text-danger">{runError}</p>
+            <p className="rounded-lg border border-danger/40 bg-danger-soft px-3.5 py-2.5 font-mono text-[13px] text-danger">{runError}</p>
           )}
 
           {outcome &&
             (outcome.ok ? (
-              <p className="inline-flex items-center gap-2 rounded-md border border-success/40 bg-success/10 px-3.5 py-2.5 text-sm font-medium text-success">
+              <p className="inline-flex items-center gap-2 rounded-lg border border-success/40 bg-success-soft px-3.5 py-2.5 text-sm font-medium text-success">
                 <CheckCircle2 className="size-4 shrink-0" aria-hidden /> Chính xác! Kết quả của bạn khớp với đáp án ({outcome.result.rows.length} dòng).
               </p>
             ) : (
-              <p className="inline-flex items-start gap-2 rounded-md border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-sm text-danger">
+              <p className="inline-flex items-start gap-2 rounded-lg border border-danger/40 bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
                 <X className="mt-0.5 size-4 shrink-0" aria-hidden /> {outcome.reason}
               </p>
             ))}
@@ -335,7 +333,7 @@ function ExerciseView({
           {run && (
             <div className="flex flex-col gap-2">
               <span className="eyebrow">Kết quả của bạn</span>
-              <div className="overflow-hidden rounded-md border border-line">
+              <div className="overflow-hidden rounded-lg border border-line">
                 <DataTable columns={run.columns} rows={run.rows} />
               </div>
               {run.rows.length === 0 && <p className="text-sm text-muted">Câu truy vấn chạy được nhưng không ra dòng nào.</p>}
@@ -345,7 +343,7 @@ function ExerciseView({
           {outcome && !outcome.ok && outcome.expected && (
             <div className="flex flex-col gap-2">
               <span className="eyebrow">Kết quả kỳ vọng (đáp án)</span>
-              <div className="overflow-hidden rounded-md border border-line">
+              <div className="overflow-hidden rounded-lg border border-line">
                 <DataTable columns={outcome.expected.columns} rows={outcome.expected.rows} />
               </div>
             </div>
@@ -353,7 +351,7 @@ function ExerciseView({
         </article>
 
         <aside className="absolute bottom-0 left-full top-0 ml-8 hidden w-[218px] min-[1350px]:block">
-          <div className="sticky top-24 rounded-lg border border-line bg-surface p-4">
+          <div className="sticky top-24 rounded-xl border border-line bg-surface p-4 shadow-pop">
             <span className="eyebrow mb-3 block">Danh sách bài tập</span>
             <ExerciseTiles exercises={exercises} current={index} doneIds={doneIds} onJump={onJump} />
           </div>
@@ -467,7 +465,7 @@ export function SqlPractice() {
   if (current !== null) {
     const exercise = exercises[current];
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-[860px] px-4 py-8 sm:px-6">
         <ExerciseView
           key={exercise.id}
           exercise={exercise}
@@ -486,10 +484,20 @@ export function SqlPractice() {
 
   let lastTopic = '';
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-6">
-      <PageHeader eyebrow="Ôn tập" title="Practice SQL" />
+    <div className="mx-auto flex w-full max-w-[860px] flex-col gap-8 px-4 py-8 sm:px-6">
+      <PageHeader
+        eyebrow="Ôn tập"
+        title="Practice SQL"
+        icon={<Terminal className="size-6" />}
+        stat={{ value: `${exercises.length ? Math.round((doneIds.size / exercises.length) * 100) : 0}%`, label: 'hoàn thành' }}
+        progress={{
+          value: exercises.length ? Math.round((doneIds.size / exercises.length) * 100) : 0,
+          label: 'Tiến độ học tập',
+          sub: `${doneIds.size}/${exercises.length} bài đã làm đúng · ${DBS.find((d) => d.id === dbId)?.label ?? dbId}`,
+        }}
+      />
 
-      <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Chọn database">
+      <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-surface p-1" role="tablist" aria-label="Chọn database">
         {DBS.map((d) => (
           <button
             key={d.id}
@@ -499,7 +507,7 @@ export function SqlPractice() {
               setCurrent(null);
             }}
             aria-pressed={dbId === d.id}
-            className={`rounded-md px-5 py-2 text-sm transition-colors ${dbId === d.id ? 'bg-accent-soft font-semibold text-accent' : 'text-muted hover:text-ink'}`}
+            className={`min-h-10 rounded-lg px-3.5 py-2 text-sm motion-safe:transition-colors sm:px-5 ${dbId === d.id ? 'bg-accent-soft font-semibold text-accent' : 'text-muted hover:text-ink'}`}
           >
             {d.label}
           </button>
@@ -525,11 +533,11 @@ export function SqlPractice() {
           <section className="flex flex-col gap-3">
             <h2 className="eyebrow">Lịch sử làm bài</h2>
             {inProgress.length === 0 ? (
-              <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-muted">
+              <p className="rounded-xl border border-dashed border-line bg-surface px-4 py-3.5 text-sm text-muted">
                 Chưa có bài nào đang làm dở. Mở một bài và bắt đầu viết SQL — bài đang dở sẽ hiện ở đây để bạn làm tiếp.
               </p>
             ) : (
-              <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+              <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
               {inProgress.map(({ id, at, exercise, db, index }) => (
                 <li key={id} className="flex items-center gap-2 px-4 py-3">
                   <button
@@ -576,10 +584,10 @@ export function SqlPractice() {
               <button
                 type="button"
                 onClick={() => setCurrent(i)}
-                className="flex items-center gap-3.5 rounded-lg border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-accent"
+                className={`flex min-h-11 items-center gap-3.5 rounded-xl border border-line bg-surface px-4 py-3.5 text-left ${cardHover}`}
               >
                 <span
-                  className={`flex size-8 shrink-0 items-center justify-center rounded-md border text-[13px] font-semibold ${
+                  className={`flex size-9 shrink-0 items-center justify-center rounded-lg border text-[13px] font-semibold ${
                     done ? 'border-success/50 bg-success/10 text-success' : 'border-line text-muted'
                   }`}
                 >

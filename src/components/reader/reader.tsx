@@ -8,7 +8,7 @@ import { isBookmarked, markOpened, recordReading, recordScroll, setStatus, statu
 import { GalleryView, HtmlFrame, MarkdownBody, PdfView, scrollToHeading, type BodyHandle } from './bodies';
 import { Toc } from './toc';
 import { NotesPanel } from '../notes';
-import { KindIcon, LevelBadge, ProgressBar, StatusBadge } from '../ui';
+import { cardHover, KindIcon, LevelBadge, ProgressBar, StatusBadge } from '../ui';
 
 const SPY_OFFSET = 110;
 
@@ -127,7 +127,7 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
 
       <div className="mx-auto flex max-w-[88rem] gap-10 px-4 py-8 sm:px-8">
         <article className="min-w-0 flex-1">
-          <header className={`flex flex-col gap-3 ${compact ? 'mb-6' : 'mb-10'} ${compact ? '' : 'max-w-[72ch]'}`}>
+          <header className={`flex flex-col gap-3 rounded-2xl border border-line bg-gradient-to-br from-accent-soft via-surface to-surface ${compact ? 'mb-6 p-5' : 'mb-10 max-w-[72ch] p-5 sm:p-7'}`}>
             <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted" aria-label="Breadcrumb">
               <Link href="/library" className="hover:text-accent">
                 Thư viện
@@ -155,7 +155,7 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
               <button
                 type="button"
                 onClick={() => setStatus(slug, status === 'completed' ? 'learning' : 'completed')}
-                className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium ${
+                className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold motion-safe:transition ${
                   status === 'completed' ? 'bg-success-soft text-success' : 'bg-accent text-accent-ink hover:opacity-90'
                 }`}
               >
@@ -166,7 +166,7 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
                 type="button"
                 onClick={() => toggleBookmark(slug)}
                 aria-pressed={docBookmarked}
-                className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm hover:border-accent"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium motion-safe:transition-colors hover:border-accent"
               >
                 <Bookmark className={`size-4 ${docBookmarked ? 'text-warn' : ''}`} fill={docBookmarked ? 'currentColor' : 'none'} />
                 {docBookmarked ? 'Đã bookmark' : 'Bookmark'}
@@ -174,7 +174,7 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
               <button
                 type="button"
                 onClick={() => setNotesOpen(true)}
-                className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm hover:border-accent"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium motion-safe:transition-colors hover:border-accent"
               >
                 <NotebookPen className="size-4" /> Ghi chú{notes.length ? ` (${notes.length})` : ''}
               </button>
@@ -184,7 +184,7 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
                   href={a.url}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm hover:border-accent"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium motion-safe:transition-colors hover:border-accent"
                 >
                   <Paperclip className="size-4" /> {a.label}
                 </a>
@@ -198,8 +198,8 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
           </header>
 
           {headings.length > 0 && (
-            <details className="mb-8 rounded-lg border border-line bg-surface xl:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium">
+            <details className="mb-8 rounded-xl border border-line bg-surface xl:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium">
                 Mục lục ({headings.length}) <ChevronDown className="size-4 text-muted" />
               </summary>
               <div className="max-h-[50vh] overflow-y-auto px-3 pb-3">
@@ -217,9 +217,9 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
 
           <footer className={`mt-16 flex flex-col gap-8 border-t border-line pt-8 ${compact ? '' : 'max-w-[72ch]'}`}>
             {status !== 'completed' && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-accent-soft px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-gradient-to-br from-accent-soft via-surface to-surface px-5 py-4">
                 <span className="text-sm">Đọc xong bài này?</span>
-                <button type="button" onClick={() => setStatus(slug, 'completed')} className="inline-flex items-center gap-2 rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-ink">
+                <button type="button" onClick={() => setStatus(slug, 'completed')} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink motion-safe:transition hover:opacity-90">
                   <Check className="size-4" /> Đánh dấu đã học
                 </button>
               </div>
@@ -234,7 +234,7 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
                     if (!r) return null;
                     return (
                       <li key={s}>
-                        <Link href={`/learn/${s}`} className="flex h-full items-start gap-2 rounded-lg border border-line bg-surface px-3 py-2.5 text-sm hover:border-accent">
+                        <Link href={`/learn/${s}`} className={`flex h-full items-start gap-2.5 rounded-xl border border-line bg-surface px-4 py-3 text-sm ${cardHover}`}>
                           <KindIcon kind={r.kind} className="mt-0.5 size-4 text-muted" />
                           <span className="flex flex-col">
                             <span className="font-medium">{r.title}</span>
@@ -250,7 +250,7 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
 
             <nav className="grid gap-3 sm:grid-cols-2" aria-label="Bài trước và bài tiếp">
               {prev ? (
-                <Link href={`/learn/${prev.slug}`} className="flex flex-col gap-1 rounded-lg border border-line bg-surface px-4 py-3 hover:border-accent">
+                <Link href={`/learn/${prev.slug}`} className={`flex flex-col gap-1 rounded-xl border border-line bg-surface px-4 py-3.5 ${cardHover}`}>
                   <span className="flex items-center gap-1 text-xs text-muted">
                     <ArrowLeft className="size-3.5" /> Bài trước
                   </span>
@@ -260,7 +260,7 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
                 <span />
               )}
               {next && (
-                <Link href={`/learn/${next.slug}`} className="flex flex-col items-end gap-1 rounded-lg border border-line bg-surface px-4 py-3 text-right hover:border-accent">
+                <Link href={`/learn/${next.slug}`} className={`flex flex-col items-end gap-1 rounded-xl border border-line bg-surface px-4 py-3.5 text-right ${cardHover}`}>
                   <span className="flex items-center gap-1 text-xs text-muted">
                     Bài tiếp <ArrowRight className="size-3.5" />
                   </span>
@@ -273,7 +273,7 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
 
         {headings.length > 0 && (
           <aside className="sticky top-20 hidden max-h-[calc(100dvh-6rem)] w-60 shrink-0 self-start overflow-y-auto pb-6 xl:block" aria-label="Mục lục">
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
               <div className="eyebrow">Trên trang này</div>
               <Toc slug={slug} headings={headings} active={active} onJump={jump} />
               <div className="mt-2 flex flex-col gap-1.5 border-t border-line pt-3 text-xs text-muted">

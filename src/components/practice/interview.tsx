@@ -31,8 +31,15 @@ export function Interview() {
   const lang = useLearning().qaLang ?? 'vi';
   const localized = useMemo(() => (Array.isArray(items) ? localizeAll(items, lang) : items), [items, lang]);
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
-      <PageHeader eyebrow="Ôn tập" title="QA" />
+    <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
+      <PageHeader
+        eyebrow="Ôn tập"
+        title="QA"
+        icon={<MessagesSquare className="size-6" />}
+        stat={Array.isArray(localized) ? { value: String(localized.length), label: 'câu hỏi' } : undefined}
+      >
+        Trả lời câu hỏi phỏng vấn bằng lời của bạn, nộp để được chấm theo đáp án mẫu, hoặc xem đáp án rồi tự chốt mức.
+      </PageHeader>
       <QaGate items={localized}>{(all) => <Session all={all} />}</QaGate>
     </div>
   );
@@ -207,7 +214,8 @@ function Session({ all }: { all: QaItem[] }) {
     const rounds: DraftSession[] = draft && !sessionLog.some((x) => x.sid === draft.sid) ? [draft, ...sessionLog] : sessionLog;
     return (
       <div className="flex flex-col gap-6">
-        <ScopeSelect items={all} value={scope} onChange={setScope} />
+        <div className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+          <ScopeSelect items={all} value={scope} onChange={setScope} />
         <div className="flex flex-wrap gap-6">
           <QaLangSelect />
           <Segmented label="Số câu" value={size} onChange={setSize} options={[10, 20, 30].map((n) => ({ value: n, label: String(n) }))} />
@@ -222,13 +230,14 @@ function Session({ all }: { all: QaItem[] }) {
             ]}
           />
         </div>
-        <Btn tone="primary" onClick={start} disabled={!pool.length} className="self-start">
-          <MessagesSquare className="size-4" aria-hidden /> Bắt đầu {Math.min(size, pool.length)} câu
-        </Btn>
+          <Btn tone="primary" onClick={start} disabled={!pool.length} className="self-start">
+            <MessagesSquare className="size-4" aria-hidden /> Bắt đầu {Math.min(size, pool.length)} câu
+          </Btn>
+        </div>
         {recent.length > 0 && (
           <section className="flex flex-col gap-2">
             <h2 className="eyebrow">Buổi luyện gần đây</h2>
-            <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface text-sm">
               {recent.map((r) => (
                 <li key={r.at} className="flex items-center gap-3 px-4 py-2.5">
                   <span className="flex-1">{scopeLabel(r.scope)}</span>
@@ -252,7 +261,7 @@ function Session({ all }: { all: QaItem[] }) {
               <History className="size-3.5" aria-hidden /> Lịch sử làm bài
             </h2>
             {rounds.length > 0 && (
-              <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+              <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface text-sm">
                 {rounds.map((snap) => {
                   const doneCount = snap.turns.filter((t) => t.grade !== null).length;
                   const atQuestion = Math.min((snap.index ?? 0) + 1, snap.turns.length);
@@ -294,7 +303,7 @@ function Session({ all }: { all: QaItem[] }) {
     const avgScore = scored.length ? Math.round(scored.reduce((n, t) => n + (t.evaluation?.score ?? 0), 0) / scored.length) : null;
     return (
       <div className="flex flex-col gap-6">
-        <section className="flex flex-col items-center gap-3 rounded-lg border border-line bg-surface px-6 py-8 text-center">
+        <section className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-gradient-to-br from-accent-soft via-surface to-surface px-6 py-8 text-center">
           <span className="eyebrow">{scopeLabel(scope)}</span>
           {avgScore != null && (
             <div className="flex flex-col">
@@ -320,7 +329,7 @@ function Session({ all }: { all: QaItem[] }) {
         {review.length > 0 && (
           <section className="flex flex-col gap-2">
             <h2 className="eyebrow">Cần luyện thêm ({review.length}), đã thêm vào Flashcards</h2>
-            <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface text-sm">
               {review.map((t) => (
                 <li key={t.item.id} className="flex items-center gap-3 px-4 py-3">
                   <span className={`size-2 shrink-0 rounded-full ${t.grade === 'partial' ? 'bg-warn' : 'bg-danger'}`} aria-hidden />
@@ -352,7 +361,7 @@ function Session({ all }: { all: QaItem[] }) {
         </button>
       </div>
 
-      <article className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 shadow-(--shadow) sm:p-7">
+      <article className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-pop sm:p-7">
         <div className="flex items-center justify-between gap-2">
           <span className="eyebrow">{t.item.group ?? scopeLabel(`doc:${t.item.doc}`)}</span>
           {limit > 0 && !revealed && (
@@ -370,7 +379,7 @@ function Session({ all }: { all: QaItem[] }) {
             onChange={(e) => setDraft(e.target.value)}
             readOnly={revealed}
             rows={4}
-            className="resize-y rounded-md border border-line bg-bg px-3 py-2 text-sm"
+            className="resize-y rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm outline-none motion-safe:transition-colors focus:border-accent"
             placeholder="Gõ câu trả lời của bạn, rồi bấm Nộp câu trả lời để được chấm…"
           />
         </label>
@@ -471,7 +480,7 @@ function QuestionTabs({
   const done = turns.filter(isAnswered).length;
   return (
     <aside className="absolute left-full top-0 ml-8 hidden w-52 min-[1350px]:block">
-      <div className="flex flex-col gap-2.5 rounded-lg border border-line bg-surface p-3">
+      <div className="flex flex-col gap-2.5 rounded-xl border border-line bg-surface p-3.5 shadow-pop">
         <span className="eyebrow">Danh sách câu hỏi</span>
         <div className="grid grid-cols-5 gap-1">{buttons}</div>
         <div className="flex flex-col gap-1 text-xs text-muted">
@@ -494,7 +503,7 @@ function EvaluationPanel({ evaluation }: { evaluation: GradeResult }) {
   const ink = evaluation.verdict === 'good' ? 'text-success' : evaluation.verdict === 'partial' ? 'text-warn' : 'text-danger';
   const ai = evaluation.method === 'ai';
   return (
-    <section className="flex flex-col gap-3 rounded-md border border-line bg-bg p-4" aria-live="polite">
+    <section className="flex flex-col gap-3 rounded-xl border border-line bg-bg p-4" aria-live="polite">
       <div className="flex flex-wrap items-center gap-3">
         <span className={`font-display text-3xl font-bold tabular ${ink}`}>{evaluation.score}/100</span>
         <span className={`text-sm font-semibold ${ink}`}>{VERDICT_LABEL[evaluation.verdict]}</span>

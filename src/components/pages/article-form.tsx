@@ -186,7 +186,7 @@ export function ArticleForm() {
   const field = 'h-10 w-full rounded-md border border-line bg-surface px-3 text-sm outline-none focus:border-accent';
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
+    <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader eyebrow="Thư viện" title="Bài viết mới" />
 
       <div className="flex flex-col gap-5">

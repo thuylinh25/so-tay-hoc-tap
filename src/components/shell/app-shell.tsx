@@ -77,15 +77,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           {collapsed ? <PanelLeftOpen className="size-[18px]" /> : <PanelLeftClose className="size-[18px]" />}
         </button>
-        <Link href="/" className="flex items-center gap-2 font-display font-bold tracking-tight">
-          <BookMarked className="size-5 text-accent" aria-hidden />
+        <Link href="/" className="flex items-center gap-2.5 font-display font-bold tracking-tight">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent" aria-hidden><BookMarked className="size-4.5" /></span>
           <span>Sổ tay học tập</span>
         </Link>
         <div className="flex-1" />
         <button
           type="button"
           onClick={() => setSearch(true)}
-          className="flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm text-muted hover:border-accent hover:text-ink sm:w-64"
+          className="flex h-10 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm text-muted motion-safe:transition-colors hover:border-accent hover:text-ink sm:w-64"
           aria-label="Tìm kiếm"
         >
           <Search className="size-4" aria-hidden />
@@ -118,7 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 flex-1 overflow-x-clip">{children}</main>
       </div>
 
       <SearchDialog open={search} onClose={closeSearch} />

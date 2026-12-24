@@ -45,25 +45,87 @@ export function ProgressBar({ value, className = '' }: { value: number; classNam
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${value}%` }} />
+      <div className="h-full rounded-full bg-accent motion-safe:transition-[width]" style={{ width: `${value}%` }} />
     </div>
   );
 }
 
-export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
+/** Hover chuẩn của thẻ bấm được (chuẩn trang Lộ trình): viền accent + bóng nổi. */
+export const cardHover = 'motion-safe:transition hover:border-accent hover:shadow-pop';
+
+/** Chip lọc chuẩn (chuẩn chip Ôn tập): pill, trạng thái chọn accent-soft. */
+export function chipClass(active: boolean) {
+  return `inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] motion-safe:transition-colors ${
+    active ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-surface text-ink-2 hover:border-ink-2'
+  }`;
+}
+
+/**
+ * Header hành trình chuẩn trang Lộ trình: thẻ gradient nhẹ, icon tile, eyebrow,
+ * tiêu đề, mô tả, chỉ số lớn bên phải, khối tiến độ và CTA chính (tuỳ chọn).
+ * Chỉ truyền số liệu thật của trang; thiếu thì bỏ trống, không bịa.
+ */
+export function PageHeader({
+  eyebrow,
+  title,
+  icon,
+  stat,
+  progress,
+  action,
+  children,
+}: {
+  eyebrow?: string;
+  title: string;
+  icon?: ReactNode;
+  stat?: { value: string; label: string };
+  progress?: { value: number; label: string; sub?: string };
+  action?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
-    <header className="flex flex-col gap-2 border-b border-line pb-6">
-      {eyebrow && <div className="eyebrow">{eyebrow}</div>}
-      <h1 className="font-display text-3xl font-bold tracking-tight">{title}</h1>
-      {children && <div className="max-w-[65ch] text-ink-2">{children}</div>}
+    <header className="overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-accent-soft via-surface to-surface p-5 sm:p-7">
+      <div className="flex items-start gap-4">
+        {icon && (
+          <span className="hidden size-12 shrink-0 place-items-center rounded-xl bg-surface text-accent shadow-pop sm:grid" aria-hidden>
+            {icon}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+          {children && <div className="mt-2 max-w-[65ch] text-ink-2">{children}</div>}
+        </div>
+        {stat && (
+          <div className="shrink-0 text-right">
+            <div className="tabular font-display text-3xl font-bold">{stat.value}</div>
+            <div className="text-xs text-muted">{stat.label}</div>
+          </div>
+        )}
+      </div>
+      {(progress || action) && (
+        <div className="mt-6 flex flex-col gap-3">
+          {progress && (
+            <>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+                <span className="font-medium">{progress.label}</span>
+                {progress.sub && <span className="tabular text-muted">{progress.sub}</span>}
+              </div>
+              <ProgressBar value={progress.value} />
+            </>
+          )}
+          {action && <div className="flex flex-wrap items-center gap-3">{action}</div>}
+        </div>
+      )}
     </header>
   );
 }
 
 export function EmptyState({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-line px-6 py-12 text-center">
-      <div className="text-muted">{icon}</div>
+    <div className="flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-line bg-surface px-6 py-12 text-center">
+      <span className="grid size-11 place-items-center rounded-xl bg-sunk text-muted" aria-hidden>
+        {icon}
+      </span>
       <div className="font-display font-semibold">{title}</div>
       {children && <div className="max-w-[50ch] text-sm text-muted">{children}</div>}
     </div>

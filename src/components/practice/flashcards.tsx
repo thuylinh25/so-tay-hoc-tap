@@ -40,8 +40,13 @@ export function Flashcards() {
   const lang = useLearning().qaLang ?? 'vi';
   const localized = useMemo(() => (Array.isArray(items) ? localizeAll(items, lang) : items), [items, lang]);
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
-      <PageHeader eyebrow="Ôn tập" title="Flashcards">
+    <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
+      <PageHeader
+        eyebrow="Ôn tập"
+        title="Flashcards"
+        icon={<Layers className="size-6" />}
+        stat={Array.isArray(localized) ? { value: String(localized.length), label: 'thẻ' } : undefined}
+      >
         Lặp lại ngắt quãng: thẻ nhớ tốt sẽ lâu mới gặp lại, thẻ quên sẽ quay lại ngay. Câu trả lời sai trong Quiz và QA cũng được đưa vào đây.
       </PageHeader>
       <QaGate items={localized}>{(all) => <Deck all={all} />}</QaGate>
@@ -118,7 +123,7 @@ function Deck({ all }: { all: QaItem[] }) {
 
   if (queue === null) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <div className="grid grid-cols-3 gap-3">
           <Stat label="Đến hạn" value={stats.due} tone="text-warn" />
           <Stat label="Chưa học" value={stats.fresh} tone="text-accent" />
@@ -170,7 +175,7 @@ function Deck({ all }: { all: QaItem[] }) {
         </button>
       </div>
 
-      <article className="flex min-h-72 flex-col gap-4 rounded-lg border border-line bg-surface p-5 shadow-(--shadow) sm:p-7">
+      <article className="flex min-h-72 flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-pop sm:p-7">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
           <span className="eyebrow">{current.group ?? 'Câu hỏi'}</span>
           {q?.due == null && <span className="rounded bg-accent-soft px-1.5 py-0.5 text-accent">Mới</span>}
@@ -205,7 +210,7 @@ function Deck({ all }: { all: QaItem[] }) {
               key={x.r}
               type="button"
               onClick={() => rate(x.r)}
-              className={`flex flex-col items-center rounded-md border bg-surface px-3 py-2 text-sm font-medium ${x.tone}`}
+              className={`flex min-h-11 flex-col items-center justify-center rounded-lg border bg-surface px-3 py-2 text-sm font-medium motion-safe:transition-colors ${x.tone}`}
             >
               <span className="flex items-center gap-1.5">
                 {x.label} <Kbd>{x.key}</Kbd>
@@ -221,7 +226,7 @@ function Deck({ all }: { all: QaItem[] }) {
 
 function Stat({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-lg border border-line bg-surface px-4 py-3">
+    <div className="flex flex-col gap-0.5 rounded-xl border border-line bg-sunk px-4 py-3.5">
       <span className={`font-display text-2xl font-bold tabular ${tone}`}>{value}</span>
       <span className="text-xs text-muted">{label}</span>
     </div>

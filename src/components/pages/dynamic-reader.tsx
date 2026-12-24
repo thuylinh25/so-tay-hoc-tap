@@ -63,11 +63,11 @@ export function DynamicReader() {
   const domain = useMemo(() => (article ? getDomain(article.domain) : undefined), [article]);
   const category = useMemo(() => (article ? getCategory(article.category) : undefined), [article]);
 
-  if (state === 'loading') return <div className="mx-auto max-w-3xl px-4 py-16 text-center text-sm text-muted sm:px-8">Đang tải bài viết…</div>;
+  if (state === 'loading') return <div className="mx-auto max-w-[860px] px-4 py-16 text-center text-sm text-muted sm:px-8">Đang tải bài viết…</div>;
 
   if (state === 'notfound' || !article)
     return (
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 px-4 py-16 text-center sm:px-8">
+      <div className="mx-auto flex max-w-[860px] flex-col items-center gap-3 px-4 py-16 text-center sm:px-8">
         <h1 className="font-display text-2xl font-semibold">Không tìm thấy bài viết</h1>
         <p className="text-sm text-muted">Bài viết không tồn tại hoặc chưa được xuất bản.</p>
         <Link href="/library" className="text-accent hover:underline">
@@ -77,7 +77,7 @@ export function DynamicReader() {
     );
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
+    <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
       <div className="flex flex-col gap-3">
         <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted" aria-label="Breadcrumb">
           <Link href="/library" className="hover:text-accent">

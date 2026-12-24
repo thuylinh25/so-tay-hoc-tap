@@ -44,7 +44,7 @@ export function NoteEditor({ docSlug, headings, initial, defaultSection = null, 
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3">
+    <form onSubmit={submit} className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-3.5">
       <label htmlFor={`note-section-${idBase}`} className="sr-only">
         Mục
       </label>
@@ -52,7 +52,7 @@ export function NoteEditor({ docSlug, headings, initial, defaultSection = null, 
         id={`note-section-${idBase}`}
         value={section}
         onChange={(e) => setSection(e.target.value)}
-        className="h-9 rounded-md border border-line bg-bg px-2 text-sm"
+        className="h-10 rounded-lg border border-line bg-bg px-2.5 text-sm outline-none focus:border-accent"
       >
         <option value="">Cả bài</option>
         {headings.map((h) => (
@@ -84,21 +84,21 @@ export function NoteEditor({ docSlug, headings, initial, defaultSection = null, 
           onChange={(e) => setBody(e.target.value)}
           rows={6}
           placeholder="Ghi chú của bạn… (**đậm**, `code`, - danh sách)"
-          className="min-h-32 resize-y rounded-md border border-line bg-bg px-3 py-2 font-mono text-sm"
+          className="min-h-32 resize-y rounded-lg border border-line bg-bg px-3 py-2 font-mono text-sm outline-none focus:border-accent"
           onKeyDown={(e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') submit(e);
           }}
         />
       ) : (
-        <div className="min-h-32 rounded-md border border-line bg-bg px-3 py-2">{body.trim() ? <NoteMarkdown body={body} /> : <span className="text-sm text-muted">Chưa có nội dung.</span>}</div>
+        <div className="min-h-32 rounded-lg border border-line bg-bg px-3 py-2">{body.trim() ? <NoteMarkdown body={body} /> : <span className="text-sm text-muted">Chưa có nội dung.</span>}</div>
       )}
       <div className="flex justify-end gap-2">
         {initial && (
-          <button type="button" onClick={onDone} className="rounded-md px-3 py-1.5 text-sm text-muted hover:bg-sunk">
+          <button type="button" onClick={onDone} className="min-h-10 rounded-lg px-3 py-1.5 text-sm text-muted motion-safe:transition-colors hover:bg-sunk">
             Huỷ
           </button>
         )}
-        <button type="submit" disabled={!body.trim()} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink disabled:opacity-40">
+        <button type="submit" disabled={!body.trim()} className="min-h-10 rounded-lg bg-accent px-3.5 py-1.5 text-sm font-semibold text-accent-ink motion-safe:transition hover:opacity-90 disabled:opacity-40">
           {initial ? 'Lưu' : 'Thêm ghi chú'}
         </button>
       </div>
@@ -111,7 +111,7 @@ export function NoteCard({ note, headings, showDoc }: { note: Note; headings: He
   const [confirming, setConfirming] = useState(false);
   if (editing) return <NoteEditor docSlug={note.docSlug} headings={headings} initial={note} onDone={() => setEditing(false)} />;
   return (
-    <article className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3">
+    <article className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-3.5">
       <header className="flex items-start gap-2 text-xs text-muted">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           {showDoc}
@@ -179,7 +179,7 @@ export function NotesPanel({
       >
         <div className="flex h-14 items-center justify-between border-b border-line px-4">
           <h2 className="font-display font-semibold">Ghi chú ({notes.length})</h2>
-          <button type="button" onClick={onClose} className="grid size-9 place-items-center rounded-md text-muted hover:bg-sunk" aria-label="Đóng">
+          <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-lg text-muted motion-safe:transition-colors hover:bg-sunk" aria-label="Đóng">
             <X className="size-5" />
           </button>
         </div>

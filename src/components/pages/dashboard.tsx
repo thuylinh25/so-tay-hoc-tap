@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Bookmark, Flame, Sparkles } from 'lucide-react';
+import { ArrowRight, BookMarked, Bookmark, Flame, Sparkles } from 'lucide-react';
 import { docs, docsInDomain, domains, getDoc, getRoadmap, getTopic, type Doc } from '@/lib/content';
 import { percentDone, statusOf, streak, useLearning, type LearningState } from '@/lib/store';
-import { KindIcon, ProgressBar, StatusIcon, timeAgo } from '../ui';
+import { cardHover, KindIcon, PageHeader, ProgressBar, StatusIcon, timeAgo } from '../ui';
 
 function nextInRoadmap(s: LearningState, exclude: string | null): Doc | null {
   const r = getRoadmap('automation-tester');
@@ -22,6 +22,7 @@ export function Dashboard() {
   const recommended = nextInRoadmap(s, current?.doc.slug ?? null);
 
   const completed = docs.filter((d) => statusOf(s, d.slug) === 'completed').length;
+  const overallPct = docs.length ? Math.round((completed / docs.length) * 100) : 0;
   const learningCount = docs.filter((d) => statusOf(s, d.slug) === 'learning').length;
   const stats = [
     { label: 'Đã học', value: completed, sub: `/ ${docs.length} tài liệu` },
@@ -33,17 +34,19 @@ export function Dashboard() {
   ];
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-8 sm:px-8">
-      <header className="flex flex-col gap-1">
-        <div className="eyebrow" suppressHydrationWarning>{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Sổ tay học tập</h1>
-        <p className="text-ink-2">
-          {docs.length} tài liệu trong {domains.length - 1} lĩnh vực.
-        </p>
-      </header>
+    <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-8 px-4 py-8 sm:px-8">
+      <PageHeader
+        eyebrow={new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' })}
+        title="Sổ tay học tập"
+        icon={<BookMarked className="size-6" />}
+        stat={{ value: `${overallPct}%`, label: 'hoàn thành' }}
+        progress={{ value: overallPct, label: 'Tiến độ học tập', sub: `${completed}/${docs.length} tài liệu đã học` }}
+      >
+        {docs.length} tài liệu trong {domains.length - 1} lĩnh vực.
+      </PageHeader>
 
       <section className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-        <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
+        <div className="flex flex-col gap-4 rounded-xl border border-accent bg-surface p-5 shadow-pop sm:p-6">
           <div className="eyebrow">{current ? 'Tiếp tục học' : 'Bắt đầu từ đây'}</div>
           {(() => {
             const d = current?.doc ?? recommended ?? docs[0];
@@ -63,7 +66,7 @@ export function Dashboard() {
                     <span className="tabular text-sm text-muted">{pct}%</span>
                   </div>
                 )}
-                <Link href={`/learn/${d.slug}`} className="inline-flex w-fit items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:opacity-90">
+                <Link href={`/learn/${d.slug}`} className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink motion-safe:transition hover:opacity-90">
                   {current ? 'Học tiếp' : 'Bắt đầu'} <ArrowRight className="size-4" />
                 </Link>
               </>
@@ -71,7 +74,7 @@ export function Dashboard() {
           })()}
         </div>
 
-        <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
+        <div className={`flex flex-col gap-3 rounded-xl border border-line bg-surface p-5 sm:p-6 ${cardHover}`}>
           <div className="eyebrow flex items-center gap-1.5">
             <Sparkles className="size-3.5" aria-hidden /> Bài nên học tiếp
           </div>
@@ -94,9 +97,9 @@ export function Dashboard() {
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="Thống kê học tập">
         {stats.map((st) => (
-          <div key={st.label} className="flex flex-col gap-1 bg-surface px-4 py-3">
+          <div key={st.label} className="flex flex-col gap-1 rounded-xl border border-line bg-surface px-4 py-3.5">
             <span className="flex items-center gap-1.5 text-xs text-muted">
               {st.icon}
               {st.label}
@@ -112,7 +115,7 @@ export function Dashboard() {
       <div className="grid gap-10 lg:grid-cols-2">
         <section className="flex flex-col gap-4">
           <h2 className="font-display text-lg font-semibold">Tiến độ theo lĩnh vực</h2>
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
             {domains.filter((dm) => dm.id !== 'giai-phau').map((dm) => {
               const list = docsInDomain(dm.id);
               const pct = percentDone(
@@ -140,10 +143,10 @@ export function Dashboard() {
         <section className="flex flex-col gap-4">
           <h2 className="font-display text-lg font-semibold">Xem gần đây</h2>
           {opened.length ? (
-            <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
               {opened.slice(0, 6).map(({ doc, p }) => (
                 <li key={doc.slug}>
-                  <Link href={`/learn/${doc.slug}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-sunk">
+                  <Link href={`/learn/${doc.slug}`} className="flex min-h-11 items-center gap-3 px-4 py-2.5 motion-safe:transition-colors hover:bg-sunk">
                     <StatusIcon status={statusOf(s, doc.slug)} />
                     <span className="min-w-0 flex-1 truncate text-sm">{doc.title}</span>
                     <span className="shrink-0 text-xs text-muted">{timeAgo(p.lastOpened)}</span>
@@ -159,7 +162,7 @@ export function Dashboard() {
             <Bookmark className="size-4" aria-hidden /> Bookmark
           </h2>
           {s.bookmarks.length ? (
-            <ul className="flex flex-col gap-1.5">
+            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
               {s.bookmarks.slice(0, 5).map((b) => {
                 const d = getDoc(b.docSlug);
                 if (!d) return null;
@@ -176,7 +179,7 @@ export function Dashboard() {
                 );
               })}
               <li>
-                <Link href="/bookmarks" className="text-sm text-accent">
+                <Link href="/bookmarks" className="flex min-h-11 items-center px-4 py-2.5 text-sm font-medium text-accent motion-safe:transition-colors hover:bg-sunk">
                   Xem tất cả →
                 </Link>
               </li>
