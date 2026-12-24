@@ -38,9 +38,9 @@ export const MYSTERY_STEPS: SqlExercise[] = [
     level: 'Dễ',
     title: 'Nhân chứng thứ nhất',
     prompt: 'Báo cáo nhắc tới hai nhân chứng. Người thứ nhất sống ở căn nhà cuối đường `Northwestern Dr` — tức căn có số nhà lớn nhất trên con đường đó. Tìm `id`, `name`, `address_number` và `address_street_name` của người này trong bảng `person`.',
-    hint: 'Sắp xếp ORDER BY address_number DESC rồi lấy SELECT TOP 1.',
-    starter: 'SELECT TOP 1 id, name, address_number, address_street_name\nFROM person\nWHERE \nORDER BY ',
-    solution: "SELECT TOP 1 id, name, address_number, address_street_name FROM person WHERE address_street_name = 'Northwestern Dr' ORDER BY address_number DESC",
+    hint: 'Sắp xếp ORDER BY address_number DESC rồi thêm LIMIT 1.',
+    starter: 'SELECT id, name, address_number, address_street_name\nFROM person\nWHERE \nORDER BY \nLIMIT 1',
+    solution: "SELECT id, name, address_number, address_street_name FROM person WHERE address_street_name = 'Northwestern Dr' ORDER BY address_number DESC LIMIT 1",
   },
   {
     id: 'mm-witness-2',

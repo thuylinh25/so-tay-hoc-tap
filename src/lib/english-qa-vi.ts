@@ -1,5 +1,5 @@
-// Bản tiếng Việt của 126 câu hỏi–đáp kỹ thuật QA (ghép theo id với QA_ITEMS trong english-qa.ts).
-export const QA_VI: Record<string, { q: string; a: string }> = {
+// Bản tiếng Việt của 146 câu hỏi–đáp kỹ thuật QA (ghép theo id với QA_ITEMS trong english-qa.ts).
+export const QA_VI: Record<string, { q: string; a: string; short?: string; followUps?: { question: string; answer: string }[] }> = {
   'qa-f01': {
     q: 'Severity và priority khác nhau ở điểm nào?',
     a: 'Severity nói về mức độ nghiêm trọng về mặt kỹ thuật: lỗi làm hỏng chức năng đến đâu. Priority nói về độ gấp về mặt nghiệp vụ: cần sửa sớm đến mức nào. Ví dụ trang thanh toán bị crash thì cả severity lẫn priority đều cao. Còn lỗi chính tả ở trang chủ severity thấp, nhưng nếu khách hàng nhìn thấy ngay thì priority lại cao. Thường QA (Quality Assurance — đảm bảo chất lượng) đánh giá severity, còn priority thì chốt cùng product owner.',
@@ -503,5 +503,165 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   'qa-db14': {
     q: 'Bạn kiểm thử trường audit và xóa mềm (soft delete) thế nào?',
     a: 'Với trường audit, tôi tạo và cập nhật bản ghi bằng các người dùng khác nhau và kiểm chứng created_at, created_by, updated_at, updated_by được đặt đúng, trường created không bao giờ thay đổi ở các lần cập nhật sau, và mốc thời gian dùng múi giờ nhất quán. Với xóa mềm, tôi xóa một bản ghi và kiểm chứng nó biến mất khỏi truy vấn thông thường và UI (User Interface — giao diện người dùng) nhưng vẫn còn trong bảng với cờ hoặc mốc thời gian đã xóa, các bản ghi liên quan giữ nhất quán, và báo cáo loại trừ nó. Tôi cũng test các biên khó: tạo lại bản ghi với cùng giá trị unique sau khi xóa mềm, và khôi phục bản ghi đã xóa nếu hệ thống hỗ trợ.',
+  },
+  'qa-m01': {
+    q: 'Kiểm thử ứng dụng native, hybrid và mobile web khác nhau thế nào?',
+    a: 'Ứng dụng native (viết riêng cho từng hệ điều hành) thì tôi kiểm thử hành vi riêng của từng nền tảng: quyền truy cập, giới hạn chạy nền, sinh trắc học và quy định của kho ứng dụng. Ứng dụng hybrid (web bọc trong vỏ native) thì phải kiểm thêm cầu nối giữa phần web và tính năng native như camera hay lưu trữ, vì lỗi hay nằm ở đó. Mobile web chạy trên trình duyệt, không cài đặt, không qua duyệt kho, nhưng phải phủ nhiều trình duyệt, kích thước màn hình và thao tác chạm. Phần nghiệp vụ dùng chung, khác nhau ở chỗ rủi ro nền tảng nằm đâu.',
+    short: 'Native phải test riêng từng nền tảng về quyền, chạy nền và quy định kho ứng dụng. Hybrid thêm rủi ro ở cầu nối web–native. Mobile web cần phủ trình duyệt và kích thước màn hình thay cho test cài đặt. Nghiệp vụ dùng chung, dồn sức vào chỗ rủi ro.',
+    followUps: [
+      { question: 'Loại nào khó kiểm thử nhất?', answer: 'Theo kinh nghiệm của tôi là hybrid, vì lỗi có thể đến từ phần web, vỏ native hoặc cầu nối giữa hai bên mà thông báo lỗi hiếm khi chỉ rõ. Tôi cô lập bằng cách chạy cùng luồng trên trình duyệt thường và trong ứng dụng để xem hỏng ở đâu.' },
+    ],
+  },
+  'qa-m02': {
+    q: 'Bạn chọn ma trận thiết bị và hệ điều hành để kiểm thử mobile thế nào?',
+    a: 'Tôi bắt đầu từ dữ liệu người dùng thật: họ dùng thiết bị và phiên bản hệ điều hành nào nhiều nhất, rồi chọn ma trận phủ phần lớn người dùng cộng các biên rủi ro — hệ điều hành cũ nhất còn hỗ trợ, bản mới nhất, một máy yếu ít bộ nhớ, và các kích thước màn hình phổ biến. Tôi dùng tư duy pairwise (kết hợp từng cặp yếu tố) để số tổ hợp không phình: luồng quan trọng chạy trên máy phổ biến nhất, phần còn lại kiểm tra nhanh. Ma trận rà lại mỗi bản phát hành vì tỷ lệ người dùng thay đổi.',
+    short: 'Tôi dựng ma trận từ dữ liệu người dùng thật: thiết bị và hệ điều hành phổ biến nhất, cộng bản cũ nhất còn hỗ trợ, bản mới nhất và một máy yếu. Luồng quan trọng chạy trên máy chính, còn lại kiểm tra nhanh, rà lại mỗi bản phát hành.',
+    followUps: [
+      { question: 'Nếu nhóm chỉ có vài máy thật thì sao?', answer: 'Thì ưu tiên quyết liệt: máy phổ biến nhất cho regression đầy đủ, một máy yếu và một máy hệ điều hành mới nhất cho kiểm tra nhanh, còn độ phủ rộng dùng thiết bị đám mây hoặc giả lập. Mỗi sprint tôi luân phiên thêm một máy khác.' },
+    ],
+  },
+  'qa-m03': {
+    q: 'Khi nào dùng giả lập là đủ, khi nào bắt buộc máy thật?',
+    a: 'Giả lập nhanh, rẻ và rất hợp cho giai đoạn đầu: bố cục, luồng cơ bản, nhiều phiên bản hệ điều hành và regression tự động. Nhưng giả lập không tái hiện đúng phần cứng thật — chất lượng camera, cảm biến vân tay, độ chính xác GPS (Global Positioning System — hệ thống định vị toàn cầu), hao pin, nóng máy, chuyển mạng hay tùy biến của hãng sản xuất. Nguyên tắc của tôi: khám phá và tự động hoá trên giả lập, xác nhận luồng quan trọng và tính năng chạm phần cứng trên máy thật, và luôn kiểm tra vòng cuối trên máy thật trước khi phát hành.',
+    short: 'Giả lập để nhanh và phủ rộng: bố cục, luồng cơ bản, nhiều phiên bản hệ điều hành, regression tự động. Máy thật bắt buộc cho camera, sinh trắc học, GPS, pin, chuyển mạng và vòng kiểm tra cuối trước phát hành.',
+    followUps: [
+      { question: 'Lỗi nào giả lập hay bỏ sót?', answer: 'Vấn đề hiệu năng và bộ nhớ trên máy yếu. Ứng dụng chạy mượt trên máy tính mạnh giả lập có thể giật hoặc bị hệ điều hành tắt trên điện thoại hai gigabyte RAM (Random Access Memory — bộ nhớ truy cập ngẫu nhiên), nên tôi luôn giữ một máy thật yếu trong ma trận.' },
+    ],
+  },
+  'qa-m04': {
+    q: 'Bạn kiểm thử cài đặt, nâng cấp và gỡ ứng dụng mobile thế nào?',
+    a: 'Cài mới thì tôi kiểm tra lần mở đầu tiên, thiết lập mặc định, và hành vi khi chưa có tài khoản, không có mạng. Nâng cấp mới là phần rủi ro: tôi cài bản production cũ, tạo dữ liệu thật — phiên đăng nhập, bản nháp, file đã tải, cài đặt — rồi nâng cấp và kiểm chứng dữ liệu còn nguyên, phiên còn dùng được hoặc đăng nhập lại nhẹ nhàng, chuyển đổi cơ sở dữ liệu không hỏng gì. Tôi cũng nâng cấp nhảy nhiều phiên bản chứ không chỉ một bước. Gỡ ứng dụng thì kiểm tra dữ liệu local đã xoá và cài lại không sống lại trạng thái cũ bất ngờ.',
+    short: 'Cài mới: lần mở đầu, mặc định, chưa tài khoản, không mạng. Nâng cấp: cài bản cũ, tạo dữ liệu và phiên thật, nâng cấp rồi kiểm chứng dữ liệu và đăng nhập còn nguyên. Gỡ: dữ liệu local sạch, cài lại từ đầu.',
+    followUps: [
+      { question: 'Vì sao phải nâng cấp từ bản cũ xa, không chỉ bản liền trước?', answer: 'Vì nhiều người dùng bỏ qua bản cập nhật. Chuyển đổi dữ liệu chạy được từ bản liền trước vẫn có thể hỏng từ ba bản trước, nơi cấu trúc cơ sở dữ liệu khác nhiều hơn. Tôi test từ bản cũ nhất còn phổ biến trong người dùng.' },
+    ],
+  },
+  'qa-m05': {
+    q: 'Bạn kiểm thử quyền truy cập như camera, vị trí và thông báo thế nào?',
+    a: 'Tôi kiểm thử trọn vòng đời quyền: lần xin đầu tiên có giải thích rõ, cho phép, từ chối, từ chối vĩnh viễn, và thu hồi sau đó trong cài đặt hệ thống khi ứng dụng đang chạy hoặc chạy nền. Ứng dụng phải xuống cấp nhẹ nhàng — tính năng cần camera thì giải thích lý do và chỉ đường tới cài đặt, không bao giờ crash (sập ứng dụng) hay xin quyền lặp vòng. Tôi cũng kiểm tra thời điểm xin: xin vị trí trước khi người dùng thấy giá trị thì dễ bị từ chối, nên phải xin đúng ngữ cảnh. Cuối cùng, cấp quyền trong cài đặt rồi quay lại thì tính năng phải chạy ngay, không cần khởi động lại ứng dụng.',
+    short: 'Tôi test cho phép, từ chối, từ chối vĩnh viễn và thu hồi trong cài đặt giữa chừng. Ứng dụng phải giải thích, xuống cấp nhẹ nhàng, không crash hay xin lặp. Xin quyền đúng ngữ cảnh, cấp trong cài đặt xong quay lại phải dùng được ngay.',
+    followUps: [
+      { question: 'Lỗi quyền nào bạn gặp nhiều nhất?', answer: 'Ứng dụng chỉ kiểm tra quyền một lần lúc khởi động. Người dùng thu hồi trong cài đặt rồi quay lại thì tính năng crash hoặc trắng màn hình. Tôi luôn đưa ca thu hồi-rồi-quay-lại vào checklist.' },
+    ],
+  },
+  'qa-m06': {
+    q: 'Bạn kiểm thử gián đoạn và hành vi chạy nền/quay lại ứng dụng thế nào?',
+    a: 'Tôi làm gián đoạn ứng dụng ở những thời điểm nhạy cảm: cuộc gọi đến lúc đang thanh toán, thông báo hiện khi đang gõ, báo thức kêu, cảnh báo pin yếu, chuyển sang ứng dụng khác giữa luồng. Sau đó kiểm tra trạng thái: dữ liệu đang nhập còn nguyên, thanh toán không bị nhân đôi, bộ đếm giờ và tải lên tiếp tục hoặc dừng sạch. Với chạy nền, tôi để ứng dụng ở nền vài phút rồi vài giờ, vì hệ điều hành có thể tắt nó; quay lại phải khôi phục màn hình và phiên, hoặc giải thích việc đăng nhập lại. Tôi cũng khoá màn hình giữa lúc xem video, tải file và dẫn đường.',
+    short: 'Tôi gián đoạn ở thời điểm nhạy cảm — gọi đến lúc thanh toán, thông báo khi đang gõ, pin yếu, chuyển ứng dụng — và kiểm chứng trạng thái còn nguyên, không nhân đôi. Để nền vài phút đến vài giờ, quay lại phải khôi phục màn hình và phiên nhẹ nhàng.',
+    followUps: [
+      { question: 'Lỗi gián đoạn kinh điển là gì?', answer: 'Mất dữ liệu đang nhập hoặc nhân đôi giao dịch. Người dùng nghe điện thoại giữa lúc thanh toán, quay lại bấm trả lần nữa và bị trừ tiền hai lần. Vì vậy luồng thanh toán cần idempotency (gửi lại cùng một yêu cầu nhiều lần vẫn chỉ xử lý một lần) kèm khôi phục trạng thái.' },
+    ],
+  },
+  'qa-m07': {
+    q: 'Bạn kiểm thử điều kiện mạng, chế độ ngoại tuyến và đồng bộ dữ liệu trên mobile thế nào?',
+    a: 'Tôi kiểm thử trên mạng bị bóp băng thông — 3G chậm, Wi-Fi chập chờn, mất gói nhiều — chứ không chỉ mất mạng hẳn, vì mạng chậm mới lộ lỗi timeout (hết thời gian chờ), thử lại và gửi trùng. Sau đó bật chế độ máy bay giữa hành động: gửi biểu mẫu, mất mạng, có mạng lại, kiểm chứng ứng dụng xếp hàng, thử lại đúng một lần và hiện trạng thái trung thực. Với đồng bộ, tôi tạo xung đột: sửa cùng bản ghi ngoại tuyến trên điện thoại và trực tuyến trên web, nối mạng lại và kiểm tra quy tắc xử lý xung đột — bản ghi cuối thắng, gộp, hay hỏi người dùng — được áp dụng và nhìn thấy được. Tôi cũng chuyển qua lại Wi-Fi và dữ liệu di động giữa lúc tải lên, tải xuống.',
+    short: 'Tôi test mạng chậm và mất gói, không chỉ mất mạng hẳn, vì chúng lộ lỗi timeout và gửi trùng. Mất mạng giữa hành động phải xếp hàng và thử lại một lần. Đồng bộ thì tạo xung đột ngoại tuyến–trực tuyến và kiểm tra quy tắc xử lý.',
+    followUps: [
+      { question: 'Bạn giả lập mạng kém bằng cách nào?', answer: 'Bằng công cụ bóp băng thông và tuỳ chọn nhà phát triển trên máy, cộng một điểm sóng yếu thật để đối chứng. Tôi định nghĩa sẵn các hồ sơ mạng — 3G chậm, Wi-Fi mất gói, rớt mạng ngắn — để kết quả lặp lại được giữa các bản dựng.' },
+    ],
+  },
+  'qa-m08': {
+    q: 'Bạn kiểm tra cử chỉ, xoay màn hình và các kích thước màn hình khác nhau thế nào?',
+    a: 'Về cử chỉ, tôi kiểm tra vùng chạm đủ lớn, vuốt, chụm phóng to, nhấn giữ và kéo để làm mới hoạt động nhất quán, và cử chỉ hệ thống — vuốt quay lại, thanh home — không xung đột cử chỉ trong ứng dụng. Về xoay màn hình, tôi xoay ở mọi màn hình chính giữa lúc đang làm: xem video, biểu mẫu đã gõ dữ liệu, hộp thoại đang mở; trạng thái phải còn và bố cục phải thích ứng chứ không kéo giãn. Về kích thước, tôi kiểm tra điện thoại nhỏ nhất còn hỗ trợ, máy lớn và máy tính bảng nếu có: chữ bị cắt, phần tử chồng nhau, bàn phím che ô nhập, vùng an toàn quanh tai thỏ. Tôi cũng tăng cỡ chữ hệ thống, vì cài đặt trợ năng hay làm vỡ bố cục lặng lẽ.',
+    short: 'Cử chỉ: vùng chạm, vuốt, chụm, nhấn giữ, không xung đột cử chỉ hệ thống. Xoay màn hình giữa lúc đang nhập và mở hộp thoại, trạng thái phải còn. Kích thước từ máy nhỏ nhất tới máy tính bảng, chữ cắt, bàn phím che, tai thỏ, cỡ chữ lớn.',
+    followUps: [
+      { question: 'Lỗi bố cục nào chỉ xuất hiện trên màn hình nhỏ?', answer: 'Bàn phím che nút gửi hoặc ô đang gõ mà không cuộn được. Nó qua mặt trên máy test lớn và hỏng trên máy nhỏ, nên màn hình nhỏ nhất còn hỗ trợ luôn nằm trong ma trận của tôi.' },
+    ],
+  },
+  'qa-m09': {
+    q: 'Bạn kiểm thử thông báo đẩy (push notification) thế nào?',
+    a: 'Tôi kiểm thử cả chuỗi: thời điểm xin quyền, đăng ký token (mã định danh thiết bị nhận thông báo), nhận thông báo khi ứng dụng đang mở, chạy nền và đã bị tắt hẳn, và bấm vào thì phải mở đúng nội dung chứ không chỉ về trang chủ. Tôi kiểm tra nội dung: tiêu đề, thân, ảnh, số huy hiệu, và dữ liệu nhạy cảm không hiện trên màn hình khoá. Sau đó là đường phủ định: từ chối quyền, tắt thông báo trong cài đặt, token hết hạn sau khi cài lại, thông báo trùng, và một loạt thông báo dồn dập. Tôi cũng kiểm chứng giờ yên lặng và thông báo tiếp thị tôn trọng việc từ chối ngay lập tức.',
+    short: 'Tôi test xin quyền, đăng ký token, nhận khi đang mở, chạy nền và đã tắt hẳn, bấm vào mở đúng nội dung. Kiểm tra số huy hiệu, riêng tư màn hình khoá, từ chối quyền, cài lại, trùng và dồn dập.',
+    followUps: [
+      { question: 'Vì sao thông báo đến ở nền tảng này mà không đến nền tảng kia?', answer: 'Thường do cấu hình: chứng chỉ hoặc khoá của APNs (Apple Push Notification service — dịch vụ thông báo đẩy của Apple) so với FCM (Firebase Cloud Messaging — dịch vụ thông báo của Firebase), hoặc ứng dụng không đăng ký token sau đăng nhập. Tôi so nhật ký đăng ký token từng nền tảng trước khi đổ lỗi cho máy.' },
+    ],
+  },
+  'qa-m10': {
+    q: 'Bạn kiểm thử deep link (liên kết mở thẳng vào màn hình trong ứng dụng) thế nào?',
+    a: 'Tôi kiểm thử liên kết từ mọi điểm vào: thông báo đẩy, email, SMS (Short Message Service — tin nhắn văn bản), mã QR (Quick Response — mã phản hồi nhanh) và ứng dụng khác. Mỗi liên kết phải mở đúng màn hình với đúng dữ liệu, cả khi ứng dụng đang chạy lẫn khởi động lạnh. Sau đó là ca khó: mở liên kết khi chưa đăng nhập — đăng nhập xong phải đi tiếp tới đích chứ không thả người dùng về trang chủ; liên kết hết hạn hoặc sai định dạng; liên kết tới nội dung đã xoá; và chưa cài ứng dụng thì chuyển tới kho ứng dụng hoặc trang web nhẹ nhàng. Tôi cũng kiểm tra nút quay lại từ màn hình mở bằng liên kết có hợp lý không.',
+    short: 'Tôi mở liên kết từ thông báo, email, SMS, QR và ứng dụng khác, cả khi đang chạy và khởi động lạnh, kiểm chứng đúng màn hình và dữ liệu. Test chưa đăng nhập, hết hạn, sai định dạng, nội dung đã xoá và chưa cài ứng dụng.',
+    followUps: [
+      { question: 'Lỗi deep link nào làm người dùng khó chịu nhất?', answer: 'Bấm thông báo về một đơn hàng cụ thể mà rơi về trang chủ, phải tự tìm lại. Thường do tham số liên kết bị rơi lúc khởi động lạnh hoặc sau đăng nhập, nên tôi test riêng hai đường đó.' },
+    ],
+  },
+  'qa-m11': {
+    q: 'Bạn kiểm thử đăng nhập sinh trắc học và dự phòng bằng mã PIN thế nào?',
+    a: 'Tôi kiểm thử đăng ký, mở khoá thành công, các lần thất bại và đường dự phòng: sau vài lần sinh trắc học sai, ứng dụng phải mời nhập PIN (Personal Identification Number — mã số cá nhân) hoặc mật khẩu, kèm khoá tạm hợp lý. Tôi kiểm tra ca biên: thêm vân tay mới trong cài đặt hệ thống thì ứng dụng nhạy cảm phải huỷ hoặc xác minh lại đăng nhập sinh trắc học; xoá hết vân tay; nhận diện khuôn mặt đeo kính hoặc trong tối; và hộp sinh trắc học hiện trên màn hình nhạy cảm sau khi chạy nền. Tôi cũng kiểm chứng sinh trắc học chỉ mở khoá lưu local — máy chủ vẫn ép hết hạn phiên — và huỷ hộp thoại không để ứng dụng ở trạng thái nửa đăng nhập.',
+    short: 'Tôi test đăng ký, thành công, sai nhiều lần chuyển PIN và khoá tạm, thêm hoặc xoá vân tay trong cài đặt. Sinh trắc học chỉ mở khoá local, máy chủ vẫn ép hết hạn phiên, huỷ hộp thoại không được nửa đăng nhập.',
+    followUps: [
+      { question: 'Vì sao thêm vân tay mới lại quan trọng?', answer: 'Vì ai thêm được vân tay vào điện thoại đang mở khoá cũng mở được ứng dụng ngân hàng. Ứng dụng nhạy cảm phát hiện thay đổi đăng ký sinh trắc học và bắt nhập lại mật khẩu; tôi test đúng kịch bản đó.' },
+    ],
+  },
+  'qa-m12': {
+    q: 'Bạn kiểm thử thanh toán và mua hàng trong ứng dụng mobile thế nào?',
+    a: 'Tôi kiểm thử bằng tài khoản sandbox (môi trường thử) và thẻ test: mua thành công, thẻ bị từ chối, không đủ số dư, và huỷ ở bảng thanh toán của kho ứng dụng. Kiểm tra quan trọng nằm ở gián đoạn và nhân đôi: tắt ứng dụng sau khi trả tiền nhưng trước xác nhận, mất mạng lúc kiểm chứng, bấm mua hai lần — người dùng phải nhận vật phẩm đúng một lần và bị trừ tiền đúng một lần. Tôi kiểm chứng hoá đơn được xác thực ở máy chủ, khôi phục giao dịch mua sau khi cài lại, hoàn tiền thu hồi quyền lợi, và các trạng thái gia hạn, ân hạn, hết hạn của gói đăng ký. Giá phải khớp kho ứng dụng, gồm tiền tệ và thuế theo vùng.',
+    short: 'Tôi dùng tài khoản sandbox cho thành công, từ chối, thiếu số dư và huỷ. Tắt ứng dụng sau khi trả tiền và rớt mạng lúc kiểm chứng để chứng minh không trừ hai lần, không mất vật phẩm. Test cả khôi phục mua, hoàn tiền và trạng thái gói đăng ký.',
+    followUps: [
+      { question: 'Lỗi mua trong ứng dụng tệ nhất là gì?', answer: 'Trừ tiền mà không giao vật phẩm, thường khi ứng dụng chết giữa thanh toán ở kho và kiểm chứng ở máy chủ. Cách sửa là xác thực hoá đơn phía máy chủ kèm hàng đợi giao dịch chờ, và tôi test riêng đường khôi phục đó.' },
+    ],
+  },
+  'qa-m13': {
+    q: 'Bạn kiểm thử hiệu năng ứng dụng mobile: thời gian mở, pin, bộ nhớ và dung lượng thế nào?',
+    a: 'Tôi đo khởi động lạnh, khởi động ấm và thời gian tới nội dung đầu tiên có ý nghĩa trên máy yếu, không chỉ máy cao cấp, và so với bản phát hành trước để bắt suy giảm. Về pin, tôi chạy phiên dùng thật — xem video, theo dõi vị trí, đồng bộ nền — và để ý giữ máy thức hay gọi mạng quá dày. Về bộ nhớ, tôi điều hướng sâu, mở nhiều ảnh, chạy nền rồi quay lại, kiểm tra rò rỉ bộ nhớ và bị hệ điều hành tắt. Dung lượng ứng dụng quan trọng với người dùng ít bộ nhớ và dữ liệu, nên tôi theo dõi dung lượng tải và cài đặt mỗi bản. Số liệu đưa vào báo cáo phát hành kèm thiết bị và điều kiện đo.',
+    short: 'Tôi đo khởi động lạnh và ấm trên máy yếu, so với bản trước. Chạy phiên thật để đo pin, điều hướng sâu để tìm rò bộ nhớ và bị tắt, theo dõi dung lượng mỗi bản, luôn ghi thiết bị và điều kiện.',
+    followUps: [
+      { question: 'Vấn đề hiệu năng nào người dùng báo mà phòng lab bỏ sót?', answer: 'Hao pin do hành vi nền: kiểm tra vị trí quá dày hoặc đồng bộ thử lại liên tục trên mạng kém. Nó hiếm khi lộ trong test ngắn, nên trước bản lớn tôi thêm test để qua đêm và phiên mạng yếu.' },
+    ],
+  },
+  'qa-m14': {
+    q: 'Bạn xử lý kiểm thử crash, ANR và báo cáo lỗi trên mobile thế nào?',
+    a: 'Với crash (sập ứng dụng), tôi tái hiện bằng bước chính xác, rồi thu thập stack trace (dấu vết lỗi), phiên bản ứng dụng, mẫu máy, phiên bản hệ điều hành, và có xảy ra trên máy khác không. ANR (Application Not Responding — ứng dụng không phản hồi) nghĩa là luồng chính bị chặn quá lâu, nên tôi ghi ứng dụng đang làm gì — việc nặng trên luồng giao diện, lưu trữ chậm, hay khoá lẫn nhau. Báo cáo lỗi mobile tốt gồm: các bước, kỳ vọng so với thực tế, thiết bị và hệ điều hành, bản dựng, điều kiện mạng, video hoặc ảnh chụp, và nhật ký kèm thời gian. Tôi cũng theo dõi tỷ lệ không crash sau phát hành và coi tăng đột biến là chặn mở rộng phát hành.',
+    short: 'Tôi tái hiện crash bằng bước chính xác, thu stack trace, bản dựng, thiết bị, hệ điều hành và mạng. Với ANR, tìm cái chặn luồng chính. Báo cáo gồm bước, kỳ vọng so thực tế, video, nhật ký có thời gian; tỷ lệ không crash quyết định mở rộng phát hành.',
+    followUps: [
+      { question: 'Báo cáo crash nào là vô dụng?', answer: 'Chỉ nói \'ứng dụng crash trên điện thoại của tôi\' mà không phiên bản, thiết bị hay các bước. Không có chúng, lập trình viên không tái hiện được. Tôi đính kèm nhật ký và kiểm tra có riêng máy đó không trước khi tạo lỗi.' },
+    ],
+  },
+  'qa-m15': {
+    q: 'Bạn tiếp cận tự động hoá mobile bằng Appium và trang trại thiết bị đám mây thế nào?',
+    a: 'Với Appium, tôi tự động hoá luồng ổn định, giá trị cao — đăng nhập, giao dịch cốt lõi, kiểm tra nhanh regression — dùng định danh trợ năng thay vì chữ hay toạ độ dễ vỡ, và thiết kế chống chập chờn: chờ tường minh theo trạng thái, không ngủ cố định, chỉ thử lại khi đã hiểu nguyên nhân. Giả lập trong tích hợp liên tục cho phản hồi nhanh; trang trại thiết bị đám mây (cloud device farm — dàn máy thật cho thuê qua mạng) cho độ phủ máy thật và phiên bản hệ điều hành trong lần chạy đêm hoặc trước phát hành. Tôi giữ bộ tự động nhỏ và đáng tin, vì bộ test chập chờn bị mọi người bỏ qua còn tệ hơn bộ nhỏ được tin tưởng. Kiểm thử khám phá thủ công vẫn phủ cử chỉ, gián đoạn và phần cứng.',
+    short: 'Tôi tự động hoá luồng ổn định giá trị cao bằng Appium với định danh trợ năng và chờ tường minh, giả lập trong tích hợp liên tục cho nhanh, trang trại đám mây cho độ phủ máy thật ban đêm. Bộ test nhỏ và đáng tin; thủ công phủ phần cứng và gián đoạn.',
+    followUps: [
+      { question: 'Vì sao bộ tự động hoá mobile hay chập chờn?', answer: 'Do thời gian và môi trường: hiệu ứng chuyển động, mạng biến thiên, hộp thoại quyền và khác biệt thiết bị. Tôi chống bằng chờ theo trạng thái chứ không ngủ, đặt lại trạng thái ứng dụng giữa các test, và cách ly test chưa hiểu nguyên nhân chập chờn.' },
+    ],
+  },
+  'qa-m16': {
+    q: 'Bạn kiểm thử phát hành qua kho ứng dụng: kênh beta, phát hành theo giai đoạn và bắt buộc cập nhật thế nào?',
+    a: 'Tôi kiểm thử qua đúng đường phân phối thật: bản kênh nội bộ hoặc TestFlight (kênh thử nghiệm của Apple) cài như người dùng nhận, vì ký và đóng gói của kho khác bản gỡ lỗi. Trước phát hành, tôi kiểm chứng trang giới thiệu, ảnh chụp, quyền khai báo và nhãn riêng tư khớp hành vi thật. Trong phát hành theo giai đoạn, tôi theo dõi tỷ lệ không crash, đánh giá và chỉ số phễu chính theo phiên bản, kèm kế hoạch dừng nếu xấu đi. Với bắt buộc cập nhật, tôi kiểm tra cổng phiên bản tối thiểu: bản cũ thấy nhắc nâng cấp rõ ràng, không lách vào luồng hỏng, và cổng không nhốt người dùng ở vùng kho chưa nhận được bản cập nhật.',
+    short: 'Tôi test bản ký kho qua kênh nội bộ hoặc TestFlight, kiểm chứng giới thiệu và nhãn riêng tư khớp hành vi, theo dõi tỷ lệ không crash và phễu khi phát hành theo giai đoạn kèm kế hoạch dừng. Bắt buộc cập nhật phải chặn bản cũ rõ ràng, không nhốt người dùng.',
+    followUps: [
+      { question: 'Vì sao phải test bản kho nếu bản gỡ lỗi đã qua?', answer: 'Vì ký, thu gọn và đóng gói có thể làm hỏng thứ bản gỡ lỗi che giấu — làm rối mã phá phản chiếu, thiếu tài nguyên, sai quyền đặc biệt. Bản kho là bản người dùng chạy, nên đó là bản tôi ký duyệt.' },
+    ],
+  },
+  'qa-m17': {
+    q: 'Kiểm thử viên thủ công kiểm tra những điều cơ bản nào về bảo mật mobile?',
+    a: 'Tôi kiểm tra phần quan sát được: dữ liệu nhạy cảm không lưu dạng chữ thường trên máy, token phiên hết hạn và bị thu hồi khi đăng xuất, ảnh chụp màn hình hay xem trước ứng dụng gần đây không lộ số tài khoản, và sao chép-dán hay bộ nhớ tạm không phơi trường nhạy cảm. Tôi kiểm tra ứng dụng cảnh báo hoặc chặn trên máy đã root hoặc jailbreak (bẻ khoá hệ điều hành) nếu chính sách yêu cầu, lưu lượng dùng HTTPS (HyperText Transfer Protocol Secure — giao thức truyền siêu văn bản bảo mật) khắp nơi và không dữ liệu nhạy cảm trong URL (Uniform Resource Locator — địa chỉ tài nguyên), và deep link không kích hoạt được hành động như chuyển tiền khi chưa xác thực. Ghim chứng chỉ và kiểm tra mức mã thuộc chuyên gia bảo mật, nhưng tôi kiểm chứng hành vi chúng tạo ra, như từ chối thiết lập proxy (máy chủ trung gian) nghe lén.',
+    short: 'Tôi test bảo mật quan sát được: không lưu nhạy cảm dạng thường, token hết hạn và thu hồi khi đăng xuất, không lộ qua ảnh chụp hay xem trước, xử lý root/jailbreak theo chính sách, HTTPS khắp nơi, deep link nhạy cảm phải xác thực.',
+    followUps: [
+      { question: 'Kiểm thử bảo mật thủ công dừng ở đâu?', answer: 'Ở hành vi quan sát được. Tôi không dịch ngược mã nhị phân hay tấn công mật mã; tôi kiểm chứng lưu trữ, phiên, truyền tải và kiểm soát truy cập, rồi chuyển mối lo mức mã cho chuyên gia bảo mật kèm bước tái hiện cụ thể.' },
+    ],
+  },
+  'qa-m18': {
+    q: 'Bạn kiểm thử trợ năng và bản địa hoá trên mobile thế nào?',
+    a: 'Về trợ năng, tôi bật trình đọc màn hình — VoiceOver hoặc TalkBack — và hoàn thành luồng chính bằng nghe: mọi điều khiển cần nhãn có nghĩa, thứ tự tiêu điểm theo thứ tự thị giác, ảnh cần mô tả hoặc đánh dấu trang trí. Tôi cũng kiểm tra cỡ chữ hệ thống lớn, chữ đậm, chế độ tối và giảm chuyển động, đảm bảo không cắt hay chồng chữ. Về bản địa hoá, tôi chuyển sang ngôn ngữ dài nhất được hỗ trợ, kiểm tra định dạng ngày, số và tiền tệ, bố cục phải-sang-trái nếu áp dụng, và chuỗi dịch vừa nút không bị cắt. Giả lập bản địa hoá sớm trong phát triển giúp bắt chuỗi cứng trước khi bản dịch thật về.',
+    short: 'Tôi hoàn thành luồng chính bằng VoiceOver hoặc TalkBack, kiểm tra nhãn và thứ tự tiêu điểm, cộng cỡ chữ lớn, chế độ tối, giảm chuyển động. Bản địa hoá thì test ngôn ngữ dài nhất, định dạng ngày và tiền, bố cục phải-sang-trái, chuỗi vừa khung.',
+    followUps: [
+      { question: 'Lỗi trợ năng phổ biến nhất trên ứng dụng mobile là gì?', answer: 'Nút chỉ có biểu tượng mà không nhãn, trình đọc màn hình chỉ đọc \'nút\'. Sửa rẻ và dễ bắt bằng cách duyệt màn hình với trình đọc bật, việc nằm trong checklist của tôi.' },
+    ],
+  },
+  'qa-m19': {
+    q: 'Bạn xử lý phân mảnh hệ điều hành và hành vi riêng theo phiên bản thế nào?',
+    a: 'Phân mảnh nghĩa là hành vi khác nhau theo phiên bản hệ điều hành và hãng sản xuất: giới hạn chạy nền, mô hình quyền, quy tắc thông báo và tối ưu pin đều thay đổi qua các phiên bản, và vài hãng tắt ứng dụng nền rất mạnh tay. Tôi giữ checklist hành vi nhạy phiên bản và kiểm thử trên bản cũ nhất còn hỗ trợ, bản nơi quy tắc thay đổi, và bản mới nhất. Khi hệ điều hành beta mới xuất hiện, tôi chạy kiểm tra nhanh sớm để tìm hỏng hóc trước khi người dùng nâng cấp. Tôi cũng đọc ghi chú phát hành về thay đổi hành vi — lưu trữ giới hạn, báo thức chính xác, bộ chọn ảnh — và biến mỗi thay đổi thành test đích thay vì hy vọng regression bắt được.',
+    short: 'Tôi theo dõi hành vi nhạy phiên bản — giới hạn nền, quyền, thông báo, pin — và test trên bản cũ nhất, bản đổi quy tắc và bản mới nhất. Hệ điều hành beta mới được kiểm tra nhanh sớm, ghi chú phát hành thành test đích.',
+    followUps: [
+      { question: 'Cho ví dụ hỏng riêng theo phiên bản được không?', answer: 'Vị trí nền và báo thức chính xác bị siết ở Android mới, nên tính năng nhắc việc lặng lẽ ngừng kêu sau nâng cấp hệ điều hành. Mã ứng dụng không đổi, quy tắc nền tảng đổi. Vì vậy ghi chú phát hành hệ điều hành là đầu vào kiểm thử của tôi.' },
+    ],
+  },
+  'qa-m20': {
+    q: 'Chiến lược regression cho bản phát hành mobile của bạn là gì?',
+    a: 'Tôi xếp lớp. Kiểm tra nhanh và luồng cốt lõi tự động chạy mọi bản dựng trên giả lập. Trước phát hành, regression thủ công tập trung vào phần tự động hoá không phủ được: quyền, gián đoạn, cử chỉ, phần cứng và nâng cấp từ bản production trước, trên các máy chính của ma trận. Rủi ro quyết định độ sâu: vùng vừa thay đổi và vùng hay hỏng được chú ý đầy đủ; vùng ổn định chỉ kiểm tra nhanh. Sau phát hành, chỉ số phát hành theo giai đoạn — tỷ lệ không crash, đánh giá kho, phiếu hỗ trợ — là tín hiệu regression cuối, kèm kế hoạch dừng và bản vá nóng sẵn sàng. Mỗi lỗi lọt ra ngoài thành test case hoặc mục checklist mới.',
+    short: 'Tự động kiểm tra nhanh mọi bản dựng, regression thủ công tập trung trước phát hành cho quyền, gián đoạn, phần cứng và nâng cấp trên máy chính. Rủi ro quyết độ sâu, chỉ số phát hành theo giai đoạn là tín hiệu cuối, lỗi lọt thành test mới.',
+    followUps: [
+      { question: 'Làm sao regression mobile không phình mãi?', answer: 'Tôi tỉa theo giá trị: test không bao giờ hỏng và phủ vùng rủi ro thấp chuyển sang chạy thưa hơn, trùng lặp được gộp, tự động hoá hấp thụ kiểm tra ổn định. Mục tiêu là bộ regression vừa nhịp phát hành mà không cắt phủ quan trọng.' },
+    ],
   },
 };

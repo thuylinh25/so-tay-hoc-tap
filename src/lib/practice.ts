@@ -1,5 +1,5 @@
 // Mục Practice SQL: một database mẫu nhỏ (công ty: phòng ban + nhân viên) cùng
-// bộ bài tập viết SQL trên đó. Người học viết cú pháp T-SQL (SQL Server); engine
+// bộ bài tập viết SQL trên đó. Người học viết cú pháp MySQL/PostgreSQL; engine
 // dịch sang SQLite để chạy và chấm ngay trong trình duyệt (xem lib/tsql.ts).
 // Thêm bài mới = thêm một mục vào EXERCISES (solution được chạy thử khi kiểm chứng).
 
@@ -116,9 +116,9 @@ export const EXERCISES: SqlExercise[] = [
     level: 'Dễ',
     title: 'Top 3 lương cao nhất',
     prompt: 'Lấy `name` và `salary` của 3 nhân viên lương cao nhất, sắp xếp lương giảm dần; nếu trùng lương thì người có `id` nhỏ hơn đứng trước.',
-    hint: 'Dùng SELECT TOP 3, sắp xếp ORDER BY salary DESC, id ASC.',
-    starter: 'SELECT TOP 3 name, salary\nFROM employees\nORDER BY ',
-    solution: 'SELECT TOP 3 name, salary FROM employees ORDER BY salary DESC, id ASC',
+    hint: 'Dùng LIMIT 3, sắp xếp ORDER BY salary DESC, id ASC.',
+    starter: 'SELECT name, salary\nFROM employees\nORDER BY \nLIMIT 3',
+    solution: 'SELECT name, salary FROM employees ORDER BY salary DESC, id ASC LIMIT 3',
     ordered: true,
   },
   {
@@ -296,9 +296,9 @@ ORDER BY d.name`,
     level: 'Trung bình',
     title: 'Tuyển dụng theo năm',
     prompt: 'Đếm số nhân viên được tuyển theo từng năm: 2 cột `hire_year` và `headcount`, sắp xếp theo năm tăng dần.',
-    hint: 'Lấy năm bằng YEAR(hire_date) rồi GROUP BY theo biểu thức đó.',
-    starter: 'SELECT YEAR(hire_date) AS hire_year, COUNT(*) AS headcount\nFROM employees\nGROUP BY \nORDER BY ',
-    solution: 'SELECT YEAR(hire_date) AS hire_year, COUNT(*) AS headcount FROM employees GROUP BY hire_year ORDER BY hire_year',
+    hint: 'Lấy năm bằng EXTRACT(YEAR FROM hire_date) rồi GROUP BY theo biểu thức đó.',
+    starter: 'SELECT EXTRACT(YEAR FROM hire_date) AS hire_year, COUNT(*) AS headcount\nFROM employees\nGROUP BY \nORDER BY ',
+    solution: 'SELECT EXTRACT(YEAR FROM hire_date) AS hire_year, COUNT(*) AS headcount FROM employees GROUP BY hire_year ORDER BY hire_year',
     ordered: true,
   },
   {
@@ -512,9 +512,9 @@ SELECT name, level FROM tree ORDER BY level, id`,
     level: 'Dễ',
     title: 'Mã thẻ nhân viên',
     prompt: 'Tạo danh sách thẻ nhân viên gồm 4 cột: `code` (chữ `NV-` ghép với `id`, ví dụ `NV-3`), `name`, `initial` (ký tự đầu tiên của tên) và `name_length` (số ký tự của tên).',
-    hint: "Ghép chuỗi bằng CONCAT, phần mã 'nv-' viết hoa bằng UPPER, ký tự đầu bằng SUBSTRING(name, 1, 1), độ dài bằng LEN(name).",
-    starter: 'SELECT CONCAT(UPPER(), id) AS code, name,\n  SUBSTRING() AS initial,\n  LEN() AS name_length\nFROM employees;',
-    solution: "SELECT CONCAT(UPPER('nv-'), id) AS code, name, SUBSTRING(name, 1, 1) AS initial, LEN(name) AS name_length FROM employees",
+    hint: "Ghép chuỗi bằng CONCAT, phần mã 'nv-' viết hoa bằng UPPER, ký tự đầu bằng SUBSTRING(name, 1, 1), độ dài bằng LENGTH(name).",
+    starter: 'SELECT CONCAT(UPPER(), id) AS code, name,\n  SUBSTRING() AS initial,\n  LENGTH() AS name_length\nFROM employees;',
+    solution: "SELECT CONCAT(UPPER('nv-'), id) AS code, name, SUBSTRING(name, 1, 1) AS initial, LENGTH(name) AS name_length FROM employees",
   },
   {
     id: 'dept-payroll-share',
@@ -553,9 +553,9 @@ SELECT name, level FROM tree ORDER BY level, id`,
     level: 'Trung bình',
     title: 'Thâm niên làm việc',
     prompt: 'Tính thâm niên của mỗi nhân viên tính đến ngày 31/12/2023: 3 cột `name`, `hire_date` và `years_worked` (số năm tròn đã làm). Sắp xếp theo thâm niên giảm dần; trùng thì `id` nhỏ hơn đứng trước.',
-    hint: "Lấy DATEDIFF(day, hire_date, '2023-12-31') ra số ngày đã làm, chia cho 365.25 rồi CAST(... AS INT) để cắt phần lẻ, lấy số năm tròn.",
-    starter: "SELECT name, hire_date,\n  CAST() AS years_worked\nFROM employees\nORDER BY ",
-    solution: "SELECT name, hire_date, CAST(DATEDIFF(day, hire_date, '2023-12-31') / 365.25 AS INT) AS years_worked FROM employees ORDER BY years_worked DESC, id ASC",
+    hint: "Lấy DATEDIFF('2023-12-31', hire_date) ra số ngày đã làm (PostgreSQL: '2023-12-31'::date - hire_date), chia cho 365.25 rồi FLOOR(...) để cắt phần lẻ, lấy số năm tròn.",
+    starter: "SELECT name, hire_date,\n  FLOOR() AS years_worked\nFROM employees\nORDER BY ",
+    solution: "SELECT name, hire_date, FLOOR(DATEDIFF('2023-12-31', hire_date) / 365.25) AS years_worked FROM employees ORDER BY years_worked DESC, id ASC",
     ordered: true,
   },
   {
