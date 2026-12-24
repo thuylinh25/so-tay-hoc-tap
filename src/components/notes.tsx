@@ -171,7 +171,7 @@ export function NotesPanel({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-40">
-      <div className="absolute inset-0 bg-ink/20" onClick={onClose} />
+      <div className="absolute inset-0 bg-transparent" onClick={onClose} />
       <aside
         role="dialog"
         aria-label="Ghi chú của bài"

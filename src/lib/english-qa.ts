@@ -12,6 +12,7 @@ export const QA_CATEGORIES: QaCategory[] = [
   { id: 'design', label: 'Thiết kế & chiến lược test' },
   { id: 'automation', label: 'Automation testing' },
   { id: 'api', label: 'API testing' },
+  { id: 'database', label: 'Database testing' },
   { id: 'leadership', label: 'Quy trình & lãnh đạo' },
   { id: 'deep', label: 'Kỹ thuật chuyên sâu' },
   { id: 'ai', label: 'AI trong kiểm thử' },
@@ -438,7 +439,7 @@ export const QA_ITEMS: QaItem[] = [
   // ——— Kỹ thuật chuyên sâu ———
   {
     id: 'qa-t01',
-    category: 'deep',
+    category: 'database',
     question: 'How do you use SQL (Structured Query Language) in your testing work?',
     answer:
       'I use SQL in three ways: to prepare and verify test data, to validate that the application wrote the correct values — for example, checking order totals and statuses after a payment — and to investigate bugs by comparing what the database holds against what the UI (User Interface) shows. I write joins, aggregations, and subqueries comfortably; for instance, finding the second-highest salary per department is a classic query I can write on the spot. Direct data verification makes my bug reports much stronger because I can point to the exact wrong record.',
@@ -480,7 +481,7 @@ export const QA_ITEMS: QaItem[] = [
   },
   {
     id: 'qa-t07',
-    category: 'deep',
+    category: 'database',
     question: 'How do you test data migration?',
     answer:
       'First, I agree on the mapping rules and the acceptance criteria with examples: which old records become which new records. Then I test with a copy of production-like data — volume matters, because migration bugs often appear only at scale or on rare legacy records. I verify counts, totals, and spot-check transformed records with SQL (Structured Query Language), and I test the rollback plan, not just the happy path. Finally, I check that the application works correctly on migrated data, especially old records with missing optional fields.',
@@ -494,28 +495,28 @@ export const QA_ITEMS: QaItem[] = [
   },
   {
     id: 'qa-t09',
-    category: 'deep',
+    category: 'database',
     question: 'When testing a money transfer, what do you check in the database?',
     answer:
       "I never trust the success message on screen; I query the related tables — accounts, transactions, audit logs — and check four things. First, balance accuracy: the source account is debited exactly the transfer amount plus fee, and the destination is credited exactly the transfer amount. Second, transaction status: the record moves correctly, for example PENDING to SUCCESS or FAILED, with no stuck states. Third, integrity: if the transfer fails midway, the source must be refunded — money debited but never arriving is the worst defect in banking. Fourth, format and audit details: decimal rounding, timestamps and time zones, the reference ID, and the audit log trail. That grey-box habit is how I catch defects the UI (User Interface) hides.",
   },
   {
     id: 'qa-t10',
-    category: 'deep',
+    category: 'database',
     question: 'Which SQL queries do you use to find duplicate and orphan records during reconciliation?',
     answer:
       "For duplicates, I group by the business key and filter groups with more than one row:\nSELECT txn_id, COUNT(*) FROM transactions GROUP BY txn_id HAVING COUNT(*) > 1;\nFor orphan records — transactions pointing at an account that does not exist — I use a left join and keep the rows with no match:\nSELECT t.txn_id FROM transactions t LEFT JOIN accounts a ON t.account_id = a.account_id WHERE a.account_id IS NULL;\nNOT EXISTS expresses the same check. In reconciliation I run these after imports, migrations, and batch jobs, because duplicates double-count money and orphans silently disappear from reports that use inner joins.",
   },
   {
     id: 'qa-t11',
-    category: 'deep',
+    category: 'database',
     question: 'In SQL, how do DELETE, TRUNCATE, and DROP differ when you prepare or clean up test data?',
     answer:
       "DELETE removes rows matching a WHERE condition, row by row; it is logged, so it can be rolled back inside a transaction, and it does not reset the auto-increment counter. TRUNCATE empties the whole table very fast, keeps the table structure, resets auto-increment to the start, and in most databases cannot be rolled back — so I use it only on test environments I fully control. DROP removes everything: data, table structure, indexes, and constraints. For test data cleanup I prefer DELETE with a precise condition, or restoring a known snapshot; TRUNCATE is for resetting a disposable test database, and DROP almost never belongs in a test script.",
   },
   {
     id: 'qa-t12',
-    category: 'deep',
+    category: 'database',
     question: 'How do you test an end-of-day batch job or ETL process in banking?',
     answer:
       "Three layers. First, record counts: the number of rows in the source and the target after the job must match the expected selection, with rejected rows accounted for, not silently dropped. Second, sum checks: SUM(amount) in the day's transaction system must equal the reconciliation report total to the last unit — in banking, a difference of one is a defect, not rounding noise. Third, boundaries and exceptions: transactions exactly at cut-off time such as 23:59:59, special characters, NULL values, duplicate inputs, and re-running the job to prove it does not double-count. I also verify the job's failure handling: a failed run must be visible, resumable, and never leave half-processed data presented as final.",
@@ -745,5 +746,183 @@ export const QA_ITEMS: QaItem[] = [
     question: 'How do you choose the strength of combinatorial testing — pairwise or higher?',
     answer:
       "Pairwise covers all two-way interactions; three-way covers all triples, at a much higher test count. I choose based on failure history and risk: most field defects come from one or two factors, so pairwise is my default for configuration testing. I go to three-way, or force specific combinations, where three factors genuinely interact — for example payment method, currency, and customer segment deciding fees and limits together. Tools generate the combinations either way; the senior decision is where to spend the budget. I also seed the generated set with the combinations the business fears most, so systematic coverage never crowds out known risks.",
+  },
+
+  // ——— API testing (bổ sung) ———
+  {
+    id: 'qa-p10',
+    category: 'api',
+    question: 'Which REST (Representational State Transfer) principles do you verify when testing an API (Application Programming Interface)?',
+    answer:
+      'I check three things in practice. First, resources: URLs (Uniform Resource Locators) should name nouns, not verbs — /accounts/123/transactions, not /getTransactions — and the HTTP (HyperText Transfer Protocol) method carries the action. Second, statelessness: each request must carry everything the server needs, such as the auth token, so I verify the API still works when requests land on different server instances and after a restart. Third, a uniform interface: consistent naming, status codes, and error shapes across endpoints. When these principles hold, the API is predictable for clients and much easier to test systematically.',
+  },
+  {
+    id: 'qa-p11',
+    category: 'api',
+    question: 'How do GET, POST, PUT, PATCH, and DELETE differ, and what do safe and idempotent mean?',
+    answer:
+      'GET reads, POST creates or triggers an action, PUT replaces a resource completely, PATCH updates only the fields sent, and DELETE removes. Safe methods do not change state — GET is safe, so calling it must never create or modify data, which I test explicitly. Idempotent methods can be repeated with the same end result: GET, PUT, and DELETE are idempotent by design, while POST is not, which is why payment POSTs need an idempotency key. The classic bug I look for is PATCH behaving like PUT — wiping fields the client did not send — or PUT silently accepting a partial body.',
+  },
+  {
+    id: 'qa-p12',
+    category: 'api',
+    question: 'How do you test API (Application Programming Interface) versioning and backward compatibility?',
+    answer:
+      'First I confirm how versions are exposed — in the URL (Uniform Resource Locator), like /v1/ and /v2/, or in a header — and that the old version keeps working unchanged while clients migrate. Then I run the existing contract and regression suites against the new version to catch breaking changes: removed or renamed fields, changed types, stricter validation, or different error codes. Adding a new optional field is usually safe; removing one or making an optional field required is not. I also check the deprecation path: old-version clients get a clear signal and a migration window, not a sudden 404.',
+  },
+  {
+    id: 'qa-p13',
+    category: 'api',
+    question: 'How do you test rate limiting and throttling on an API (Application Programming Interface)?',
+    answer:
+      'I send requests above the agreed limit and verify the API (Application Programming Interface) returns 429 Too Many Requests, ideally with a Retry-After header telling the client when to try again. I check the limit is enforced per client or per token, so one abusive client cannot starve everyone else, and that the counter resets after the window passes. I also verify legitimate traffic just under the limit is unaffected, and that the limit applies to sensitive endpoints like login even more strictly, because that is where brute-force attacks land. Finally, the response must not leak internal details about the limiting infrastructure.',
+  },
+  {
+    id: 'qa-p14',
+    category: 'api',
+    question: 'How do you test when a dependent third-party API (Application Programming Interface) is unavailable?',
+    answer:
+      'I replace the dependency with a mock or stub that I control, so I can simulate success, business errors, timeouts, and malformed responses on demand — cases the real sandbox rarely lets me trigger. Tools like WireMock or Postman mock servers work well, and contract tests keep the mock honest against the real provider. This lets the team keep testing our own logic, especially error handling and retry behavior, without being blocked by the partner. The risk is mock drift, so I re-verify against the real sandbox regularly and whenever the provider announces changes.',
+  },
+  {
+    id: 'qa-p15',
+    category: 'api',
+    question: 'How do you manage test data for API (Application Programming Interface) tests?',
+    answer:
+      'Each test creates its own data through the API (Application Programming Interface) or a setup endpoint, uses unique values such as a generated email or reference ID, and cleans up after itself — that keeps tests independent and safe to run in parallel. I avoid depending on shared records that other testers or tests can mutate, because that is the number-one cause of flaky API suites. For data that is expensive to create, like a verified account, I use a small pool of dedicated test accounts with known states. Teardown matters as much as setup: leftover data eventually breaks pagination, search, and uniqueness checks.',
+  },
+  {
+    id: 'qa-p16',
+    category: 'api',
+    question: 'How do you test a chained end-to-end API (Application Programming Interface) scenario?',
+    answer:
+      'I chain the calls the way a real client would: authenticate and extract the token, create a resource and capture its ID from the response, use that ID to update or query it, then delete it as cleanup. In Postman this is variables and test scripts; in code it is just passing values between requests. At each step I assert not only the status code but the state transition — after creation the resource is readable, after payment its status is PAID, after deletion it returns 404. Chained scenarios catch integration defects that single-endpoint tests miss, such as an ID format that one endpoint returns but another rejects.',
+  },
+  {
+    id: 'qa-p17',
+    category: 'api',
+    question: 'What do you check about error responses in API (Application Programming Interface) testing?',
+    answer:
+      'Consistency first: every error should follow the same shape — a stable error code, a human-readable message, and ideally the field that failed validation — so clients can handle errors programmatically. Then safety: error responses must never leak stack traces, SQL (Structured Query Language) statements, internal file paths, or sensitive data, because attackers read error messages carefully. I trigger errors across many endpoints and compare their formats, and I check messages help the user without revealing system internals. Inconsistent or leaky errors are defects I raise even when the status code itself is correct.',
+  },
+  {
+    id: 'qa-p18',
+    category: 'api',
+    question: 'How do you test file upload and download APIs (Application Programming Interfaces)?',
+    answer:
+      'For upload, I test the happy path with valid files, then the limits: maximum size, allowed file types, empty files, and a file whose extension lies about its content — a renamed executable should be rejected by content inspection, not trusted by name. I check the multipart request handling, the returned file ID or URL (Uniform Resource Locator), and that the stored file can be retrieved intact. For download, I verify the content type header, the file name, authorization — another user must not download my file by guessing the ID — and behavior for large files and interrupted downloads.',
+  },
+  {
+    id: 'qa-p19',
+    category: 'api',
+    question: 'How do you test webhooks and callbacks?',
+    answer:
+      'Webhooks are asynchronous, so I test both directions: that our system sends them correctly, and that we handle incoming ones safely. For incoming callbacks I verify signature validation — a request with a wrong or missing signature must be rejected — plus duplicate delivery, because providers retry and the same event can arrive twice, so handling must be idempotent. I also test out-of-order events, such as a refund arriving before the payment confirmation, and slow or failing endpoints on our side to see the provider retry behavior. A local tunnel or a mock receiver lets me capture and replay real payloads.',
+  },
+  {
+    id: 'qa-p20',
+    category: 'api',
+    question: 'How does testing a GraphQL API (Application Programming Interface) differ from REST (Representational State Transfer)?',
+    answer:
+      'With GraphQL there is usually one endpoint, and the client asks for exactly the fields it needs through queries and mutations, so over-fetching and under-fetching largely disappear. Testing shifts accordingly: I verify each query returns only the requested fields, that nested selections resolve correctly, and that authorization is enforced per field, not just per endpoint — a user might be allowed the order but not the customer email inside it. Errors are different too: GraphQL often returns 200 with an errors array, so status-code-only checks pass broken responses. I also watch query depth and complexity limits, because an expensive nested query can become a performance or denial-of-service problem.',
+  },
+  // ——— Database testing ———
+  {
+    id: 'qa-db01',
+    category: 'database',
+    question: 'What is database testing, and what are its main types?',
+    answer:
+      'Database testing verifies that data is stored, processed, and retrieved correctly and safely. I split it into three types. Structural testing checks the schema itself: tables, columns, data types, keys, constraints, indexes, and stored procedures. Functional testing checks behavior: transactions, triggers, and that business rules hold in the data layer, for example a balance never going negative. Non-functional testing covers performance under load, security of access, and backup and recovery. In my projects, functional checks through SQL (Structured Query Language) reconciliation are the daily work, with structural checks whenever the schema changes.',
+  },
+  {
+    id: 'qa-db02',
+    category: 'database',
+    question: 'What are the ACID properties, and how do you test each one?',
+    answer:
+      'ACID stands for Atomicity, Consistency, Isolation, and Durability. Atomicity: a transaction succeeds completely or not at all — I kill a transfer midway and verify neither account changed. Consistency: the database moves only between valid states, so constraints like a non-negative balance hold after every transaction. Isolation: concurrent transactions do not see each other\'s half-finished work — I run parallel updates on the same record and check the final result. Durability: once committed, data survives a crash — I verify committed records are still there after a restart. Banking systems live or die by these four properties, so I test them explicitly, not by assumption.',
+  },
+  {
+    id: 'qa-db03',
+    category: 'database',
+    question: 'How do you test database constraints?',
+    answer:
+      'I try to break each constraint type and verify the database rejects the bad data with a clean error. Primary key: inserting a duplicate ID must fail. Foreign key: creating an order for a non-existent customer must fail. Unique: registering the same email twice must fail. Not null: omitting a required field must fail. Check constraints: a negative amount or an end date before the start date must fail. I test at both layers — through the API (Application Programming Interface), which should validate first and return a friendly 400, and directly in SQL (Structured Query Language), because the database is the last line of defense when some other path writes data.',
+  },
+  {
+    id: 'qa-db04',
+    category: 'database',
+    question: 'How do you test referential integrity and cascade behavior?',
+    answer:
+      'Referential integrity means child records always point to a real parent — no orphan orders without a customer. I test what happens when the parent is deleted or its key changes: does the schema cascade the delete to children, set their reference to null, or block the deletion entirely, and is that the intended business rule? Cascading deletes are dangerous, so I verify exactly which tables are affected and how many rows disappear. I also run orphan-detection queries after imports and migrations, because bulk loads are where integrity quietly breaks.',
+  },
+  {
+    id: 'qa-db05',
+    category: 'database',
+    question: 'How do you test stored procedures, triggers, and views?',
+    answer:
+      'For stored procedures, I treat them like APIs (Application Programming Interfaces): call them with valid, boundary, and invalid parameters, and verify outputs, result sets, and side effects on tables. For triggers, I perform the firing action — insert, update, delete — and check the triggered effect happens exactly once and only when it should; a trigger that double-counts an audit row is a classic defect. For views, I verify the returned rows and columns match the underlying data and business definition, especially after the base tables change. I also check permissions: application accounts should not be able to bypass procedures and write tables directly where that is forbidden.',
+  },
+  {
+    id: 'qa-db06',
+    category: 'database',
+    question: 'How do you test indexes and query performance?',
+    answer:
+      'I use EXPLAIN, or the execution plan, to see whether a query uses an index or falls back to a full table scan, then measure the query time with realistic data volume — an index that looks fine on a hundred rows can fail on ten million. After adding an index I re-run the same query to confirm the improvement and check that results are unchanged. I also remember the cost side: every index slows down inserts and updates, so over-indexing a write-heavy table hurts. The test is not "an index exists" but "the important queries are fast and writes are still acceptable".',
+  },
+  {
+    id: 'qa-db07',
+    category: 'database',
+    question: 'How do you test transaction isolation and concurrency issues?',
+    answer:
+      'I run concurrent sessions against the same records and look for the classic anomalies. Dirty read: one transaction sees another\'s uncommitted change that later rolls back. Lost update: two users edit the same record and the second save silently overwrites the first. Deadlock: two transactions lock rows in opposite order and block each other — the system should detect it, roll one back cleanly, and let the user retry. A practical test is two simultaneous withdrawals from one account: the balance must end correct and never negative. These bugs never appear in single-user testing, so concurrency cases are part of my plan for any money or inventory feature.',
+  },
+  {
+    id: 'qa-db08',
+    category: 'database',
+    question: 'How do you validate data mapping between the front end and the database?',
+    answer:
+      'I enter known values through the UI (User Interface) or API (Application Programming Interface), then query the database to confirm each field landed in the right column with the right type and value — and the reverse, seeding data in the database and checking how it displays. I pay special attention to transformations: dates and timezones, decimal rounding for money, boolean flags, and long text that might be silently truncated by a column limit. Field-length mismatches between front end and database are a recurring defect: the UI accepts 100 characters, the column holds 50, and data is lost without an error.',
+  },
+  {
+    id: 'qa-db09',
+    category: 'database',
+    question: 'Which boundary data cases do you test in the database?',
+    answer:
+      'Null versus empty string versus zero — they are different values and reports treat them differently, so I verify which one the system stores and how queries count it. Maximum length strings, including multi-byte Vietnamese diacritics, because a column sized in bytes can truncate accented text. Special characters and quotes, which also probe SQL (Structured Query Language) injection safety. Dates at boundaries: leap day, year end, and timestamps near midnight in different timezones. And numeric extremes: the largest amount the column type holds, and values with more decimal places than the scale allows, to see whether they round or reject.',
+  },
+  {
+    id: 'qa-db10',
+    category: 'database',
+    question: 'How do you test backup and restore?',
+    answer:
+      'A backup that has never been restored is just a hope, so I test the restore, not the backup job\'s green tick. In a test environment I restore from the backup and verify row counts, key balances, and referential integrity, plus that the application works against the restored database. I check point-in-time recovery: restore to just before a known bad change and confirm data after that point is excluded and data before it is intact. I also verify backup timing and retention match the recovery objectives the business agreed, and that failures alert someone instead of failing silently.',
+  },
+  {
+    id: 'qa-db11',
+    category: 'database',
+    question: 'Explain SQL (Structured Query Language) joins with a practical testing example.',
+    answer:
+      'An inner join returns only matching rows from both tables; a left join returns all rows from the left table plus matches from the right, with nulls where there is no match; right join mirrors that, and full join keeps everything from both sides. My everyday testing use: find customers who have never placed an order with a left join from customers to orders where the order ID is null — that is also how I hunt orphan or missing data during reconciliation. Choosing the wrong join is a common reporting bug: an inner join quietly drops customers with no orders, so totals look plausible but are wrong.',
+  },
+  {
+    id: 'qa-db12',
+    category: 'database',
+    question: 'What is the difference between WHERE and HAVING, and how do you use aggregates in testing?',
+    answer:
+      'WHERE filters rows before grouping; HAVING filters groups after aggregation. So "transactions over one million" is a WHERE condition, while "accounts with more than five transactions today" needs GROUP BY with HAVING COUNT(*) > 5. In testing I use aggregates for reconciliation: SUM of amounts per account, per day, or per status must match the report or the API (Application Programming Interface) totals exactly. Grouping by status and comparing counts is also how I spot records stuck in an unexpected state after a batch run.',
+  },
+  {
+    id: 'qa-db13',
+    category: 'database',
+    question: 'When do you create test data with SQL (Structured Query Language) instead of the UI (User Interface) or API (Application Programming Interface)?',
+    answer:
+      'I use SQL (Structured Query Language) when I need states that are slow or impossible to reach through the UI (User Interface) — an account with five years of history, a loan exactly at its due date, or thousands of rows for a performance check. It is fast and precise, but it bypasses application validation, so I can create data the real system never would; I keep inserts consistent with business rules and constraints. In a shared test database I tag my data with a recognizable marker, use unique values, and clean up afterward so I do not break other testers. For end-to-end scenarios I still create data through the API (Application Programming Interface), because that path itself is under test.',
+  },
+  {
+    id: 'qa-db14',
+    category: 'database',
+    question: 'How do you test audit fields and soft delete?',
+    answer:
+      'For audit fields, I create and update records as different users and verify created_at, created_by, updated_at, and updated_by are set correctly, that created fields never change on later updates, and that timestamps use a consistent timezone. For soft delete, I delete a record and verify it disappears from normal queries and the UI (User Interface) but remains in the table with a deleted flag or timestamp, related records stay consistent, and reports exclude it. I also test the tricky edges: re-creating a record with the same unique value after soft delete, and restoring a deleted record if the system supports it.',
   },
 ];

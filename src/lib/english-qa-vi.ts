@@ -1,4 +1,4 @@
-// Bản tiếng Việt của 60 câu hỏi–đáp kỹ thuật QA (ghép theo id với QA_ITEMS trong english-qa.ts).
+// Bản tiếng Việt của 126 câu hỏi–đáp kỹ thuật QA (ghép theo id với QA_ITEMS trong english-qa.ts).
 export const QA_VI: Record<string, { q: string; a: string }> = {
   'qa-f01': {
     q: 'Severity và priority khác nhau ở điểm nào?',
@@ -403,5 +403,105 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
   'qa-p09': {
     q: 'Khi API đối tác, như cổng thanh toán, bị chậm hoặc timeout, bạn kiểm thử những kịch bản nào?',
     a: 'Tôi giả lập phản hồi đối tác chậm vượt ngưỡng timeout bằng mock, và kiểm tra trạng thái giao dịch. Quy tắc trọng yếu: khi timeout, giao dịch phải về PENDING — chờ đối soát — chứ không báo FAILED ngay, vì đối tác có thể đã trừ tiền rồi. Sau đó tôi kiểm chứng các đường phục hồi: cơ chế gọi lại tự động mà không tạo thanh toán trùng, xử lý truy vấn trạng thái hoặc callback khi đối tác cuối cùng phản hồi, và job đối soát chốt các giao dịch đang chờ về trạng thái cuối đúng sự thật. Tôi cũng kiểm tra người dùng thấy gì trong lúc chờ, và nhân viên hỗ trợ có truy vết được giao dịch theo mã tham chiếu không.',
+  },
+  'qa-p10': {
+    q: 'Khi kiểm thử API, bạn kiểm chứng những nguyên tắc REST (Representational State Transfer — kiến trúc truyền trạng thái đại diện) nào?',
+    a: 'Tôi kiểm tra ba điểm chính. Thứ nhất, tài nguyên: URL (Uniform Resource Locator — địa chỉ tài nguyên) nên là danh từ, không phải động từ — /accounts/123/transactions chứ không phải /getTransactions — còn hành động để phương thức HTTP (HyperText Transfer Protocol — giao thức truyền siêu văn bản) đảm nhiệm. Thứ hai, không lưu trạng thái: mỗi request phải tự mang đủ thông tin server cần, như token xác thực, nên tôi kiểm tra API (Application Programming Interface — giao diện lập trình ứng dụng) vẫn chạy đúng khi request rơi vào các máy chủ khác nhau và sau khi khởi động lại. Thứ ba, giao diện thống nhất: cách đặt tên, mã trạng thái và định dạng lỗi nhất quán giữa các endpoint. Giữ được ba nguyên tắc này thì API dễ đoán cho phía client và dễ kiểm thử có hệ thống hơn nhiều.',
+  },
+  'qa-p11': {
+    q: 'GET, POST, PUT, PATCH và DELETE khác nhau thế nào? Safe và idempotent nghĩa là gì?',
+    a: 'GET để đọc, POST để tạo mới hoặc kích hoạt một hành động, PUT thay thế toàn bộ tài nguyên, PATCH chỉ cập nhật các trường được gửi lên, DELETE để xóa. Phương thức safe là phương thức không làm thay đổi trạng thái — GET là safe, gọi nó không bao giờ được tạo hay sửa dữ liệu, và tôi kiểm tra điều này một cách tường minh. Phương thức idempotent là gọi lặp lại vẫn cho cùng kết quả cuối: GET, PUT, DELETE mặc định là idempotent, còn POST thì không, nên các POST thanh toán cần khóa idempotency. Lỗi kinh điển tôi hay săn là PATCH hành xử như PUT — xóa mất các trường client không gửi — hoặc PUT lặng lẽ chấp nhận body thiếu trường.',
+  },
+  'qa-p12': {
+    q: 'Bạn kiểm thử việc đánh phiên bản API và tính tương thích ngược thế nào?',
+    a: 'Trước hết tôi xác nhận phiên bản được thể hiện ở đâu — trên URL (Uniform Resource Locator — địa chỉ tài nguyên) như /v1/ và /v2/, hay trong header — và phiên bản cũ vẫn chạy nguyên vẹn trong lúc client chuyển đổi. Sau đó tôi chạy bộ kiểm thử contract và regression hiện có trên phiên bản mới để bắt các thay đổi phá vỡ tương thích: trường bị xóa hoặc đổi tên, kiểu dữ liệu thay đổi, validation chặt hơn, mã lỗi khác đi. Thêm một trường tùy chọn mới thường an toàn; xóa trường hoặc biến trường tùy chọn thành bắt buộc thì không. Tôi cũng kiểm tra lộ trình khai tử: client dùng phiên bản cũ nhận được tín hiệu rõ ràng và thời gian chuyển đổi, chứ không đột ngột nhận 404.',
+  },
+  'qa-p13': {
+    q: 'Bạn kiểm thử giới hạn tần suất gọi (rate limiting/throttling) trên API thế nào?',
+    a: 'Tôi gửi request vượt giới hạn đã thỏa thuận và kiểm chứng API (Application Programming Interface — giao diện lập trình ứng dụng) trả về 429 Too Many Requests, tốt nhất kèm header Retry-After cho client biết khi nào nên gọi lại. Tôi kiểm tra giới hạn áp theo từng client hoặc từng token, để một client lạm dụng không làm đói tài nguyên của những người còn lại, và bộ đếm được reset sau khi hết cửa sổ thời gian. Tôi cũng kiểm chứng lưu lượng hợp lệ ngay dưới ngưỡng không bị ảnh hưởng, và các endpoint nhạy cảm như đăng nhập bị giới hạn chặt hơn nữa, vì đó là nơi tấn công dò mật khẩu nhắm vào. Cuối cùng, phản hồi không được lộ chi tiết nội bộ của hạ tầng giới hạn.',
+  },
+  'qa-p14': {
+    q: 'Bạn kiểm thử thế nào khi API của bên thứ ba mà hệ thống phụ thuộc không khả dụng?',
+    a: 'Tôi thay thế thành phần phụ thuộc bằng mock hoặc stub do mình kiểm soát, để giả lập được thành công, lỗi nghiệp vụ, timeout và phản hồi sai định dạng theo ý muốn — những trường hợp sandbox thật hiếm khi cho phép kích hoạt. WireMock hay Postman mock server đều dùng tốt, và kiểm thử contract giúp mock không lệch khỏi nhà cung cấp thật. Nhờ vậy team vẫn kiểm thử được logic của chính mình, nhất là xử lý lỗi và cơ chế gọi lại, mà không bị đối tác chặn. Rủi ro là mock bị trôi lệch, nên tôi kiểm chứng lại với sandbox thật định kỳ và mỗi khi nhà cung cấp thông báo thay đổi.',
+  },
+  'qa-p15': {
+    q: 'Bạn quản lý dữ liệu kiểm thử cho API test thế nào?',
+    a: 'Mỗi test tự tạo dữ liệu của mình qua API (Application Programming Interface — giao diện lập trình ứng dụng) hoặc endpoint chuẩn bị dữ liệu, dùng giá trị duy nhất như email hay mã tham chiếu được sinh tự động, và tự dọn dẹp sau khi xong — như vậy các test độc lập và chạy song song an toàn. Tôi tránh phụ thuộc vào bản ghi dùng chung mà tester hay test khác có thể sửa, vì đó là nguyên nhân số một gây flaky cho bộ API test. Với dữ liệu tốn công tạo, như tài khoản đã xác minh, tôi dùng một nhóm nhỏ tài khoản test chuyên dụng với trạng thái đã biết. Dọn dẹp quan trọng ngang chuẩn bị: dữ liệu sót lại lâu ngày sẽ phá vỡ kiểm tra phân trang, tìm kiếm và tính duy nhất.',
+  },
+  'qa-p16': {
+    q: 'Bạn kiểm thử một kịch bản API nối chuỗi đầu-cuối thế nào?',
+    a: 'Tôi nối các lời gọi như client thật: xác thực và lấy token, tạo tài nguyên và bắt lấy ID (Identifier — mã định danh) từ phản hồi, dùng ID đó để cập nhật hoặc truy vấn, rồi xóa đi để dọn dẹp. Trong Postman là biến và test script; trong code thì đơn giản là truyền giá trị giữa các request. Ở mỗi bước tôi kiểm chứng không chỉ mã trạng thái mà cả chuyển đổi trạng thái — tạo xong thì đọc được, thanh toán xong trạng thái là PAID, xóa xong trả về 404. Kịch bản nối chuỗi bắt được lỗi tích hợp mà test từng endpoint bỏ sót, ví dụ định dạng ID một endpoint trả ra nhưng endpoint khác lại từ chối.',
+  },
+  'qa-p17': {
+    q: 'Với phản hồi lỗi của API, bạn kiểm tra những gì?',
+    a: 'Nhất quán trước tiên: mọi lỗi nên theo cùng một định dạng — mã lỗi ổn định, thông điệp dễ hiểu, và tốt nhất chỉ rõ trường nào sai validation — để client xử lý lỗi bằng chương trình được. Tiếp theo là an toàn: phản hồi lỗi không bao giờ được lộ stack trace, câu lệnh SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu), đường dẫn file nội bộ hay dữ liệu nhạy cảm, vì kẻ tấn công đọc thông điệp lỗi rất kỹ. Tôi kích hoạt lỗi ở nhiều endpoint và so sánh định dạng của chúng, đồng thời kiểm tra thông điệp giúp được người dùng mà không hé lộ nội bộ hệ thống. Lỗi thiếu nhất quán hoặc rò rỉ thông tin là defect tôi log ngay cả khi mã trạng thái tự nó đã đúng.',
+  },
+  'qa-p18': {
+    q: 'Bạn kiểm thử API tải file lên và tải file xuống thế nào?',
+    a: 'Với tải lên, tôi test đường thành công bằng file hợp lệ, rồi đến các giới hạn: dung lượng tối đa, loại file được phép, file rỗng, và file mà phần mở rộng nói dối về nội dung — file thực thi đổi tên phải bị từ chối nhờ kiểm tra nội dung, không được tin vào cái tên. Tôi kiểm tra xử lý request multipart, ID (Identifier — mã định danh) hoặc URL (Uniform Resource Locator — địa chỉ tài nguyên) của file trả về, và file đã lưu lấy lại được nguyên vẹn. Với tải xuống, tôi kiểm chứng header content type, tên file, quyền truy cập — người dùng khác không được tải file của tôi bằng cách đoán ID — và hành vi với file lớn hay tải bị ngắt giữa chừng.',
+  },
+  'qa-p19': {
+    q: 'Bạn kiểm thử webhook và callback thế nào?',
+    a: 'Webhook là bất đồng bộ, nên tôi test cả hai chiều: hệ thống của mình gửi đúng, và mình xử lý webhook đến một cách an toàn. Với callback đến, tôi kiểm chứng xác thực chữ ký — request sai hoặc thiếu chữ ký phải bị từ chối — cùng với việc gửi trùng, vì nhà cung cấp sẽ gọi lại và cùng một sự kiện có thể đến hai lần, nên xử lý phải idempotent. Tôi cũng test sự kiện đến sai thứ tự, như hoàn tiền đến trước xác nhận thanh toán, và endpoint phía mình chậm hoặc lỗi để xem hành vi gọi lại của nhà cung cấp. Đường hầm cục bộ hoặc mock receiver giúp tôi bắt và phát lại payload thật.',
+  },
+  'qa-p20': {
+    q: 'Kiểm thử API GraphQL khác kiểm thử REST (Representational State Transfer — kiến trúc truyền trạng thái đại diện) ở điểm nào?',
+    a: 'Với GraphQL thường chỉ có một endpoint, client xin đúng các trường mình cần qua query và mutation, nên lấy thừa hay lấy thiếu dữ liệu gần như biến mất. Kiểm thử cũng dịch chuyển theo: tôi kiểm chứng mỗi query chỉ trả đúng trường được xin, các lựa chọn lồng nhau phân giải đúng, và phân quyền áp ở mức từng trường chứ không chỉ từng endpoint — người dùng có thể được xem đơn hàng nhưng không được xem email khách hàng nằm trong đó. Lỗi cũng khác: GraphQL thường trả 200 kèm mảng errors, nên chỉ kiểm tra mã trạng thái sẽ cho qua phản hồi hỏng. Tôi cũng để ý giới hạn độ sâu và độ phức tạp của query, vì một query lồng nhau đắt đỏ có thể thành vấn đề hiệu năng hoặc tấn công từ chối dịch vụ.',
+  },
+  'qa-db01': {
+    q: 'Database testing là gì, gồm những loại chính nào?',
+    a: 'Database testing kiểm chứng dữ liệu được lưu trữ, xử lý và truy xuất đúng và an toàn. Tôi chia thành ba loại. Kiểm thử cấu trúc xem chính schema: bảng, cột, kiểu dữ liệu, khóa, ràng buộc, index và stored procedure. Kiểm thử chức năng xem hành vi: transaction, trigger, và các quy tắc nghiệp vụ có giữ vững ở tầng dữ liệu không, ví dụ số dư không bao giờ âm. Kiểm thử phi chức năng bao gồm hiệu năng dưới tải, bảo mật truy cập, sao lưu và khôi phục. Trong các dự án của tôi, kiểm tra chức năng bằng đối soát SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu) là việc hằng ngày, còn kiểm tra cấu trúc làm mỗi khi schema thay đổi.',
+  },
+  'qa-db02': {
+    q: 'Tính chất ACID là gì, bạn kiểm thử từng tính chất thế nào?',
+    a: 'ACID là viết tắt của Atomicity (nguyên tử), Consistency (nhất quán), Isolation (cô lập) và Durability (bền vững). Nguyên tử: transaction thành công trọn vẹn hoặc không gì cả — tôi ngắt một giao dịch chuyển tiền giữa chừng và kiểm chứng cả hai tài khoản đều không đổi. Nhất quán: database chỉ chuyển giữa các trạng thái hợp lệ, nên ràng buộc như số dư không âm giữ vững sau mọi transaction. Cô lập: các transaction đồng thời không nhìn thấy công việc dở dang của nhau — tôi chạy cập nhật song song trên cùng bản ghi và kiểm tra kết quả cuối. Bền vững: đã commit thì dữ liệu sống sót qua sự cố — tôi kiểm chứng bản ghi đã commit còn nguyên sau khi khởi động lại. Hệ thống ngân hàng sống chết nhờ bốn tính chất này, nên tôi kiểm thử tường minh chứ không giả định.',
+  },
+  'qa-db03': {
+    q: 'Bạn kiểm thử các ràng buộc (constraint) của database thế nào?',
+    a: 'Tôi cố phá từng loại ràng buộc và kiểm chứng database từ chối dữ liệu xấu bằng lỗi sạch sẽ. Khóa chính: chèn ID (Identifier — mã định danh) trùng phải thất bại. Khóa ngoại: tạo đơn hàng cho khách hàng không tồn tại phải thất bại. Unique: đăng ký cùng một email hai lần phải thất bại. Not null: bỏ trống trường bắt buộc phải thất bại. Check constraint: số tiền âm hoặc ngày kết thúc trước ngày bắt đầu phải thất bại. Tôi test ở cả hai tầng — qua API (Application Programming Interface — giao diện lập trình ứng dụng), nơi phải validate trước và trả 400 thân thiện, và trực tiếp bằng SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu), vì database là tuyến phòng thủ cuối khi một đường ghi dữ liệu khác xuất hiện.',
+  },
+  'qa-db04': {
+    q: 'Bạn kiểm thử toàn vẹn tham chiếu và hành vi cascade thế nào?',
+    a: 'Toàn vẹn tham chiếu nghĩa là bản ghi con luôn trỏ tới một bản ghi cha có thật — không có đơn hàng mồ côi không thuộc khách hàng nào. Tôi kiểm tra điều gì xảy ra khi bản ghi cha bị xóa hoặc khóa của nó thay đổi: schema có cascade xóa xuống các bản ghi con, đặt tham chiếu của chúng thành null, hay chặn hẳn việc xóa, và đó có đúng quy tắc nghiệp vụ mong muốn không. Xóa cascade rất nguy hiểm, nên tôi kiểm chứng chính xác những bảng nào bị ảnh hưởng và bao nhiêu dòng biến mất. Tôi cũng chạy các câu truy vấn tìm dữ liệu mồ côi sau import và migration, vì nạp dữ liệu hàng loạt là nơi toàn vẹn lặng lẽ vỡ.',
+  },
+  'qa-db05': {
+    q: 'Bạn kiểm thử stored procedure, trigger và view thế nào?',
+    a: 'Với stored procedure, tôi đối xử như API (Application Programming Interface — giao diện lập trình ứng dụng): gọi với tham số hợp lệ, biên và không hợp lệ, kiểm chứng đầu ra, tập kết quả và tác động phụ lên các bảng. Với trigger, tôi thực hiện hành động kích hoạt — insert, update, delete — và kiểm tra hiệu ứng được kích hoạt xảy ra đúng một lần và chỉ khi cần; trigger đếm trùng một dòng audit là defect kinh điển. Với view, tôi kiểm chứng các dòng và cột trả về khớp dữ liệu gốc và định nghĩa nghiệp vụ, nhất là sau khi bảng nền thay đổi. Tôi cũng kiểm tra phân quyền: tài khoản ứng dụng không được vòng qua procedure để ghi thẳng vào bảng ở nơi bị cấm.',
+  },
+  'qa-db06': {
+    q: 'Bạn kiểm thử index và hiệu năng truy vấn thế nào?',
+    a: 'Tôi dùng EXPLAIN, tức kế hoạch thực thi, để xem truy vấn có dùng index hay rơi về quét toàn bảng, rồi đo thời gian truy vấn với khối lượng dữ liệu thực tế — index trông ổn trên một trăm dòng có thể gục trên mười triệu dòng. Sau khi thêm index, tôi chạy lại cùng truy vấn để xác nhận cải thiện và kiểm tra kết quả không đổi. Tôi cũng nhớ mặt chi phí: mỗi index làm insert và update chậm đi, nên đánh index quá tay trên bảng ghi nhiều sẽ phản tác dụng. Bài kiểm tra không phải "có index tồn tại" mà là "các truy vấn quan trọng đủ nhanh và ghi vẫn chấp nhận được".',
+  },
+  'qa-db07': {
+    q: 'Bạn kiểm thử cô lập transaction và các vấn đề đồng thời thế nào?',
+    a: 'Tôi chạy các phiên đồng thời trên cùng bản ghi và săn những bất thường kinh điển. Dirty read: một transaction nhìn thấy thay đổi chưa commit của transaction khác mà sau đó bị rollback. Lost update: hai người dùng sửa cùng bản ghi và lần lưu thứ hai lặng lẽ ghi đè lần thứ nhất. Deadlock: hai transaction khóa các dòng theo thứ tự ngược nhau và chặn lẫn nhau — hệ thống phải phát hiện, rollback một bên sạch sẽ và cho người dùng thử lại. Một bài test thực tế là hai lần rút tiền đồng thời từ một tài khoản: số dư cuối phải đúng và không bao giờ âm. Những lỗi này không bao giờ xuất hiện khi test một người dùng, nên trường hợp đồng thời luôn nằm trong kế hoạch của tôi cho mọi tính năng tiền bạc hay tồn kho.',
+  },
+  'qa-db08': {
+    q: 'Bạn kiểm chứng ánh xạ dữ liệu giữa giao diện và database thế nào?',
+    a: 'Tôi nhập giá trị đã biết qua UI (User Interface — giao diện người dùng) hoặc API (Application Programming Interface — giao diện lập trình ứng dụng), rồi truy vấn database để xác nhận từng trường rơi đúng cột với đúng kiểu và giá trị — và chiều ngược lại, gieo dữ liệu trong database rồi kiểm tra cách nó hiển thị. Tôi chú ý đặc biệt các biến đổi: ngày giờ và múi giờ, làm tròn thập phân cho tiền, cờ boolean, và văn bản dài có thể bị cột giới hạn lặng lẽ cắt cụt. Lệch độ dài trường giữa giao diện và database là defect tái diễn: UI nhận 100 ký tự, cột chỉ chứa 50, dữ liệu mất mà không có lỗi nào.',
+  },
+  'qa-db09': {
+    q: 'Bạn kiểm thử những trường hợp dữ liệu biên nào trong database?',
+    a: 'Null, chuỗi rỗng và số 0 là ba giá trị khác nhau và báo cáo xử lý chúng khác nhau, nên tôi kiểm chứng hệ thống lưu cái nào và truy vấn đếm ra sao. Chuỗi độ dài tối đa, kể cả tiếng Việt có dấu nhiều byte, vì cột tính theo byte có thể cắt cụt văn bản có dấu. Ký tự đặc biệt và dấu nháy, đồng thời thăm dò an toàn trước SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu) injection. Ngày ở biên: ngày nhuận, cuối năm, và mốc thời gian gần nửa đêm ở các múi giờ khác nhau. Và cực trị số: số tiền lớn nhất kiểu cột chứa được, giá trị nhiều chữ số thập phân hơn thang cho phép, xem chúng được làm tròn hay bị từ chối.',
+  },
+  'qa-db10': {
+    q: 'Bạn kiểm thử sao lưu và khôi phục thế nào?',
+    a: 'Bản sao lưu chưa từng được khôi phục chỉ là niềm hy vọng, nên tôi kiểm thử việc khôi phục chứ không phải dấu tick xanh của job sao lưu. Trong môi trường test, tôi khôi phục từ bản sao lưu và kiểm chứng số dòng, các số dư trọng yếu, toàn vẹn tham chiếu, cộng với ứng dụng chạy được trên database đã khôi phục. Tôi kiểm tra khôi phục theo thời điểm: khôi phục về ngay trước một thay đổi xấu đã biết và xác nhận dữ liệu sau mốc đó bị loại, dữ liệu trước mốc còn nguyên. Tôi cũng kiểm chứng thời gian sao lưu và thời hạn lưu giữ khớp mục tiêu khôi phục nghiệp vụ đã thỏa thuận, và thất bại phải báo cho ai đó thay vì lặng lẽ hỏng.',
+  },
+  'qa-db11': {
+    q: 'Giải thích các phép join trong SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu) bằng một ví dụ kiểm thử thực tế.',
+    a: 'Inner join chỉ trả các dòng khớp ở cả hai bảng; left join trả mọi dòng của bảng trái cộng phần khớp của bảng phải, chỗ không khớp thì null; right join là hình ảnh gương, còn full join giữ mọi thứ từ cả hai phía. Việc kiểm thử hằng ngày của tôi: tìm khách hàng chưa từng đặt đơn bằng left join từ khách hàng sang đơn hàng với điều kiện ID (Identifier — mã định danh) đơn hàng là null — đó cũng là cách tôi săn dữ liệu mồ côi hoặc thiếu khi đối soát. Chọn sai join là lỗi báo cáo phổ biến: inner join lặng lẽ loại khách hàng không có đơn, nên tổng số trông hợp lý nhưng sai.',
+  },
+  'qa-db12': {
+    q: 'WHERE và HAVING khác nhau ở điểm nào? Bạn dùng hàm tổng hợp trong kiểm thử thế nào?',
+    a: 'WHERE lọc dòng trước khi gom nhóm; HAVING lọc nhóm sau khi tổng hợp. Vậy "giao dịch trên một triệu" là điều kiện WHERE, còn "tài khoản có hơn năm giao dịch hôm nay" cần GROUP BY với HAVING COUNT(*) > 5. Trong kiểm thử, tôi dùng hàm tổng hợp để đối soát: SUM số tiền theo tài khoản, theo ngày hoặc theo trạng thái phải khớp chính xác với báo cáo hay tổng từ API (Application Programming Interface — giao diện lập trình ứng dụng). Gom nhóm theo trạng thái và so sánh số lượng cũng là cách tôi phát hiện bản ghi kẹt ở trạng thái bất thường sau một lần chạy batch.',
+  },
+  'qa-db13': {
+    q: 'Khi nào bạn tạo dữ liệu kiểm thử bằng SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu) thay vì qua UI (User Interface — giao diện người dùng) hay API (Application Programming Interface — giao diện lập trình ứng dụng)?',
+    a: 'Tôi dùng SQL khi cần những trạng thái chậm hoặc không thể tới được qua UI — tài khoản có năm năm lịch sử, khoản vay đúng ngày đáo hạn, hay hàng nghìn dòng cho kiểm tra hiệu năng. Nó nhanh và chính xác, nhưng vòng qua validation của ứng dụng, nên tôi có thể tạo dữ liệu mà hệ thống thật không bao giờ tạo; tôi giữ các câu insert nhất quán với quy tắc nghiệp vụ và ràng buộc. Trong database test dùng chung, tôi đánh dấu dữ liệu của mình bằng ký hiệu dễ nhận, dùng giá trị duy nhất và dọn dẹp sau đó để không phá tester khác. Với kịch bản đầu-cuối, tôi vẫn tạo dữ liệu qua API, vì chính đường đi đó đang được kiểm thử.',
+  },
+  'qa-db14': {
+    q: 'Bạn kiểm thử trường audit và xóa mềm (soft delete) thế nào?',
+    a: 'Với trường audit, tôi tạo và cập nhật bản ghi bằng các người dùng khác nhau và kiểm chứng created_at, created_by, updated_at, updated_by được đặt đúng, trường created không bao giờ thay đổi ở các lần cập nhật sau, và mốc thời gian dùng múi giờ nhất quán. Với xóa mềm, tôi xóa một bản ghi và kiểm chứng nó biến mất khỏi truy vấn thông thường và UI (User Interface — giao diện người dùng) nhưng vẫn còn trong bảng với cờ hoặc mốc thời gian đã xóa, các bản ghi liên quan giữ nhất quán, và báo cáo loại trừ nó. Tôi cũng test các biên khó: tạo lại bản ghi với cùng giá trị unique sau khi xóa mềm, và khôi phục bản ghi đã xóa nếu hệ thống hỗ trợ.',
   },
 };

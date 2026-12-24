@@ -254,23 +254,6 @@ function ExerciseView({
             </p>
           )}
 
-          <ItemNote
-            key={exercise.id}
-            note={s.itemNotes?.[`practice:${exercise.id}`]}
-            onSave={(t) =>
-              saveItemNote(
-                `practice:${exercise.id}`,
-                `Bài ${index + 1} — ${exercise.title} (${dbId === 'chinook' ? 'Chinook' : 'Database công ty'})`,
-                t,
-              )
-            }
-            onDelete={() => deleteItemNote(`practice:${exercise.id}`)}
-            onMove={(x, y) => moveItemNote(`practice:${exercise.id}`, x, y)}
-            createLabel="Tạo note cho bài này"
-            title={`Bài ${index + 1} — ${exercise.title}`}
-            placeholder="Ghi lại kiến thức rút ra từ bài này…"
-          />
-
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="eyebrow">Câu SQL của bạn</span>
@@ -306,6 +289,23 @@ function ExerciseView({
               <Lightbulb className="size-4" aria-hidden /> Gợi ý
             </Btn>
           </div>
+
+          <ItemNote
+            key={exercise.id}
+            note={s.itemNotes?.[`practice:${exercise.id}`]}
+            onSave={(t) =>
+              saveItemNote(
+                `practice:${exercise.id}`,
+                `Bài ${index + 1} — ${exercise.title} (${dbId === 'chinook' ? 'Chinook' : 'Database công ty'})`,
+                t,
+              )
+            }
+            onDelete={() => deleteItemNote(`practice:${exercise.id}`)}
+            onMove={(x, y) => moveItemNote(`practice:${exercise.id}`, x, y)}
+            createLabel="Tạo note"
+            title={`Bài ${index + 1} — ${exercise.title}`}
+            placeholder="Ghi lại kiến thức rút ra từ bài này…"
+          />
 
           {showHint && (
             <p className="rounded-md border border-line bg-bg px-3.5 py-2.5 text-sm text-ink-2">{exercise.hint}</p>
