@@ -283,7 +283,7 @@ function shortAnswer(md) {
     .map((l) => (l.startsWith('|') ? l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim()).join(': ') : l.replace(/^[-*]\s+|^\d+\.\s+/, '')))
     .reduce((acc, l) => (!acc ? l : /[:;.]$/.test(acc) ? `${acc} ${l}` : `${acc}; ${l}`), '');
   const s = stripMd(text);
-  if (/^Input\b/.test(s)) return ''; // bài toán code: đáp án là code, không làm phương án được
+  if (/^Input\s*[:;]/.test(s)) return ''; // bài toán code: đáp án là code, không làm phương án được
   if (s.length <= 220) return s;
   const cut = s.slice(0, 220);
   return cut.slice(0, cut.lastIndexOf(' ')) + '…';

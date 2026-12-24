@@ -42,7 +42,7 @@ export function Flashcards() {
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader
-        eyebrow="Ôn tập"
+        eyebrow="Học tập"
         title="Flashcards"
         icon={<Layers className="size-6" />}
         stat={Array.isArray(localized) ? { value: String(localized.length), label: 'thẻ' } : undefined}
@@ -142,6 +142,11 @@ function Deck({ all }: { all: QaItem[] }) {
         <Btn tone="primary" onClick={start} disabled={!stats.due && !stats.fresh} className="self-start">
           <Layers className="size-4" aria-hidden />
           Bắt đầu ôn {Math.min(stats.fresh, newLimit) + stats.due} thẻ
+          {stats.due > 0 && stats.fresh > 0 && (
+            <span className="font-normal opacity-80">
+              ({stats.due} đến hạn + {Math.min(stats.fresh, newLimit)} mới)
+            </span>
+          )}
         </Btn>
         {!stats.due && !stats.fresh && <p className="text-sm text-muted">Không có thẻ nào đến hạn trong phạm vi này. Quay lại sau nhé.</p>}
       </div>

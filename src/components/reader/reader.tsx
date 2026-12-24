@@ -38,6 +38,17 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
   useEffect(() => {
     let raf = 0;
     let lastSave = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let pending: { pct: number; y: number } | null = null;
+    // Lưu tối đa 1 lần/1,5s, nhưng luôn lưu giá trị cuối (cuộn nhanh tới cuối rồi rời trang vẫn ghi đủ).
+    const save = () => {
+      clearTimeout(timer);
+      if (!pending) return;
+      lastSave = Date.now();
+      recordReading(slug, pending.pct);
+      recordScroll(slug, pending.y);
+      pending = null;
+    };
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
@@ -55,19 +66,23 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
         const rect = el.getBoundingClientRect();
         const pct = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / Math.max(rect.height, 1)));
         setReadPct(pct);
-        const now = Date.now();
-        if (now - lastSave > 1500) {
-          lastSave = now;
-          recordReading(slug, pct);
-          recordScroll(slug, window.scrollY);
+        pending = { pct, y: window.scrollY };
+        const wait = 1500 - (Date.now() - lastSave);
+        if (wait <= 0) save();
+        else {
+          clearTimeout(timer);
+          timer = setTimeout(save, wait);
         }
       });
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    window.addEventListener('pagehide', save);
     return () => {
       cancelAnimationFrame(raf);
+      save();
+      window.removeEventListener('pagehide', save);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
@@ -125,8 +140,9 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
         <div className="h-full bg-accent transition-[width] duration-150" style={{ width: `${Math.round(readPct * 100)}%` }} />
       </div>
 
-      <div className="mx-auto flex max-w-[88rem] gap-10 px-4 py-8 sm:px-8">
-        <article className="min-w-0 flex-1">
+      <div className={`mx-auto flex max-w-[88rem] gap-10 px-4 py-8 sm:px-8 ${compact ? '' : 'justify-center'}`}>
+        {/* Bài Markdown/PDF: khung bài rộng đúng cột chữ (72ch) để mục lục nằm sát bên, không bỏ trống giữa. */}
+        <article className={`min-w-0 flex-1 ${compact ? '' : 'xl:max-w-[72ch]'}`}>
           <header className={`flex flex-col gap-3 rounded-2xl border border-line bg-gradient-to-br from-accent-soft via-surface to-surface ${compact ? 'mb-6 p-5' : 'mb-10 max-w-[72ch] p-5 sm:p-7'}`}>
             <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted" aria-label="Breadcrumb">
               <Link href="/library" className="hover:text-accent">

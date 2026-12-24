@@ -32,6 +32,32 @@ function localizeItems(items: QaItem[], vi: Record<string, ViEntry>, lang: Revie
     return { ...it, question: v.q, answer: v.a, shortAnswer: v.short, followUps: v.followUps };
   });
 }
+
+// Chữ viết tắt kèm giải nghĩa trong ngoặc, ví dụ "QA (Quality Assurance — đảm bảo chất lượng)".
+// Chỉ nhận khi phần trong ngoặc bắt đầu bằng chữ hoa trùng chữ đầu của từ viết tắt, để không
+// đụng tới ngoặc thường như "ID (identity)" hay "(500)". Nhận cả số nhiều: "APIs (…)".
+const GLOSS_RE = /\b([A-Z][A-Z0-9]*(?:[/&-][A-Z0-9]+)*)(s?) \(([^()]+)\)/g;
+
+/**
+ * Giải nghĩa chữ viết tắt chỉ một lần trên mỗi thẻ: giữ ở lần xuất hiện đầu tiên theo thứ tự
+ * hiển thị (câu hỏi → bản 30 giây → trả lời mẫu → hỏi đào sâu), các lần sau chỉ còn chữ viết tắt.
+ * Chỉ đổi ở tầng hiển thị — dữ liệu gốc giữ nguyên.
+ */
+function glossOnce(item: QaItem): QaItem {
+  const seen = new Set<string>();
+  const strip = (text: string) =>
+    text.replace(GLOSS_RE, (whole, acr: string, plural: string, inner: string) => {
+      if ((acr.match(/[A-Z]/g)?.length ?? 0) < 2 || inner[0] !== acr[0]) return whole;
+      if (seen.has(acr)) return acr + plural;
+      seen.add(acr);
+      return whole;
+    });
+  const question = strip(item.question);
+  const shortAnswer = item.shortAnswer && strip(item.shortAnswer);
+  const answer = strip(item.answer);
+  const followUps = item.followUps?.map((f) => ({ question: strip(f.question), answer: strip(f.answer) }));
+  return { ...item, question, shortAnswer, answer, followUps };
+}
 import { ItemNote } from '../sticky-note';
 import { Btn } from './common';
 
@@ -60,25 +86,31 @@ function SpeakBtn({ text, className = '', lang = 'en' }: { text: string; classNa
   );
 }
 
-function TopicChips({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const chip = (id: string, label: string, count: number) => (
-    <button
-      key={id}
-      type="button"
-      onClick={() => onChange(id)}
-      aria-pressed={value === id}
-      className={`inline-flex min-h-9 items-center rounded-full border px-3.5 py-1.5 text-[13px] motion-safe:transition-colors ${
-        value === id ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-surface text-ink-2 hover:border-ink-2'
-      }`}
-    >
-      {label} <span className="tabular opacity-60">({count})</span>
-    </button>
-  );
+// Chọn mục dạng dropdown (thay hàng chip dài nhiều dòng), cùng kiểu với ô Phạm vi ở Quiz/Flashcards.
+function CategorySelect({ value, onChange, options, total }: { value: string; onChange: (v: string) => void; options: { id: string; label: string; n: number }[]; total: number }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      {chip('all', 'Tất cả', PHRASES.length)}
-      {PHRASE_TOPICS.map((t) => chip(t.id, t.label, PHRASES.filter((p) => p.topic === t.id).length))}
-    </div>
+    <label className="flex max-w-md flex-col gap-1.5 text-sm">
+      <span className="eyebrow">Mục</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="h-11 rounded-lg border border-line bg-surface px-3 motion-safe:transition-colors hover:border-ink-2 focus:border-accent">
+        <option value="all">Tất cả ({total})</option>
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.label} ({o.n})
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function TopicChips({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <CategorySelect
+      value={value}
+      onChange={onChange}
+      total={PHRASES.length}
+      options={PHRASE_TOPICS.map((t) => ({ id: t.id, label: t.label, n: PHRASES.filter((p) => p.topic === t.id).length }))}
+    />
   );
 }
 
@@ -191,24 +223,13 @@ function byCategory(items: QaItem[], cat: string): QaItem[] {
 }
 
 function QaCategoryChips({ value, onChange, categories, items }: { value: string; onChange: (v: string) => void; categories: QaCategory[]; items: QaItem[] }) {
-  const chip = (id: string, label: string, count: number) => (
-    <button
-      key={id}
-      type="button"
-      onClick={() => onChange(id)}
-      aria-pressed={value === id}
-      className={`inline-flex min-h-9 items-center rounded-full border px-3.5 py-1.5 text-[13px] motion-safe:transition-colors ${
-        value === id ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-surface text-ink-2 hover:border-ink-2'
-      }`}
-    >
-      {label} <span className="tabular opacity-60">({count})</span>
-    </button>
-  );
   return (
-    <div className="flex flex-wrap gap-2">
-      {chip('all', 'Tất cả', items.length)}
-      {categories.map((c) => chip(c.id, c.label, items.filter((q) => q.category === c.id).length))}
-    </div>
+    <CategorySelect
+      value={value}
+      onChange={onChange}
+      total={items.length}
+      options={categories.map((c) => ({ id: c.id, label: c.label, n: items.filter((q) => q.category === c.id).length }))}
+    />
   );
 }
 
@@ -296,6 +317,7 @@ function QaCardsView({ category, items, categories, book, lang, initialId, onCar
   const deck = useMemo(() => byCategory(items, category), [items, category]);
   const [index, setIndex] = useState(() => Math.max(0, deck.findIndex((q) => q.id === initialId)));
   const current = deck[Math.min(index, deck.length - 1)];
+  const shown = useMemo(() => (current ? glossOnce(current) : undefined), [current]);
 
   // Báo thẻ đang xem lên trang cha ngay khi mở/đổi thẻ (resume + ngữ cảnh ghi chú).
   useEffect(() => {
@@ -320,7 +342,7 @@ function QaCardsView({ category, items, categories, book, lang, initialId, onCar
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  if (!current) return null;
+  if (!current || !shown) return null;
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-4">
@@ -336,16 +358,16 @@ function QaCardsView({ category, items, categories, book, lang, initialId, onCar
         <div className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-2.5">
             <span className="eyebrow">{catLabel(categories, current.category)} · Câu hỏi phỏng vấn</span>
-            <p className="text-[22px] font-bold leading-snug sm:text-[25px]">{current.question}</p>
+            <p className="text-[22px] font-bold leading-snug sm:text-[25px]">{shown.question}</p>
           </div>
-          <SpeakBtn text={`${current.question} ${current.answer}`} lang={lang} />
+          <SpeakBtn text={`${shown.question} ${shown.answer}`} lang={lang} />
         </div>
-        <ShortAnswer text={current.shortAnswer} />
+        <ShortAnswer text={shown.shortAnswer} />
         <div className="flex flex-col gap-2 border-t border-line pt-4">
           <span className="eyebrow">Trả lời mẫu</span>
-          <AnswerText text={current.answer} />
+          <AnswerText text={shown.answer} />
         </div>
-        <FollowUps items={current.followUps} />
+        <FollowUps items={shown.followUps} />
       </article>
 
       <ItemNote

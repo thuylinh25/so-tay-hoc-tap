@@ -1,6 +1,8 @@
 // Ngân hàng hỏi–đáp kỹ thuật QA cho phỏng vấn tiếng Anh (vị trí Senior QA):
 // câu hỏi phỏng vấn thường gặp kèm câu trả lời mẫu hoàn chỉnh bằng tiếng Anh.
 // Thêm mục mới = thêm vào QA_ITEMS; câu trả lời nên dài 3–5 câu, văn nói tự nhiên.
+// Bản 30 giây và câu hỏi đào sâu: english-qa-short.ts (gắn vào item ở cuối file).
+import { QA_FOLLOW_UPS, QA_SHORT } from './english-qa-short';
 
 export interface QaCategory {
   id: string;
@@ -84,7 +86,7 @@ export const QA_ITEMS: QaItem[] = [
   {
     id: 'qa-f08',
     category: 'fundamentals',
-    question: 'What is the difference between black-box, white-box, and grey-box testing?',
+    question: 'What is the difference between black-box, white-box, and grey-box testing — based on how much the tester knows about the internals?',
     answer:
       'In black-box testing, we test the functionality without knowing the internal code, focusing on inputs and outputs. In white-box testing, we know the code structure and design tests around paths, branches, and statements — this is usually done by developers with unit tests. Grey-box is in between: the tester has partial knowledge, like access to the database or API (Application Programming Interface) contracts, which is exactly how I often work when I verify data directly with SQL (Structured Query Language) while testing the UI (User Interface) as a user.',
   },
@@ -925,4 +927,152 @@ export const QA_ITEMS: QaItem[] = [
     answer:
       'For audit fields, I create and update records as different users and verify created_at, created_by, updated_at, and updated_by are set correctly, that created fields never change on later updates, and that timestamps use a consistent timezone. For soft delete, I delete a record and verify it disappears from normal queries and the UI (User Interface) but remains in the table with a deleted flag or timestamp, related records stay consistent, and reports exclude it. I also test the tricky edges: re-creating a record with the same unique value after soft delete, and restoring a deleted record if the system supports it.',
   },
+  // ——— Bổ sung: mobile, accessibility, hiệu năng, Playwright, Agile ———
+  {
+    id: 'qa-f11',
+    category: 'fundamentals',
+    question: "What is the difference between functional and non-functional testing?",
+    answer:
+      "Functional testing checks what the system does: each feature behaves according to the requirements, for example a transfer moves the right amount to the right account. Non-functional testing checks how well it does it: performance, security, usability, accessibility, reliability, and compatibility. A feature can pass every functional test and still fail users because it takes ten seconds to respond or cannot be used with a keyboard. So when I plan testing, I list the non-functional requirements explicitly, with measurable targets agreed with the team, because they are the ones most often left unstated.",
+  },
+  {
+    id: 'qa-f12',
+    category: 'fundamentals',
+    question: "What is static testing, and what can a QA (Quality Assurance) find in reviews?",
+    answer:
+      "Static testing examines work products without running the software: reviewing requirements, user stories, designs, test cases, and code, plus static analysis tools such as linters. In requirement reviews I look for ambiguity, missing rules, contradictions, and acceptance criteria that cannot be tested, such as \"the page should load fast\" with no number. Finding a gap at this stage costs a conversation; finding it after release costs a fix, a retest, and sometimes an incident. That is why I treat reviews as real testing work, with their own findings recorded, not as a formality.",
+  },
+  {
+    id: 'qa-t13',
+    category: 'deep',
+    question: "How is testing a mobile app different from testing a web application?",
+    answer:
+      "Mobile adds conditions the web rarely has. The app must survive interruptions — incoming calls, notifications, switching apps, locking the screen — and resume in the right state. Network changes matter: moving between Wi-Fi and mobile data, weak signal, or going offline in the middle of a request. I also test OS (Operating System) permissions being granted, denied, or revoked later, different screen sizes and OS versions, gestures, battery and memory pressure, and the install, update, and uninstall paths. Finally, the release itself is different: a store review and users who do not update, so old app versions must keep working against the current backend.",
+  },
+  {
+    id: 'qa-t14',
+    category: 'deep',
+    question: "How do you test app upgrades and backward compatibility on mobile?",
+    answer:
+      "I install the previous released version, create real usage state — logged-in session, saved settings, cached and offline data — and then upgrade to the new build, checking that nothing is lost and any local database migration runs correctly. I also test skipping versions, because many users jump several releases at once. On the backend side, older app versions still in use must keep working with the new API (Application Programming Interface), so I run the old app against the new backend and check forced-update or soft-update prompts when an old version is no longer supported. A fresh install is not enough; the upgrade path is where many mobile release bugs hide.",
+  },
+  {
+    id: 'qa-t15',
+    category: 'deep',
+    question: "How do you test push notifications?",
+    answer:
+      "I test the whole chain, not just whether a message appears: the event that triggers it, the backend sending it, delivery, and what happens when the user taps it. Delivery has to be checked with the app in the foreground, in the background, and fully closed, because each state is handled differently. Tapping a notification should deep-link to the right screen, including when the user is logged out or the item no longer exists. I also check permission denied, notification settings per type, duplicates, correct content and language, and that no sensitive data such as full account numbers appears on the lock screen.",
+  },
+  {
+    id: 'qa-t16',
+    category: 'deep',
+    question: "What is accessibility testing, and how do you approach it?",
+    answer:
+      "Accessibility testing checks that people with disabilities can use the product — people who use screen readers, keyboards only, magnification, or who have low vision or color blindness. The usual reference is WCAG (Web Content Accessibility Guidelines), built on four principles: content must be perceivable, operable, understandable, and robust. My approach combines three layers: automated scans to catch obvious issues like missing labels or low contrast, manual keyboard and screen reader checks of the key user journeys, and accessibility acceptance criteria in user stories so it is designed in rather than patched at the end. Automated tools only find a part of the problems, so the manual layer is not optional.",
+  },
+  {
+    id: 'qa-t17',
+    category: 'deep',
+    question: "How do you test keyboard navigation and screen reader support?",
+    answer:
+      "For keyboard, I put the mouse away and complete the main journeys using only Tab, Shift+Tab, Enter, Space, the arrow keys, and Escape. I check that every interactive element can be reached, the focus order follows the visual order, the focus indicator is always visible, dialogs trap focus and return it when closed, and nothing creates a keyboard trap. For screen readers, I use a real one such as NVDA (NonVisual Desktop Access) on Windows or VoiceOver on Apple devices, and listen for meaningful names on buttons and links, correct headings and landmarks, form labels and error messages being announced, and dynamic updates such as a success message being read out.",
+  },
+  {
+    id: 'qa-t18',
+    category: 'deep',
+    question: "Which accessibility checks can you automate, and what are the limits?",
+    answer:
+      "I can automate rule-based checks with a library such as axe-core, run inside Playwright or the CI (Continuous Integration) pipeline on the main pages: missing alt text, missing form labels, insufficient color contrast, invalid ARIA (Accessible Rich Internet Applications) attributes, duplicate IDs, and missing page language. I fail the build on new serious violations, so regressions are caught early. The limits are important: a tool can see that an image has alt text but not whether the text is meaningful, and it cannot judge focus order, whether a flow makes sense with a screen reader, or whether error messages are understandable. Those still need manual checks on the key journeys.",
+  },
+  {
+    id: 'qa-t19',
+    category: 'deep',
+    question: "How do you plan a performance test?",
+    answer:
+      "I start with the question the test must answer, such as \"can checkout handle the expected peak with p95 response time under two seconds?\", and agree those targets with the team rather than inventing them. Then I build a workload model from production analytics or business forecasts: which journeys, in what mix, how many concurrent users, and the arrival rate. The environment should be as close to production as possible, with realistic data volumes, and I record a baseline before any change so results can be compared. Finally I decide the test types — load at expected peak, stress beyond it, soak over several hours — and which server metrics to monitor during the run.",
+  },
+  {
+    id: 'qa-t20',
+    category: 'deep',
+    question: "Which metrics do you look at in a load test report?",
+    answer:
+      "From the client side: throughput in requests or transactions per second, response time percentiles such as p90, p95, and p99, and the error rate, always read together, because high throughput with rising errors is not a success. I do not rely on the average response time, since it hides the slow tail that real users feel. From the server side: CPU (Central Processing Unit), memory, garbage collection, thread and connection pool usage, database query time, and queue lengths, to see which resource saturates first. I also look at the trend over time: response time that keeps climbing at a constant load often points to a leak or a growing queue.",
+  },
+  {
+    id: 'qa-t21',
+    category: 'deep',
+    question: "What makes a load test script realistic?",
+    answer:
+      "Recording a journey once and replaying it with many users is not enough. The script needs correlation — capturing dynamic values such as session tokens or order IDs from one response and using them in the next request — and parameterization, so each virtual user logs in with a different account and searches different data instead of hitting the same cached record. I add think time between steps and a gradual ramp-up, because real users do not fire requests continuously or all arrive in the same second. Tools such as JMeter, k6, or Gatling all support this; I also add checks on response content, because a fast error page is not a successful transaction.",
+  },
+  {
+    id: 'qa-t22',
+    category: 'deep',
+    question: "Response times degrade under load. How do you find the bottleneck?",
+    answer:
+      "First I find the load level where the degradation starts and which requests are affected — all of them, which suggests a shared resource, or only some, which points to specific code or queries. Then I correlate that moment with server metrics: CPU or memory at the limit, connection pool or thread pool exhausted, slow database queries, lock waits, or a queue growing. APM (Application Performance Monitoring) traces help a lot here, because they show where the time is spent inside one slow request, across services and database calls. I change one thing at a time and rerun the same test, so the team knows which fix actually helped.",
+  },
+  {
+    id: 'qa-a13',
+    category: 'automation',
+    question: "How do Playwright's auto-waiting and web-first assertions work?",
+    answer:
+      "Before an action such as click or fill, Playwright automatically waits until the element is actionable: attached to the page, visible, stable rather than animating, enabled, and able to receive the event. Web-first assertions like expect(locator).toHaveText() or toBeVisible() keep retrying until the condition is true or the timeout expires, instead of checking once. Together they remove most of the need for explicit waits and almost all fixed sleeps, which are a main source of flaky tests. The common mistake is reading a value first, for example with textContent(), and then asserting on it with a plain expect, which loses the retry and brings the flakiness back.",
+  },
+  {
+    id: 'qa-a14',
+    category: 'automation',
+    question: "How do you handle login and authentication in Playwright tests?",
+    answer:
+      "Logging in through the UI (User Interface) in every test is slow and makes every test depend on the login page. Instead, I log in once in a setup project — through the UI or, faster, through the API (Application Programming Interface) — and save the browser state with storageState, which stores cookies and local storage in a file. Other test projects declare a dependency on that setup and reuse the saved state, so they start already authenticated. For different roles I keep one state file per role, the state files stay out of version control, and the login flow itself still has its own dedicated tests.",
+  },
+  {
+    id: 'qa-a15',
+    category: 'automation',
+    question: "How and when do you mock network requests in Playwright?",
+    answer:
+      "Playwright can intercept requests with page.route(): I can fulfill a request with a fake response, modify a real response, abort it, or simply wait for it and inspect what the app sent. I use mocking to reach states that are hard to create with real data — an empty list, a five-hundred server error, a timeout, a very long name, or a third-party service that has no test environment. It also makes UI (User Interface) tests faster and more stable when the backend is not what that test is checking. The risk is that mocks drift from the real API (Application Programming Interface), so I keep the mock data based on the real contract and still run end-to-end tests against the real backend for the critical journeys.",
+  },
+  {
+    id: 'qa-a16',
+    category: 'automation',
+    question: "What are Playwright fixtures, and why use them?",
+    answer:
+      "A fixture is a reusable piece of test setup that Playwright creates on demand and cleans up automatically. The built-in ones, such as page, context, and request, are already fixtures; with test.extend I add my own, for example a logged-in page, a page object, or a test user created through the API (Application Programming Interface) and deleted after the test. A test only declares which fixtures it needs, so setup is not copied between files, and the teardown code after use() runs even when the test fails. Fixtures can be test-scoped, created for every test, or worker-scoped, created once per worker, which is useful for expensive resources.",
+  },
+  {
+    id: 'qa-a17',
+    category: 'automation',
+    question: "A Playwright test fails only in CI (Continuous Integration). How do you debug it?",
+    answer:
+      "I configure the pipeline to keep evidence: trace on the first retry, screenshots and video on failure, all published as artifacts. The trace viewer is the most useful tool, because it shows every action with a DOM (Document Object Model) snapshot before and after, plus network calls and console logs, so I can see what the page really looked like at the moment of failure. Then I compare CI with my machine: headless mode, screen size, slower CPU, parallel workers sharing data, time zone, and test data that exists locally but not in CI. I reproduce locally with the same settings, and if the cause is a race or shared data, I fix the test or the app rather than just adding retries.",
+  },
+  {
+    id: 'qa-l13',
+    category: 'leadership',
+    question: "What is the Definition of Done, and what does QA (Quality Assurance) contribute to it?",
+    answer:
+      "The Definition of Done is the team's shared checklist that every backlog item must meet before it counts as finished — for example code reviewed, acceptance criteria tested, automated tests added and passing, no open critical defects, and documentation updated. It is different from acceptance criteria, which are specific to one story; the Definition of Done applies to all of them. As QA, I help make the testing parts concrete and checkable, such as which test levels are required and what happens to known minor defects. I also raise it in retrospectives when items keep being called done while important checks are skipped.",
+  },
+  {
+    id: 'qa-l14',
+    category: 'leadership',
+    question: "What does a QA (Quality Assurance) engineer do in each Scrum event?",
+    answer:
+      "In backlog refinement I ask questions that expose missing rules and edge cases, and help write testable acceptance criteria — often in a short three amigos session with the product owner and a developer. In sprint planning I make sure testing effort, test data, and environment needs are part of the estimate, not an afterthought. In the daily scrum I raise blockers early, such as a broken environment or a story that is not yet testable. In the sprint review I can demonstrate tested behavior and note known limitations, and in the retrospective I bring quality facts — escaped defects, flaky tests, late handovers — so improvements are based on evidence.",
+  },
+  {
+    id: 'qa-l15',
+    category: 'leadership',
+    question: "How do you avoid all the testing being squeezed into the last days of a sprint?",
+    answer:
+      "That pattern is a mini-waterfall inside the sprint, and the fix is mostly about flow, not about testers working faster. I encourage splitting stories into smaller slices that can be finished and tested within a few days, and limiting how many stories are in progress at once, so items reach testing continuously. I start test design during development, test early builds or feature branches, and pair with developers on automation so tests are written together with the code. If the board still shows everything arriving on the last day, I bring that data to the retrospective, because it is a team problem rather than a QA problem.",
+  },
 ];
+
+for (const item of QA_ITEMS) {
+  const short = QA_SHORT[item.id];
+  if (short) item.shortAnswer = short;
+  const followUps = QA_FOLLOW_UPS[item.id];
+  if (followUps) item.followUps = followUps;
+}

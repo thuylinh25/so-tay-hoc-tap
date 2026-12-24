@@ -11,9 +11,10 @@ import { CHINOOK_TABLES } from './practice-chinook';
 import { SAKILA_TABLES } from './practice-sakila';
 import { MYSTERY_TABLES } from './practice-mystery';
 import { EMPLOYEES_TABLES } from './practice-employees';
+import { DATAQA_SEED_SQL, DATAQA_TABLES } from './practice-dataqa';
 import { translateTsql } from './tsql';
 
-export type PracticeDbId = 'company' | 'chinook' | 'sakila' | 'employees' | 'mystery';
+export type PracticeDbId = 'company' | 'chinook' | 'sakila' | 'employees' | 'mystery' | 'dataqa';
 
 export interface QueryResult {
   columns: string[];
@@ -55,6 +56,11 @@ function getDb(dbId: PracticeDbId): Promise<Database> {
   if (!p) {
     p = (async () => {
       const SQL = await getSql();
+      if (dbId === 'dataqa') {
+        const db = new SQL.Database();
+        db.run(DATAQA_SEED_SQL);
+        return db;
+      }
       if (dbId !== 'company') {
         const res = await fetch(`/${dbId}.sqlite`);
         if (!res.ok) throw new Error(`Không tải được /${dbId}.sqlite (HTTP ${res.status}).`);
@@ -116,7 +122,9 @@ export async function getTablePreviews(dbId: PracticeDbId): Promise<TablePreview
           ? EMPLOYEES_TABLES
           : dbId === 'mystery'
             ? MYSTERY_TABLES
-            : PRACTICE_TABLES;
+            : dbId === 'dataqa'
+              ? DATAQA_TABLES
+              : PRACTICE_TABLES;
   return tables.map((name) => {
     const head = execToResult(db, `SELECT * FROM ${name} LIMIT 6`);
     const count = execToResult(db, `SELECT COUNT(*) AS n FROM ${name}`);

@@ -1,5 +1,8 @@
-// Bản tiếng Việt của 126 câu hỏi–đáp kỹ thuật QA (ghép theo id với QA_ITEMS trong english-qa.ts).
-export const QA_VI: Record<string, { q: string; a: string }> = {
+// Bản tiếng Việt của 146 câu hỏi–đáp kỹ thuật QA (ghép theo id với QA_ITEMS trong english-qa.ts): câu hỏi và trả lời mẫu;
+// bản 30 giây và câu hỏi đào sâu nằm ở english-qa-vi-short.ts, gộp vào cuối file.
+import { QA_VI_SHORT } from './english-qa-vi-short';
+
+export const QA_VI: Record<string, { q: string; a: string; short?: string; followUps?: { question: string; answer: string }[] }> = {
   'qa-f01': {
     q: 'Severity và priority khác nhau ở điểm nào?',
     a: 'Severity nói về mức độ nghiêm trọng về mặt kỹ thuật: lỗi làm hỏng chức năng đến đâu. Priority nói về độ gấp về mặt nghiệp vụ: cần sửa sớm đến mức nào. Ví dụ trang thanh toán bị crash thì cả severity lẫn priority đều cao. Còn lỗi chính tả ở trang chủ severity thấp, nhưng nếu khách hàng nhìn thấy ngay thì priority lại cao. Thường QA (Quality Assurance — đảm bảo chất lượng) đánh giá severity, còn priority thì chốt cùng product owner.',
@@ -29,7 +32,7 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
     a: 'Entry criteria là điều kiện phải đủ trước khi bắt đầu test: yêu cầu hoặc user story đã review và chốt, môi trường test ổn định, dữ liệu mẫu sẵn sàng, bản build đã qua smoke test — chúng ngăn tester lãng phí thời gian trên bản build chưa sẵn sàng. Exit criteria định nghĩa khi nào test được coi là xong: toàn bộ test case mức critical và high đã chạy, tỉ lệ pass đạt mức đã cam kết như từ 95% trở lên, không còn bug blocker hay critical đang mở, và báo cáo tổng kết test đã hoàn tất. Cả hai đều nằm trong test plan, thống nhất với các bên từ đầu, để bắt đầu và kết thúc là quyết định dựa trên bằng chứng, không phải cảm tính hay áp lực deadline.',
   },
   'qa-f08': {
-    q: 'Black-box, white-box và grey-box testing khác nhau ở điểm nào?',
+    q: 'Black-box, white-box và grey-box testing khác nhau ở điểm nào — xét theo mức tester biết về bên trong hệ thống?',
     a: 'Black-box là test chức năng mà không biết code bên trong, chỉ nhìn đầu vào và đầu ra. White-box thì biết cấu trúc code, thiết kế test theo các nhánh, các đường chạy trong code — phần này thường dev làm bằng unit test. Grey-box nằm ở giữa: tester biết một phần bên trong, ví dụ được vào database hay xem API (Application Programming Interface — giao diện lập trình ứng dụng) contract. Tôi hay làm kiểu này: vừa test UI (User Interface — giao diện người dùng) như người dùng thật, vừa chọc vào database bằng SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu) để kiểm tra dữ liệu.',
   },
   'qa-f09': {
@@ -504,4 +507,88 @@ export const QA_VI: Record<string, { q: string; a: string }> = {
     q: 'Bạn kiểm thử trường audit và xóa mềm (soft delete) thế nào?',
     a: 'Với trường audit, tôi tạo và cập nhật bản ghi bằng các người dùng khác nhau và kiểm chứng created_at, created_by, updated_at, updated_by được đặt đúng, trường created không bao giờ thay đổi ở các lần cập nhật sau, và mốc thời gian dùng múi giờ nhất quán. Với xóa mềm, tôi xóa một bản ghi và kiểm chứng nó biến mất khỏi truy vấn thông thường và UI (User Interface — giao diện người dùng) nhưng vẫn còn trong bảng với cờ hoặc mốc thời gian đã xóa, các bản ghi liên quan giữ nhất quán, và báo cáo loại trừ nó. Tôi cũng test các biên khó: tạo lại bản ghi với cùng giá trị unique sau khi xóa mềm, và khôi phục bản ghi đã xóa nếu hệ thống hỗ trợ.',
   },
+  'qa-f11': {
+    q: "Kiểm thử chức năng và phi chức năng khác nhau ở điểm nào?",
+    a: "Kiểm thử chức năng kiểm tra hệ thống làm gì: từng tính năng có chạy đúng yêu cầu không, ví dụ lệnh chuyển tiền có chuyển đúng số tiền tới đúng tài khoản không. Kiểm thử phi chức năng kiểm tra hệ thống làm tốt tới đâu: hiệu năng, bảo mật, khả năng sử dụng, khả năng tiếp cận, độ tin cậy và tương thích. Một tính năng có thể qua hết test chức năng mà vẫn làm người dùng thất vọng vì mất mười giây mới phản hồi hoặc không dùng được bằng bàn phím. Vì vậy khi lập kế hoạch, tôi liệt kê rõ các yêu cầu phi chức năng, kèm mục tiêu đo được đã thống nhất với team, vì đây là loại yêu cầu hay bị bỏ ngỏ nhất.",
+  },
+  'qa-f12': {
+    q: "Kiểm thử tĩnh là gì, và QA (Quality Assurance — đảm bảo chất lượng) tìm được gì khi review?",
+    a: "Kiểm thử tĩnh là xem xét các sản phẩm công việc mà không chạy phần mềm: review yêu cầu, user story, thiết kế, test case và code, cộng với các công cụ phân tích tĩnh như linter. Khi review yêu cầu, tôi tìm chỗ mơ hồ, quy tắc còn thiếu, chỗ mâu thuẫn và tiêu chí chấp nhận không kiểm thử được, kiểu \"trang phải tải nhanh\" mà không có con số. Phát hiện lỗ hổng ở giai đoạn này chỉ tốn một cuộc trao đổi; phát hiện sau khi phát hành thì tốn công sửa, test lại, có khi thành sự cố. Vì thế tôi coi review là công việc kiểm thử thật sự, có ghi lại phát hiện, chứ không phải thủ tục.",
+  },
+  'qa-t13': {
+    q: "Kiểm thử ứng dụng mobile khác kiểm thử ứng dụng web ở điểm nào?",
+    a: "Mobile thêm những điều kiện mà web hiếm gặp. Ứng dụng phải chịu được các gián đoạn — cuộc gọi đến, thông báo, chuyển sang app khác, khóa màn hình — rồi quay lại đúng trạng thái. Thay đổi mạng rất quan trọng: chuyển giữa Wi-Fi và dữ liệu di động, sóng yếu, hoặc mất mạng giữa chừng khi đang gửi yêu cầu. Tôi cũng test quyền của OS (Operating System — hệ điều hành) được cấp, bị từ chối hoặc bị thu hồi sau đó, nhiều kích thước màn hình và phiên bản OS, thao tác cử chỉ, tình trạng pin yếu và thiếu bộ nhớ, cùng các luồng cài đặt, cập nhật, gỡ cài đặt. Cuối cùng, việc phát hành cũng khác: phải qua duyệt của store và có người dùng không chịu cập nhật, nên các phiên bản app cũ vẫn phải chạy được với backend hiện tại.",
+  },
+  'qa-t14': {
+    q: "Bạn kiểm thử nâng cấp ứng dụng và tương thích ngược trên mobile thế nào?",
+    a: "Tôi cài bản đã phát hành trước đó, tạo trạng thái sử dụng thật — phiên đăng nhập, cài đặt đã lưu, dữ liệu cache và offline — rồi nâng cấp lên build mới, kiểm tra không mất gì và việc migration database cục bộ chạy đúng. Tôi cũng test nhảy cóc phiên bản, vì nhiều người dùng bỏ qua vài bản liền. Phía backend, các phiên bản app cũ còn người dùng phải tiếp tục chạy được với API (Application Programming Interface — giao diện lập trình ứng dụng) mới, nên tôi chạy app cũ với backend mới và kiểm tra thông báo bắt buộc cập nhật hoặc gợi ý cập nhật khi một bản cũ không còn được hỗ trợ. Chỉ cài mới là chưa đủ; luồng nâng cấp mới là nơi nhiều lỗi phát hành mobile ẩn nấp.",
+  },
+  'qa-t15': {
+    q: "Bạn kiểm thử push notification (thông báo đẩy) thế nào?",
+    a: "Tôi test cả chuỗi, không chỉ xem thông báo có hiện không: sự kiện kích hoạt, backend gửi đi, việc nhận được, và điều gì xảy ra khi người dùng chạm vào. Việc nhận thông báo phải kiểm tra khi app đang mở ở foreground, chạy nền và đã tắt hẳn, vì mỗi trạng thái được xử lý khác nhau. Chạm vào thông báo phải mở đúng màn hình qua deep link, kể cả khi người dùng đã đăng xuất hoặc mục đó không còn tồn tại. Tôi cũng kiểm tra trường hợp từ chối quyền, cài đặt thông báo theo từng loại, thông báo trùng, nội dung và ngôn ngữ đúng, và không có dữ liệu nhạy cảm như số tài khoản đầy đủ hiện trên màn hình khóa.",
+  },
+  'qa-t16': {
+    q: "Kiểm thử khả năng tiếp cận (accessibility testing) là gì, và bạn tiếp cận nó thế nào?",
+    a: "Kiểm thử khả năng tiếp cận kiểm tra xem người khuyết tật có dùng được sản phẩm không — người dùng trình đọc màn hình, chỉ dùng bàn phím, phóng to màn hình, hoặc thị lực kém hay mù màu. Chuẩn tham chiếu thường dùng là WCAG (Web Content Accessibility Guidelines — hướng dẫn về khả năng tiếp cận nội dung web), dựa trên bốn nguyên tắc: nội dung phải nhận biết được, thao tác được, hiểu được và bền vững. Cách làm của tôi kết hợp ba lớp: quét tự động để bắt lỗi rõ ràng như thiếu nhãn hay độ tương phản thấp, kiểm tra thủ công bằng bàn phím và trình đọc màn hình trên các hành trình chính, và đưa tiêu chí accessibility vào user story để được thiết kế từ đầu thay vì vá lúc cuối. Công cụ tự động chỉ tìm được một phần vấn đề, nên lớp thủ công là bắt buộc.",
+  },
+  'qa-t17': {
+    q: "Bạn kiểm thử điều hướng bằng bàn phím và hỗ trợ trình đọc màn hình thế nào?",
+    a: "Với bàn phím, tôi cất chuột đi và đi hết các hành trình chính chỉ bằng Tab, Shift+Tab, Enter, Space, phím mũi tên và Escape. Tôi kiểm tra mọi phần tử tương tác đều tới được, thứ tự focus theo đúng thứ tự hiển thị, viền focus luôn nhìn thấy, hộp thoại giữ focus bên trong và trả focus về chỗ cũ khi đóng, và không có chỗ nào bị kẹt bàn phím. Với trình đọc màn hình, tôi dùng công cụ thật như NVDA (NonVisual Desktop Access — trình đọc màn hình miễn phí) trên Windows hoặc VoiceOver trên thiết bị Apple, và nghe xem nút và liên kết có tên rõ nghĩa không, tiêu đề và vùng trang có đúng không, nhãn ô nhập và thông báo lỗi có được đọc lên không, và các cập nhật động như thông báo thành công có được đọc không.",
+  },
+  'qa-t18': {
+    q: "Những kiểm tra accessibility nào tự động hóa được, và giới hạn của chúng là gì?",
+    a: "Tôi tự động hóa được các kiểm tra dựa trên quy tắc bằng thư viện như axe-core, chạy trong Playwright hoặc pipeline CI (Continuous Integration — tích hợp liên tục) trên các trang chính: thiếu alt text cho ảnh, thiếu nhãn cho ô nhập, độ tương phản màu không đủ, thuộc tính ARIA (Accessible Rich Internet Applications — chuẩn thuộc tính hỗ trợ tiếp cận) sai, trùng ID, thiếu khai báo ngôn ngữ trang. Tôi cho build fail khi có vi phạm nghiêm trọng mới, để bắt lỗi hồi quy sớm. Giới hạn là điều quan trọng: công cụ thấy được ảnh có alt text nhưng không biết nội dung đó có ý nghĩa không, và không đánh giá được thứ tự focus, luồng có hợp lý khi dùng trình đọc màn hình không, hay thông báo lỗi có dễ hiểu không. Những thứ đó vẫn cần kiểm tra thủ công trên hành trình chính.",
+  },
+  'qa-t19': {
+    q: "Bạn lập kế hoạch kiểm thử hiệu năng thế nào?",
+    a: "Tôi bắt đầu từ câu hỏi mà bài test phải trả lời, ví dụ \"luồng thanh toán có chịu được lúc cao điểm dự kiến với thời gian phản hồi p95 dưới hai giây không?\", và thống nhất các mục tiêu đó với team chứ không tự đặt ra. Sau đó tôi dựng mô hình tải từ số liệu thực tế trên production hoặc dự báo nghiệp vụ: những hành trình nào, tỉ lệ ra sao, bao nhiêu người dùng đồng thời và tốc độ yêu cầu đến. Môi trường nên càng giống production càng tốt, với khối lượng dữ liệu thực tế, và tôi ghi lại số liệu nền trước mọi thay đổi để so sánh kết quả. Cuối cùng tôi chọn loại test — load ở mức cao điểm dự kiến, stress vượt quá mức đó, soak chạy kéo dài nhiều giờ — và các chỉ số máy chủ cần theo dõi trong lúc chạy.",
+  },
+  'qa-t20': {
+    q: "Bạn xem những chỉ số nào trong báo cáo load test?",
+    a: "Phía client: throughput tính theo số yêu cầu hoặc giao dịch mỗi giây, các phân vị thời gian phản hồi như p90, p95 và p99, và tỉ lệ lỗi — luôn đọc cùng nhau, vì throughput cao mà lỗi tăng thì không phải thành công. Tôi không dựa vào thời gian phản hồi trung bình, vì nó che mất phần đuôi chậm mà người dùng thật cảm nhận được. Phía máy chủ: CPU (Central Processing Unit — bộ xử lý trung tâm), bộ nhớ, garbage collection, mức dùng thread pool và connection pool, thời gian truy vấn database và độ dài hàng đợi, để xem tài nguyên nào bão hòa trước. Tôi cũng xem xu hướng theo thời gian: thời gian phản hồi cứ tăng dần dù tải không đổi thường là dấu hiệu rò rỉ bộ nhớ hoặc hàng đợi phình ra.",
+  },
+  'qa-t21': {
+    q: "Điều gì làm một kịch bản load test sát thực tế?",
+    a: "Ghi lại một hành trình một lần rồi phát lại với nhiều người dùng là chưa đủ. Kịch bản cần correlation — lấy các giá trị động như session token hay mã đơn hàng từ phản hồi trước để dùng cho yêu cầu sau — và parameterization (tham số hóa), để mỗi người dùng ảo đăng nhập bằng một tài khoản khác và tìm dữ liệu khác nhau, thay vì cùng đánh vào một bản ghi đã được cache. Tôi thêm think time (thời gian nghỉ giữa các bước) và tăng tải dần, vì người dùng thật không gửi yêu cầu liên tục hay cùng đổ vào trong một giây. Các công cụ như JMeter, k6 hay Gatling đều hỗ trợ những việc này; tôi cũng thêm kiểm tra nội dung phản hồi, vì một trang lỗi trả về nhanh không phải là giao dịch thành công.",
+  },
+  'qa-t22': {
+    q: "Thời gian phản hồi xấu đi khi có tải. Bạn tìm điểm nghẽn thế nào?",
+    a: "Trước tiên tôi tìm mức tải mà từ đó hiệu năng bắt đầu xấu đi, và những yêu cầu nào bị ảnh hưởng — tất cả thì gợi ý một tài nguyên dùng chung, chỉ một số thì chỉ ra đoạn code hoặc câu truy vấn cụ thể. Sau đó tôi đối chiếu thời điểm đó với chỉ số máy chủ: CPU hoặc bộ nhớ chạm ngưỡng, connection pool hay thread pool cạn, truy vấn database chậm, chờ khóa, hoặc hàng đợi phình ra. Trace của APM (Application Performance Monitoring — giám sát hiệu năng ứng dụng) giúp rất nhiều, vì nó cho thấy thời gian bị tiêu ở đâu bên trong một yêu cầu chậm, qua các service và lệnh gọi database. Tôi thay đổi từng thứ một rồi chạy lại đúng bài test đó, để team biết bản sửa nào thực sự có tác dụng.",
+  },
+  'qa-a13': {
+    q: "Cơ chế auto-waiting và web-first assertion của Playwright hoạt động thế nào?",
+    a: "Trước một thao tác như click hay fill, Playwright tự chờ cho tới khi phần tử sẵn sàng thao tác: đã gắn vào trang, đang hiển thị, đứng yên chứ không đang chạy hiệu ứng, được bật, và nhận được sự kiện. Các web-first assertion như expect(locator).toHaveText() hay toBeVisible() liên tục thử lại cho tới khi điều kiện đúng hoặc hết thời gian chờ, thay vì kiểm tra một lần. Kết hợp lại, chúng loại bỏ hầu hết nhu cầu chờ tường minh và gần như mọi lệnh sleep cố định — một nguồn chính gây test chập chờn (flaky). Lỗi hay gặp là đọc giá trị trước, ví dụ bằng textContent(), rồi mới so sánh bằng expect thông thường, làm mất cơ chế thử lại và đưa sự chập chờn quay về.",
+  },
+  'qa-a14': {
+    q: "Bạn xử lý đăng nhập và xác thực trong test Playwright thế nào?",
+    a: "Đăng nhập qua UI (User Interface — giao diện người dùng) ở mọi test vừa chậm vừa khiến mọi test phụ thuộc vào trang đăng nhập. Thay vào đó, tôi đăng nhập một lần trong một setup project — qua UI, hoặc nhanh hơn là qua API (Application Programming Interface — giao diện lập trình ứng dụng) — và lưu trạng thái trình duyệt bằng storageState, tức là lưu cookie và local storage ra một file. Các test project khác khai báo phụ thuộc vào setup đó và dùng lại trạng thái đã lưu, nên bắt đầu là đã đăng nhập sẵn. Với nhiều vai trò, tôi giữ mỗi vai trò một file trạng thái, các file này không đưa vào version control, và bản thân luồng đăng nhập vẫn có test riêng.",
+  },
+  'qa-a15': {
+    q: "Bạn mock request mạng trong Playwright thế nào và khi nào?",
+    a: "Playwright chặn được request bằng page.route(): tôi có thể trả về phản hồi giả, sửa phản hồi thật, hủy request, hoặc chỉ chờ nó và xem app đã gửi gì. Tôi dùng mock để tới những trạng thái khó tạo bằng dữ liệu thật — danh sách rỗng, lỗi máy chủ năm trăm, timeout, tên rất dài, hoặc dịch vụ bên thứ ba không có môi trường test. Nó cũng làm test UI (User Interface — giao diện người dùng) nhanh và ổn định hơn khi backend không phải là thứ bài test đó cần kiểm tra. Rủi ro là mock lệch dần so với API (Application Programming Interface — giao diện lập trình ứng dụng) thật, nên tôi dựa dữ liệu mock trên contract thật và vẫn chạy test đầu-cuối với backend thật cho các hành trình quan trọng.",
+  },
+  'qa-a16': {
+    q: "Fixture trong Playwright là gì, và vì sao nên dùng?",
+    a: "Fixture là một phần chuẩn bị test dùng lại được, Playwright tạo ra khi cần và tự dọn dẹp. Những thứ có sẵn như page, context và request vốn đã là fixture; với test.extend tôi thêm fixture riêng, ví dụ một trang đã đăng nhập, một page object, hoặc một người dùng test được tạo qua API (Application Programming Interface — giao diện lập trình ứng dụng) và xóa sau khi test xong. Test chỉ khai báo cần fixture nào, nên phần chuẩn bị không bị chép đi chép lại giữa các file, và đoạn dọn dẹp sau use() vẫn chạy kể cả khi test fail. Fixture có thể có phạm vi test — tạo cho từng test — hoặc phạm vi worker — tạo một lần cho mỗi worker, hữu ích với tài nguyên tốn kém.",
+  },
+  'qa-a17': {
+    q: "Một test Playwright chỉ fail trên CI (Continuous Integration — tích hợp liên tục). Bạn debug thế nào?",
+    a: "Tôi cấu hình pipeline để giữ bằng chứng: trace ở lần chạy lại đầu tiên, ảnh chụp và video khi fail, tất cả xuất ra thành artifact. Trace viewer là công cụ hữu ích nhất, vì nó cho xem từng thao tác kèm ảnh chụp DOM (Document Object Model — cấu trúc trang) trước và sau, cùng request mạng và log console, nên tôi thấy được trang thực sự trông thế nào lúc fail. Sau đó tôi so CI với máy mình: chế độ headless, kích thước màn hình, CPU chậm hơn, nhiều worker chạy song song dùng chung dữ liệu, múi giờ, và dữ liệu test có ở máy mình mà CI không có. Tôi tái hiện ở máy với đúng các thiết lập đó, và nếu nguyên nhân là tranh chấp thời điểm hay dữ liệu dùng chung, tôi sửa test hoặc sửa app chứ không chỉ thêm retry.",
+  },
+  'qa-l13': {
+    q: "Definition of Done là gì, và QA (Quality Assurance — đảm bảo chất lượng) đóng góp gì vào nó?",
+    a: "Definition of Done là danh sách kiểm tra chung của team mà mọi hạng mục backlog phải đạt trước khi được tính là xong — ví dụ code đã review, tiêu chí chấp nhận đã test, test tự động đã thêm và đang pass, không còn lỗi nghiêm trọng đang mở, tài liệu đã cập nhật. Nó khác với tiêu chí chấp nhận, vốn riêng cho từng story; Definition of Done áp dụng cho tất cả. Là QA, tôi giúp làm cho các phần liên quan tới kiểm thử cụ thể và kiểm chứng được, như cần những cấp độ test nào và các lỗi nhỏ đã biết thì xử lý ra sao. Tôi cũng nêu ra ở buổi retrospective khi các hạng mục cứ được gọi là xong trong khi những bước kiểm tra quan trọng bị bỏ qua.",
+  },
+  'qa-l14': {
+    q: "Kỹ sư QA (Quality Assurance — đảm bảo chất lượng) làm gì trong từng sự kiện Scrum?",
+    a: "Trong buổi refinement backlog, tôi đặt câu hỏi để làm lộ ra quy tắc còn thiếu và trường hợp biên, và giúp viết tiêu chí chấp nhận kiểm thử được — thường qua một buổi three amigos ngắn với product owner và một developer. Trong sprint planning, tôi đảm bảo công sức test, dữ liệu test và nhu cầu môi trường được tính vào ước lượng, chứ không phải nghĩ tới sau. Trong daily scrum, tôi nêu sớm các vướng mắc, như môi trường hỏng hay một story chưa test được. Trong sprint review, tôi có thể trình diễn hành vi đã được test và nêu các giới hạn đã biết, còn ở retrospective tôi mang tới dữ kiện chất lượng — lỗi lọt ra production, test chập chờn, bàn giao muộn — để việc cải tiến dựa trên bằng chứng.",
+  },
+  'qa-l15': {
+    q: "Làm sao để việc test không bị dồn hết vào mấy ngày cuối sprint?",
+    a: "Tình trạng đó là một mini-waterfall bên trong sprint, và cách sửa chủ yếu nằm ở dòng chảy công việc, không phải ở việc tester làm nhanh hơn. Tôi khuyến khích chia story thành những lát nhỏ có thể làm xong và test trong vài ngày, và giới hạn số story làm dở cùng lúc, để các hạng mục tới tay test liên tục. Tôi bắt đầu thiết kế test ngay khi đang phát triển, test các build sớm hoặc nhánh tính năng, và làm cặp với developer về automation để test được viết cùng lúc với code. Nếu bảng công việc vẫn cho thấy mọi thứ đổ về vào ngày cuối, tôi mang số liệu đó ra retrospective, vì đây là vấn đề của cả team chứ không riêng QA.",
+  },
 };
+
+for (const [id, extra] of Object.entries(QA_VI_SHORT)) {
+  if (QA_VI[id]) Object.assign(QA_VI[id], extra);
+}

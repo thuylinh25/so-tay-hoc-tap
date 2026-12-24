@@ -8,7 +8,7 @@ import { KindIcon, LevelBadge, PageHeader, ProgressBar } from '../ui';
 
 type NodeState = 'completed' | 'current' | 'learning' | 'not-started';
 
-/** Bước hiện tại = bước đầu tiên chưa học xong. Các bước sau đó đang mở dở vẫn hiện "Đang học". */
+/** Bước tiếp theo = bước đầu tiên chưa học xong. Các bước sau đó đang mở dở vẫn hiện "Đang học". */
 export function roadmapStates(s: LearningState, r: Roadmap): NodeState[] {
   const current = r.steps.findIndex((slug) => statusOf(s, slug) !== 'completed');
   return r.steps.map((slug, i) => {
@@ -19,7 +19,7 @@ export function roadmapStates(s: LearningState, r: Roadmap): NodeState[] {
   });
 }
 
-const stateLabel: Record<NodeState, string> = { completed: 'Đã học', current: 'Bước hiện tại', learning: 'Đang học', 'not-started': 'Chưa học' };
+const stateLabel: Record<NodeState, string> = { completed: 'Đã học', current: 'Bước tiếp theo', learning: 'Đang học', 'not-started': 'Chưa học' };
 
 const stateBadge: Record<NodeState, string> = {
   completed: 'bg-success-soft text-success',
@@ -54,10 +54,10 @@ export function RoadmapsIndex() {
                   <div className="min-w-0 flex-1">
                     <h2 className="font-display text-lg font-semibold">{r.title}</h2>
                     <p className="tabular text-sm text-muted">
-                      {done}/{r.steps.length} chặng đã hoàn thành
+                      {done}/{r.steps.length} chặng xong
                     </p>
                   </div>
-                  <span className="tabular shrink-0 font-display text-lg font-semibold">{pct}%</span>
+                  <span className="shrink-0 text-right"><span className="tabular block font-display text-lg font-semibold">{pct}%</span><span className="block text-xs text-muted">tiến độ</span></span>
                 </div>
                 <p className="flex-1 text-sm text-ink-2">{r.description}</p>
                 <div className="flex gap-1" aria-hidden>
@@ -112,7 +112,7 @@ export function RoadmapDetail({ id }: { id: string }) {
           </div>
           <div className="shrink-0 text-right">
             <div className="tabular font-display text-3xl font-bold">{pct}%</div>
-            <div className="text-xs text-muted">hoàn thành</div>
+            <div className="text-xs text-muted">tiến độ</div>
           </div>
         </div>
 
@@ -120,7 +120,7 @@ export function RoadmapDetail({ id }: { id: string }) {
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
             <span className="font-medium">Tiến độ học tập</span>
             <span className="tabular text-muted">
-              {done}/{total} chặng đã hoàn thành
+              {done}/{total} chặng xong
             </span>
           </div>
           <ProgressBar value={pct} />
@@ -128,7 +128,7 @@ export function RoadmapDetail({ id }: { id: string }) {
             <p className="min-w-0 text-sm text-muted">
               {currentDoc ? (
                 <>
-                  Chặng hiện tại: <span className="font-medium text-ink-2">{currentDoc.title}</span>
+                  Chặng tiếp theo: <span className="font-medium text-ink-2">{currentDoc.title}</span>
                 </>
               ) : (
                 'Bạn đã hoàn thành toàn bộ lộ trình này.'

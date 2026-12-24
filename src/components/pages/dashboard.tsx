@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, BookMarked, Bookmark, Flame, Sparkles } from 'lucide-react';
+import { ArrowRight, BookMarked, Bookmark, Check, Flame, Layers, Sparkles } from 'lucide-react';
 import { docs, docsInDomain, domains, getDoc, getRoadmap, getTopic, type Doc } from '@/lib/content';
-import { percentDone, statusOf, streak, useLearning, type LearningState } from '@/lib/store';
+import { percentDone, setStatus, statusOf, streak, useLearning, type LearningState } from '@/lib/store';
 import { cardHover, KindIcon, PageHeader, ProgressBar, StatusIcon, timeAgo } from '../ui';
 
 function nextInRoadmap(s: LearningState, exclude: string | null): Doc | null {
@@ -20,6 +20,10 @@ export function Dashboard() {
     .filter((x): x is { doc: Doc; p: (typeof x)['p'] } => !!x.doc);
   const current = opened.find((x) => x.p.status === 'learning') ?? null;
   const recommended = nextInRoadmap(s, current?.doc.slug ?? null);
+  // Không có bài đang học thì thẻ trái đã dùng `recommended` → thẻ phải gợi ý bước sau đó, tránh trùng.
+  const upNext = current ? recommended : nextInRoadmap(s, recommended?.slug ?? null);
+  const now = Date.now();
+  const dueCards = Object.values(s.qa).filter((q) => q.due != null && q.due <= now).length;
 
   const completed = docs.filter((d) => statusOf(s, d.slug) === 'completed').length;
   const overallPct = docs.length ? Math.round((completed / docs.length) * 100) : 0;
@@ -40,7 +44,6 @@ export function Dashboard() {
         title="Sổ tay học tập"
         icon={<BookMarked className="size-6" />}
         stat={{ value: `${overallPct}%`, label: 'hoàn thành' }}
-        progress={{ value: overallPct, label: 'Tiến độ học tập', sub: `${completed}/${docs.length} tài liệu đã học` }}
       >
         {docs.length} tài liệu trong {domains.length - 1} lĩnh vực.
       </PageHeader>
@@ -66,9 +69,20 @@ export function Dashboard() {
                     <span className="tabular text-sm text-muted">{pct}%</span>
                   </div>
                 )}
-                <Link href={`/learn/${d.slug}`} className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink motion-safe:transition hover:opacity-90">
-                  {current ? 'Học tiếp' : 'Bắt đầu'} <ArrowRight className="size-4" />
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link href={`/learn/${d.slug}`} className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink motion-safe:transition hover:opacity-90">
+                    {current ? 'Học tiếp' : 'Bắt đầu'} <ArrowRight className="size-4" />
+                  </Link>
+                  {current && pct >= 95 && (
+                    <button
+                      type="button"
+                      onClick={() => setStatus(d.slug, 'completed')}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line px-4 py-2.5 text-sm font-medium hover:border-accent hover:text-accent"
+                    >
+                      <Check className="size-4" /> Đã đọc hết — đánh dấu đã học
+                    </button>
+                  )}
+                </div>
               </>
             );
           })()}
@@ -78,10 +92,10 @@ export function Dashboard() {
           <div className="eyebrow flex items-center gap-1.5">
             <Sparkles className="size-3.5" aria-hidden /> Bài nên học tiếp
           </div>
-          {recommended ? (
+          {upNext ? (
             <>
-              <Link href={`/learn/${recommended.slug}`} className="font-display text-lg font-semibold hover:text-accent">
-                {recommended.title}
+              <Link href={`/learn/${upNext.slug}`} className="font-display text-lg font-semibold hover:text-accent">
+                {upNext.title}
               </Link>
               <p className="text-sm text-muted">
                 Bước tiếp theo trong{' '}
@@ -92,10 +106,29 @@ export function Dashboard() {
               </p>
             </>
           ) : (
-            <p className="text-sm text-muted">Bạn đã hoàn thành Lộ trình Automation Tester.</p>
+            <p className="text-sm text-muted">
+              {recommended && !current
+                ? 'Bài bên trái là bước cuối của Lộ trình Automation Tester.'
+                : 'Bạn đã hoàn thành Lộ trình Automation Tester.'}
+            </p>
           )}
         </div>
       </section>
+
+      {dueCards > 0 && (
+        <Link
+          href="/flashcards"
+          className={`flex items-center gap-3 rounded-xl border border-warn/40 bg-warn-soft px-5 py-3.5 ${cardHover}`}
+        >
+          <Layers className="size-5 shrink-0 text-warn" aria-hidden />
+          <span className="flex-1 text-sm">
+            <span className="tabular font-semibold">{dueCards} thẻ</span> đến hạn ôn — ôn đúng hạn để không quên.
+          </span>
+          <span className="inline-flex items-center gap-1 text-sm font-semibold text-warn">
+            Ôn ngay <ArrowRight className="size-4" />
+          </span>
+        </Link>
+      )}
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="Thống kê học tập">
         {stats.map((st) => (
@@ -129,7 +162,7 @@ export function Dashboard() {
                     <span className="flex items-baseline justify-between text-sm">
                       <span className="font-medium group-hover:text-accent">{dm.title}</span>
                       <span className="tabular text-muted">
-                        {done}/{list.length} · {pct}%
+                        {done}/{list.length} bài xong · tiến độ {pct}%
                       </span>
                     </span>
                     <ProgressBar value={pct} />
@@ -158,10 +191,12 @@ export function Dashboard() {
             <p className="text-sm text-muted">Chưa mở bài nào.</p>
           )}
 
-          <h2 className="mt-4 flex items-center gap-2 font-display text-lg font-semibold">
-            <Bookmark className="size-4" aria-hidden /> Bookmark
-          </h2>
-          {s.bookmarks.length ? (
+          {/* Chưa có bookmark thì ẩn cả mục: ô thống kê đã báo 0, hướng dẫn nằm ở trang Bookmark. */}
+          {s.bookmarks.length > 0 && (
+            <>
+            <h2 className="mt-4 flex items-center gap-2 font-display text-lg font-semibold">
+              <Bookmark className="size-4" aria-hidden /> Bookmark
+            </h2>
             <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
               {s.bookmarks.slice(0, 5).map((b) => {
                 const d = getDoc(b.docSlug);
@@ -184,8 +219,7 @@ export function Dashboard() {
                 </Link>
               </li>
             </ul>
-          ) : (
-            <p className="text-sm text-muted">Bấm Bookmark trong bài, hoặc biểu tượng bookmark cạnh từng mục trong mục lục.</p>
+            </>
           )}
         </section>
       </div>

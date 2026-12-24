@@ -75,7 +75,6 @@ export function Library() {
         title="Toàn bộ tài liệu"
         icon={<LibraryIcon className="size-6" />}
         stat={{ value: `${overallPct}%`, label: 'hoàn thành' }}
-        progress={{ value: overallPct, label: 'Tiến độ học tập', sub: `${doneAll}/${allDocs.length} tài liệu đã học` }}
       >
         Xếp theo nhóm, lĩnh vực và chủ đề. Bài học (Markdown/HTML) đọc được và tìm được toàn văn; sổ tay dạng ảnh mới tìm được theo tên.
       </PageHeader>
@@ -129,7 +128,7 @@ export function Library() {
               <div className="flex max-w-sm items-center gap-2 text-xs text-muted">
                 <ProgressBar value={catPct} className="flex-1" />
                 <span className="tabular">
-                  {catDocs.filter((d) => statusOf(s, d.slug) === 'completed').length}/{catDocs.length} · {catPct}%
+                  {catDocs.filter((d) => statusOf(s, d.slug) === 'completed').length}/{catDocs.length} bài xong · tiến độ {catPct}%
                 </span>
               </div>
             </div>
@@ -156,7 +155,7 @@ export function Library() {
                       <div className="flex max-w-xs items-center gap-2 text-xs text-muted">
                         <ProgressBar value={pct} className="flex-1" />
                         <span className="tabular">
-                          {all.filter((d) => statusOf(s, d.slug) === 'completed').length}/{all.length} · {pct}%
+                          {all.filter((d) => statusOf(s, d.slug) === 'completed').length}/{all.length} bài xong · tiến độ {pct}%
                         </span>
                       </div>
                     </div>

@@ -1,4 +1,4 @@
-// Bản tiếng Việt 8 bài live exercise (ghép theo id với EXERCISE_ITEMS trong english-exercise.ts).
+// Bản tiếng Việt 13 bài live exercise (ghép theo id với EXERCISE_ITEMS trong english-exercise.ts).
 export const EXERCISE_VI: Record<string, { q: string; a: string; short: string }> = {
   'ex-01': {
     q: 'Bài tập trực tiếp: Bạn có 20 phút. Hãy test tính năng đặt lớp học, nơi phụ huynh đăng ký hoạt động cho con. Trình bày cách bạn sẽ làm.',
@@ -87,5 +87,60 @@ export const EXERCISE_VI: Record<string, { q: string; a: string; short: string }
       'Tôi báo cáo: nguyên nhân gốc kèm bằng chứng, phạm vi bị ảnh hưởng, và cách kiểm tra để lỗi không quay lại.',
     short:
       'Tôi bắt đầu từ chính các báo cáo: ai gặp, lúc nào, trước khi biến mất lượt đặt ở trạng thái gì. Rồi tôi kiểm tra database xem bản ghi mất thật hay chỉ bị ẩn bởi trạng thái hoặc bộ lọc ngày, xem thêm log và khả năng các thao tác chạy chồng nhau giữa đặt lịch với callback thanh toán. Tìm được mẫu chung thì tái hiện lỗi, đo phạm vi ảnh hưởng, và cập nhật rõ mình đã biết gì, đã loại trừ gì.',
+  },
+  'ex-09': {
+    q: "Bài tập trực tiếp: Test chức năng tìm kiếm sản phẩm có bộ lọc và sắp xếp trên trang thương mại điện tử. Bạn có 20 phút.",
+    a:
+      "Trước hết, tôi làm rõ: Tìm trên những trường nào? Khớp chính xác, khớp một phần hay khớp gần đúng? Các bộ lọc kết hợp với nhau thế nào — trong cùng một nhóm là AND hay OR? Sắp xếp mặc định là gì, kết quả phân trang ra sao?\n" +
+      "Rủi ro cao nhất: sản phẩm phù hợp mà không hiện trong kết quả, bộ lọc trả về sản phẩm không khớp điều kiện, số đếm sai, và kết quả bị đổi hoặc lặp lại giữa các trang.\n" +
+      "Tôi test trước: một từ khóa đã biết, đối chiếu kết quả với dữ liệu; từng bộ lọc riêng lẻ và kết hợp; số đếm trên bộ lọc khớp với kết quả; sắp xếp theo giá và theo ngày, kể cả các sản phẩm có giá trị bằng nhau nằm vắt qua ranh giới trang.\n" +
+      "Tiếp theo: tìm rỗng và tìm không có kết quả, ký tự đặc biệt, dấu tiếng Việt, chuỗi rất dài, khoảng trắng đầu và cuối, chữ hoa chữ thường, bộ lọc có được giữ khi bấm quay lại hoặc tải lại trang không, URL có phản ánh trạng thái không, và thời gian phản hồi khi tìm từ khóa rộng. Tôi cũng thử dữ liệu có thể làm hỏng câu truy vấn, như dấu nháy và ký tự đại diện.\n" +
+      "Tôi báo cáo: lỗi về độ chính xác trước — kết quả thiếu hoặc sai — rồi tới nhận xét về trải nghiệm và hiệu năng.",
+    short:
+      "Tôi hỏi rõ tìm trên trường nào, khớp kiểu gì, bộ lọc kết hợp ra sao. Rủi ro lớn nhất là kết quả thiếu hoặc sai và số đếm không khớp. Tôi đối chiếu một từ khóa đã biết với dữ liệu, test từng bộ lọc và kết hợp, sắp xếp khi có giá trị bằng nhau qua các trang, rồi tới ký tự đặc biệt, dấu tiếng Việt, ô trống, và trạng thái có giữ khi tải lại trang không.",
+  },
+  'ex-10': {
+    q: "Bài tập trực tiếp: Test chức năng tải lên giấy tờ, nơi khách hàng tải lên giấy tờ tùy thân để xác minh danh tính.",
+    a:
+      "Trước hết, tôi làm rõ: Cho phép những loại file nào, dung lượng tối đa bao nhiêu, tải được mấy file? Ảnh có bị nén hay kiểm tra chất lượng không? File lưu ở đâu, ai được xem, lưu trong bao lâu?\n" +
+      "Rủi ro cao nhất: giấy tờ nhạy cảm bị lộ cho người không có quyền, file độc hại được chấp nhận, và file trông như tải lên thành công nhưng thực ra bị mất hoặc gắn nhầm sang khách hàng khác.\n" +
+      "Tôi test trước: tải lên một file hợp lệ rồi kiểm tra file có trong kho lưu trữ và gắn đúng hồ sơ khách hàng; các mốc biên loại file và dung lượng — ngay dưới, bằng và ngay trên giới hạn; một file bị đổi tên thành đuôi giả; và phân quyền truy cập: khách hàng khác hoặc người chưa đăng nhập thử mở trực tiếp đường dẫn file.\n" +
+      "Tiếp theo: tải lên bị gián đoạn rồi thử lại, mạng chậm, tải trùng, ảnh rất nhỏ hoặc bị mờ, file rỗng và file hỏng, tên file có ký tự đặc biệt, thay thế giấy tờ đã tải, và file được xử lý thế nào khi khách hàng xóa tài khoản. Trên mobile, tôi kiểm tra quyền truy cập camera và thư viện ảnh.\n" +
+      "Tôi báo cáo: lỗi lộ dữ liệu và toàn vẹn dữ liệu trước, rồi tới phát hiện về kiểm tra đầu vào và trải nghiệm.",
+    short:
+      "Tôi hỏi rõ loại file, giới hạn dung lượng, nơi lưu và ai được xem. Rủi ro lớn nhất là giấy tờ lộ cho người không có quyền, file độc hại lọt qua, và file bị mất hoặc gắn nhầm khách hàng. Tôi kiểm tra file lưu và gắn đúng hồ sơ, mốc biên loại file và dung lượng, đuôi file giả, và mở thẳng đường dẫn file khi không có quyền.",
+  },
+  'ex-11': {
+    q: "Bài tập trực tiếp: Một app mobile cho nhân viên bán hàng thị trường cho phép tạo đơn khi không có mạng rồi đồng bộ sau. Bạn test thế nào?",
+    a:
+      "Trước hết, tôi làm rõ: Khi không có mạng thì làm được những gì? Dữ liệu được phép chưa đồng bộ trong bao lâu? Đồng bộ tự động hay bấm tay? Quy tắc xử lý xung đột khi cùng một bản ghi bị sửa ở cả máy chủ lẫn thiết bị là gì?\n" +
+      "Rủi ro cao nhất: đơn bị mất hoặc bị nhân đôi khi đồng bộ, xung đột âm thầm ghi đè dữ liệu mới hơn, và nhân viên tưởng đơn đã gửi đi trong khi thực ra chưa.\n" +
+      "Tôi test trước: tạo đơn khi mất mạng, có mạng lại rồi kiểm tra mỗi đơn tới máy chủ đúng một lần với dữ liệu đúng; mất mạng đúng lúc đang đồng bộ; thử lại sau khi đồng bộ lỗi; và app phải hiện rõ mục nào đang chờ, đã đồng bộ hay bị lỗi.\n" +
+      "Tiếp theo: xung đột như giá hoặc tồn kho đổi trên máy chủ trong lúc thiết bị mất mạng, tắt hẳn app hoặc khởi động lại máy khi còn dữ liệu chờ, đăng xuất khi còn đơn chưa đồng bộ, bộ nhớ máy gần đầy, đổi tài khoản trên máy dùng chung, và hàng đợi offline rất lớn. Tôi kiểm tra cả phía máy chủ chứ không chỉ nhìn màn hình app.\n" +
+      "Tôi báo cáo: lỗi mất và trùng dữ liệu trước, rồi tới cách xử lý xung đột và mức rõ ràng của app khi báo trạng thái đồng bộ.",
+    short:
+      "Tôi hỏi rõ khi mất mạng làm được gì, đồng bộ kích hoạt thế nào và quy tắc xung đột. Rủi ro lớn nhất là đơn bị mất hoặc nhân đôi và dữ liệu mới bị ghi đè âm thầm. Tôi test đơn offline tới máy chủ đúng một lần, mất mạng giữa lúc đồng bộ, thử lại, trạng thái chờ và lỗi hiện rõ, xung đột phía máy chủ, và tắt app khi còn dữ liệu chờ.",
+  },
+  'ex-12': {
+    q: "Bài tập trực tiếp: Test báo cáo giao dịch theo tháng, người dùng xem trên màn hình và xuất ra Excel và CSV (Comma-Separated Values — file giá trị phân tách bằng dấu phẩy).",
+    a:
+      "Trước hết, tôi làm rõ: Dữ liệu lấy từ đâu, có những bộ lọc nào? Tháng được tính theo múi giờ nào? Số tiền làm tròn thế nào? Xuất tối đa bao nhiêu dòng, file lớn có chạy nền không?\n" +
+      "Rủi ro cao nhất: tổng số không khớp với dữ liệu gốc, giao dịch bị mất hoặc bị đếm hai lần ở ranh giới tháng, và file xuất khác với những gì hiển thị trên màn hình.\n" +
+      "Tôi test trước: đối chiếu tổng tiền và số giao dịch của báo cáo với một câu SQL (Structured Query Language — ngôn ngữ truy vấn dữ liệu) độc lập trên dữ liệu gốc; giao dịch ở giây đầu tiên và giây cuối cùng của tháng theo đúng múi giờ; và màn hình, file Excel, file CSV cho ra cùng các dòng và cùng tổng.\n" +
+      "Tiếp theo: tháng không có giao dịch, tháng rất nhiều giao dịch, hoàn tiền và giao dịch đảo, định dạng tiền tệ và số, tiếng Việt có dấu và số 0 đứng đầu có giữ được khi mở bằng Excel không, dấu phẩy và dấu nháy trong trường CSV, thứ tự và tên cột, phân quyền để người dùng chỉ xuất được dữ liệu của mình, và xuất báo cáo đúng lúc giao dịch mới đang đổ vào.\n" +
+      "Tôi báo cáo: kết quả đối chiếu trước, kèm chính xác các chênh lệch tìm được, rồi tới lỗi định dạng và trải nghiệm.",
+    short:
+      "Tôi hỏi rõ nguồn dữ liệu, tháng tính theo múi giờ nào, cách làm tròn và giới hạn xuất file. Rủi ro lớn nhất là tổng không khớp dữ liệu gốc, giao dịch mất hoặc đếm đôi ở ranh giới tháng, và file xuất khác màn hình. Tôi đối chiếu bằng một câu SQL độc lập, test mốc thời gian biên, và so màn hình, Excel, CSV từng dòng.",
+  },
+  'ex-13': {
+    q: "Bài tập trực tiếp: Một lỗi trên production chặn một số khách hàng không thanh toán được. Team đã có hotfix và muốn phát hành ngay hôm nay. Bạn test thế nào?",
+    a:
+      "Trước hết, tôi làm rõ: Hotfix thay đổi chính xác những gì? Khách hàng nào, phương thức thanh toán nào bị ảnh hưởng? Có cách tái hiện lỗi gốc chắc chắn không? Kế hoạch rollback là gì?\n" +
+      "Rủi ro cao nhất: bản sửa không bao hết các trường hợp bị ảnh hưởng, làm hỏng những luồng thanh toán vẫn đang chạy tốt, và dữ liệu sai từ sự cố vẫn chưa được xử lý.\n" +
+      "Tôi test trước: tái hiện lỗi trên phiên bản hiện tại, rồi xác nhận lỗi đã hết trên build hotfix với đúng các bước và dữ liệu đó, rồi chạy regression tập trung vào các luồng thanh toán quanh chỗ sửa — phương thức thanh toán khác, các trường hợp lỗi, và hoàn tiền.\n" +
+      "Tiếp theo: kiểm tra các bản ghi bị ảnh hưởng trong sự cố — giao dịch lỗi hoặc làm dở — và thống nhất với team cách xử lý chúng. Sau khi phát hành, tôi theo dõi monitoring và log, và chạy smoke test trên production nếu quy trình cho phép.\n" +
+      "Tôi báo cáo: đã kiểm chứng những gì, những gì chưa test được vì thời gian, rủi ro còn lại, và điều kiện nào thì phải rollback, để quyết định phát hành được đưa ra với đầy đủ thông tin.",
+    short:
+      "Tôi hỏi rõ hotfix đổi chính xác gì, ai bị ảnh hưởng, cách tái hiện lỗi và kế hoạch rollback. Tôi tái hiện lỗi trên bản hiện tại, xác nhận đã hết với đúng các bước đó, và chạy regression tập trung quanh các luồng thanh toán lân cận. Rồi kiểm tra dữ liệu sai do sự cố, theo dõi monitoring sau phát hành, và báo rõ đã test gì, chưa test gì.",
   },
 };

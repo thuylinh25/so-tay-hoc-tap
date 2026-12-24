@@ -16,16 +16,16 @@ export const navItems = [
   { href: '/notes', label: 'Ghi chú', icon: NotebookPen },
   { href: '/flashcards', label: 'Flashcards', icon: Layers },
   { href: '/quiz', label: 'Quiz', icon: GraduationCap },
-  { href: '/interview', label: 'QA', icon: MessagesSquare },
+  { href: '/interview', label: 'Luyện trả lời', icon: MessagesSquare },
   { href: '/practice', label: 'Practice', icon: Terminal },
   { href: '/english', label: 'Ôn tập', icon: Languages },
 ] as const;
 
-// Nhóm điều hướng chỉ để dễ quét mắt: giữ nguyên nhãn, route và thứ tự tương đối của từng mục.
+// Nhóm điều hướng: Học tập = mọi chế độ ôn luyện; Cá nhân = dữ liệu của riêng người học. Route giữ nguyên.
 const navGroups: { title: string; hrefs: readonly string[] }[] = [
   { title: 'Khám phá', hrefs: ['/', '/library', '/roadmaps'] },
-  { title: 'Học tập', hrefs: ['/notes', '/flashcards', '/quiz', '/practice'] },
-  { title: 'Cá nhân', hrefs: ['/bookmarks', '/english', '/interview'] },
+  { title: 'Học tập', hrefs: ['/flashcards', '/quiz', '/interview', '/practice', '/english'] },
+  { title: 'Cá nhân', hrefs: ['/bookmarks', '/notes'] },
 ];
 
 const OPEN_KEY = 'so-tay-tree-open';

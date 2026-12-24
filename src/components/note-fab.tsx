@@ -13,7 +13,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/bookmarks': 'Bookmark',
   '/flashcards': 'Flashcards',
   '/quiz': 'Quiz',
-  '/interview': 'QA',
+  '/interview': 'Luyện trả lời',
   '/practice': 'Practice',
   '/english': 'Ôn tập',
 };

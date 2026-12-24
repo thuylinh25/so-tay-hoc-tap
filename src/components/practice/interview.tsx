@@ -33,8 +33,8 @@ export function Interview() {
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader
-        eyebrow="Ôn tập"
-        title="QA"
+        eyebrow="Học tập"
+        title="Luyện trả lời"
         icon={<MessagesSquare className="size-6" />}
         stat={Array.isArray(localized) ? { value: String(localized.length), label: 'câu hỏi' } : undefined}
       >

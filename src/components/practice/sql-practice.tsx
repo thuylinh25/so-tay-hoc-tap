@@ -7,6 +7,7 @@ import { CHINOOK_EXERCISES, CHINOOK_TABLES } from '@/lib/practice-chinook';
 import { SAKILA_EXERCISES } from '@/lib/practice-sakila';
 import { EMPLOYEES_EXERCISES } from '@/lib/practice-employees';
 import { MYSTERY_STEPS } from '@/lib/practice-mystery';
+import { DATAQA_EXERCISES } from '@/lib/practice-dataqa';
 import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
 import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, saveResume, useLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
@@ -383,6 +384,7 @@ const DBS: { id: PracticeDbId; label: string }[] = [
   { id: 'sakila', label: 'Sakila · Cho thuê phim' },
   { id: 'employees', label: 'Employees · Nhân sự lớn' },
   { id: 'mystery', label: 'Phá án · Murder Mystery' },
+  { id: 'dataqa', label: 'Kiểm dữ liệu QA' },
 ];
 
 export function SqlPractice() {
@@ -401,7 +403,9 @@ export function SqlPractice() {
           ? SAKILA_EXERCISES
           : dbId === 'employees'
             ? EMPLOYEES_EXERCISES
-            : MYSTERY_STEPS;
+            : dbId === 'dataqa'
+              ? DATAQA_EXERCISES
+              : MYSTERY_STEPS;
   const doneIds = new Set(exercises.filter((e) => s.practice?.[e.id]?.done).map((e) => e.id));
   // Mở thẳng một bài khi đến từ trang Ghi chú (/practice?ex=<exerciseId>).
   useEffect(() => {
@@ -419,6 +423,7 @@ export function SqlPractice() {
       ['sakila', SAKILA_EXERCISES],
       ['employees', EMPLOYEES_EXERCISES],
       ['mystery', MYSTERY_STEPS],
+      ['dataqa', DATAQA_EXERCISES],
       ['company', EXERCISES],
     ];
     for (const [db, list] of banks) {
@@ -481,7 +486,7 @@ export function SqlPractice() {
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-8 px-4 py-8 sm:px-6">
       <PageHeader
-        eyebrow="Ôn tập"
+        eyebrow="Học tập"
         title="Practice SQL"
         icon={<Terminal className="size-6" />}
         stat={{ value: `${exercises.length ? Math.round((doneIds.size / exercises.length) * 100) : 0}%`, label: 'hoàn thành' }}
@@ -517,6 +522,7 @@ export function SqlPractice() {
         SAKILA_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'sakila', index: i }));
         EMPLOYEES_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'employees', index: i }));
         MYSTERY_STEPS.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'mystery', index: i }));
+        DATAQA_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'dataqa', index: i }));
         const inProgress = Object.entries(s.practice ?? {})
           .filter(([, a]) => a.sql?.trim() && !a.done)
           .flatMap(([id, a]) => {
@@ -618,6 +624,13 @@ export function SqlPractice() {
           Database employees (test_db) — dữ liệu của Fusheng Wang & Carlo Zaniolo, lược đồ của Giuseppe Maxia, giấy phép CC
           BY-SA 3.0. Bản ở đây là bản rút gọn (mẫu 1/60 nhân viên, giữ trọn lịch sử của họ) từ bộ đầy đủ 300.024 nhân viên. Đã
           làm đúng {doneIds.size}/{exercises.length} bài của database này.
+        </p>
+      )}
+
+      {dbId === 'dataqa' && (
+        <p className="text-xs text-muted">
+          Database tự soạn với dữ liệu giả và lỗi bẩn cài sẵn có chủ đích (trùng, mồ côi, NULL, sai định dạng, lệch đối soát) để
+          luyện truy vấn kiểm dữ liệu khi test. Đã làm đúng {doneIds.size}/{exercises.length} bài của database này.
         </p>
       )}
 

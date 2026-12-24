@@ -114,7 +114,7 @@ function useResolvedItemNotes(entries: { key: string; note: ItemNote }[]) {
     if (!entries.some((e) => e.key.startsWith('english:') || e.key.startsWith('practice:'))) return;
     let alive = true;
     void (async () => {
-      const [qa, qaVi, mock, mockVi, star, starVi, ex, exVi, phrases, phraseVi, company, chinook, sakila, employees, mystery] = await Promise.all([
+      const [qa, qaVi, mock, mockVi, star, starVi, ex, exVi, phrases, phraseVi, company, chinook, sakila, employees, mystery, dataqa] = await Promise.all([
         import('@/lib/english-qa'),
         import('@/lib/english-qa-vi'),
         import('@/lib/english-mock'),
@@ -130,6 +130,7 @@ function useResolvedItemNotes(entries: { key: string; note: ItemNote }[]) {
         import('@/lib/practice-sakila'),
         import('@/lib/practice-employees'),
         import('@/lib/practice-mystery'),
+        import('@/lib/practice-dataqa'),
       ]);
       if (!alive) return;
       const books: Record<string, { label: string; cats: { id: string; label: string }[]; items: { id: string; category: string; question: string }[]; vi: Record<string, { q: string }> }> = {
@@ -144,6 +145,7 @@ function useResolvedItemNotes(entries: { key: string; note: ItemNote }[]) {
         { label: 'Sakila · Cho thuê phim', items: sakila.SAKILA_EXERCISES },
         { label: 'Employees · Nhân sự lớn', items: employees.EMPLOYEES_EXERCISES },
         { label: 'Phá án · Murder Mystery', items: mystery.MYSTERY_STEPS },
+        { label: 'Kiểm dữ liệu QA', items: dataqa.DATAQA_EXERCISES },
       ];
       const out = new Map<string, { label: string; href: string }>();
       for (const { key } of entries) {
@@ -268,7 +270,7 @@ export function NotesPage() {
           )
         }
       >
-        Tạo ghi chú ngay tại đây, hoặc trong trang đọc, trên câu hỏi QA, trong từng bài Practice và thẻ Ôn tập — tất cả đều lưu về đây. Ghi chú hỗ trợ Markdown và chèn ảnh (nút “Chèn ảnh”, dán hoặc kéo-thả ảnh vào ô soạn).
+        Mọi ghi chú (trang đọc, câu hỏi, Practice, Ôn tập) đều gom về đây · hỗ trợ Markdown và dán/kéo-thả ảnh.
       </PageHeader>
       {creating && <NoteEditor docSlug="" headings={[]} onDone={() => setCreating(false)} onCancel={() => setCreating(false)} />}
       <label className="flex h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 motion-safe:transition-colors focus-within:border-accent">
@@ -297,7 +299,7 @@ export function NotesPage() {
         <section className="flex flex-col gap-3">
           <h2 className="flex items-center gap-2 font-display font-semibold">
             <MessagesSquare className="size-4 text-muted" aria-hidden />
-            Ghi chú trong QA
+            Ghi chú trên câu hỏi
             <span className="tabular text-sm font-normal text-muted">· {filteredQa.length}</span>
           </h2>
           <div className="grid gap-3 md:grid-cols-2">
@@ -307,7 +309,7 @@ export function NotesPage() {
                 <RichNoteText text={note.text} className="text-sm" />
                 <div className="mt-auto flex items-center gap-3 pt-1 text-xs text-muted">
                   <span>
-                    QA · {getDoc(item.doc)?.title ?? item.doc}
+                    Câu hỏi · {getDoc(item.doc)?.title ?? item.doc}
                     {item.group ? ` · ${item.group}` : ''} · {formatDate(note.at)}
                   </span>
                   <Link href={`/learn/${item.doc}${item.anchor ? `#${item.anchor}` : ''}`} className="shrink-0 text-accent hover:underline">
