@@ -9,6 +9,7 @@
 /node_modules/
 /out/
 /.next/
+/.trash-*/
 /.open-next/
 /.wrangler/
 *.tsbuildinfo

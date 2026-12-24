@@ -1,12 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import { Be_Vietnam_Pro, IBM_Plex_Sans, JetBrains_Mono } from 'next/font/google';
+// Self-hosted fonts (@fontsource): bundled at build time, no Google Fonts download
+// during `next build` — that download failing used to break the build.
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/400-italic.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/500-italic.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/600-italic.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
 import { AppShell } from '@/components/shell/app-shell';
 import { themeInitScript } from '@/lib/theme';
 import './globals.css';
-
-const heading = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['500', '600', '700'], variable: '--font-heading', display: 'swap' });
-const body = IBM_Plex_Sans({ subsets: ['latin', 'vietnamese'], weight: ['400', '500', '600'], style: ['normal', 'italic'], variable: '--font-body', display: 'swap' });
-const code = JetBrains_Mono({ subsets: ['latin', 'vietnamese'], weight: ['400', '500'], variable: '--font-code', display: 'swap' });
 
 export const metadata: Metadata = {
   title: { default: 'Sổ tay học tập', template: '%s · Sổ tay học tập' },
@@ -22,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" suppressHydrationWarning className={`${heading.variable} ${body.variable} ${code.variable}`}>
+    <html lang="vi" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

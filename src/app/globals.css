@@ -105,9 +105,9 @@
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: var(--font-body), 'Segoe UI', system-ui, sans-serif;
-  --font-display: var(--font-heading), 'Segoe UI', system-ui, sans-serif;
-  --font-mono: var(--font-code), Consolas, ui-monospace, monospace;
+  --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, ui-monospace, monospace;
   --shadow-pop: var(--shadow);
 }
 

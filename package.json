@@ -7,14 +7,18 @@
     "content": "node scripts/build-content.mjs",
     "predev": "npm run content",
     "dev": "next dev",
-    "prebuild": "npm run content",
+    "prebuild": "npm run clean && npm run content",
     "build": "next build",
     "typecheck": "tsc --noEmit",
     "db:migrate": "wrangler d1 execute so-tay-hoc-tap-db --remote --file schema.sql",
     "cf:dev": "npm run build && wrangler pages dev",
-    "deploy": "npm run build && wrangler pages deploy out --project-name so-tay-hoc-tap"
+    "deploy": "npm run build && wrangler pages deploy out --project-name so-tay-hoc-tap",
+    "clean": "node scripts/clean.mjs"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "lucide-react": "^1.48.0",
     "minisearch": "^7.2.0",
     "next": "^16.3.6",
