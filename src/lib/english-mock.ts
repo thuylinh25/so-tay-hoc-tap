@@ -7,7 +7,7 @@ export const MOCK_CATEGORIES: QaCategory[] = [
   { id: 'intro', label: 'Giới thiệu & định hướng' },
   { id: 'projects', label: 'Hỏi sâu về dự án' },
   { id: 'current', label: 'Dự án hiện tại' },
-  { id: 'token', label: 'Cơ chế token dự án' },
+  { id: 'token', label: 'Tài chính' },
   { id: 'technical', label: 'Kỹ thuật' },
   { id: 'situations', label: 'Quy trình & tình huống' },
   { id: 'closing', label: 'Kết buổi' },

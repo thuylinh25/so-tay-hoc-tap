@@ -154,19 +154,35 @@ function load() {
   }
 }
 
-function persist() {
+function persist(): 'ok' | 'quota' | 'blocked' {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(state));
-  } catch {
-    // Trình duyệt chặn storage (chế độ riêng tư…): vẫn chạy trong phiên hiện tại.
+    return 'ok';
+  } catch (e) {
+    // Hết dung lượng (note chứa ảnh base64 dễ chạm trần ~5MB) khác với trình duyệt
+    // chặn storage (chế độ riêng tư…): trường hợp sau vẫn chạy trong phiên hiện tại.
+    const err = e as { name?: string; code?: number };
+    if (err?.name === 'QuotaExceededError' || err?.name === 'NS_ERROR_DOM_QUOTA_REACHED' || err?.code === 22) return 'quota';
+    return 'blocked';
   }
 }
 
-export function update(fn: (s: LearningState) => LearningState) {
+/**
+ * Áp một thay đổi và lưu xuống localStorage. Trả về false khi hết dung lượng:
+ * thay đổi bị hoàn tác (không mất dữ liệu cũ, không âm thầm mất note mới) để
+ * giao diện báo cho người dùng. Storage bị chặn (riêng tư) vẫn giữ trong phiên.
+ */
+export function update(fn: (s: LearningState) => LearningState): boolean {
   load();
+  const prev = state;
   state = fn(state);
-  persist();
+  if (persist() === 'quota') {
+    state = prev;
+    listeners.forEach((l) => l());
+    return false;
+  }
   listeners.forEach((l) => l());
+  return true;
 }
 
 function subscribe(l: () => void) {
@@ -299,9 +315,9 @@ export function removeBookmark(id: string) {
   update((s) => ({ ...s, bookmarks: s.bookmarks.filter((b) => b.id !== id) }));
 }
 
-export function saveNote(input: { id?: string; docSlug: string; sectionId: string | null; sectionTitle: string | null; body: string }) {
+export function saveNote(input: { id?: string; docSlug: string; sectionId: string | null; sectionTitle: string | null; body: string }): boolean {
   const now = Date.now();
-  update((s) => {
+  return update((s) => {
     if (input.id) {
       return { ...s, notes: s.notes.map((n) => (n.id === input.id ? { ...n, ...input, id: n.id, updatedAt: now } : n)) };
     }
@@ -391,8 +407,8 @@ export function clearSessionLog() {
 }
 
 /** Lưu note cho một câu hỏi QA (giữ nguyên vị trí đã kéo nếu có). */
-export function saveQaNote(itemId: string, text: string) {
-  update((s) => {
+export function saveQaNote(itemId: string, text: string): boolean {
+  return update((s) => {
     const prev = (s.qaNotes ?? {})[itemId];
     const pos = prev?.x != null && prev?.y != null ? { x: prev.x, y: prev.y } : {};
     return { ...s, qaNotes: { ...(s.qaNotes ?? {}), [itemId]: { text, at: Date.now(), ...pos } } };
@@ -418,8 +434,8 @@ export function deleteQaNote(itemId: string) {
 }
 
 /** Lưu note theo mục (Practice / English / nút nổi theo trang), giữ nguyên vị trí đã kéo nếu có. */
-export function saveItemNote(key: string, label: string, text: string) {
-  update((s) => {
+export function saveItemNote(key: string, label: string, text: string): boolean {
+  return update((s) => {
     const prev = (s.itemNotes ?? {})[key];
     const pos = prev?.x != null && prev?.y != null ? { x: prev.x, y: prev.y } : {};
     return { ...s, itemNotes: { ...(s.itemNotes ?? {}), [key]: { text, at: Date.now(), label, ...pos } } };

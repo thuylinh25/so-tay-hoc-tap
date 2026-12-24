@@ -48,11 +48,12 @@ export function NoteFab() {
           panel
           note={note}
           onSave={(t) => {
-            saveItemNote(key, label, t);
-            if (pendingPos.current) {
+            const ok = saveItemNote(key, label, t);
+            if (ok && pendingPos.current) {
               moveItemNote(key, pendingPos.current.x, pendingPos.current.y);
               pendingPos.current = null;
             }
+            return ok;
           }}
           onMove={(x, y) => {
             if (note) moveItemNote(key, x, y);

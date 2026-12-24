@@ -1,34 +1,147 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Markdown from 'react-markdown';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import Markdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Pencil, Trash2, X } from 'lucide-react';
+import { ImagePlus, Pencil, Trash2, X } from 'lucide-react';
 import type { Heading } from '@/lib/content';
+import { compressNoteImage, insertNoteImage, NOTE_IMAGE_MD_RE, NOTE_QUOTA_MESSAGE } from '@/lib/note-image';
 import { deleteNote, saveNote, type Note } from '@/lib/store';
 import { timeAgo } from './ui';
 
 export function NoteMarkdown({ body }: { body: string }) {
   return (
     <div className="article text-[0.92rem]">
-      <Markdown remarkPlugins={[remarkGfm]}>{body}</Markdown>
+      <Markdown
+        remarkPlugins={[remarkGfm]}
+        // Mặc định react-markdown gỡ src dạng data: — chỉ mở đúng ảnh base64
+        // đã nén trong ghi chú, mọi URL khác vẫn qua bộ lọc mặc định (chặn javascript:…).
+        urlTransform={(url) => (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(url) ? url : defaultUrlTransform(url))}
+        components={{
+          // Ảnh trong ghi chú (data URL đã nén): vừa khung thẻ, không tràn ngang.
+          img: ({ src, alt }) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={typeof src === 'string' ? src : undefined} alt={alt ?? 'ảnh trong ghi chú'} loading="lazy" className="max-h-[420px] w-auto max-w-full rounded-lg object-contain" />
+          ),
+        }}
+      >
+        {body}
+      </Markdown>
     </div>
   );
 }
 
+/**
+ * Render note dạng text thuần (tờ note vàng QA/Practice/Ôn tập/nút nổi):
+ * giữ nguyên văn bản, chỉ tách ảnh Markdown `![ảnh](data:...)` ra thành thẻ img.
+ */
+export function RichNoteText({ text, className }: { text: string; className?: string }) {
+  const parts: ReactNode[] = [];
+  let last = 0;
+  let k = 0;
+  for (const m of text.matchAll(NOTE_IMAGE_MD_RE)) {
+    const idx = m.index ?? 0;
+    if (idx > last) parts.push(<span key={k++} className="whitespace-pre-wrap">{text.slice(last, idx)}</span>);
+    parts.push(
+      // eslint-disable-next-line @next/next/no-img-element
+      <img key={k++} src={m[2]} alt={m[1] || 'ảnh trong ghi chú'} loading="lazy" className="my-1 block max-h-[360px] w-auto max-w-full rounded-lg object-contain" />,
+    );
+    last = idx + m[0].length;
+  }
+  if (last < text.length) parts.push(<span key={k++} className="whitespace-pre-wrap">{text.slice(last)}</span>);
+  return <div className={className}>{parts}</div>;
+}
+
+/**
+ * Logic chèn ảnh dùng chung cho các ô soạn ghi chú: chọn file, dán (paste),
+ * kéo-thả. Ảnh được nén rồi chèn dạng Markdown tại vị trí con trỏ.
+ */
+export function useNoteImageInsert(getText: () => string, setText: (t: string) => void, taRef: React.RefObject<HTMLTextAreaElement | null>) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function insertFiles(files: FileList | File[]) {
+    const images = [...files].filter((f) => f.type.startsWith('image/'));
+    if (!images.length) {
+      if ([...files].length) setError('File này không phải ảnh. Chỉ chèn được ảnh (PNG, JPG, WebP, GIF…).');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      let text = getText();
+      const ta = taRef.current;
+      let start = ta?.selectionStart ?? text.length;
+      let end = ta?.selectionEnd ?? text.length;
+      for (const file of images) {
+        const img = await compressNoteImage(file);
+        const r = insertNoteImage(text, start, end, img.dataUrl);
+        text = r.text;
+        start = end = r.cursor;
+      }
+      setText(text);
+      requestAnimationFrame(() => {
+        const el = taRef.current;
+        if (el) {
+          el.focus();
+          el.setSelectionRange(start, start);
+        }
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Không chèn được ảnh. Hãy thử ảnh khác.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return {
+    busy,
+    error,
+    setError,
+    fileRef,
+    insertFiles,
+    pick: () => fileRef.current?.click(),
+    onPaste: (e: React.ClipboardEvent) => {
+      const files = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/'));
+      if (files.length) {
+        e.preventDefault();
+        void insertFiles(files);
+      }
+    },
+    onDrop: (e: React.DragEvent) => {
+      const files = [...(e.dataTransfer?.files ?? [])];
+      if (files.length) {
+        e.preventDefault();
+        void insertFiles(files);
+      }
+    },
+    onDragOver: (e: React.DragEvent) => {
+      if ([...(e.dataTransfer?.types ?? [])].includes('Files')) e.preventDefault();
+    },
+  };
+}
+
 interface EditorProps {
+  /** '' = ghi chú tự do tạo ở trang Ghi chú, không gắn với bài nào. */
   docSlug: string;
   headings: Heading[];
   initial?: Note;
   defaultSection?: string | null;
   onDone: () => void;
+  /** Có nút Huỷ khi tạo mới (trang Ghi chú); panel đọc bài thì không cần. */
+  onCancel?: () => void;
 }
 
-export function NoteEditor({ docSlug, headings, initial, defaultSection = null, onDone }: EditorProps) {
+export function NoteEditor({ docSlug, headings, initial, defaultSection = null, onDone, onCancel }: EditorProps) {
+  const standalone = docSlug === '';
   const [section, setSection] = useState<string>(initial?.sectionId ?? defaultSection ?? '');
   const [body, setBody] = useState(initial?.body ?? '');
   const [tab, setTab] = useState<'write' | 'preview'>('write');
+  const [saveError, setSaveError] = useState<string | null>(null);
   const idBase = initial?.id ?? 'new';
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  const img = useNoteImageInsert(() => body, (t) => { setBody(t); setTab('write'); }, taRef);
 
   useEffect(() => {
     if (!initial) setSection(defaultSection ?? '');
@@ -36,33 +149,42 @@ export function NoteEditor({ docSlug, headings, initial, defaultSection = null, 
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!body.trim()) return;
+    if (!body.trim() || img.busy) return;
     const h = headings.find((x) => x.id === section);
-    saveNote({ id: initial?.id, docSlug, sectionId: h?.id ?? null, sectionTitle: h?.text ?? null, body: body.trim() });
+    const ok = saveNote({ id: initial?.id, docSlug, sectionId: standalone ? null : (h?.id ?? null), sectionTitle: standalone ? null : (h?.text ?? null), body: body.trim() });
+    if (!ok) {
+      setSaveError(NOTE_QUOTA_MESSAGE);
+      return;
+    }
+    setSaveError(null);
     if (!initial) setBody('');
     onDone();
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-3.5">
-      <label htmlFor={`note-section-${idBase}`} className="sr-only">
-        Mục
-      </label>
-      <select
-        id={`note-section-${idBase}`}
-        value={section}
-        onChange={(e) => setSection(e.target.value)}
-        className="h-10 rounded-lg border border-line bg-bg px-2.5 text-sm outline-none focus:border-accent"
-      >
-        <option value="">Cả bài</option>
-        {headings.map((h) => (
-          <option key={h.id} value={h.id}>
-            {h.depth > 2 ? '  · ' : ''}
-            {h.text}
-          </option>
-        ))}
-      </select>
-      <div className="flex gap-1 text-xs" role="tablist">
+    <form onSubmit={submit} onDrop={img.onDrop} onDragOver={img.onDragOver} className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-3.5">
+      {!standalone && (
+        <>
+          <label htmlFor={`note-section-${idBase}`} className="sr-only">
+            Mục
+          </label>
+          <select
+            id={`note-section-${idBase}`}
+            value={section}
+            onChange={(e) => setSection(e.target.value)}
+            className="h-10 rounded-lg border border-line bg-bg px-2.5 text-sm outline-none focus:border-accent"
+          >
+            <option value="">Cả bài</option>
+            {headings.map((h) => (
+              <option key={h.id} value={h.id}>
+                {h.depth > 2 ? '  · ' : ''}
+                {h.text}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
+      <div className="flex flex-wrap items-center gap-1 text-xs" role="tablist">
         {(['write', 'preview'] as const).map((t) => (
           <button
             key={t}
@@ -75,15 +197,38 @@ export function NoteEditor({ docSlug, headings, initial, defaultSection = null, 
             {t === 'write' ? 'Viết' : 'Xem trước'}
           </button>
         ))}
-        <span className="ml-auto self-center text-muted">Hỗ trợ Markdown</span>
+        <button
+          type="button"
+          onClick={img.pick}
+          disabled={img.busy}
+          className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-line px-2.5 py-1 font-medium text-ink-2 motion-safe:transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+        >
+          <ImagePlus className="size-3.5" aria-hidden /> {img.busy ? 'Đang nén ảnh…' : 'Chèn ảnh'}
+        </button>
+        <input
+          ref={img.fileRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          aria-label="Chọn ảnh để chèn vào ghi chú"
+          onChange={(e) => {
+            if (e.target.files?.length) void img.insertFiles(e.target.files);
+            e.target.value = '';
+          }}
+        />
+        <span className="ml-auto self-center text-muted">Markdown · dán/kéo-thả ảnh vào đây</span>
       </div>
       {tab === 'write' ? (
         <textarea
+          ref={taRef}
           id={`note-body-${idBase}`}
           value={body}
           onChange={(e) => setBody(e.target.value)}
+          onPaste={img.onPaste}
           rows={6}
-          placeholder="Ghi chú của bạn… (**đậm**, `code`, - danh sách)"
+          autoFocus={standalone && !initial}
+          placeholder={standalone ? 'Ghi chú của bạn… (**đậm**, `code`, - danh sách, chèn ảnh bằng nút trên hoặc dán ảnh vào đây)' : 'Ghi chú của bạn… (**đậm**, `code`, - danh sách)'}
           className="min-h-32 resize-y rounded-lg border border-line bg-bg px-3 py-2 font-mono text-sm outline-none focus:border-accent"
           onKeyDown={(e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') submit(e);
@@ -92,13 +237,18 @@ export function NoteEditor({ docSlug, headings, initial, defaultSection = null, 
       ) : (
         <div className="min-h-32 rounded-lg border border-line bg-bg px-3 py-2">{body.trim() ? <NoteMarkdown body={body} /> : <span className="text-sm text-muted">Chưa có nội dung.</span>}</div>
       )}
+      {(img.error || saveError) && (
+        <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
+          {saveError ?? img.error}
+        </p>
+      )}
       <div className="flex justify-end gap-2">
-        {initial && (
-          <button type="button" onClick={onDone} className="min-h-10 rounded-lg px-3 py-1.5 text-sm text-muted motion-safe:transition-colors hover:bg-sunk">
+        {(initial || onCancel) && (
+          <button type="button" onClick={onCancel ?? onDone} className="min-h-10 rounded-lg px-3 py-1.5 text-sm text-muted motion-safe:transition-colors hover:bg-sunk">
             Huỷ
           </button>
         )}
-        <button type="submit" disabled={!body.trim()} className="min-h-10 rounded-lg bg-accent px-3.5 py-1.5 text-sm font-semibold text-accent-ink motion-safe:transition hover:opacity-90 disabled:opacity-40">
+        <button type="submit" disabled={!body.trim() || img.busy} className="min-h-10 rounded-lg bg-accent px-3.5 py-1.5 text-sm font-semibold text-accent-ink motion-safe:transition hover:opacity-90 disabled:opacity-40">
           {initial ? 'Lưu' : 'Thêm ghi chú'}
         </button>
       </div>
@@ -115,12 +265,12 @@ export function NoteCard({ note, headings, showDoc }: { note: Note; headings: He
       <header className="flex items-start gap-2 text-xs text-muted">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           {showDoc}
-          <span className="truncate">{note.sectionTitle ?? 'Cả bài'}</span>
+          <span className="truncate">{note.docSlug === '' ? 'Ghi chú tự do' : (note.sectionTitle ?? 'Cả bài')}</span>
         </div>
         <span className="shrink-0">{timeAgo(note.updatedAt)}</span>
       </header>
       <NoteMarkdown body={note.body} />
-      <footer className="flex justify-end gap-1">
+      <footer className="mt-auto flex justify-end gap-1">
         {confirming ? (
           <>
             <span className="mr-auto self-center text-xs text-danger">Xoá ghi chú này?</span>

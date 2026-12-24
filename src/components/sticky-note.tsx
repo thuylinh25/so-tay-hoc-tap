@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
-import { Plus, X } from 'lucide-react';
+import { ImagePlus, Plus, X } from 'lucide-react';
+import { NOTE_QUOTA_MESSAGE } from '@/lib/note-image';
+import { RichNoteText, useNoteImageInsert } from './notes';
 import { timeAgo } from './ui';
 
 /** Dữ liệu tối thiểu của một tờ note vàng (dùng chung cho QaNote và ItemNote). */
@@ -14,7 +16,8 @@ export interface StickyNoteData {
 
 interface ItemNoteProps {
   note: StickyNoteData | undefined;
-  onSave: (text: string) => void;
+  /** Trả về false khi hết dung lượng lưu trữ: tờ note giữ nguyên nội dung đang soạn và báo lỗi. */
+  onSave: (text: string) => boolean | void;
   onDelete: () => void;
   /** Nhận vị trí mới mỗi khi kéo thả note xong; bỏ qua = note không kéo đi được. */
   onMove?: (x: number, y: number) => void;
@@ -36,7 +39,9 @@ interface ItemNoteProps {
 export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, placeholder, panel, onClose }: ItemNoteProps) {
   const [editing, setEditing] = useState(() => Boolean(panel && !note));
   const [text, setText] = useState('');
+  const [saveError, setSaveError] = useState<string | null>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const img = useNoteImageInsert(() => text, setText, taRef);
   const sheetRef = useRef<HTMLDivElement>(null);
   const stored = note?.x != null && note?.y != null ? { x: note.x, y: note.y } : null;
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
@@ -111,8 +116,13 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
 
   function save() {
     const v = text.trim();
-    if (v) onSave(v);
-    else if (note) onDelete();
+    if (v) {
+      if (onSave(v) === false) {
+        setSaveError(NOTE_QUOTA_MESSAGE);
+        return;
+      }
+    } else if (note) onDelete();
+    setSaveError(null);
     setEditing(false);
   }
 
@@ -176,30 +186,54 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
               ref={taRef}
               value={text}
               onChange={(e) => setText(e.target.value)}
+              onPaste={img.onPaste}
+              onDrop={img.onDrop}
+              onDragOver={img.onDragOver}
               autoFocus
               rows={3}
               placeholder={placeholder ?? 'Ghi lại kiến thức cần nhớ…'}
               className="w-full resize-none bg-transparent text-[14.5px] leading-[1.6] outline-none placeholder:text-[#a08c2e]"
             />
-            <div className="mt-4 flex justify-end gap-2">
+            {(img.error || saveError) && (
+              <p role="alert" className="mt-3 rounded-lg bg-[#45400d]/10 px-3 py-2 text-[13px] font-medium">
+                {saveError ?? img.error}
+              </p>
+            )}
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+              <button type="button" onClick={img.pick} disabled={img.busy} className={`${ghostBtn} mr-auto inline-flex items-center gap-1.5 disabled:opacity-50`}>
+                <ImagePlus className="size-4" aria-hidden /> {img.busy ? 'Đang nén…' : 'Chèn ảnh'}
+              </button>
+              <input
+                ref={img.fileRef}
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                aria-label="Chọn ảnh để chèn vào ghi chú"
+                onChange={(e) => {
+                  if (e.target.files?.length) void img.insertFiles(e.target.files);
+                  e.target.value = '';
+                }}
+              />
               <button
                 type="button"
                 onClick={() => {
                   setEditing(false);
+                  setSaveError(null);
                   if (panel && !note) onClose?.();
                 }}
                 className={ghostBtn}
               >
                 Huỷ
               </button>
-              <button type="button" onClick={save} disabled={!text.trim() && !note} className={darkBtn}>
+              <button type="button" onClick={save} disabled={(!text.trim() && !note) || img.busy} className={darkBtn}>
                 Lưu note
               </button>
             </div>
           </>
         ) : (
           <>
-            <p className="whitespace-pre-wrap text-[14.5px] leading-[1.6]">{note!.text}</p>
+            <RichNoteText text={note!.text} className="text-[14.5px] leading-[1.6]" />
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" onClick={remove} className={ghostBtn}>
                 Xoá

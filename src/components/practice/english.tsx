@@ -199,12 +199,66 @@ function QaCategoryChips({ value, onChange, categories, items }: { value: string
   );
 }
 
+/**
+ * Tách câu an toàn để chia đoạn hiển thị: ưu tiên Intl.Segmenter (hiểu số thập
+ * phân "1.5", viết tắt "vd.", "TP. HCM"…), dự phòng regex thận trọng chỉ tách
+ * khi sau dấu câu là chữ hoa/số và trước dấu không phải viết tắt một chữ.
+ */
+function splitSentences(text: string): string[] {
+  const Seg = (Intl as unknown as { Segmenter?: typeof Intl.Segmenter }).Segmenter;
+  if (Seg) {
+    return [...new Seg('vi', { granularity: 'sentence' }).segment(text)].map((x) => x.segment.trim()).filter(Boolean);
+  }
+  return text
+    .split(/(?<=[.!?…])\s+(?=[A-ZÀ-Ỹ0-9“"'])/u)
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Hiển thị câu trả lời dài thành các đoạn ngắn 2–3 câu cho dễ đọc (chỉ ở tầng
+ * hiển thị, không sửa nội dung). Xuống dòng/gạch đầu dòng sẵn có được giữ nguyên:
+ * dòng bắt đầu bằng -, • hoặc số thứ tự đứng riêng một đoạn.
+ */
+function AnswerText({ text, small }: { text: string; small?: boolean }) {
+  const paras: string[] = [];
+  for (const line of text.split('\n')) {
+    const t = line.trim();
+    if (!t) continue;
+    if (/^([-*•]|\d+[.)])\s/.test(t) || t.length <= 160) {
+      paras.push(t);
+      continue;
+    }
+    let cur = '';
+    let count = 0;
+    for (const sent of splitSentences(t)) {
+      cur = cur ? `${cur} ${sent}` : sent;
+      count++;
+      if ((count >= 2 && cur.length >= 200) || count >= 3) {
+        paras.push(cur);
+        cur = '';
+        count = 0;
+      }
+    }
+    if (cur) paras.push(cur);
+  }
+  return (
+    <div className={`flex flex-col ${small ? 'gap-2' : 'gap-3'}`}>
+      {paras.map((p, i) => (
+        <p key={i} className={small ? 'text-sm leading-relaxed text-ink-2' : 'leading-relaxed text-ink-2'}>
+          {p}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 function ShortAnswer({ text, small }: { text?: string; small?: boolean }) {
   if (!text) return null;
   return (
     <div className={small ? 'mt-3 flex flex-col gap-1 border-t border-line pt-3' : 'flex flex-col gap-2 border-t border-line pt-4'}>
       <span className="eyebrow">Bản 30 giây</span>
-      <p className={small ? 'text-sm leading-relaxed text-ink-2' : 'leading-relaxed text-ink-2'}>{text}</p>
+      <AnswerText text={text} small={small} />
     </div>
   );
 }
@@ -217,7 +271,7 @@ function FollowUps({ items, small }: { items?: { question: string; answer: strin
       {items.map((f) => (
         <div key={f.question} className="flex flex-col gap-1">
           <p className={small ? 'text-sm font-semibold leading-relaxed' : 'font-semibold leading-relaxed'}>{f.question}</p>
-          <p className={small ? 'text-sm leading-relaxed text-ink-2' : 'leading-relaxed text-ink-2'}>{f.answer}</p>
+          <AnswerText text={f.answer} small={small} />
         </div>
       ))}
     </div>
@@ -267,11 +321,11 @@ function QaCardsView({ category, items, categories, book, lang, initialId, onCar
           </div>
           <SpeakBtn text={`${current.question} ${current.answer}`} lang={lang} />
         </div>
+        <ShortAnswer text={current.shortAnswer} />
         <div className="flex flex-col gap-2 border-t border-line pt-4">
           <span className="eyebrow">Trả lời mẫu</span>
-          <p className="whitespace-pre-line leading-relaxed text-ink-2">{current.answer}</p>
+          <AnswerText text={current.answer} />
         </div>
-        <ShortAnswer text={current.shortAnswer} />
         <FollowUps items={current.followUps} />
       </article>
 

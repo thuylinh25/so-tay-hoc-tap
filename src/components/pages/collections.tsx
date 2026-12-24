@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Bookmark, Languages, MessagesSquare, NotebookPen, Search, StickyNote, Terminal, Trash2 } from 'lucide-react';
+import { Bookmark, Languages, MessagesSquare, NotebookPen, Plus, Search, StickyNote, Terminal, Trash2 } from 'lucide-react';
 import { domains, getDoc, tocHeadings } from '@/lib/content';
 import { useQa } from '@/lib/qa';
 import { fold } from '@/lib/text';
 import { deleteItemNote, deleteQaNote, removeBookmark, saveResume, useLearning, type ItemNote } from '@/lib/store';
-import { NoteCard } from '../notes';
+import { NoteCard, NoteEditor, RichNoteText } from '../notes';
+import { stripNoteImages } from '@/lib/note-image';
 import { cardHover, EmptyState, KindIcon, PageHeader, formatDate } from '../ui';
 
 export function BookmarksPage() {
@@ -76,7 +77,7 @@ function ItemNoteSection({
         {entries.map(({ key, note }) => (
           <article key={key} className={`flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 ${cardHover}`}>
             <p className="line-clamp-2 text-sm font-medium">{note.label}</p>
-            <p className="whitespace-pre-wrap text-sm">{note.text}</p>
+            <RichNoteText text={note.text} className="text-sm" />
             <div className="mt-auto flex items-center gap-3 pt-1 text-xs text-muted">
               <span>{formatDate(note.at)}</span>
               <Link href={hrefFor(key)} className="shrink-0 text-accent hover:underline">
@@ -105,6 +106,7 @@ export function NotesPage() {
   const s = useLearning();
   const qa = useQa();
   const [q, setQ] = useState('');
+  const [creating, setCreating] = useState(false);
   const [restored, setRestored] = useState(false);
   useEffect(() => {
     const pos = s.resume?.notes as { q?: string } | undefined;
@@ -118,7 +120,7 @@ export function NotesPage() {
   const needle = fold(q.trim());
   const filtered = useMemo(() => {
     if (!needle) return s.notes;
-    return s.notes.filter((n) => fold(`${n.body} ${n.sectionTitle ?? ''} ${getDoc(n.docSlug)?.title ?? ''}`).includes(needle));
+    return s.notes.filter((n) => fold(`${stripNoteImages(n.body)} ${n.sectionTitle ?? ''} ${getDoc(n.docSlug)?.title ?? ''}`).includes(needle));
   }, [s.notes, needle]);
   // Ghi chú tạo trong lúc làm QA (tờ note vàng trên từng câu hỏi) cũng gom về trang này.
   const qaEntries = useMemo(() => {
@@ -132,7 +134,7 @@ export function NotesPage() {
       .sort((a, b) => b.note.at - a.note.at);
   }, [qa, s.qaNotes]);
   const filteredQa = needle
-    ? qaEntries.filter(({ item, note }) => fold(`${note.text} ${item.q} ${getDoc(item.doc)?.title ?? ''}`).includes(needle))
+    ? qaEntries.filter(({ item, note }) => fold(`${stripNoteImages(note.text)} ${item.q} ${getDoc(item.doc)?.title ?? ''}`).includes(needle))
     : qaEntries;
   // Note theo mục (Practice / English) và note theo trang (nút nổi “Tạo note”) cũng gom về trang này.
   const itemEntries = useMemo(
@@ -142,13 +144,14 @@ export function NotesPage() {
         .sort((a, b) => b.note.at - a.note.at),
     [s.itemNotes],
   );
-  const matchItem = (e: { key: string; note: ItemNote }) => !needle || fold(`${e.note.text} ${e.note.label}`).includes(needle);
+  const matchItem = (e: { key: string; note: ItemNote }) => !needle || fold(`${stripNoteImages(e.note.text)} ${e.note.label}`).includes(needle);
   const practiceEntries = itemEntries.filter((e) => e.key.startsWith('practice:') && matchItem(e));
   const englishEntries = itemEntries.filter((e) => e.key.startsWith('english:') && matchItem(e));
   const pageEntries = itemEntries.filter((e) => e.key.startsWith('page:') && matchItem(e));
   const hasAny = s.notes.length > 0 || qaEntries.length > 0 || itemEntries.length > 0;
+  const standalone = filtered.filter((n) => n.docSlug === '');
   const bySlug = new Map<string, typeof filtered>();
-  for (const n of filtered) bySlug.set(n.docSlug, [...(bySlug.get(n.docSlug) ?? []), n]);
+  for (const n of filtered) if (n.docSlug) bySlug.set(n.docSlug, [...(bySlug.get(n.docSlug) ?? []), n]);
 
   return (
     <div className="mx-auto flex w-full max-w-[880px] flex-col gap-8 px-4 py-8 sm:px-8">
@@ -157,16 +160,42 @@ export function NotesPage() {
         title="Ghi chú cá nhân"
         icon={<NotebookPen className="size-6" />}
         stat={{ value: String(s.notes.length + qaEntries.length + itemEntries.length), label: 'ghi chú' }}
+        action={
+          !creating && (
+            <button
+              type="button"
+              onClick={() => setCreating(true)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink motion-safe:transition hover:opacity-90"
+            >
+              <Plus className="size-4" aria-hidden /> Tạo note
+            </button>
+          )
+        }
       >
-        Tạo ghi chú trong trang đọc, trên câu hỏi QA, trong từng bài Practice và thẻ Ôn tập, hoặc bằng nút “Tạo note” ở góc phải dưới mọi trang — tất cả đều lưu về đây. Ghi chú gắn với bài hoặc với một mục cụ thể và hỗ trợ Markdown.
+        Tạo ghi chú ngay tại đây, hoặc trong trang đọc, trên câu hỏi QA, trong từng bài Practice và thẻ Ôn tập — tất cả đều lưu về đây. Ghi chú hỗ trợ Markdown và chèn ảnh (nút “Chèn ảnh”, dán hoặc kéo-thả ảnh vào ô soạn).
       </PageHeader>
+      {creating && <NoteEditor docSlug="" headings={[]} onDone={() => setCreating(false)} onCancel={() => setCreating(false)} />}
       <label className="flex h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 motion-safe:transition-colors focus-within:border-accent">
         <Search className="size-4 text-muted" aria-hidden />
         <input id="notes-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm trong ghi chú…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </label>
-      {qa !== null && !hasAny && <EmptyState icon={<NotebookPen className="size-6" />} title="Chưa có ghi chú" />}
+      {qa !== null && !hasAny && !creating && <EmptyState icon={<NotebookPen className="size-6" />} title="Chưa có ghi chú" />}
       {hasAny && !filtered.length && !filteredQa.length && !practiceEntries.length && !englishEntries.length && !pageEntries.length && (
         <p className="text-sm text-muted">Không có ghi chú nào khớp “{q}”.</p>
+      )}
+      {standalone.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="flex items-center gap-2 font-display font-semibold">
+            <NotebookPen className="size-4 text-muted" aria-hidden />
+            Ghi chú tự do
+            <span className="tabular text-sm font-normal text-muted">· {standalone.length}</span>
+          </h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {standalone.map((n) => (
+              <NoteCard key={n.id} note={n} headings={[]} />
+            ))}
+          </div>
+        </section>
       )}
       {filteredQa.length > 0 && (
         <section className="flex flex-col gap-3">
@@ -179,7 +208,7 @@ export function NotesPage() {
             {filteredQa.map(({ item, note }) => (
               <article key={item.id} className={`flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 ${cardHover}`}>
                 <p className="line-clamp-2 text-sm font-medium">{item.q}</p>
-                <p className="whitespace-pre-wrap text-sm">{note.text}</p>
+                <RichNoteText text={note.text} className="text-sm" />
                 <div className="mt-auto flex items-center gap-3 pt-1 text-xs text-muted">
                   <span>
                     {getDoc(item.doc)?.title ?? item.doc} · {formatDate(note.at)}
