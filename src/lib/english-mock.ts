@@ -8,6 +8,7 @@ export const MOCK_CATEGORIES: QaCategory[] = [
   { id: 'projects', label: 'Hỏi sâu về dự án' },
   { id: 'current', label: 'Dự án hiện tại' },
   { id: 'token', label: 'Tài chính' },
+  { id: 'banking', label: 'Ngân hàng' },
   { id: 'technical', label: 'Kỹ thuật' },
   { id: 'situations', label: 'Quy trình & tình huống' },
   { id: 'closing', label: 'Kết buổi' },
@@ -833,6 +834,161 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "The hardest part is that correctness is global, not local. A single handover touches ownership, two token types, locked profit, fee responsibility, and downstream units, and a defect usually appears as quietly wrong money rather than an error message. On top of that, the ledger is immutable, so a wrong transaction in production cannot simply be edited; it needs a compensating transaction and an explanation. My response is to test from the invariants outward: define the equations that must always hold, build reconciliation checks that recompute truth from transaction history, and run end-to-end journeys with realistic multi-unit data instead of isolated screens. I also invest in negative and failure testing — partial failures, duplicates, concurrency — because half-finished states are the real danger in money systems. That combination, invariants plus reconciliation plus failure paths, is what makes me confident at release time.",
   },
+  // ——— Ngân hàng ———
+  {
+    id: 'mi-117',
+    category: 'banking',
+    question: "Tell me about your banking and card testing experience.",
+    answer:
+      "I tested card products on a card management platform: debit, credit, and prepaid cards, from product configuration and card issuance through transactions, statements, interest, and installment plans. My work covered the back-office operations screens, a card service portal used by support staff, and a transaction simulator that sends ISO 8583 (International Organization for Standardization 8583) messages the way an ATM (Automated Teller Machine) or POS (Point of Sale) terminal would. The core of the job was money correctness: available limit, outstanding balance, interest, and fees had to match hand-calculated examples to the last unit, and every transaction had to reconcile between the authorization, the clearing record, and the account balance. That domain taught me to test from the accounting result backwards, not from the screen forwards.",
+  },
+  {
+    id: 'mi-118',
+    category: 'banking',
+    question: "What is the difference between debit, credit, and prepaid cards from a testing point of view?",
+    answer:
+      "The money source differs, so the failure modes differ. A debit card spends the customer's own account balance, so I test balance checks, holds, and what happens when the account is empty or frozen. A credit card spends the bank's money up to a credit limit, so the risk moves to limit management, statement cycles, interest, minimum payment, and overdue handling. A prepaid card spends money loaded in advance, so top-up, expiry of the loaded balance, and spending beyond the loaded amount are the key cases. The card number's first six digits, the BIN (Bank Identification Number), identify the product, so I also verify that each BIN range routes to the right product rules — limits, fees, and channels allowed. Same plastic, three different accounting engines underneath.",
+  },
+  {
+    id: 'mi-119',
+    category: 'banking',
+    question: "Walk me through the card issuance lifecycle and what you test at each step.",
+    answer:
+      "It starts with the customer and contract: an application is approved, a contract is created under a card product, and a plastic card is produced with its number, expiry, and chip data. The card is delivered inactive — that is a deliberate security state — and only becomes usable after activation through a verified channel, with PIN (Personal Identification Number) setup. From there the lifecycle is status changes: active, temporarily blocked by the customer, blocked by the bank for risk or overdue, replaced when lost or damaged, renewed at expiry, and finally closed. I test each transition's preconditions and side effects: an inactive card must decline everywhere, activation with wrong identity data must fail, a blocked card must decline but still allow repayments, replacement must carry the balance and limit to the new number while the old number dies immediately, and supplementary cards must share the main card's limit. Status bugs are dangerous because they fail silently in both directions — a card that works when it should not, or a good customer who cannot pay.",
+  },
+  {
+    id: 'mi-120',
+    category: 'banking',
+    question: "How are card products configured, and how do you test product parameters?",
+    answer:
+      "A card product is mostly configuration, not code: tariffs for fees and interest, service packages, usage limiters such as daily ATM (Automated Teller Machine) and POS (Point of Sale) caps, accounting schemes that decide which balances a transaction touches, contract subtypes for main and supplementary cards, and events and states that trigger actions like blocking or fee charging. Changing one parameter changes money behavior for every card on that product, so I test configuration with scripted scenarios on a test database: create a contract from the product, set the banking date, run an authorization, advance the date, run end-of-day processing, and compare balances and fees against the expected result — ideally against a saved standard run so regressions show as diffs. I also verify boundaries of each limiter, that a parameter change takes effect from its effective date and not retroactively, and that test tooling can never run against production data. The classic defect here is a correct screen with a wrong tariff behind it.",
+  },
+  {
+    id: 'mi-121',
+    category: 'banking',
+    question: "How do credit limit and available limit work, and how do you test a limit increase?",
+    answer:
+      "The credit limit is the ceiling; the available limit is what the customer can still spend: limit minus outstanding balance minus authorized-but-not-yet-cleared holds. A purchase authorization reduces available limit immediately, even before settlement, and a reversal or expiry of the hold restores it. For a limit increase, the flow is a request with a new limit, approval, and an effective change on the contract — sometimes temporary for a campaign period, then it must fall back automatically. I test that spending exactly at the available limit succeeds and one unit above declines, that the increase does not change the outstanding balance or statement amounts, that supplementary cards see the new shared limit, that a temporary increase expires on schedule even mid-cycle, and that decreasing a limit below the current outstanding balance is handled by policy — usually blocked or flagged — rather than producing a negative available limit that breaks every later calculation.",
+  },
+  {
+    id: 'mi-122',
+    category: 'banking',
+    question: "Explain statement cycle, due date, and grace period. What do you verify?",
+    answer:
+      "Each credit card has a statement date: transactions posted up to that date are collected into a statement with a total outstanding amount and a minimum payment. The due date is a fixed number of days after the statement date, and the grace period is the interest-free window for purchases — pay the full statement balance by the due date and purchases cost no interest, which can mean up to about forty-five days free depending on when in the cycle you bought. Cash advances are the exception: interest runs from the transaction date, no grace. I verify the cycle arithmetic at month boundaries and leap years, that transactions posted after the statement cut-off land in the next statement, that the minimum payment is the configured percentage of the closing balance with a floor amount, and that paying in full on the due date itself — not just before — keeps the grace. Date logic is where card systems quietly go wrong, so I always test with the banking date moved day by day.",
+  },
+  {
+    id: 'mi-123',
+    category: 'banking',
+    question: "How is credit card interest calculated, and how do you test it?",
+    answer:
+      "Interest is calculated on the actual daily outstanding balance, not on the statement total. If the customer pays the full statement balance by the due date, purchases and their fees bear no interest; only cash advances accrue from the transaction date until repaid in full. If the customer pays at least the minimum but not the full amount, the grace is lost and interest accrues on the real balance from each transaction date until the debt is fully repaid — that surprises customers, so the calculation must be exactly right. Paying less than the minimum adds a late payment fee, typically a percentage of the unpaid minimum with a floor, and overdue debt can attract a higher overdue rate, for example one hundred forty-five percent of the normal rate. To test it, I build worked examples by hand: a purchase and a cash advance on known dates, statement and due dates fixed, then three payment behaviors — full, minimum, and below minimum — and I compare the system's accrued interest day by day. I also check the projected interest shown before the statement closes, because operations staff rely on it when customers call.",
+  },
+  {
+    id: 'mi-124',
+    category: 'banking',
+    question: "How do minimum payment, late fees, and overdue handling work?",
+    answer:
+      "The minimum payment is a configured percentage of the closing balance — five percent is a common example — with a minimum floor amount, so small balances still require a meaningful payment. Paying less than that by the due date, or paying late, triggers a late payment fee, typically a percentage of the unpaid part of the minimum with its own floor, and the account starts counting overdue days from the due date. As overdue ages into buckets — over thirty, sixty, ninety days — consequences escalate: reminders, temporary card blocking, overdue interest rate, permanent blocking, provisioning, and eventually recovery or legal handling, with late fees often stopping after a defined bucket. I test the exact day each bucket flips, that a payment covering the overdue minimum stops the aging correctly, that blocking happens on schedule but repayments still post, and that fee floors apply when the percentage would be smaller. These rules are date-driven, so I move the banking date across each boundary rather than trusting a single run.",
+  },
+  {
+    id: 'mi-125',
+    category: 'banking',
+    question: "What is payment allocation order, and why does it matter in testing?",
+    answer:
+      "When a customer pays part of the debt, the system must decide which balances the money clears first — typically fees and interest before principal, and older statement debt before newer transactions, following posting-date order within each type. Allocation order decides how much interest accrues tomorrow: paying down cash-advance principal early saves more than paying a recent purchase, because cash advances accrue from day one. So two systems with the same payment amount can produce different interest if allocation differs, and customers dispute exactly that. I test partial payments against a balance built from several components — fees, interest, cash advance, purchases from two cycles — and verify each component's remainder, then the next day's interest. I also test overpayment creating a credit balance, payment on the statement date versus the due date, and refunds landing while a balance is revolving, because a refund is not a payment and must not restore the grace period by accident.",
+  },
+  {
+    id: 'mi-126',
+    category: 'banking',
+    question: "Explain credit card installment conversion and how you test it.",
+    answer:
+      "A customer converts an eligible purchase into an installment plan: the transaction amount is split into equal monthly installments over a chosen tenor — three, six, nine, twelve, up to twenty-four months are typical — either at a partner merchant at the point of sale or by registering an existing transaction afterwards. Each month the installment principal, plus any monthly management fee or interest depending on the program, is billed on the statement, and the available limit is reduced by the outstanding installment balance, recovering as installments are paid. I test eligibility rules — minimum transaction amount, eligible card and merchant, transaction not yet statemented or within the allowed window — the schedule arithmetic with rounding on the last installment, that the original purchase does not also bill in full, limit release per installment, and what happens when the customer misses a payment: the installment still bills, and late rules apply to the statement as usual. Partner and non-partner flows differ in who funds the discount, so fee ownership is a specific test point.",
+  },
+  {
+    id: 'mi-127',
+    category: 'banking',
+    question: "How does early settlement of an installment plan work, and what do you verify?",
+    answer:
+      "The customer asks to close the plan early: the system calculates the remaining installment principal, any early settlement fee defined by the program, and requires the rest of the card debt to be in order — typically the full outstanding statement balance must be paid as part of the settlement. On confirmation, the remaining amount is billed or debited, the schedule is closed, and the available limit is fully restored. I verify the settlement figure against a hand calculation at several points in the tenor — right after conversion, mid-plan, and with one installment left — including whether future monthly fees are waived or charged, that settlement is rejected when the account is overdue, that a second settlement attempt on a closed plan is impossible, and that the next statement shows the settlement cleanly with no leftover installment lines. Money closure flows must be idempotent from the customer's point of view: one request, one charge.",
+  },
+  {
+    id: 'mi-128',
+    category: 'banking',
+    question: "Explain authorization, clearing, and settlement in a card transaction.",
+    answer:
+      "Authorization is the real-time question: the terminal sends the transaction, the issuer checks card status, PIN (Personal Identification Number) or chip cryptogram, limits, and fraud rules, then approves or declines and places a hold on the available limit or balance. Clearing is the later formal claim: the acquirer presents the finalized transaction, sometimes with a different amount — a hotel or fuel adjustment — and the issuer posts it to the account, releasing the hold. Settlement is the actual money movement between banks through the card scheme, netted per day. The three amounts and timings can differ, and that is where testing lives: authorization approved but never cleared, so the hold must expire; clearing amount higher than authorized within tolerance, or above it and rejected; duplicate clearing; clearing without authorization. I verify the customer's available limit and balance at each stage, not just at the end, because customers see the hold immediately and complain about the intermediate state.",
+  },
+  {
+    id: 'mi-129',
+    category: 'banking',
+    question: "What is ISO 8583 and how is a message structured?",
+    answer:
+      "ISO 8583 (International Organization for Standardization 8583) is the international standard for financial transaction messages between card systems — terminals, acquirers, switches, and issuers. A message has a header, often carrying the message length, then the MTI (Message Type Indicator), four digits encoding the version, message class, function, and who originated it: 0100 is an authorization request and 0110 its response, 0200 and 0210 are financial transaction request and response, 0400-series are reversals, and 0800 and 0810 are network management such as sign-on and echo tests. After the MTI comes a bitmap: each bit flags whether a numbered data element is present, up to one hundred twenty-eight elements. Then the data elements themselves follow in order — card number, processing code, amount, transmission date and time, trace number, terminal and merchant identifiers, currency, PIN (Personal Identification Number) block, EMV (Europay, Mastercard, and Visa) chip data, and so on. As a tester, reading the bitmap tells me exactly what a message claims to contain, and most integration defects are a field present when it should not be, missing when required, or formatted for the wrong variant of the standard.",
+  },
+  {
+    id: 'mi-130',
+    category: 'banking',
+    question: "Which ISO 8583 data elements and response codes matter most in testing?",
+    answer:
+      "The elements I check on almost every transaction: DE2 (Data Element 2), the card number; DE3, the processing code, which says purchase, cash withdrawal, or balance inquiry and which accounts are involved; DE4, the transaction amount, with DE49 currency — amount formatting and currency exponent errors are classic; DE7 transmission date and time and DE11, the system trace audit number, which together identify the message for matching and duplicate detection; DE12 and DE13 local time and date; DE14 expiry; DE22 POS (Point of Sale) entry mode, telling chip, contactless, magnetic stripe, or manual entry; DE35 track data or DE55 EMV (Europay, Mastercard, and Visa) chip data; DE41 and DE42 terminal and merchant identifiers; and DE52, the encrypted PIN (Personal Identification Number) block. In the response, DE39 carries the response code: 00 approved, and distinct decline codes for insufficient funds, wrong PIN, expired card, and issuer unavailable — each must map to the right customer message and the right retry behavior, especially wrong-PIN counting toward card blocking. I also test that sensitive data — full card number, track data, PIN block — never appears in logs or screens beyond masked form.",
+  },
+  {
+    id: 'mi-131',
+    category: 'banking',
+    question: "What are reversals and advice messages, and how do you test timeouts?",
+    answer:
+      "A reversal undoes an authorization or financial transaction when something goes wrong after approval — the ATM (Automated Teller Machine) fails to dispense cash, the terminal times out waiting for the response, or the customer cancels. The reversal references the original message, including its original data elements, so the issuer can release the hold and cancel the posting; an advice is a notification that something already happened, used when the sender could not wait for interactive approval, and it must be applied even if it arrives late or duplicated. Timeout handling is the hard part: if the requester does not receive a response, it cannot know whether the issuer approved, so it sends a reversal and retries carefully, and the issuer must treat a repeated reversal as already done, not as a second credit. I test by simulating dropped and delayed responses: approve then reverse, reverse twice, reverse an unknown transaction, advice arriving after the reversal, and I verify the customer ends with exactly one correct balance and no orphaned hold. In money messaging, exactly-once is an illusion; the design goal is safely repeatable.",
+  },
+  {
+    id: 'mi-132',
+    category: 'banking',
+    question: "How do you use a transaction simulator to test card transactions?",
+    answer:
+      "The simulator plays the terminal and acquirer: I configure the connection to the test host, the terminal and merchant identifiers, the card data — number, expiry, track or chip data, PIN (Personal Identification Number) — and message templates per transaction type, then edit individual ISO 8583 (International Organization for Standardization 8583) fields when a scenario needs a specific value, such as an amount, a currency, an entry mode, or a deliberately wrong field. Parameter configuration matters as much as the message: which host and port, which keys encrypt the PIN block, which template version matches the host's variant of the standard. After sending, I read the response code and authorization code, then verify the result in the card platform — hold placed, balance moved, transaction visible with the right type — because a success response with no posting, or a posting with a decline response, are both defects. Saved templates and scripts make regression repeatable: the same purchase, withdrawal, refund, and reversal pack runs after every build. The simulator also lets me test what real terminals cannot be asked to do on demand: malformed messages, duplicates, and timeouts.",
+  },
+  {
+    id: 'mi-133',
+    category: 'banking',
+    question: "How do you design card transaction test scenarios?",
+    answer:
+      "I start from transaction types and card states as two dimensions. Types: purchase at POS (Point of Sale), e-commerce purchase with 3-D Secure (Three-Domain Secure) authentication, ATM (Automated Teller Machine) cash withdrawal, balance inquiry, refund, reversal, and installment purchase. States: active, inactive, blocked, expired, over limit, wrong PIN (Personal Identification Number). The full cross product is too large, so I use pairwise and risk-based selection: every type on a healthy card, then each failure state on the highest-risk types, plus amount boundaries — exactly at available limit, one unit above, daily limiter exactly reached, foreign currency with conversion. For each scenario I assert three layers: the response code, the money movement — hold, balance, available limit — and the records: transaction history, statement inclusion, and fees. A scenario is only done when all three agree, because card defects love to pass one layer and fail another.",
+  },
+  {
+    id: 'mi-134',
+    category: 'banking',
+    question: "Which decline cases do you test, and what makes a good decline?",
+    answer:
+      "Insufficient available limit or balance, wrong PIN (Personal Identification Number) including the counter that blocks the card after repeated failures, expired card, blocked or inactive card, amount above daily or per-transaction limiters, unsupported channel — for example e-commerce disabled on the card — suspected fraud rules such as velocity limits, and issuer or switch unavailable. A good decline has four properties: the correct response code, so the terminal shows the right message; no money movement and no leftover hold; no fee charged for a transaction that never happened, unless policy explicitly says otherwise, like a balance inquiry fee; and the attempt recorded for fraud monitoring and customer support. I also test recovery: after a decline for insufficient limit, a repayment restores spending power and the same purchase succeeds; after wrong-PIN blocking, the unblock flow resets the counter. Declines are half the product — customers remember how the bank behaves when the answer is no.",
+  },
+  {
+    id: 'mi-135',
+    category: 'banking',
+    question: "How do you test a card service portal and support request workflows?",
+    answer:
+      "The portal is where branch and support staff issue cards, handle help requests, and answer customer questions, so I test it as a workflow system, not a form collection. Each request type — issuance, activation support, limit change, installment registration, card blocking, dispute intake — has states, required documents, approval steps, and SLAs (Service Level Agreements). I verify role permissions so a maker cannot approve their own request, audit trails showing who did what and when, search by card number, customer identity, or phone finding the right contract without exposing full card numbers, and status synchronization: what support sees must match the card platform, especially card status and available limit, because staff answer customers from that screen. Error handling matters too: a request that fails halfway must not leave a half-issued card, and duplicate submissions must not create duplicate cards or duplicate fees. Finally I test the unglamorous paths — session timeout mid-request, concurrent edits by two staff, and reports counting requests by status — because operations pain hides there.",
+  },
+  {
+    id: 'mi-136',
+    category: 'banking',
+    question: "How do disputes and chargebacks work, and what is testable there?",
+    answer:
+      "A dispute starts when the cardholder claims a transaction is wrong — not theirs, duplicated, wrong amount, or goods never received. The issuer records the claim within the scheme's time limits, may give temporary credit depending on policy, and raises a chargeback to the acquirer with a reason code and evidence; the merchant can represent with proof, and the case ends with the money staying with the customer or returning to the merchant. The testable surface is mostly workflow and money states: claim intake with correct transaction linkage, deadline calculation from statement date, temporary credit appearing and reversing correctly, the disputed amount excluded or included in minimum payment according to policy, interest not accruing on a disputed amount where policy says so, and final resolution posting exactly once. Communication is part of the product: status updates to the customer at each stage. I am careful to test policy as configured rather than assume scheme rules, because reason codes and timelines differ by scheme and product.",
+  },
+  {
+    id: 'mi-137',
+    category: 'banking',
+    question: "How do you test reconciliation between the card platform, switch, and core banking?",
+    answer:
+      "Reconciliation proves that three records of the same money agree: the switch or scheme clearing file, the card platform's postings, and the core banking account movements. I build a day of transactions — purchases, withdrawals, refunds, reversals, fees, a declined set that must not appear — run end-of-day and the reconciliation job, then verify totals and counts per transaction type and currency, and that every clearing record matches exactly one posting by trace number, amount, and card. Then I inject the classic breaks: a clearing record with no authorization, a duplicate file, an amount mismatch, a transaction in the wrong currency, a late file arriving after cut-off. Each break must land in an exception report with enough detail to investigate, not silently adjust. The key assertion is conservation: money in equals money out plus explicitly reported exceptions. If reconciliation can hide a difference, it is worse than no reconciliation, because everyone stops looking.",
+  },
+  {
+    id: 'mi-138',
+    category: 'banking',
+    question: "How do you test money calculations — interest, fees, rounding — with confidence?",
+    answer:
+      "I never trust the system's own output as the expected result. For each calculation I build an independent worked example — spreadsheet or hand calculation from the policy text — with dates, balances, and rates chosen to expose rounding: amounts that produce fractions of a unit, percentage fees hitting their floor, installment schedules that do not divide evenly, foreign currency conversion with a rate that creates repeating decimals. Then I check where rounding happens: per transaction or per day, per component or on the total, half-up or truncation, because each choice moves real money across thousands of accounts. I also test the calendar edges that feed calculations — statement dates on weekends and holidays, February in leap years, due dates shifted by non-working days — and I re-run the same examples after any tariff or parameter change as a regression pack. Finally, I verify the customer-facing numbers: statement, projected interest, and support screens must show the same figures the ledger holds, rounded the same way. Confidence comes from independent calculation plus boundary hunting, not from more executions of the same path.",
+  },
 ];
 
 // Câu hỏi đào sâu cho các câu chính quan trọng nhất — phỏng vấn viên thường hỏi tiếp
@@ -1028,6 +1184,34 @@ const MOCK_FOLLOW_UPS: Record<string, { question: string; answer: string }[]> = 
       question: 'Who decides the risks with you?',
       answer:
         "It is shared. I bring defect and change evidence and the testing view; the product owner brings business impact; developers bring technical fragility. We agree the top risks together, so coverage decisions are owned by the team — and if a high risk goes untested, that is a documented business decision, not a QA (Quality Assurance) oversight.",
+    },
+  ],
+  'mi-123': [
+    {
+      question: "Why do customers get surprised by interest after paying the minimum?",
+      answer:
+        "Because paying the minimum avoids the late fee but not the interest: the grace period is lost, so interest is charged from the original transaction dates on the real daily balance, and new purchases in the next cycle also accrue immediately until a statement is paid in full again. A good statement and a good support answer must make that visible, and I test that the projected interest figure reflects it before the customer is billed.",
+    },
+  ],
+  'mi-126': [
+    {
+      question: "What is the most common installment defect you look for?",
+      answer:
+        "Double counting: the original purchase billing in full on the statement while the first installment also bills, or the available limit staying reduced by the full amount after installments are paid. Both come from the conversion not cleanly replacing the original receivable with the installment schedule, so my first checks after conversion are always statement content and available limit.",
+    },
+  ],
+  'mi-129': [
+    {
+      question: "How do you debug a rejected ISO 8583 message?",
+      answer:
+        "I compare the raw message field by field against a known-good one for the same transaction type: MTI (Message Type Indicator) first, then the bitmap against the elements actually present, then each element's length and format — fixed or variable length, numeric or alphanumeric, currency exponent in the amount. Then I check the response code and the host logs for which validation failed. Nine times out of ten it is a length prefix, a missing mandatory element for that processing code, or a value outside the agreed code list.",
+    },
+  ],
+  'mi-132': [
+    {
+      question: "How do you keep simulator tests trustworthy?",
+      answer:
+        "I validate the simulator itself against known-good messages first, keep templates under version control with the test cases, and always assert the platform-side result, not only the response code. If the simulator and the host disagree, the raw message log is the evidence — I keep it attached to any defect so developers see exact bytes, not my summary of them.",
     },
   ],
 };
@@ -1271,6 +1455,50 @@ const MOCK_SHORT: Record<string, string> = {
     'I model the contract as a state machine with money attached: every state, transition, and precondition, with emphasis on negative cases, because immutable records cannot be edited. Add idempotency, concurrency, a complete audit trail reconstructing balances, independently calculated numeric examples, and invariant-based regression after every change.',
   'mi-116':
     'Correctness is global: one handover touches ownership, two token types, locked profit, and fee responsibility, and defects appear as quietly wrong money on an immutable ledger. I answer with invariant-based checks, reconciliation from transaction history, realistic multi-unit journeys, and heavy failure-path testing against half-finished states.',
+  'mi-117':
+    "I tested debit, credit, and prepaid cards on a card management platform: product configuration, issuance, transactions, statements, interest, and installments, using a transaction simulator that sends ISO 8583 (International Organization for Standardization 8583) messages like a real terminal. The focus was money correctness — limits, balances, interest, and fees matching hand calculations, and every transaction reconciling end to end.",
+  'mi-118':
+    "Debit spends the customer's balance, credit spends the bank's money up to a limit, prepaid spends money loaded in advance. So I test balance and freeze cases for debit; limit, statement, interest, and overdue for credit; top-up and loaded-balance expiry for prepaid — plus BIN (Bank Identification Number) routing each card range to the right product rules.",
+  'mi-119':
+    "Application approved, contract created under a product, plastic produced and delivered inactive, then activation with identity verification and PIN (Personal Identification Number) setup. After that it is status transitions: active, customer block, bank block, replacement, renewal, closure. I test each transition's preconditions and side effects — inactive or blocked cards decline, repayments still work, replacement moves balance and limit while the old number dies at once.",
+  'mi-120':
+    "A card product is configuration: tariffs, service packages, usage limiters, accounting schemes, contract subtypes, events and states. I test it with scripted scenarios on a test database — create contract, set banking date, authorize, advance date, run end-of-day — and compare balances and fees with expected or standard results, check limiter boundaries and effective dates, and make sure test tooling never touches production.",
+  'mi-121':
+    "Available limit is the ceiling minus outstanding balance minus uncleared authorization holds, so holds reduce spending power immediately. For an increase I test spending exactly at and one unit above the new available limit, balance and statement unchanged, supplementary cards sharing it, temporary increases expiring on schedule, and decreases below outstanding balance handled by policy instead of going negative.",
+  'mi-122':
+    "Transactions posted by the statement date form a statement with total and minimum payment; the due date follows a fixed number of days later, and paying in full by then makes purchases interest-free — up to about forty-five days depending on purchase timing. Cash advances get no grace. I verify month-end and leap-year date math, cut-off placement, minimum payment percentage with its floor, and full payment exactly on the due date.",
+  'mi-123':
+    "Interest accrues on the actual daily balance. Pay in full by the due date and purchases are interest-free, while cash advances accrue from day one. Pay only the minimum and grace is lost: interest runs from each transaction date until full repayment. Below minimum adds a late fee and possibly an overdue rate. I test with hand-worked examples across full, minimum, and below-minimum payments, comparing accrued interest day by day.",
+  'mi-124':
+    "Minimum payment is a percentage of the closing balance, five percent for example, with a floor. Paying less or late adds a late fee on the unpaid minimum and starts overdue aging; at thirty, sixty, ninety days consequences escalate from reminders and temporary blocking to overdue rates and recovery. I test each bucket boundary day by day, payments that cure the overdue amount, blocking that still allows repayment, and fee floors.",
+  'mi-125':
+    "A partial payment is allocated in a defined order — usually fees and interest before principal, older debt before newer — and that order decides tomorrow's interest, especially because cash advances accrue from day one. I test partial payments against multi-component balances, verify each remainder and next-day interest, plus overpayment, payment-date boundaries, and refunds not accidentally restoring grace.",
+  'mi-126':
+    "An eligible purchase is split into equal monthly installments over a tenor like three to twenty-four months, at a partner merchant or by registering afterwards; each installment plus any monthly fee bills on the statement, and available limit recovers as installments are paid. I test eligibility, schedule rounding on the last installment, no double billing of the original purchase, limit release, missed-payment behavior, and who bears the fee in partner versus non-partner flows.",
+  'mi-127':
+    "The system totals remaining installment principal plus any early settlement fee, usually requiring the outstanding statement balance to be paid too; on confirmation the schedule closes and available limit is restored. I verify the figure by hand early, mid-plan, and with one installment left, fee waiver rules, rejection when overdue, no double settlement, and a clean next statement.",
+  'mi-128':
+    "Authorization is the real-time approval and hold; clearing is the acquirer's later formal claim that posts to the account, sometimes with an adjusted amount; settlement is netted money movement between banks. I test holds expiring when clearing never comes, clearing amounts within and above tolerance, duplicate clearing, and clearing without authorization — checking limit and balance at every stage.",
+  'mi-129':
+    "ISO 8583 (International Organization for Standardization 8583) is the standard for card transaction messages between terminals, acquirers, switches, and issuers: header, then MTI (Message Type Indicator) — 0100 authorization request, 0110 response, 0200 financial, 0400 reversal, 0800 network management — then a bitmap flagging which of up to one hundred twenty-eight data elements are present, then the elements in order. Reading the bitmap shows exactly what a message claims to contain.",
+  'mi-130':
+    "I check DE2 (Data Element 2) card number, DE3 processing code, DE4 amount with DE49 currency, DE7 and DE11 for message identity and duplicates, DE22 entry mode, DE35 or DE55 chip data, DE41 and DE42 terminal and merchant, DE52 PIN (Personal Identification Number) block — and DE39 response codes mapping to correct customer messages and retry behavior, with sensitive data masked everywhere.",
+  'mi-131':
+    "A reversal undoes an approved transaction after a failure or timeout, referencing the original message so the hold is released; an advice notifies of something already done and must apply safely even late or duplicated. I simulate dropped and delayed responses — approve then reverse, double reversal, unknown reversal, late advice — and verify exactly one correct balance with no orphaned hold.",
+  'mi-132':
+    "The simulator plays terminal and acquirer: configure host connection, terminal and merchant IDs, card data and PIN (Personal Identification Number), and message templates, editing ISO 8583 (International Organization for Standardization 8583) fields per scenario. After sending, I check the response and authorization code, then verify hold, balance, and posting in the card platform. Saved scripts make regression repeatable and allow malformed, duplicate, and timeout cases real terminals cannot produce on demand.",
+  'mi-133':
+    "I cross transaction types — POS (Point of Sale) purchase, e-commerce with 3-D Secure (Three-Domain Secure), ATM (Automated Teller Machine) withdrawal, inquiry, refund, reversal, installment — with card states, using pairwise and risk-based selection plus amount and limiter boundaries. Each scenario asserts three layers: response code, money movement, and records including statement and fees.",
+  'mi-134':
+    "Insufficient limit or balance, wrong PIN (Personal Identification Number) with its blocking counter, expired, blocked or inactive card, limiter breaches, disabled channels, fraud velocity rules, and issuer unavailable. A good decline returns the right code and message, moves no money, leaves no hold, charges no improper fee, and is recorded — and recovery after repayment or unblocking must work.",
+  'mi-135':
+    "I test the portal as a workflow: request types with states, documents, approvals, and SLAs (Service Level Agreements); maker-checker permissions; audit trails; safe search without exposing full card numbers; status and limit matching the card platform; no half-issued cards or duplicates from failed or repeated submissions; plus session timeout and concurrent edits.",
+  'mi-136':
+    "The cardholder claims a transaction is wrong; the issuer records it within scheme deadlines, may grant temporary credit, and chargebacks the acquirer with a reason code; the merchant can represent with evidence. I test claim linkage, deadline math, temporary credit and its reversal, minimum payment and interest treatment of disputed amounts, single final posting, and customer status updates — against configured policy, not assumed rules.",
+  'mi-137':
+    "Three records must agree: scheme clearing file, card platform postings, and core account movements. I run a mixed day of transactions through end-of-day reconciliation, verify totals and one-to-one matching, then inject breaks — missing authorization, duplicate file, amount mismatch, wrong currency, late file — each must surface as an exception. Money in must equal money out plus reported exceptions.",
+  'mi-138':
+    "I calculate expected results independently from policy text, choosing amounts that force rounding fractions, fee floors, uneven installment division, and currency conversion decimals, then verify where and how rounding is applied, calendar edges like weekends and leap years, and that statement and support figures match the ledger. Same examples rerun after every tariff change.",
 };
 
 for (const item of MOCK_ITEMS) {
