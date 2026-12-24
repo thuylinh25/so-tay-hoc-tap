@@ -1,7 +1,7 @@
 'use client';
 
 // Engine chấm Practice SQL chạy ngay trong trình duyệt: người học viết cú pháp
-// T-SQL (SQL Server), câu lệnh được dịch sang SQLite (xem ./tsql) rồi chạy trên
+// MySQL/PostgreSQL, câu lệnh được dịch sang SQLite (xem ./tsql) rồi chạy trên
 // sql.js (WebAssembly) với DB mẫu dựng từ SEED_SQL; chấm bằng cách so tập kết
 // quả với câu đáp án trên cùng một DB.
 
@@ -98,7 +98,7 @@ export function validateQuery(sql: string): string | null {
   return null;
 }
 
-/** Chạy câu SQL (T-SQL) của người học trên DB được chọn. Ném Error nếu lỗi. */
+/** Chạy câu SQL (MySQL/PostgreSQL) của người học trên DB được chọn. Ném Error nếu lỗi. */
 export async function runUserQuery(sql: string, dbId: PracticeDbId): Promise<QueryResult> {
   const invalid = validateQuery(sql);
   if (invalid) throw new Error(invalid);

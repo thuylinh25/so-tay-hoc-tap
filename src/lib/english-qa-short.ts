@@ -279,12 +279,6 @@ export const QA_SHORT: Record<string, string> = {
     "Functional testing checks what the system does — each feature matches the requirements. Non-functional testing checks how well it does it — performance, security, usability, accessibility, reliability, compatibility. A feature can be functionally correct and still fail users, so I make non-functional targets explicit and measurable.",
   'qa-f12':
     "Static testing examines work products without running the software — requirements, stories, designs, test cases, code, plus static analysis tools. In reviews I look for ambiguity, missing rules, contradictions, and untestable criteria. A gap found here costs a conversation instead of a fix, retest, and incident.",
-  'qa-t13':
-    "Mobile adds interruptions (calls, notifications, app switching, locking), network changes (Wi-Fi to mobile data, weak signal, offline mid-request), OS permissions granted or revoked, many screen sizes and OS versions, gestures, battery and memory pressure, and install and update paths. Old app versions must also keep working against the current backend.",
-  'qa-t14':
-    "Install the previous version, build real state — session, settings, offline data — upgrade, and check nothing is lost and local migrations run. Test skipping several versions. Run old app versions against the new API, and check forced or soft update prompts. A fresh install alone misses the upgrade bugs.",
-  'qa-t15':
-    "Test the chain: trigger event, backend send, delivery, and tap action. Check delivery with the app in the foreground, background, and closed. A tap must deep-link correctly, even when logged out or the item is gone. Plus permission denied, per-type settings, duplicates, content and language, and no sensitive data on the lock screen.",
   'qa-t16':
     "Accessibility testing checks that people with disabilities can use the product — screen readers, keyboard only, magnification, low vision. The reference is WCAG, with four principles: perceivable, operable, understandable, robust. I combine automated scans, manual keyboard and screen reader checks of key journeys, and accessibility acceptance criteria in stories.",
   'qa-t17':
@@ -533,12 +527,6 @@ export const QA_FOLLOW_UPS: Record<string, { question: string; answer: string }[
       question: 'Where do you put the condition in a LEFT JOIN — in ON or in WHERE?',
       answer:
         'A condition on the right table belongs in ON if I want to keep the unmatched left rows. Putting it in WHERE filters out the NULL rows and silently turns the LEFT JOIN into an INNER JOIN — a classic reporting bug.',
-    },
-  ],
-  'qa-t13': [
-    {
-      question: "Do you test on emulators or real devices?",
-      answer: "Both. Emulators and simulators are fast and cheap for daily development and automation. Real devices are needed for what emulators do not reproduce well — performance, camera, sensors, real network conditions, and vendor-specific behavior — so release testing always includes a set of real devices chosen from our user analytics.",
     },
   ],
   'qa-t16': [

@@ -1,4 +1,4 @@
-// Bản tiếng Việt của bản rút gọn ~30 giây và câu hỏi đào sâu cho 146 câu hỏi–đáp kỹ thuật QA
+// Bản tiếng Việt của bản rút gọn ~30 giây và câu hỏi đào sâu cho 143 câu hỏi–đáp kỹ thuật QA
 // (ghép theo id với QA_SHORT / QA_FOLLOW_UPS trong english-qa-short.ts; gộp vào QA_VI ở english-qa-vi.ts).
 
 export const QA_VI_SHORT: Record<string, { short: string; followUps?: { question: string; answer: string }[] }> = {
@@ -750,25 +750,6 @@ export const QA_VI_SHORT: Record<string, { short: string; followUps?: { question
   'qa-f12': {
     short:
       "Kiểm thử tĩnh là xem xét sản phẩm công việc mà không chạy phần mềm — yêu cầu, story, thiết kế, test case, code, cùng công cụ phân tích tĩnh. Khi review tôi tìm chỗ mơ hồ, thiếu quy tắc, mâu thuẫn và tiêu chí không test được. Lỗ hổng tìm ở đây chỉ tốn một cuộc trao đổi thay vì sửa, test lại và sự cố.",
-  },
-  'qa-t13': {
-    short:
-      "Mobile thêm gián đoạn (cuộc gọi, thông báo, chuyển app, khóa máy), thay đổi mạng (Wi-Fi sang dữ liệu di động, sóng yếu, mất mạng giữa chừng), quyền hệ điều hành bị cấp hoặc thu hồi, nhiều cỡ màn hình và phiên bản hệ điều hành, cử chỉ, pin và bộ nhớ, cùng luồng cài đặt và cập nhật. App bản cũ vẫn phải chạy được với backend hiện tại.",
-    followUps: [
-      {
-        question: "Bạn test trên máy ảo (emulator) hay thiết bị thật?",
-        answer:
-          "Cả hai. Emulator và simulator nhanh, rẻ, hợp cho phát triển hằng ngày và automation. Thiết bị thật cần cho những thứ máy ảo tái hiện không tốt — hiệu năng, camera, cảm biến, mạng thật và hành vi riêng của từng hãng — nên kiểm thử trước phát hành luôn có một bộ thiết bị thật chọn theo số liệu người dùng.",
-      },
-    ],
-  },
-  'qa-t14': {
-    short:
-      "Cài bản trước, tạo trạng thái thật — phiên đăng nhập, cài đặt, dữ liệu offline — rồi nâng cấp, kiểm tra không mất gì và migration cục bộ chạy đúng. Test nhảy cóc nhiều phiên bản. Chạy app bản cũ với API mới, kiểm tra thông báo bắt buộc hoặc gợi ý cập nhật. Chỉ cài mới sẽ bỏ sót lỗi nâng cấp.",
-  },
-  'qa-t15': {
-    short:
-      "Test cả chuỗi: sự kiện kích hoạt, backend gửi, thiết bị nhận, hành động khi chạm. Kiểm tra khi app đang mở, chạy nền và đã tắt. Chạm vào phải mở đúng màn hình, kể cả khi đã đăng xuất hoặc mục đã bị xóa. Thêm từ chối quyền, cài đặt theo loại, trùng lặp, nội dung và ngôn ngữ, và không lộ dữ liệu nhạy cảm trên màn hình khóa.",
   },
   'qa-t16': {
     short:

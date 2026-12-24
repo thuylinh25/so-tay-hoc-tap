@@ -160,9 +160,9 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     title: 'Số điện thoại sai độ dài',
     prompt:
       'Số điện thoại hợp lệ có đúng 10 chữ số. Tìm khách có số điện thoại (khác NULL) nhưng độ dài khác 10: 3 cột `customer_id`, `phone`, `phone_length`.',
-    hint: 'LEN(phone) cho độ dài; nhớ loại các dòng phone IS NULL.',
-    starter: 'SELECT customer_id, phone, LEN(phone) AS phone_length\nFROM customers\nWHERE ',
-    solution: 'SELECT customer_id, phone, LEN(phone) AS phone_length FROM customers WHERE phone IS NOT NULL AND LEN(phone) <> 10',
+    hint: 'LENGTH(phone) cho độ dài; nhớ loại các dòng phone IS NULL.',
+    starter: 'SELECT customer_id, phone, LENGTH(phone) AS phone_length\nFROM customers\nWHERE ',
+    solution: 'SELECT customer_id, phone, LENGTH(phone) AS phone_length FROM customers WHERE phone IS NOT NULL AND LENGTH(phone) <> 10',
   },
 
   // ——— Bản ghi trùng ———
@@ -294,11 +294,11 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     title: 'Giao dịch kẹt PENDING',
     prompt:
       "Coi hôm nay là ngày 2026-03-03. Giao dịch PENDING từ 2 ngày trở lên (tính theo ngày lịch) là bị kẹt, cần đối soát. Liệt kê: 4 cột `txn_id`, `txn_ref`, `created_at`, `days_pending`, sắp theo `days_pending` giảm dần.",
-    hint: "DATEDIFF(day, CAST(created_at AS DATE), '2026-03-03') cho số ngày; lọc status = 'PENDING' và kết quả >= 2.",
+    hint: "DATEDIFF('2026-03-03', created_at) cho số ngày (MySQL: ngày cuối đứng trước, phần giờ bị bỏ qua; PostgreSQL: DATE '2026-03-03' - created_at::date); lọc status = 'PENDING' và kết quả >= 2.",
     starter:
-      "SELECT txn_id, txn_ref, created_at,\n       DATEDIFF(day, CAST(created_at AS DATE), '2026-03-03') AS days_pending\nFROM transactions\nWHERE status = 'PENDING'\n  AND ",
+      "SELECT txn_id, txn_ref, created_at,\n       DATEDIFF('2026-03-03', created_at) AS days_pending\nFROM transactions\nWHERE status = 'PENDING'\n  AND ",
     solution:
-      "SELECT txn_id, txn_ref, created_at, DATEDIFF(day, CAST(created_at AS DATE), '2026-03-03') AS days_pending FROM transactions WHERE status = 'PENDING' AND DATEDIFF(day, CAST(created_at AS DATE), '2026-03-03') >= 2 ORDER BY days_pending DESC",
+      "SELECT txn_id, txn_ref, created_at, DATEDIFF('2026-03-03', created_at) AS days_pending FROM transactions WHERE status = 'PENDING' AND DATEDIFF('2026-03-03', created_at) >= 2 ORDER BY days_pending DESC",
     ordered: true,
   },
 

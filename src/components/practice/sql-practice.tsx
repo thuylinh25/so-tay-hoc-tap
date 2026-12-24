@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Loader2, Play, Terminal, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Eye, EyeOff, Lightbulb, Loader2, Play, Terminal, Trash2, X } from 'lucide-react';
 import { EXERCISES, PRACTICE_TABLES, type SqlExercise } from '@/lib/practice';
 import { CHINOOK_EXERCISES, CHINOOK_TABLES } from '@/lib/practice-chinook';
 import { SAKILA_EXERCISES } from '@/lib/practice-sakila';
@@ -41,8 +41,8 @@ function DataTable({ columns, rows }: { columns: string[]; rows: (string | numbe
       <table className="w-max min-w-full border-collapse text-sm">
         <thead>
           <tr>
-            {columns.map((c) => (
-              <th key={c} className="border-b border-line px-3 py-2 text-left font-mono text-xs font-medium whitespace-nowrap text-muted">
+            {columns.map((c, j) => (
+              <th key={c} className={`border-b border-line px-3 py-2 font-mono text-xs font-medium whitespace-nowrap text-muted ${j === 0 ? 'text-left' : 'text-center'}`}>
                 {c}
               </th>
             ))}
@@ -52,7 +52,7 @@ function DataTable({ columns, rows }: { columns: string[]; rows: (string | numbe
           {shown.map((row, i) => (
             <tr key={i} className="border-b border-line/60 last:border-0">
               {row.map((v, j) => (
-                <td key={j} className={`px-3 py-1.5 whitespace-nowrap ${typeof v === 'number' ? 'text-right tabular' : ''}`}>
+                <td key={j} className={`px-3 py-1.5 whitespace-nowrap ${j === 0 ? (typeof v === 'number' ? 'text-right tabular' : '') : `text-center ${typeof v === 'number' ? 'tabular' : ''}`}`}>
                   {v === null ? <span className="italic text-muted">NULL</span> : String(v)}
                 </td>
               ))}
@@ -172,6 +172,11 @@ function ExerciseView({
   const [runError, setRunError] = useState('');
   const [outcome, setOutcome] = useState<CheckOutcome | null>(null);
   const [showHint, setShowHint] = useState(false);
+  const [showAnswer, setShowAnswer] = useState(false);
+  const [answerResult, setAnswerResult] = useState<QueryResult | null>(null);
+  const [answerError, setAnswerError] = useState('');
+  const [answerLoading, setAnswerLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
   const total = exercises.length;
   const isLast = index === total - 1;
   const dbLabel = DBS.find((d) => d.id === dbId)?.label ?? dbId;
@@ -223,6 +228,32 @@ function ExerciseView({
     }
   }
 
+  async function toggleAnswer() {
+    const next = !showAnswer;
+    setShowAnswer(next);
+    if (next && !answerResult && !answerLoading) {
+      setAnswerLoading(true);
+      setAnswerError('');
+      try {
+        setAnswerResult(await runUserQuery(exercise.solution, dbId));
+      } catch (e) {
+        setAnswerError(e instanceof Error ? e.message : 'Không chạy được đáp án.');
+      } finally {
+        setAnswerLoading(false);
+      }
+    }
+  }
+
+  async function copyAnswer() {
+    try {
+      await navigator.clipboard.writeText(exercise.solution);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-4">
@@ -263,7 +294,7 @@ function ExerciseView({
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="eyebrow">Câu SQL của bạn</span>
-              <span className="text-xs text-muted">T-SQL (SQL Server) · Ctrl+Enter để chạy thử</span>
+              <span className="text-xs text-muted">MySQL / PostgreSQL · Ctrl+Enter để chạy thử</span>
             </div>
             <textarea
               value={sql}
@@ -283,6 +314,9 @@ function ExerciseView({
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <Btn onClick={onBack}>
+              <ArrowLeft className="size-4" aria-hidden /> Quay lại
+            </Btn>
             <Btn tone="primary" onClick={() => void doRun()} disabled={running}>
               {running ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Play className="size-4" aria-hidden />}
               {running ? 'Đang chạy…' : 'Chạy thử'}
@@ -294,6 +328,19 @@ function ExerciseView({
             <Btn onClick={() => setShowHint((v) => !v)}>
               <Lightbulb className="size-4" aria-hidden /> Gợi ý
             </Btn>
+            <Btn onClick={() => void toggleAnswer()} aria-expanded={showAnswer}>
+              {showAnswer ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+              {showAnswer ? 'Ẩn đáp án' : 'Xem đáp án'}
+            </Btn>
+            {!isLast ? (
+              <Btn tone="primary" onClick={() => onJump(index + 1)} className="ml-auto">
+                Bài tiếp <ArrowRight className="size-4" aria-hidden />
+              </Btn>
+            ) : (
+              <Btn tone="primary" onClick={onBack} className="ml-auto">
+                Về danh sách
+              </Btn>
+            )}
           </div>
 
           <ItemNote
@@ -309,6 +356,37 @@ function ExerciseView({
 
           {showHint && (
             <p className="rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm text-ink-2">{exercise.hint}</p>
+          )}
+
+          {showAnswer && (
+            <div className="flex flex-col gap-3 rounded-lg border border-line bg-bg px-3.5 py-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="eyebrow">Đáp án</span>
+                <button
+                  type="button"
+                  onClick={() => void copyAnswer()}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-2 motion-safe:transition hover:border-ink-2"
+                >
+                  {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+                  {copied ? 'Đã sao chép' : 'Sao chép'}
+                </button>
+              </div>
+              <pre className="overflow-x-auto rounded-lg border border-line bg-surface px-3.5 py-3 font-mono text-sm leading-relaxed whitespace-pre">{exercise.solution}</pre>
+              {answerLoading ? (
+                <p className="inline-flex items-center gap-2 text-sm text-muted">
+                  <Loader2 className="size-4 animate-spin" aria-hidden /> Đang chạy đáp án…
+                </p>
+              ) : answerError ? (
+                <p className="font-mono text-[13px] text-danger">{answerError}</p>
+              ) : answerResult ? (
+                <div className="flex flex-col gap-2">
+                  <span className="eyebrow">Kết quả đúng ({answerResult.rows.length} dòng)</span>
+                  <div className="overflow-hidden rounded-lg border border-line bg-surface">
+                    <DataTable columns={answerResult.columns} rows={answerResult.rows} />
+                  </div>
+                </div>
+              ) : null}
+            </div>
           )}
 
           {attempt?.done && !outcome && (
@@ -358,21 +436,6 @@ function ExerciseView({
             <ExerciseTiles exercises={exercises} current={index} doneIds={doneIds} onJump={onJump} />
           </div>
         </aside>
-      </div>
-
-      <div className="flex items-center justify-between">
-        <Btn onClick={onBack}>
-          <ArrowLeft className="size-4" aria-hidden /> Quay lại
-        </Btn>
-        {!isLast ? (
-          <Btn tone="primary" onClick={() => onJump(index + 1)}>
-            Bài tiếp <ArrowRight className="size-4" aria-hidden />
-          </Btn>
-        ) : (
-          <Btn tone="primary" onClick={onBack}>
-            Về danh sách
-          </Btn>
-        )}
       </div>
     </div>
   );

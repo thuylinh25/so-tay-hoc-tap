@@ -1,11 +1,13 @@
-// Dịch một tập cú pháp T-SQL (Microsoft SQL Server) cốt lõi sang SQLite, để
-// người học viết SQL Server mà vẫn chấm được ngay trong trình duyệt (sql.js).
-// Chỉ dịch các cấu trúc dùng trong bộ bài Practice và các biến thể thường gặp:
-//   SELECT TOP n → LIMIT n · OFFSET/FETCH → LIMIT/OFFSET · [tên cột] → "tên cột"
-//   YEAR/MONTH/DAY, DATEPART, DATEDIFF, DATEADD, EOMONTH, FORMAT('yyyy-MM'…)
-//   LEN, CHARINDEX, LEFT/RIGHT, SUBSTRING, CONCAT, ISNULL, IIF, GETDATE
-//   CAST AS VARCHAR/INT/DECIMAL/DATE… · nối chuỗi bằng + khi kề literal · WITH → WITH RECURSIVE
-// Ngoài tập này (biến @, DECLARE, thủ tục…) không hỗ trợ — bộ bài không dùng.
+// Dịch cú pháp MySQL/PostgreSQL (và tương thích ngược một tập T-SQL cũ) sang
+// SQLite, để người học viết SQL kiểu MySQL/PostgreSQL mà vẫn chấm được ngay
+// trong trình duyệt (sql.js). Chỉ dịch các cấu trúc dùng trong bộ bài Practice
+// và các biến thể thường gặp:
+//   LIMIT/OFFSET (gốc SQLite) · SELECT TOP n → LIMIT n (tương thích ngược)
+//   EXTRACT(YEAR/MONTH/DAY FROM x) · YEAR/MONTH/DAY · DATE_FORMAT/TO_CHAR
+//   DATEDIFF(a,b) 2 tham số · DATE_ADD/DATE_SUB INTERVAL · x ± INTERVAL 'n unit'
+//   NOW/CURDATE/CURRENT_DATE · LENGTH · CONCAT/CONCAT_WS · COALESCE/IFNULL
+//   ILIKE → LIKE · x::kiểu → bỏ cast · `tên`/[tên] → "tên" · WITH → WITH RECURSIVE
+// Ngoài tập này (biến, thủ tục…) không hỗ trợ — bộ bài không dùng.
 
 interface CallMatch {
   start: number;
@@ -141,9 +143,14 @@ export function translateTsql(input: string): string {
     i++;
   }
 
-  // 2) [tên] → "tên"; bỏ tiền tố schema dbo.
+  // 2) [tên] và `tên` → "tên"; bỏ tiền tố schema dbo.
   text = text.replace(/\[([^\]]+)\]/g, (_m, name: string) => `"${name.replace(/"/g, '""')}"`);
+  text = text.replace(/`([^`]+)`/g, (_m, name: string) => `"${name.replace(/"/g, '""')}"`);
   text = text.replace(/"dbo"\s*\.\s*/gi, '').replace(/\bdbo\s*\.\s*/gi, '');
+
+  // 2b) PostgreSQL: ILIKE → LIKE; bỏ cast kiểu ::text/::int/::date…
+  text = text.replace(/\bILIKE\b/gi, 'LIKE');
+  text = text.replace(/::\s*[A-Za-z]+(?:\s*\(\s*[\d,\s]+\))?(?:\s*\[\])?/g, '');
 
   // 3) CAST(x AS kiểu T-SQL) → CAST kiểu SQLite / date() / datetime()
   text = rewriteCalls(text, 'CAST', (args) => {
@@ -164,6 +171,64 @@ export function translateTsql(input: string): string {
   const yearOf = (x: string) => `CAST(strftime('%Y', ${x}) AS INTEGER)`;
   const monthOf = (x: string) => `CAST(strftime('%m', ${x}) AS INTEGER)`;
   text = rewriteCalls(text, 'GETDATE', (a) => (a.length === 1 && a[0] === '' ? "datetime('now', 'localtime')" : null));
+  text = rewriteCalls(text, 'NOW', (a) => (a.length === 1 && a[0] === '' ? "datetime('now', 'localtime')" : null));
+  text = rewriteCalls(text, 'CURDATE', (a) => (a.length === 1 && a[0] === '' ? "date('now', 'localtime')" : null));
+  text = rewriteCalls(text, 'CURTIME', (a) => (a.length === 1 && a[0] === '' ? "time('now', 'localtime')" : null));
+  text = text.replace(/\bCURRENT_DATE\b/gi, "date('now', 'localtime')");
+  text = text.replace(/\bCURRENT_TIMESTAMP\b/gi, "datetime('now', 'localtime')");
+  // EXTRACT(YEAR|MONTH|DAY|HOUR|MINUTE|SECOND FROM x) — PostgreSQL và MySQL đều có.
+  text = rewriteCalls(text, 'EXTRACT', (a) => {
+    if (a.length !== 1) return null;
+    const m = /^\s*([A-Za-z]+)\s+FROM\s+([\s\S]+)$/i.exec(a[0]);
+    if (!m) return null;
+    const f = DATEPART_EXPR[m[1].toLowerCase()];
+    return f ? f(m[2].trim()) : null;
+  });
+  // DATE_FORMAT(x, '%Y-%m') của MySQL và TO_CHAR(x, 'YYYY-MM') của PostgreSQL.
+  const fmtLiteral = (raw: string): string | null => {
+    const ph = /^\u0001(\d+)\u0002$/.exec(raw.trim());
+    return ph ? (literals[Number(ph[1])] ?? '').replace(/^N?'|'$/g, '') : null;
+  };
+  text = rewriteCalls(text, 'DATE_FORMAT', (a) => {
+    if (a.length !== 2) return null;
+    const pattern = fmtLiteral(a[1]);
+    if (pattern === null || /%[^YymdHhSsi%]/.test(pattern)) return null;
+    const mapped = pattern.replace(/%i/g, '%M').replace(/%s/g, '%S').replace(/%h/g, '%H');
+    return `strftime('${mapped}', ${a[0]})`;
+  });
+  text = rewriteCalls(text, 'TO_CHAR', (a) => {
+    if (a.length !== 2) return null;
+    const pattern = fmtLiteral(a[1]);
+    if (pattern === null) return null;
+    if (/[A-Za-z]/.test(pattern.replace(/YYYY|YY|MM|DD|HH24|HH12|MI|SS/g, ''))) return null;
+    const mapped = pattern
+      .replace(/YYYY/g, '\u0003Y').replace(/YY/g, '\u0003y').replace(/MM/g, '\u0003m')
+      .replace(/DD/g, '\u0003d').replace(/HH24/g, '\u0003H').replace(/HH12/g, '\u0003H')
+      .replace(/MI/g, '\u0003M').replace(/SS/g, '\u0003S').replace(/\u0003/g, '%');
+    return `strftime('${mapped}', ${a[0]})`;
+  });
+  // DATE_ADD/DATE_SUB(x, INTERVAL n DAY) của MySQL; x ± INTERVAL 'n day' của PostgreSQL.
+  const intervalUnit = (u: string) => ({ year: 'years', month: 'months', week: 'days', day: 'days', hour: 'hours', minute: 'minutes', second: 'seconds' })[u.toLowerCase()] ?? null;
+  for (const [fn, sign] of [['DATE_ADD', 1], ['DATE_SUB', -1]] as const) {
+    text = rewriteCalls(text, fn, (a) => {
+      if (a.length !== 2) return null;
+      const m = /^INTERVAL\s+(-?\d+)\s+([A-Za-z]+)$/i.exec(a[1].trim());
+      if (!m) return null;
+      const unit = intervalUnit(m[2]);
+      if (!unit) return null;
+      const n = sign * Number(m[1]) * (m[2].toLowerCase() === 'week' ? 7 : 1);
+      return `datetime(${a[0]}, '${n >= 0 ? '+' : ''}${n} ${unit}')`;
+    });
+  }
+  text = text.replace(/([A-Za-z_][\w.]*|\u0001\d+\u0002)\s*([+-])\s*INTERVAL\s+(\u0001\d+\u0002)/gi, (whole, expr: string, op: string, ph: string) => {
+    const lit = fmtLiteral(ph);
+    const m = lit ? /^(-?\d+)\s+([A-Za-z]+)$/.exec(lit.trim()) : null;
+    if (!m) return whole;
+    const unit = intervalUnit(m[2]);
+    if (!unit) return whole;
+    const n = (op === '-' ? -1 : 1) * Number(m[1]) * (m[2].toLowerCase() === 'week' ? 7 : 1);
+    return `datetime(${expr}, '${n >= 0 ? '+' : ''}${n} ${unit}')`;
+  });
   text = rewriteCalls(text, 'GETUTCDATE', (a) => (a.length === 1 && a[0] === '' ? "datetime('now')" : null));
   text = rewriteCalls(text, 'SYSDATETIME', (a) => (a.length === 1 && a[0] === '' ? "datetime('now', 'localtime')" : null));
   text = rewriteCalls(text, 'YEAR', (a) => (a.length === 1 ? yearOf(a[0]) : null));
@@ -175,6 +240,8 @@ export function translateTsql(input: string): string {
     return f ? f(a[1]) : null;
   });
   text = rewriteCalls(text, 'DATEDIFF', (a) => {
+    // MySQL: DATEDIFF(end, start) → số ngày.
+    if (a.length === 2) return `CAST(julianday(date(${a[0]})) - julianday(date(${a[1]})) AS INTEGER)`;
     if (a.length !== 3) return null;
     const p = partName(a[0], literals);
     const [from, to] = [a[1], a[2]];
@@ -255,6 +322,12 @@ export function translateTsql(input: string): string {
   text = rewriteCalls(text, 'RIGHT', (a) => (a.length === 2 ? `SUBSTR(${a[0]}, -(${a[1]}))` : null));
   text = rewriteCalls(text, 'SUBSTRING', (a) => (a.length === 3 ? `SUBSTR(${a[0]}, ${a[1]}, ${a[2]})` : null));
   text = rewriteCalls(text, 'CONCAT', (a) => (a.length >= 2 ? `(${a.join(' || ')})` : a.length === 1 ? `(${a[0]})` : null));
+  text = rewriteCalls(text, 'CONCAT_WS', (a) => {
+    if (a.length < 2) return null;
+    const sep = a[0];
+    return `(${a.slice(1).join(` || ${sep} || `)})`;
+  });
+  text = rewriteCalls(text, 'IFNULL', (a) => (a.length === 2 ? `COALESCE(${a[0]}, ${a[1]})` : null));
   text = rewriteCalls(text, 'ISNULL', (a) => (a.length === 2 ? `COALESCE(${a[0]}, ${a[1]})` : null));
   text = rewriteCalls(text, 'IIF', (a) => (a.length === 3 ? `(CASE WHEN ${a[0]} THEN ${a[1]} ELSE ${a[2]} END)` : null));
 

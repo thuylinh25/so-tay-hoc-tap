@@ -15,6 +15,7 @@ export const QA_CATEGORIES: QaCategory[] = [
   { id: 'automation', label: 'Automation testing' },
   { id: 'api', label: 'API testing' },
   { id: 'database', label: 'Database testing' },
+  { id: 'mobile', label: 'Mobile testing' },
   { id: 'leadership', label: 'Quy trình & lãnh đạo' },
   { id: 'deep', label: 'Kỹ thuật chuyên sâu' },
   { id: 'ai', label: 'AI trong kiểm thử' },
@@ -927,6 +928,248 @@ export const QA_ITEMS: QaItem[] = [
     answer:
       'For audit fields, I create and update records as different users and verify created_at, created_by, updated_at, and updated_by are set correctly, that created fields never change on later updates, and that timestamps use a consistent timezone. For soft delete, I delete a record and verify it disappears from normal queries and the UI (User Interface) but remains in the table with a deleted flag or timestamp, related records stay consistent, and reports exclude it. I also test the tricky edges: re-creating a record with the same unique value after soft delete, and restoring a deleted record if the system supports it.',
   },
+
+  // ——— Mobile testing ———
+  {
+    id: 'qa-m01',
+    category: 'mobile',
+    question: 'How does testing a native app, a hybrid app, and a mobile web app differ?',
+    answer:
+      'A native app is built for one operating system (OS), so I test OS-specific behavior: permissions, background limits, biometrics, and store rules on each platform separately. A hybrid app wraps web content inside a native shell, so I add checks on the bridge between the web view and native features like camera or storage, where many defects hide. A mobile web app runs in the browser, so there is no install or store review, but I must cover multiple browsers, viewport sizes, and touch behavior. The business logic tests overlap; what changes is where platform risk sits.',
+    followUps: [
+      { question: 'Which type is hardest to test well?', answer: 'Hybrid, in my experience, because failures can come from the web layer, the native shell, or the bridge between them, and error messages rarely say which. I isolate by testing the same flow in a plain browser and in the app to see where it breaks.' },
+    ],
+    shortAnswer:
+      'Native apps need per-platform testing of permissions, background behavior, and store rules. Hybrid apps add risk at the web-view-to-native bridge. Mobile web needs browser and viewport coverage instead of install testing. I keep business tests shared and focus platform effort where the risk is.',
+  },
+  {
+    id: 'qa-m02',
+    category: 'mobile',
+    question: 'How do you choose the device and OS (Operating System) matrix for mobile testing?',
+    answer:
+      'I start from real usage data: which devices and OS (Operating System) versions our users actually have, then pick a matrix that covers the top share plus the risky edges — the oldest supported OS, the newest OS, a low-end device with little memory, and the most common screen sizes. I use pairwise thinking so combinations stay manageable: every critical flow on the top devices, broader smoke coverage on the rest. The matrix is reviewed each release because user share shifts, and a device nobody uses should not eat test time.',
+    followUps: [
+      { question: 'What if the team has only a few physical devices?', answer: 'Then I prioritize ruthlessly: the most-used device for full regression, one low-end and one newest-OS device for smoke, and cloud devices or emulators for breadth. I also rotate which extra device gets attention each sprint.' },
+    ],
+    shortAnswer:
+      'I build the matrix from real user data: top devices and OS versions, plus the oldest supported OS, the newest OS, and a low-memory device. Critical flows run on top devices, smoke tests cover the rest, and I review the matrix each release.',
+  },
+  {
+    id: 'qa-m03',
+    category: 'mobile',
+    question: 'When are emulators and simulators enough, and when do you need real devices?',
+    answer:
+      'Emulators and simulators are fast, cheap, and great for early testing: layout, basic flows, many OS (Operating System) versions, and automated regression in continuous integration. But they do not reproduce real hardware behavior — camera quality, fingerprint sensors, GPS (Global Positioning System) accuracy, battery drain, heat, network switching, or manufacturer customizations. So my rule is: explore and automate on emulators, confirm critical flows and any hardware-touching feature on real devices, and always do a final pass on real devices before release.',
+    followUps: [
+      { question: 'What is a bug emulators commonly miss?', answer: 'Performance and memory problems on low-end phones. An app that feels smooth on a powerful emulator host can stutter or be killed by the OS on a two-gigabyte device, which is why I keep one weak real device in the matrix.' },
+    ],
+    shortAnswer:
+      'Emulators are for speed and breadth: layout, basic flows, many OS versions, automated regression. Real devices are required for camera, biometrics, GPS, battery, network switching, and final pre-release checks, because hardware behavior cannot be simulated faithfully.',
+  },
+  {
+    id: 'qa-m04',
+    category: 'mobile',
+    question: 'How do you test install, upgrade, and uninstall of a mobile app?',
+    answer:
+      'For a fresh install I check first-launch experience, default settings, and behavior with no account and no network. Upgrade testing is the risky part: I install the previous production version, create realistic data — logged-in session, drafts, downloaded files, settings — then upgrade and verify data survives, the session stays valid or re-login is graceful, and database migration does not corrupt anything. I also test upgrading across several versions, not just one step. For uninstall, I verify local data is removed and reinstalling does not resurrect stale state unexpectedly.',
+    followUps: [
+      { question: 'Why test upgrade from older versions, not just the last one?', answer: 'Because many users skip updates. A migration that works from the previous version can fail from three versions back, where the database schema differs more. I test from the oldest version still common in our user base.' },
+    ],
+    shortAnswer:
+      'Fresh install: first launch, defaults, no account, no network. Upgrade: install the old production version, create real data and a session, upgrade, and verify data and login survive migration. Uninstall: local data gone, reinstall starts clean.',
+  },
+  {
+    id: 'qa-m05',
+    category: 'mobile',
+    question: 'How do you test app permissions such as camera, location, and notifications?',
+    answer:
+      'I test the full permission lifecycle: first request with a clear explanation, grant, deny, deny permanently, and revoke later in system settings while the app is running or backgrounded. The app must degrade gracefully — a feature that needs the camera should explain why and offer a path to settings, never crash or loop the request. I also check timing: asking for location before the user sees value gets denied, so I verify we ask in context. Finally, after granting in settings and returning, the feature must work without restarting the app.',
+    followUps: [
+      { question: 'What permission bug do you see most often?', answer: 'The app checks permission once at startup and never again. If the user revokes it in settings and returns, the feature crashes or shows a blank screen. I always include revoke-and-return in my checklist.' },
+    ],
+    shortAnswer:
+      'I test grant, deny, permanent deny, and revoking in settings mid-use. The app must explain, degrade gracefully, and never crash or loop requests. Permissions should be asked in context, and granting in settings must take effect without an app restart.',
+  },
+  {
+    id: 'qa-m06',
+    category: 'mobile',
+    question: 'How do you test interruptions and background/foreground behavior?',
+    answer:
+      'I interrupt the app at sensitive moments: an incoming call during payment, a notification banner while typing, the alarm firing, low-battery warnings, and switching to another app mid-flow. Then I check state: form input preserved, payment not duplicated, timers and uploads resume or fail cleanly. For background behavior, I leave the app in the background for minutes and for hours, because the OS (Operating System) may kill it; on return it must restore the screen and session or explain re-login. I also test locking the screen during video, download, and navigation.',
+    followUps: [
+      { question: 'What is the classic interruption defect?', answer: 'Losing form data or duplicating a transaction. The user answers a call during checkout, returns, taps pay again, and gets charged twice. That is why payment flows need idempotency (sending the same request repeatedly still processes it once) plus state restoration.' },
+    ],
+    shortAnswer:
+      'I interrupt at sensitive moments — calls during payment, notifications while typing, low battery, app switching — and verify state survives without duplication. I also background the app for minutes and hours; on return it must restore screen and session gracefully.',
+  },
+  {
+    id: 'qa-m07',
+    category: 'mobile',
+    question: 'How do you test mobile network conditions, offline mode, and data synchronization?',
+    answer:
+      'I test on throttled connections — slow 3G, unstable Wi-Fi, high packet loss — not just full offline, because slow networks expose timeout, retry, and duplicate-submission bugs. Then airplane mode mid-action: submit a form, go offline, come back, and verify the app queues, retries once, and shows honest status. For synchronization, I create conflicts: edit the same record offline on the phone and online on the web, then reconnect and check the conflict rule — last write wins, merge, or ask the user — is applied and visible. I also switch between Wi-Fi and mobile data during uploads and downloads.',
+    followUps: [
+      { question: 'How do you simulate poor networks?', answer: 'With network throttling tools and the device developer options, plus a real weak-signal spot for sanity. I define profiles — slow 3G, lossy Wi-Fi, brief dropouts — so results are repeatable across builds.' },
+    ],
+    shortAnswer:
+      'I test slow and lossy networks, not only offline, because they expose timeout and duplicate bugs. I go offline mid-action and verify queueing and single retry. For sync, I create offline-versus-online conflicts and check the resolution rule is applied and visible.',
+  },
+  {
+    id: 'qa-m08',
+    category: 'mobile',
+    question: 'What do you check for gestures, orientation, and different screen sizes?',
+    answer:
+      'For gestures I test tap targets are large enough, swipe, pinch zoom, long press, and pull-to-refresh behave consistently, and that system gestures — back swipe, home indicator — do not conflict with in-app gestures. For orientation, I rotate on every key screen mid-task: video, forms with typed input, dialogs open; state must survive and layout must adapt, not stretch. For screen sizes, I check the smallest supported phone, a large phone, and a tablet if supported: text truncation, overlapping elements, keyboard covering input fields, and safe areas around notches. I also increase system font size, because accessibility settings break layouts quietly.',
+    followUps: [
+      { question: 'What layout bug appears only on small screens?', answer: 'The keyboard covering the submit button or the input being typed, with no way to scroll. It passes on large test phones and fails on compact ones, so the smallest supported screen is always in my matrix.' },
+    ],
+    shortAnswer:
+      'Gestures: tap targets, swipe, pinch, long press, and no conflict with system gestures. Orientation: rotate mid-task with input and dialogs open; state survives. Screen sizes: smallest phone to tablet, truncation, keyboard overlap, notch safe areas, and large system fonts.',
+  },
+  {
+    id: 'qa-m09',
+    category: 'mobile',
+    question: 'How do you test push notifications?',
+    answer:
+      'I test the whole chain: opt-in prompt timing, token registration, delivery when the app is in foreground, background, and killed, and what tapping does — it must deep link to the exact content, not just open the home screen. I check content correctness: title, body, image, badge count, and that sensitive data does not show on the lock screen. Then the negative paths: permission denied, notifications disabled in settings, expired token after reinstall, duplicate pushes, and a burst of many pushes at once. I also verify quiet hours and that marketing pushes respect opt-out immediately.',
+    followUps: [
+      { question: 'Why do pushes arrive on one platform but not the other?', answer: 'Usually configuration: certificates or keys for Apple Push Notification service (APNs) versus Firebase Cloud Messaging (FCM), or the app not registering the token after login. I compare token registration logs per platform before blaming the device.' },
+    ],
+    shortAnswer:
+      'I test opt-in, token registration, delivery in foreground, background, and killed states, and that tapping deep links to exact content. I check badge counts, lock-screen privacy, denied permission, reinstall tokens, duplicates, and bursts.',
+  },
+  {
+    id: 'qa-m10',
+    category: 'mobile',
+    question: 'How do you test deep links and universal links?',
+    answer:
+      'I test links from every entry point: push notification, email, SMS (Short Message Service), QR (Quick Response) code, and another app. Each link must open the exact screen with correct data, both when the app is already running and when it cold-starts. Then the hard cases: link opened while logged out — after login it should continue to the target, not dump the user home; expired or malformed links; links to deleted content; and the app not installed, which should fall back to the store or web page gracefully. I also check that back navigation from a deep-linked screen behaves sensibly.',
+    followUps: [
+      { question: 'What deep-link defect annoys users most?', answer: 'Tapping a notification about a specific order and landing on the home screen, forced to search manually. It usually means the link parameters are dropped during cold start or after login, so I test those two paths explicitly.' },
+    ],
+    shortAnswer:
+      'I open links from push, email, SMS, QR codes, and other apps, in warm and cold start, and verify the exact screen and data. I test logged-out links continuing after login, expired or malformed links, deleted content, and app-not-installed fallback.',
+  },
+  {
+    id: 'qa-m11',
+    category: 'mobile',
+    question: 'How do you test biometric login and PIN (Personal Identification Number) fallback?',
+    answer:
+      'I test enrollment, successful unlock, failed attempts, and the fallback path: after several biometric failures the app must offer PIN (Personal Identification Number) or password, with sensible lockout. I check edge cases: adding a new fingerprint in system settings should invalidate or re-verify biometric login for sensitive apps; removing all fingerprints; face recognition with glasses or in the dark; and biometric prompt appearing over sensitive screens after backgrounding. I also verify biometrics only unlock a locally stored key — the server should still enforce session expiry — and that canceling the prompt does not leave the app half-authenticated.',
+    followUps: [
+      { question: 'Why should adding a new fingerprint matter?', answer: 'Because whoever adds a fingerprint to an unlocked phone could then open the banking app. Sensitive apps detect biometric enrollment changes and force password re-entry; I test exactly that scenario.' },
+    ],
+    shortAnswer:
+      'I test enrollment, success, repeated failure with PIN fallback and lockout, and adding or removing fingerprints in settings. Biometrics should unlock a local key while the server still enforces session expiry, and canceling must not half-authenticate the user.',
+  },
+  {
+    id: 'qa-m12',
+    category: 'mobile',
+    question: 'How do you test in-app payment and purchase flows on mobile?',
+    answer:
+      'I test with sandbox accounts and test cards: successful purchase, declined card, insufficient balance, and canceling at the store payment sheet. The critical checks are around interruption and duplication: kill the app after paying but before confirmation, lose network during verification, tap buy twice — the user must receive the item exactly once and be charged exactly once. I verify receipt validation on the server, restore purchases after reinstall, refunds revoking entitlement, and subscription renewal, grace period, and expiry states. Prices must match the store, including currency and tax display per region.',
+    followUps: [
+      { question: 'What is the worst in-app purchase defect?', answer: 'Charging the user without delivering the item, usually when the app dies between store payment and server verification. The fix is server-side receipt validation with a pending-transaction queue, and I test that recovery path explicitly.' },
+    ],
+    shortAnswer:
+      'I use sandbox accounts for success, decline, insufficient balance, and cancel. I kill the app after paying and drop the network during verification to prove no double charge and no lost item. I also test restore purchases, refunds, and subscription states.',
+  },
+  {
+    id: 'qa-m13',
+    category: 'mobile',
+    question: 'How do you test mobile app performance: launch time, battery, memory, and size?',
+    answer:
+      'I measure cold start, warm start, and time to first meaningful content on a low-end device, not just flagships, and compare against the previous release to catch regressions. For battery, I run realistic sessions — video, location tracking, background sync — and watch for wake locks and excessive network polling. For memory, I navigate deeply, open many images, background and return, checking for leaks and OS (Operating System) kills. App size matters for users on limited storage and data, so I track download and installed size per release. Numbers go into the release report with device and conditions stated.',
+    followUps: [
+      { question: 'What performance issue do users report that labs miss?', answer: 'Battery drain from background behavior: frequent location checks or sync retries on poor networks. It rarely shows in short tests, so I include an overnight idle test and a weak-network session before major releases.' },
+    ],
+    shortAnswer:
+      'I measure cold and warm start on low-end devices and compare with the previous release. I run realistic sessions for battery, deep navigation for memory leaks and OS kills, and track app size per release, always stating device and conditions.',
+  },
+  {
+    id: 'qa-m14',
+    category: 'mobile',
+    question: 'How do you handle crash and ANR (Application Not Responding) testing and bug reporting on mobile?',
+    answer:
+      'For crashes, I try to reproduce with exact steps, then capture the stack trace, app version, device model, OS (Operating System) version, and whether it happens on other devices. ANR (Application Not Responding) means the main thread is blocked too long, so I note what the app was doing — heavy work on the UI (User Interface) thread, slow storage, or a deadlock. A good mobile bug report includes: steps, expected versus actual, device and OS, app build, network condition, video or screenshots, and logs with timestamps. I also monitor crash-free rate after release and treat a spike as a release blocker for rollout.',
+    followUps: [
+      { question: 'What makes a mobile crash report useless?', answer: 'Saying only \'the app crashed on my phone\' with no version, device, or steps. Without those, developers cannot reproduce it. I attach logs and check whether it is device-specific before filing.' },
+    ],
+    shortAnswer:
+      'I reproduce crashes with exact steps and capture stack trace, app build, device, OS version, and network. For ANR I identify what blocked the main thread. Reports include steps, expected versus actual, video, and timestamped logs; crash-free rate gates rollout.',
+  },
+  {
+    id: 'qa-m15',
+    category: 'mobile',
+    question: 'How do you approach mobile automation with Appium and cloud device farms?',
+    answer:
+      'With Appium I automate stable, high-value flows — login, core transactions, regression smoke — using accessibility identifiers rather than fragile text or coordinates, and I design for flakiness: explicit waits, no fixed sleeps, and retry only where the cause is understood. Emulators in continuous integration give fast feedback; a cloud device farm gives breadth across real devices and OS (Operating System) versions for nightly or pre-release runs. I keep the automated set small and reliable, because a flaky mobile suite that everyone ignores is worse than a smaller one people trust. Manual exploratory testing still covers gestures, interruptions, and hardware features.',
+    followUps: [
+      { question: 'Why do mobile automation suites become flaky?', answer: 'Timing and environment: animations, network variance, permission dialogs, and device differences. I fight it with explicit waits on state, not sleeps, resetting app state between tests, and quarantining tests whose flakiness I have not yet understood.' },
+    ],
+    shortAnswer:
+      'I automate stable high-value flows with Appium using accessibility identifiers and explicit waits, run emulators in continuous integration for speed, and use cloud device farms for real-device breadth nightly. The suite stays small and trusted; manual testing covers hardware and interruptions.',
+  },
+  {
+    id: 'qa-m16',
+    category: 'mobile',
+    question: 'How do you test app store releases: beta tracks, staged rollout, and forced update?',
+    answer:
+      'I test through the real distribution path: internal track or TestFlight builds installed the same way users get them, because store signing and packaging differ from debug builds. Before rollout I verify store listing, screenshots, permissions declared, and privacy labels match actual behavior. During staged rollout I watch crash-free rate, ratings, and key funnel metrics per version, with a halt plan if they degrade. For forced update, I test the minimum-version gate: old versions see a clear upgrade prompt, cannot bypass it into broken flows, and the gate does not trap users whose store region has not received the update yet.',
+    followUps: [
+      { question: 'Why test the store build if the debug build passed?', answer: 'Because signing, shrinking, and packaging can break things debug builds hide — obfuscation breaking reflection, missing resources, wrong entitlements. The store build is what users run, so it is what I sign off.' },
+    ],
+    shortAnswer:
+      'I test store-signed builds via internal tracks or TestFlight, verify listing and privacy labels match behavior, and monitor crash-free rate and funnels during staged rollout with a halt plan. Forced update must block old versions clearly without trapping users.',
+  },
+  {
+    id: 'qa-m17',
+    category: 'mobile',
+    question: 'What mobile security basics do you test as a manual tester?',
+    answer:
+      'I test what is observable: sensitive data not stored in plain text on the device, session tokens expiring and being revoked on logout, screenshots or recent-apps preview not leaking account numbers, and copy-paste or clipboard exposure of sensitive fields. I check the app warns or blocks on rooted or jailbroken devices if policy requires, that traffic uses HTTPS (HyperText Transfer Protocol Secure) everywhere with no sensitive data in URLs (Uniform Resource Locators), and that deep links cannot trigger actions like transfers without authentication. Certificate pinning and code-level checks belong to security specialists, but I verify the behavior they produce, such as rejecting a man-in-the-middle proxy setup.',
+    followUps: [
+      { question: 'Where does manual security testing stop?', answer: 'At behavior I can observe. I do not reverse-engineer binaries or attack cryptography; I verify storage, session, transport, and access-control behavior, and escalate code-level concerns to security specialists with concrete reproduction steps.' },
+    ],
+    shortAnswer:
+      'I test observable security: no plain-text sensitive storage, token expiry and logout revocation, no leaks in screenshots or recent-apps preview, root or jailbreak handling per policy, HTTPS everywhere, and deep links requiring authentication for sensitive actions.',
+  },
+  {
+    id: 'qa-m18',
+    category: 'mobile',
+    question: 'How do you test accessibility and localization on mobile?',
+    answer:
+      'For accessibility I enable the screen reader — VoiceOver or TalkBack — and complete key flows by listening: every control needs a meaningful label, focus order must follow the visual order, and images need descriptions or be marked decorative. I also test large system fonts, bold text, dark mode, and reduced motion, checking nothing truncates or overlaps. For localization, I switch to the longest language we support, check date, number, and currency formats, right-to-left layout if applicable, and that translated strings fit buttons without clipping. Pseudo-localization early in development catches hard-coded strings before real translation arrives.',
+    followUps: [
+      { question: 'What accessibility defect is most common in mobile apps?', answer: 'Icon-only buttons with no label, so the screen reader announces just \'button\'. It is cheap to fix and easy to catch by tabbing through the screen with the screen reader on, which is part of my checklist.' },
+    ],
+    shortAnswer:
+      'I complete key flows with VoiceOver or TalkBack, checking labels and focus order, plus large fonts, dark mode, and reduced motion. For localization I test the longest language, date and currency formats, right-to-left layout, and string fitting.',
+  },
+  {
+    id: 'qa-m19',
+    category: 'mobile',
+    question: 'How do you handle OS (Operating System) fragmentation and version-specific behavior?',
+    answer:
+      'Fragmentation means behavior differs by OS (Operating System) version and manufacturer: background limits, permission models, notification rules, and battery optimization all changed across versions, and some manufacturers kill background apps aggressively. I keep a checklist of version-sensitive behaviors and test them on the oldest supported version, the version where a rule changed, and the latest. When a new OS beta appears, I run smoke tests early so we find breakage before users upgrade. I also read release notes for behavior changes — scoped storage, exact alarms, photo picker — and turn each into a targeted test instead of hoping regression catches it.',
+    followUps: [
+      { question: 'Can you give an example of a version-specific break?', answer: 'Background location and exact alarms were restricted in newer Android versions, so reminder features silently stopped firing after an OS upgrade. The app code did not change; the platform rules did. That is why OS release notes are test input for me.' },
+    ],
+    shortAnswer:
+      'I track version-sensitive behavior — background limits, permissions, notifications, battery rules — and test on the oldest supported version, the version where rules changed, and the latest. New OS betas get early smoke tests, and release notes become targeted tests.',
+  },
+  {
+    id: 'qa-m20',
+    category: 'mobile',
+    question: 'What is your regression strategy for mobile releases?',
+    answer:
+      'I layer it. Automated smoke and core-flow tests run on every build on emulators. Before release, a focused manual regression covers what automation cannot: permissions, interruptions, gestures, hardware features, and upgrade from the previous production version, on the device matrix\'s top devices. Risk decides depth: areas changed in this release and historically fragile areas get full attention; stable areas get smoke coverage. After release, staged rollout metrics — crash-free rate, store ratings, support tickets — act as the final regression signal, with a halt and hotfix plan ready. Every escaped defect becomes a new test case or checklist item.',
+    followUps: [
+      { question: 'How do you keep mobile regression from growing forever?', answer: 'I prune by value: tests that never fail and cover low-risk areas move to less frequent runs, duplicates are merged, and automation absorbs stable checks. The goal is a regression set that fits the release cadence without cutting critical coverage.' },
+    ],
+    shortAnswer:
+      'Automated smoke on every build, focused manual regression before release for permissions, interruptions, hardware, and upgrade paths on top devices. Risk decides depth, staged rollout metrics are the final signal, and escaped defects become new tests.',
+  },
   // ——— Bổ sung: mobile, accessibility, hiệu năng, Playwright, Agile ———
   {
     id: 'qa-f11',
@@ -941,27 +1184,6 @@ export const QA_ITEMS: QaItem[] = [
     question: "What is static testing, and what can a QA (Quality Assurance) find in reviews?",
     answer:
       "Static testing examines work products without running the software: reviewing requirements, user stories, designs, test cases, and code, plus static analysis tools such as linters. In requirement reviews I look for ambiguity, missing rules, contradictions, and acceptance criteria that cannot be tested, such as \"the page should load fast\" with no number. Finding a gap at this stage costs a conversation; finding it after release costs a fix, a retest, and sometimes an incident. That is why I treat reviews as real testing work, with their own findings recorded, not as a formality.",
-  },
-  {
-    id: 'qa-t13',
-    category: 'deep',
-    question: "How is testing a mobile app different from testing a web application?",
-    answer:
-      "Mobile adds conditions the web rarely has. The app must survive interruptions — incoming calls, notifications, switching apps, locking the screen — and resume in the right state. Network changes matter: moving between Wi-Fi and mobile data, weak signal, or going offline in the middle of a request. I also test OS (Operating System) permissions being granted, denied, or revoked later, different screen sizes and OS versions, gestures, battery and memory pressure, and the install, update, and uninstall paths. Finally, the release itself is different: a store review and users who do not update, so old app versions must keep working against the current backend.",
-  },
-  {
-    id: 'qa-t14',
-    category: 'deep',
-    question: "How do you test app upgrades and backward compatibility on mobile?",
-    answer:
-      "I install the previous released version, create real usage state — logged-in session, saved settings, cached and offline data — and then upgrade to the new build, checking that nothing is lost and any local database migration runs correctly. I also test skipping versions, because many users jump several releases at once. On the backend side, older app versions still in use must keep working with the new API (Application Programming Interface), so I run the old app against the new backend and check forced-update or soft-update prompts when an old version is no longer supported. A fresh install is not enough; the upgrade path is where many mobile release bugs hide.",
-  },
-  {
-    id: 'qa-t15',
-    category: 'deep',
-    question: "How do you test push notifications?",
-    answer:
-      "I test the whole chain, not just whether a message appears: the event that triggers it, the backend sending it, delivery, and what happens when the user taps it. Delivery has to be checked with the app in the foreground, in the background, and fully closed, because each state is handled differently. Tapping a notification should deep-link to the right screen, including when the user is logged out or the item no longer exists. I also check permission denied, notification settings per type, duplicates, correct content and language, and that no sensitive data such as full account numbers appears on the lock screen.",
   },
   {
     id: 'qa-t16',

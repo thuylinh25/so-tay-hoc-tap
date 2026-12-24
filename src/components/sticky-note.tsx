@@ -190,9 +190,9 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
               onDrop={img.onDrop}
               onDragOver={img.onDragOver}
               autoFocus
-              rows={6}
+              rows={12}
               placeholder={placeholder ?? 'Ghi lại kiến thức cần nhớ…'}
-              className="min-h-48 w-full resize-none bg-transparent text-[15px] leading-[1.65] outline-none placeholder:text-[#a08c2e]"
+              className="min-h-80 w-full resize-none bg-transparent text-[15px] leading-[1.65] outline-none placeholder:text-[#a08c2e]"
             />
             {(img.error || saveError) && (
               <p role="alert" className="mt-3 rounded-lg bg-[#45400d]/10 px-3 py-2 text-[13px] font-medium">
@@ -233,7 +233,7 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
           </>
         ) : (
           <>
-            <RichNoteText text={note!.text} className="text-[15px] leading-[1.65]" />
+            <RichNoteText text={note!.text} className="min-h-64 text-[15px] leading-[1.65]" />
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" onClick={remove} className={ghostBtn}>
                 Xoá
@@ -264,10 +264,10 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
     // không tràn ra ngoài (vị trí lưu từ khung nhỏ cũ vẫn dùng được).
     return (
       <div
-        className="fixed z-50 w-[min(32rem,92vw)]"
+        className="fixed z-50 w-[min(24rem,92vw)]"
         style={
           pos
-            ? { left: `min(${pos.x}px, calc(100vw - min(32rem, 92vw) - 8px))`, top: `min(${pos.y}px, calc(100dvh - 10rem))` }
+            ? { left: `min(${pos.x}px, calc(100vw - min(24rem, 92vw) - 8px))`, top: `max(8px, min(${pos.y}px, calc(100dvh - 26rem)))` }
             : { right: '1rem', bottom: '6rem' }
         }
       >
@@ -279,8 +279,8 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
   if (pos) {
     return (
       <div
-        className="fixed z-50 w-[min(32rem,92vw)]"
-        style={{ left: `min(${pos.x}px, calc(100vw - min(32rem, 92vw) - 8px))`, top: `min(${pos.y}px, calc(100dvh - 10rem))` }}
+        className="fixed z-50 w-[min(24rem,92vw)]"
+        style={{ left: `min(${pos.x}px, calc(100vw - min(24rem, 92vw) - 8px))`, top: `max(8px, min(${pos.y}px, calc(100dvh - 26rem)))` }}
       >
         {content}
       </div>
