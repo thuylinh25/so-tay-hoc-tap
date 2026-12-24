@@ -82,6 +82,8 @@ export interface QaNote {
  */
 export interface ItemNote extends QaNote {
   label: string;
+  /** Đường dẫn mở đúng chỗ đã tạo note (vd /english?book=mock&cat=banking&card=mi-117). */
+  href?: string;
 }
 
 /** Buổi QA đang làm dở (chỉ giữ một buổi gần nhất). */
@@ -434,11 +436,11 @@ export function deleteQaNote(itemId: string) {
 }
 
 /** Lưu note theo mục (Practice / English / nút nổi theo trang), giữ nguyên vị trí đã kéo nếu có. */
-export function saveItemNote(key: string, label: string, text: string): boolean {
+export function saveItemNote(key: string, label: string, text: string, href?: string): boolean {
   return update((s) => {
     const prev = (s.itemNotes ?? {})[key];
     const pos = prev?.x != null && prev?.y != null ? { x: prev.x, y: prev.y } : {};
-    return { ...s, itemNotes: { ...(s.itemNotes ?? {}), [key]: { text, at: Date.now(), label, ...pos } } };
+    return { ...s, itemNotes: { ...(s.itemNotes ?? {}), [key]: { text, at: Date.now(), label, href: href ?? prev?.href, ...pos } } };
   });
 }
 

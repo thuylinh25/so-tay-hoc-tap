@@ -141,7 +141,7 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
   let content: ReactNode;
   if (panel || editing || note) {
     content = (
-      <div ref={sheetRef} className="relative rounded-[10px] bg-gradient-to-b from-[#faf3a1] via-[#f7ef97] to-[#f3ea8a] px-6 pb-5 pt-8 text-[#45400d] shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+      <div ref={sheetRef} className="relative max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[10px] bg-gradient-to-b from-[#faf3a1] via-[#f7ef97] to-[#f3ea8a] px-6 pb-5 pt-8 text-[#45400d] shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
         <span
           aria-hidden
           className="absolute right-0 top-0"
@@ -190,9 +190,9 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
               onDrop={img.onDrop}
               onDragOver={img.onDragOver}
               autoFocus
-              rows={3}
+              rows={6}
               placeholder={placeholder ?? 'Ghi lại kiến thức cần nhớ…'}
-              className="w-full resize-none bg-transparent text-[14.5px] leading-[1.6] outline-none placeholder:text-[#a08c2e]"
+              className="min-h-48 w-full resize-none bg-transparent text-[15px] leading-[1.65] outline-none placeholder:text-[#a08c2e]"
             />
             {(img.error || saveError) && (
               <p role="alert" className="mt-3 rounded-lg bg-[#45400d]/10 px-3 py-2 text-[13px] font-medium">
@@ -233,7 +233,7 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
           </>
         ) : (
           <>
-            <RichNoteText text={note!.text} className="text-[14.5px] leading-[1.6]" />
+            <RichNoteText text={note!.text} className="text-[15px] leading-[1.65]" />
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" onClick={remove} className={ghostBtn}>
                 Xoá
@@ -260,20 +260,28 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
 
   if (panel) {
     // Panel của nút nổi tự định vị: mặc định neo góc phải dưới (trên nút Tạo note);
-    // đã kéo đi thì nổi tự do tại vị trí thả.
+    // đã kéo đi thì nổi tự do tại vị trí thả, kẹp trong màn hình để khung to
+    // không tràn ra ngoài (vị trí lưu từ khung nhỏ cũ vẫn dùng được).
     return (
       <div
-        className="fixed z-50 w-[330px] max-w-[calc(100vw-2rem)]"
-        style={pos ? { left: pos.x, top: pos.y } : { right: '1rem', bottom: '6rem' }}
+        className="fixed z-50 w-[min(32rem,92vw)]"
+        style={
+          pos
+            ? { left: `min(${pos.x}px, calc(100vw - min(32rem, 92vw) - 8px))`, top: `min(${pos.y}px, calc(100dvh - 10rem))` }
+            : { right: '1rem', bottom: '6rem' }
+        }
       >
         {content}
       </div>
     );
   }
-  // Note đã được kéo đi: nổi tự do tại vị trí đã lưu.
+  // Note đã được kéo đi: nổi tự do tại vị trí đã lưu, kẹp trong màn hình.
   if (pos) {
     return (
-      <div className="fixed z-50 w-[300px] max-w-[calc(100vw-16px)]" style={{ left: pos.x, top: pos.y }}>
+      <div
+        className="fixed z-50 w-[min(32rem,92vw)]"
+        style={{ left: `min(${pos.x}px, calc(100vw - min(32rem, 92vw) - 8px))`, top: `min(${pos.y}px, calc(100dvh - 10rem))` }}
+      >
         {content}
       </div>
     );

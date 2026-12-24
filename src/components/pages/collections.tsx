@@ -56,13 +56,11 @@ function ItemNoteSection({
   icon,
   title,
   entries,
-  hrefFor,
   openLabel,
 }: {
   icon: ReactNode;
   title: string;
-  entries: { key: string; note: ItemNote }[];
-  hrefFor: (key: string) => string;
+  entries: { key: string; note: ItemNote; label: string; href: string }[];
   openLabel: string;
 }) {
   if (!entries.length) return null;
@@ -74,13 +72,13 @@ function ItemNoteSection({
         <span className="tabular text-sm font-normal text-muted">· {entries.length}</span>
       </h2>
       <div className="grid gap-3 md:grid-cols-2">
-        {entries.map(({ key, note }) => (
+        {entries.map(({ key, note, label, href }) => (
           <article key={key} className={`flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 ${cardHover}`}>
-            <p className="line-clamp-2 text-sm font-medium">{note.label}</p>
+            <p className="line-clamp-2 text-sm font-medium">{label}</p>
             <RichNoteText text={note.text} className="text-sm" />
             <div className="mt-auto flex items-center gap-3 pt-1 text-xs text-muted">
               <span>{formatDate(note.at)}</span>
-              <Link href={hrefFor(key)} className="shrink-0 text-accent hover:underline">
+              <Link href={href} className="shrink-0 text-accent hover:underline">
                 {openLabel}
               </Link>
               <button
@@ -100,6 +98,93 @@ function ItemNoteSection({
       </div>
     </section>
   );
+}
+
+/**
+ * Suy nhãn + đường dẫn chính xác cho note theo mục từ chính khoá note
+ * (english:<tab>:<id>, practice:<exerciseId>) bằng cách tra ngân hàng
+ * câu hỏi/bài tập — note cũ chỉ lưu câu hỏi cũng hiện rõ tab/mục.
+ * Nạp động để trang Ghi chú không phải gánh toàn bộ ngân hàng ngay từ đầu;
+ * trong lúc chờ (hoặc tra không thấy) dùng nhãn/link đã lưu kèm note.
+ */
+function useResolvedItemNotes(entries: { key: string; note: ItemNote }[]) {
+  const [resolved, setResolved] = useState<Map<string, { label: string; href: string }>>(new Map());
+  const keys = entries.map((e) => e.key).join('|');
+  useEffect(() => {
+    if (!entries.some((e) => e.key.startsWith('english:') || e.key.startsWith('practice:'))) return;
+    let alive = true;
+    void (async () => {
+      const [qa, qaVi, mock, mockVi, star, starVi, ex, exVi, phrases, phraseVi, company, chinook, sakila, employees, mystery] = await Promise.all([
+        import('@/lib/english-qa'),
+        import('@/lib/english-qa-vi'),
+        import('@/lib/english-mock'),
+        import('@/lib/english-mock-vi'),
+        import('@/lib/english-star'),
+        import('@/lib/english-star-vi'),
+        import('@/lib/english-exercise'),
+        import('@/lib/english-exercise-vi'),
+        import('@/lib/english'),
+        import('@/lib/english-phrases-vi'),
+        import('@/lib/practice'),
+        import('@/lib/practice-chinook'),
+        import('@/lib/practice-sakila'),
+        import('@/lib/practice-employees'),
+        import('@/lib/practice-mystery'),
+      ]);
+      if (!alive) return;
+      const books: Record<string, { label: string; cats: { id: string; label: string }[]; items: { id: string; category: string; question: string }[]; vi: Record<string, { q: string }> }> = {
+        qa: { label: 'Hỏi đáp kỹ thuật QA', cats: qa.QA_CATEGORIES, items: qa.QA_ITEMS, vi: qaVi.QA_VI },
+        mock: { label: 'Mock interview', cats: mock.MOCK_CATEGORIES, items: mock.MOCK_ITEMS, vi: mockVi.MOCK_VI },
+        star: { label: 'STAR stories', cats: star.STAR_CATEGORIES, items: star.STAR_ITEMS, vi: starVi.STAR_VI },
+        exercise: { label: 'Live exercise', cats: ex.EXERCISE_CATEGORIES, items: ex.EXERCISE_ITEMS, vi: exVi.EXERCISE_VI },
+      };
+      const dbs: { label: string; items: { id: string; title: string }[] }[] = [
+        { label: 'Database công ty', items: company.EXERCISES },
+        { label: 'Chinook · Cửa hàng nhạc', items: chinook.CHINOOK_EXERCISES },
+        { label: 'Sakila · Cho thuê phim', items: sakila.SAKILA_EXERCISES },
+        { label: 'Employees · Nhân sự lớn', items: employees.EMPLOYEES_EXERCISES },
+        { label: 'Phá án · Murder Mystery', items: mystery.MYSTERY_STEPS },
+      ];
+      const out = new Map<string, { label: string; href: string }>();
+      for (const { key } of entries) {
+        if (key.startsWith('english:phrases:')) {
+          const id = key.slice('english:phrases:'.length);
+          const p = phrases.PHRASES.find((x) => x.id === id);
+          if (p)
+            out.set(key, {
+              label: `Ôn tập · Cụm câu giao tiếp · ${phrases.topicLabel(p.topic)} — ${phraseVi.PHRASE_VI[p.id] ?? p.phrase}`,
+              href: `/english?book=phrases&cat=${p.topic}&card=${p.id}`,
+            });
+        } else if (key.startsWith('english:')) {
+          const [, book, id] = key.split(':');
+          const bank = books[book];
+          const item = bank?.items.find((x) => x.id === id);
+          if (bank && item) {
+            const cat = bank.cats.find((c) => c.id === item.category)?.label ?? item.category;
+            out.set(key, {
+              label: `Ôn tập · ${bank.label} · ${cat} — ${bank.vi[item.id]?.q ?? item.question}`,
+              href: `/english?book=${book}&cat=${item.category}&card=${item.id}`,
+            });
+          }
+        } else if (key.startsWith('practice:')) {
+          const id = key.slice('practice:'.length);
+          for (const db of dbs) {
+            const i = db.items.findIndex((x) => x.id === id);
+            if (i >= 0) {
+              out.set(key, { label: `Practice · ${db.label} — Bài ${i + 1}: ${db.items[i].title}`, href: `/practice?ex=${id}` });
+              break;
+            }
+          }
+        }
+      }
+      setResolved(out);
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keys]);
+  return resolved;
 }
 
 export function NotesPage() {
@@ -144,10 +229,21 @@ export function NotesPage() {
         .sort((a, b) => b.note.at - a.note.at),
     [s.itemNotes],
   );
-  const matchItem = (e: { key: string; note: ItemNote }) => !needle || fold(`${stripNoteImages(e.note.text)} ${e.note.label}`).includes(needle);
-  const practiceEntries = itemEntries.filter((e) => e.key.startsWith('practice:') && matchItem(e));
-  const englishEntries = itemEntries.filter((e) => e.key.startsWith('english:') && matchItem(e));
-  const pageEntries = itemEntries.filter((e) => e.key.startsWith('page:') && matchItem(e));
+  const resolved = useResolvedItemNotes(itemEntries);
+  const decorate = (e: { key: string; note: ItemNote }) => {
+    const r = resolved.get(e.key);
+    const fallbackHref = e.key.startsWith('practice:')
+      ? `/practice?ex=${e.key.slice('practice:'.length)}`
+      : e.key.startsWith('english:')
+        ? `/english?book=${e.key.split(':')[1]}&card=${e.key.split(':')[2]}`
+        : e.key.slice('page:'.length);
+    return { ...e, label: r?.label ?? e.note.label, href: r?.href ?? e.note.href ?? fallbackHref };
+  };
+  const matchItem = (e: { key: string; note: ItemNote }) =>
+    !needle || fold(`${stripNoteImages(e.note.text)} ${e.note.label} ${resolved.get(e.key)?.label ?? ''}`).includes(needle);
+  const practiceEntries = itemEntries.filter((e) => e.key.startsWith('practice:') && matchItem(e)).map(decorate);
+  const englishEntries = itemEntries.filter((e) => e.key.startsWith('english:') && matchItem(e)).map(decorate);
+  const pageEntries = itemEntries.filter((e) => e.key.startsWith('page:') && matchItem(e)).map(decorate);
   const hasAny = s.notes.length > 0 || qaEntries.length > 0 || itemEntries.length > 0;
   const standalone = filtered.filter((n) => n.docSlug === '');
   const bySlug = new Map<string, typeof filtered>();
@@ -211,7 +307,8 @@ export function NotesPage() {
                 <RichNoteText text={note.text} className="text-sm" />
                 <div className="mt-auto flex items-center gap-3 pt-1 text-xs text-muted">
                   <span>
-                    {getDoc(item.doc)?.title ?? item.doc} · {formatDate(note.at)}
+                    QA · {getDoc(item.doc)?.title ?? item.doc}
+                    {item.group ? ` · ${item.group}` : ''} · {formatDate(note.at)}
                   </span>
                   <Link href={`/learn/${item.doc}${item.anchor ? `#${item.anchor}` : ''}`} className="shrink-0 text-accent hover:underline">
                     Mở tài liệu →
@@ -233,20 +330,8 @@ export function NotesPage() {
           </div>
         </section>
       )}
-      <ItemNoteSection
-        icon={<Terminal className="size-4 text-muted" aria-hidden />}
-        title="Ghi chú trong Practice"
-        entries={practiceEntries}
-        hrefFor={(key) => `/practice?ex=${key.slice('practice:'.length)}`}
-        openLabel="Mở bài →"
-      />
-      <ItemNoteSection
-        icon={<Languages className="size-4 text-muted" aria-hidden />}
-        title="Ghi chú trong Ôn tập"
-        entries={englishEntries}
-        hrefFor={() => '/english'}
-        openLabel="Mở Ôn tập →"
-      />
+      <ItemNoteSection icon={<Terminal className="size-4 text-muted" aria-hidden />} title="Ghi chú trong Practice" entries={practiceEntries} openLabel="Mở bài →" />
+      <ItemNoteSection icon={<Languages className="size-4 text-muted" aria-hidden />} title="Ghi chú trong Ôn tập" entries={englishEntries} openLabel="Mở Ôn tập →" />
       {[...bySlug.entries()].map(([slug, notes]) => {
         const d = getDoc(slug);
         if (!d) return null;
@@ -278,13 +363,7 @@ export function NotesPage() {
           </section>
         );
       })}
-      <ItemNoteSection
-        icon={<StickyNote className="size-4 text-muted" aria-hidden />}
-        title="Ghi chú tại các trang khác"
-        entries={pageEntries}
-        hrefFor={(key) => key.slice('page:'.length)}
-        openLabel="Mở trang →"
-      />
+      <ItemNoteSection icon={<StickyNote className="size-4 text-muted" aria-hidden />} title="Ghi chú tại các trang khác" entries={pageEntries} openLabel="Mở trang →" />
     </div>
   );
 }

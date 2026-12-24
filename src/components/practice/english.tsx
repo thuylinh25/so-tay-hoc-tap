@@ -12,7 +12,7 @@ import { STAR_ITEMS, STAR_CATEGORIES } from '@/lib/english-star';
 import { STAR_VI } from '@/lib/english-star-vi';
 import { EXERCISE_ITEMS, EXERCISE_CATEGORIES } from '@/lib/english-exercise';
 import { EXERCISE_VI } from '@/lib/english-exercise-vi';
-import { deleteItemNote, moveItemNote, saveItemNote, saveReviewPos, setReviewLang, useLearning } from '@/lib/store';
+import { deleteItemNote, moveItemNote, saveItemNote, saveResume, saveReviewPos, setReviewLang, useLearning } from '@/lib/store';
 
 type ReviewLang = 'en' | 'vi';
 
@@ -94,6 +94,12 @@ function CardsView({ topic, lang, initialId, onCard }: { topic: string; lang: Re
   const [index, setIndex] = useState(() => Math.max(0, deck.findIndex((p) => p.id === initialId)));
   const current = deck[Math.min(index, deck.length - 1)];
 
+  // Báo thẻ đang xem lên trang cha ngay khi mở/đổi thẻ (resume + ngữ cảnh ghi chú).
+  useEffect(() => {
+    if (current) onCard?.(current.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.id]);
+
   function go(i: number) {
     const ni = ((i % deck.length) + deck.length) % deck.length;
     setIndex(ni);
@@ -149,7 +155,14 @@ function CardsView({ topic, lang, initialId, onCard }: { topic: string; lang: Re
       <ItemNote
         key={current.id}
         note={s.itemNotes?.[`english:phrases:${current.id}`]}
-        onSave={(t) => saveItemNote(`english:phrases:${current.id}`, current.phrase, t)}
+        onSave={(t) =>
+          saveItemNote(
+            `english:phrases:${current.id}`,
+            `Ôn tập · Cụm câu giao tiếp · ${topicLabel(current.topic)} — ${current.phrase}`,
+            t,
+            englishHref('phrases', current.topic, current.id),
+          )
+        }
         onDelete={() => deleteItemNote(`english:phrases:${current.id}`)}
         onMove={(x, y) => moveItemNote(`english:phrases:${current.id}`, x, y)}
         createLabel="Tạo note cho cụm này"
@@ -284,6 +297,12 @@ function QaCardsView({ category, items, categories, book, lang, initialId, onCar
   const [index, setIndex] = useState(() => Math.max(0, deck.findIndex((q) => q.id === initialId)));
   const current = deck[Math.min(index, deck.length - 1)];
 
+  // Báo thẻ đang xem lên trang cha ngay khi mở/đổi thẻ (resume + ngữ cảnh ghi chú).
+  useEffect(() => {
+    if (current) onCard?.(current.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.id]);
+
   function go(i: number) {
     const ni = ((i % deck.length) + deck.length) % deck.length;
     setIndex(ni);
@@ -332,7 +351,14 @@ function QaCardsView({ category, items, categories, book, lang, initialId, onCar
       <ItemNote
         key={current.id}
         note={s.itemNotes?.[`english:${book}:${current.id}`]}
-        onSave={(t) => saveItemNote(`english:${book}:${current.id}`, current.question, t)}
+        onSave={(t) =>
+          saveItemNote(
+            `english:${book}:${current.id}`,
+            `Ôn tập · ${BOOK_LABELS[book]} · ${catLabel(categories, current.category)} — ${current.question}`,
+            t,
+            englishHref(book, current.category, current.id),
+          )
+        }
         onDelete={() => deleteItemNote(`english:${book}:${current.id}`)}
         onMove={(x, y) => moveItemNote(`english:${book}:${current.id}`, x, y)}
         createLabel="Tạo note cho câu này"
@@ -355,6 +381,19 @@ function QaCardsView({ category, items, categories, book, lang, initialId, onCar
 // ————————————————— Trang —————————————————
 
 type Book = 'phrases' | 'qa' | 'mock' | 'star' | 'exercise';
+
+const BOOK_LABELS: Record<Book, string> = {
+  phrases: 'Cụm câu giao tiếp',
+  qa: 'Hỏi đáp kỹ thuật QA',
+  mock: 'Mock interview',
+  star: 'STAR stories',
+  exercise: 'Live exercise',
+};
+
+/** Đường dẫn mở đúng tab/mục/thẻ ở trang Ôn tập (dùng cho ghi chú). */
+export function englishHref(book: Book, cat: string, card: string): string {
+  return `/english?book=${book}&cat=${encodeURIComponent(cat)}&card=${encodeURIComponent(card)}`;
+}
 
 export function EnglishPhrases() {
   const s = useLearning();
@@ -381,6 +420,38 @@ export function EnglishPhrases() {
       if (pos.cats?.star) setStarCat(pos.cats.star);
       if (pos.cats?.exercise) setExerciseCat(pos.cats.exercise);
     }
+    // Deep link từ trang Ghi chú: /english?book=mock&cat=banking&card=mi-117
+    // mở đúng tab/mục/thẻ đó, ghi đè vị trí resume cho lần vào này.
+    const params = new URLSearchParams(window.location.search);
+    const dBook = params.get('book');
+    const dCat = params.get('cat');
+    const dCard = params.get('card');
+    if (dBook && ['phrases', 'qa', 'mock', 'star', 'exercise'].includes(dBook)) {
+      const book = dBook as Book;
+      const banks: Record<Book, { cats: QaCategory[]; items: { id: string; category: string }[] }> = {
+        phrases: { cats: PHRASE_TOPICS, items: PHRASES.map((p) => ({ id: p.id, category: p.topic })) },
+        qa: { cats: QA_CATEGORIES, items: QA_ITEMS },
+        mock: { cats: MOCK_CATEGORIES, items: MOCK_ITEMS },
+        star: { cats: STAR_CATEGORIES, items: STAR_ITEMS },
+        exercise: { cats: EXERCISE_CATEGORIES, items: EXERCISE_ITEMS },
+      };
+      const bank = banks[book];
+      const item = dCard ? bank.items.find((i) => i.id === dCard) : undefined;
+      // Mục: ưu tiên cat hợp lệ chứa thẻ; thiếu/sai thì suy từ chính thẻ; không có thẻ thì cat hợp lệ hoặc Tất cả.
+      let cat = 'all';
+      if (item && dCat && (dCat === 'all' || (dCat === item.category && bank.cats.some((c) => c.id === dCat)))) cat = dCat;
+      else if (item) cat = item.category;
+      else if (dCat && (dCat === 'all' || bank.cats.some((c) => c.id === dCat))) cat = dCat;
+      setBook(book);
+      if (book === 'phrases') {
+        setTopic(cat);
+        if (lang === 'vi') setReviewLang('en'); // cụm câu giao tiếp chỉ hiện ở English
+      } else if (book === 'qa') setQaCat(cat);
+      else if (book === 'mock') setMockCat(cat);
+      else if (book === 'star') setStarCat(cat);
+      else setExerciseCat(cat);
+      saveReviewPos({ book, cat: [book, cat], ...(item ? { card: [`${book}:${cat}`, item.id] as [string, string] } : {}) });
+    }
     setRestored(true);
     // Chỉ khôi phục một lần khi vào trang.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -395,6 +466,36 @@ export function EnglishPhrases() {
   };
   const cardSaver = (key: string) => (id: string) => saveReviewPos({ card: [key, id] });
   const savedCard = (key: string) => s.reviewPos?.cards?.[key];
+  // Ngữ cảnh hiện tại cho nút nổi Tạo note: note tạo ở trang Ôn tập ghi rõ
+  // tab/mục/thẻ đang xem và mở lại đúng chỗ đó.
+  const curCat = effBook === 'phrases' ? topic : effBook === 'qa' ? qaCat : effBook === 'mock' ? mockCat : effBook === 'star' ? starCat : exerciseCat;
+  const curCardId = savedCard(`${effBook}:${curCat}`);
+  useEffect(() => {
+    if (!restored || !curCardId) return;
+    if (effBook === 'phrases') {
+      const p = PHRASES.find((x) => x.id === curCardId);
+      if (!p) return;
+      saveResume('englishCtx', {
+        label: `Ôn tập · Cụm câu giao tiếp · ${topicLabel(p.topic)} — ${p.phrase}`,
+        href: englishHref('phrases', p.topic, p.id),
+      });
+      return;
+    }
+    const banks = {
+      qa: { items: qaItems, cats: QA_CATEGORIES },
+      mock: { items: mockItems, cats: MOCK_CATEGORIES },
+      star: { items: starItems, cats: STAR_CATEGORIES },
+      exercise: { items: exerciseItems, cats: EXERCISE_CATEGORIES },
+    } as const;
+    const bank = banks[effBook];
+    const item = bank.items.find((x) => x.id === curCardId);
+    if (!item) return;
+    saveResume('englishCtx', {
+      label: `Ôn tập · ${BOOK_LABELS[effBook]} · ${catLabel(bank.cats, item.category)} — ${item.question}`,
+      href: englishHref(effBook, item.category, item.id),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restored, effBook, curCat, curCardId, lang]);
   const segBtn = (active: boolean, onClick: () => void, label: string) => (
     <button
       key={label}

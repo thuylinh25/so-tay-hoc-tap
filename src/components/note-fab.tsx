@@ -39,7 +39,16 @@ export function NoteFab() {
   // Ở trang Lộ trình, hành động chính là bắt đầu/tiếp tục học: nút tạo note lùi thành thứ cấp.
   const secondary = pathname === '/roadmaps' || pathname.startsWith('/roadmaps/');
   const key = `page:${pathname}`;
-  const label = pageLabel(pathname);
+  // Ở trang Ôn tập/Practice, note gắn với đúng tab/mục/thẻ (hoặc bài) đang xem
+  // nhờ ngữ cảnh trang đó ghi vào resume; trang khác giữ nhãn theo trang.
+  const ctx =
+    pathname === '/english'
+      ? (s.resume?.englishCtx as { label?: string; href?: string } | undefined)
+      : pathname === '/practice'
+        ? (s.resume?.practiceCtx as { label?: string; href?: string } | undefined)
+        : undefined;
+  const label = ctx?.label ?? pageLabel(pathname);
+  const href = ctx?.href ?? pathname;
   const note = s.itemNotes?.[key];
   return (
     <>
@@ -48,7 +57,7 @@ export function NoteFab() {
           panel
           note={note}
           onSave={(t) => {
-            const ok = saveItemNote(key, label, t);
+            const ok = saveItemNote(key, label, t, href);
             if (ok && pendingPos.current) {
               moveItemNote(key, pendingPos.current.x, pendingPos.current.y);
               pendingPos.current = null;

@@ -173,6 +173,13 @@ function ExerciseView({
   const [showHint, setShowHint] = useState(false);
   const total = exercises.length;
   const isLast = index === total - 1;
+  const dbLabel = DBS.find((d) => d.id === dbId)?.label ?? dbId;
+  const noteLabel = `Practice · ${dbLabel} — Bài ${index + 1}: ${exercise.title}`;
+  // Ngữ cảnh hiện tại cho nút nổi Tạo note: mở lại đúng bài đang làm.
+  useEffect(() => {
+    saveResume('practiceCtx', { label: noteLabel, href: `/practice?ex=${exercise.id}` });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exercise.id, dbId, index]);
   const relevantTables = tablesForExercise(exercise, dbId);
   const filteredPreviews = previews?.filter((t) => relevantTables.includes(t.name));
   const tablesToShow = filteredPreviews && filteredPreviews.length > 0 ? filteredPreviews : previews;
@@ -291,13 +298,7 @@ function ExerciseView({
           <ItemNote
             key={exercise.id}
             note={s.itemNotes?.[`practice:${exercise.id}`]}
-            onSave={(t) =>
-              saveItemNote(
-                `practice:${exercise.id}`,
-                `Bài ${index + 1} — ${exercise.title} (${dbId === 'chinook' ? 'Chinook' : 'Database công ty'})`,
-                t,
-              )
-            }
+            onSave={(t) => saveItemNote(`practice:${exercise.id}`, noteLabel, t, `/practice?ex=${exercise.id}`)}
             onDelete={() => deleteItemNote(`practice:${exercise.id}`)}
             onMove={(x, y) => moveItemNote(`practice:${exercise.id}`, x, y)}
             createLabel="Tạo note"
@@ -413,32 +414,26 @@ export function SqlPractice() {
       setRestored(true);
       return;
     }
-    const ci = CHINOOK_EXERCISES.findIndex((e) => e.id === ex);
-    if (ci >= 0) {
-      setDbId('chinook');
-      setCurrent(ci);
-      return;
+    const banks: [PracticeDbId, SqlExercise[]][] = [
+      ['chinook', CHINOOK_EXERCISES],
+      ['sakila', SAKILA_EXERCISES],
+      ['employees', EMPLOYEES_EXERCISES],
+      ['mystery', MYSTERY_STEPS],
+      ['company', EXERCISES],
+    ];
+    for (const [db, list] of banks) {
+      const i = list.findIndex((e) => e.id === ex);
+      if (i >= 0) {
+        setDbId(db);
+        setCurrent(i);
+        setRestored(true);
+        return;
+      }
     }
-    const si = SAKILA_EXERCISES.findIndex((e) => e.id === ex);
-    if (si >= 0) {
-      setDbId('sakila');
-      setCurrent(si);
-      return;
-    }
-    const ei = EMPLOYEES_EXERCISES.findIndex((e) => e.id === ex);
-    if (ei >= 0) {
-      setDbId('employees');
-      setCurrent(ei);
-      return;
-    }
-    const mi = MYSTERY_STEPS.findIndex((e) => e.id === ex);
-    if (mi >= 0) {
-      setDbId('mystery');
-      setCurrent(mi);
-      return;
-    }
-    const i = EXERCISES.findIndex((e) => e.id === ex);
-    if (i >= 0) setCurrent(i);
+    // Mã bài không tồn tại: quay về vị trí resume như vào trang bình thường.
+    const pos = s.resume?.practice as { dbId?: PracticeDbId; current?: number | null } | undefined;
+    if (pos?.dbId) setDbId(pos.dbId);
+    if (pos?.current != null) setCurrent(pos.current);
     setRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
