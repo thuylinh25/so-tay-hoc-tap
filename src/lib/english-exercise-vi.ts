@@ -53,7 +53,7 @@ export const EXERCISE_VI: Record<string, { q: string; a: string; short: string }
       'Tiếp theo: xác thực và phân quyền theo vai trò, payload chứa dữ liệu của người dùng khác, JSON (JavaScript Object Notation — định dạng dữ liệu dạng đối tượng JavaScript) sai định dạng, payload quá lớn, và khi service tồn kho hay thanh toán bị timeout thì sao. Tôi kiểm tra status code, nội dung lỗi và mọi tác động kèm theo, chứ không chỉ nhìn mã 201.\n' +
       'Tôi báo cáo: những chỗ vi phạm contract và rủi ro sai lệch dữ liệu trước.',
     short:
-      'Tôi hỏi rõ contract trước: trường bắt buộc, kiểm tra hợp lệ, xác thực, idempotency. Rủi ro lớn nhất là gửi lại thành hai đơn và dữ liệu sai vẫn được nhận. Tôi test tạo đơn hợp lệ kèm kiểm tra database, các trường hợp dữ liệu sai và mốc biên, gửi trùng request và phân quyền — kiểm tra cả status code, nội dung lỗi và tác động kèm theo, không chỉ mã 201.',
+      'Tôi hỏi rõ contract trước: trường bắt buộc, kiểm tra hợp lệ, xác thực, idempotency (gửi lặp lại cùng một yêu cầu vẫn chỉ xử lý một lần). Rủi ro lớn nhất là gửi lại thành hai đơn và dữ liệu sai vẫn được nhận. Tôi test tạo đơn hợp lệ kèm kiểm tra database, các trường hợp dữ liệu sai và mốc biên, gửi trùng request và phân quyền — kiểm tra cả status code, nội dung lỗi và tác động kèm theo, không chỉ mã 201.',
   },
   'ex-06': {
     q: 'Bài tập trực tiếp: Test tính năng chuyển tiền giữa hai tài khoản trong app ngân hàng.',
