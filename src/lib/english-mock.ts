@@ -7,6 +7,7 @@ export const MOCK_CATEGORIES: QaCategory[] = [
   { id: 'intro', label: 'Giới thiệu & định hướng' },
   { id: 'projects', label: 'Hỏi sâu về dự án' },
   { id: 'current', label: 'Dự án hiện tại' },
+  { id: 'token', label: 'Cơ chế token dự án' },
   { id: 'technical', label: 'Kỹ thuật' },
   { id: 'situations', label: 'Quy trình & tình huống' },
   { id: 'closing', label: 'Kết buổi' },
@@ -705,6 +706,133 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "The interconnection. A single business flow crosses identity, permissions, marketplace, contract, project, and wallet, so a small change in one module can break a journey three modules away — and the defect often appears as wrong data, not an error message. My response is to test journeys end to end with realistic multi-unit data, verify data directly rather than trusting screens, and keep a permission and state-transition checklist for every module. The second challenge is pace: thirteen sprints of new scope means regression must be risk-based and partly automated, or quality work drowns in repetition. Both challenges are exactly what senior testing ownership is for.",
   },
+  // ——— Cơ chế token dự án (ẩn danh: nền tảng vốn dự án bằng token nội bộ) ———
+  {
+    id: 'mi-99',
+    category: 'token',
+    question: 'Describe your current project in two minutes.',
+    answer:
+      "I test an internal blockchain-based project-capital token platform. Instead of funding a construction project only with cash transfers, the capital fund issues internal tokens into a project wallet, and each unit in the delivery chain — legal, design, procurement, construction, sales, operations — holds a compartment of that wallet according to a product tree agreed up front. Tokens move only when work is accepted: when a unit finishes all its products and both sides sign the acceptance minutes, ownership passes to the next unit automatically through a smart contract. One token type funds production and carries a daily capital fee, a second represents completed assets waiting to be sold, and a third locks each unit's profit until final settlement. My testing focuses on money correctness: balances, state transitions, permissions, and reconciliation across modules, because a defect here is wrong money, not just a wrong screen.",
+  },
+  {
+    id: 'mi-100',
+    category: 'token',
+    question: 'Why blockchain and smart contracts instead of a normal database? How do you split on-chain and off-chain data?',
+    answer:
+      "Three properties matter. First, history cannot be edited: every token movement is recorded permanently with a unique transaction hash, like a receipt number, so nobody can quietly rewrite the past. Second, many parties hold a copy of the ledger, so no single side controls the record. Third, a smart contract executes the rules by itself when conditions are met — for example, acceptance minutes signed by both sides plus sufficient balance — without waiting for a human approver. But storing everything on-chain is expensive, so the design is hybrid. On-chain we keep what must be provable: token transfers, ownership changes, and the hash of signed acceptance minutes. Off-chain, in a normal database, we keep metadata, logs, screens, and the scanned document files themselves. As a tester I verify both sides and, most importantly, that the hash on-chain always matches the document stored off-chain.",
+  },
+  {
+    id: 'mi-101',
+    category: 'token',
+    question: 'Explain the three token types in your project and their lifecycle.',
+    answer:
+      "There are three tokens, and mixing them up breaks every calculation. The production-capital token funds the work: one token equals one Vietnamese dong, and holding it costs a daily capital fee, like interest. The asset token represents completed product value and money still to be collected; it carries no fee, and its exchange rate against cash encodes the planned profit. The locked profit token is each unit's surplus, kept locked as a warranty until final settlement. Take a sample social-housing project funded with 1,000 billion production tokens. As work is accepted, production tokens convert into asset tokens of the same value. When sales collect 1,200 billion in cash, asset tokens are burned at the agreed rate until none remain, while the 200 billion profit sits in locked profit tokens. So the lifecycle is production capital, then asset, then cash — with profit separated and locked.",
+  },
+  {
+    id: 'mi-102',
+    category: 'token',
+    question: 'What does the asset-token exchange rate mean, and who may approve changing it?',
+    answer:
+      "The rate encodes the project's profit commitment. If a project is funded with 1,000 billion production tokens and expects 1,200 billion in revenue, the asset-token rate is set at one to 1.2 from the feasibility study: every asset token burned must bring in 1.2 dong of cash. Collect 120 billion in cash and exactly 100 billion asset tokens are burned. That makes the rate a business promise, not a display setting. If the market changes and the project must sell cheaper or can sell higher, the rate may be adjusted, but only with approval from the investment board, and the change is recorded permanently on-chain because it changes the profit commitment. In testing I check that no other role can change the rate, that collections before and after a change use the correct rate, and that rounding never creates or destroys value.",
+  },
+  {
+    id: 'mi-103',
+    category: 'token',
+    question: 'What is the product tree in your project, why is it locked after approval, and what are leaf nodes?',
+    answer:
+      "When a project starts, the units and the investment board draw a product tree: every node is one product with a code, a value, the unit that delivers it, its inputs, and its outputs. In a sample social-housing project the tree runs from land procedures and construction permits, through design, contractor procurement, foundations and finishing, to selling apartments and operating the community. The tree is the rulebook decided in advance: node values sum exactly to the project credit limit, each branch's weight is fixed, and every node has a clear owner. Once the investment board approves it, the tree is locked; changes need a formal capital-adjustment agreement, so nobody renegotiates value at handover time. Leaf nodes are where revenue enters — apartment sales, shophouse sales, operating fees — because that is where asset tokens finally convert into cash. A good tree maximises leaf value and revenue speed for the smallest funding.",
+  },
+  {
+    id: 'mi-104',
+    category: 'token',
+    question: 'When does a product-tree handover happen, and what three atomic actions run at that moment?',
+    answer:
+      "A handover happens only when a unit has completed one hundred percent of its products in the tree and the acceptance minutes are signed by both the handing-over and the receiving unit. There is no partial handover, deliberately: the receiving unit would otherwise carry the capital fee for unfinished work it did not cause. When conditions are met, the smart contract runs three actions in one atomic transaction. First, ownership of the downstream compartment passes to the next unit. Second, the finishing unit's leftover production tokens are burned and re-issued as locked profit tokens — that is its earned surplus. Third, asset tokens are minted equal to the accepted product value, representing the asset now formed and the revenue still to collect. For example, a legal unit finishing products worth 50 billion, having spent 30 billion in cash, sees 20 billion become locked profit and 50 billion asset tokens minted. All three happen together or not at all.",
+  },
+  {
+    id: 'mi-105',
+    category: 'token',
+    question: 'Why does the receiving unit bear the capital fee for the whole downstream branch, not just its own compartment?',
+    answer:
+      "This is subtree ownership, and it is an economic design choice. When the procurement unit accepts a branch, it does not only carry the fee for its own tendering compartment; it carries the fee for everything downstream — construction, finishing, and sales in that branch. The reason is dependency: construction cannot start until procurement hands over the contractor and the construction method, and sales cannot sell until construction finishes to standard. If procurement is one day late, the whole branch is one day late and the project still pays the fee on the full branch value. Making the branch owner carry that cost forces speed and quality, and stops any unit from pushing responsibility downstream. When procurement finishes its own part, it exits only its compartment and the remaining subtree passes to the construction unit. I test that fee responsibility moves exactly with ownership at each handover, never earlier or later.",
+  },
+  {
+    id: 'mi-106',
+    category: 'token',
+    question: 'Explain the three wallets in your system and the advance flow.',
+    answer:
+      "There are three wallets people often confuse. The project token wallet is the main capital vault on-chain: it starts holding all issued production tokens, split into compartments, one per product-tree node, each with exactly one owner at a time; over time a compartment can hold both production and asset tokens. Each unit also has its own unit wallet for daily activity: when a unit needs tokens to spend, it takes an advance, moving tokens from its project-wallet compartment into its unit wallet under defined rules. The third is the project cash wallet, holding real money, owned by the investor side and operated centrally; there is one per project, not one per unit. Cash enters it from loans, from owner equity commitments, and from customer sales revenue. Its balance is kept near zero most of the time to save borrowing cost, with funds raised just in time before a conversion is due. I test advances, compartment ownership, and that cash never lands in a unit wallet by mistake.",
+  },
+  {
+    id: 'mi-107',
+    category: 'token',
+    question: 'What are the green flow and red flow, and what does the token-to-cash conversion team check before approving?',
+    answer:
+      "The platform separates two parallel money flows. The green flow is the internal token world: issuing, advancing, transferring between units, and handing over along the product tree — fast, fee-free, fully audited. The red flow is real cash in the banking world: paying outside contractors, buying materials, receiving customer money. The bridge between them is the token-to-cash conversion team, and it is the most important control in the system, because it stops tokens being cashed out abusively. When a unit asks to convert, say, 30 billion tokens to pay an external legal consultant, the team checks three things: does the project scope actually include that legal cost, does the service contract match the stated purpose, and does the coverage ratio stay at or above one hundred percent after conversion. Only then do they approve, within an agreed turnaround; the system burns the tokens and pays cash from the project cash wallet to the unit's bank account. I test the approval checks, rejection paths, and that unapproved conversions can never reach the cash wallet.",
+  },
+  {
+    id: 'mi-108',
+    category: 'token',
+    question: 'Your system has eight core invariants. How do you verify them as a tester?',
+    answer:
+      "The invariants are the contract I test against. Burned production tokens must equal cash converted plus locked profit — tokens only die through those two gates. Total asset tokens minted must equal the original production funding and the product-tree value. Total cash collected must equal asset tokens times the exchange rate. The fee base is active production plus active asset tokens, so a handover never reduces the fee; only collecting cash does. A unit cannot spend beyond its allocation. Handover requires one hundred percent completion. Rate changes need investment-board approval. I verify these with reconciliation checks rather than screens: SQL (Structured Query Language) queries and API (Application Programming Interface) checks that recompute balances from transaction history, compare wallet totals before and after every scenario, and assert the equations still hold after handovers, conversions, and collections. If any invariant breaks, that is a release-blocking defect, because it means money was created or destroyed.",
+  },
+  {
+    id: 'mi-109',
+    category: 'token',
+    question: 'How do you test atomicity and rollback when one step of a handover or conversion fails midway?',
+    answer:
+      "Atomic means all steps happen or none do; there is no half-finished state. The classic risk is a conversion where tokens are burned but the cash payment fails — the unit loses tokens and receives nothing. I test this by forcing failures at each step: invalid receiving account, cash wallet short of funds, service timeout after the burn, duplicate submission of the same request, and killing the process between steps where the test environment allows it. After each failure I verify the whole state, not just the error message: token balances unchanged or fully converted, no orphan transaction record, locks released, and the request safely retryable without double-paying. I also check idempotency with the same request sent twice concurrently. The acceptance rule is simple to state and strict to pass: after any failure, the invariants still balance exactly, and a retry produces exactly one final outcome.",
+  },
+  {
+    id: 'mi-110',
+    category: 'token',
+    question: 'How do you test the daily capital-fee calculation?',
+    answer:
+      "First I pin down the rule: the fee base is active production tokens plus active asset tokens, charged daily at the project's annual rate. A handover does not reduce the base, because production tokens falling is matched by asset tokens rising; only collecting cash and burning asset tokens reduces it. That single rule drives most of my cases. I calculate expected fees independently — for example, one billion tokens at two percent for ninety days is about 4.93 million — and compare with the system. Then I test boundaries: start and end dates inclusive or exclusive, month ends, leap year, a rate change mid-period, a handover mid-period that must not change the base, and a cash collection that must. I also test the daily job itself: rerunning it must not double-charge, and a missed day must be caught up exactly once. Fee errors compound quietly, so precision and rounding rules get explicit cases.",
+  },
+  {
+    id: 'mi-111',
+    category: 'token',
+    question: 'A unit cannot spend beyond its allocated tokens. How do you test that hard cap and extra minting?',
+    answer:
+      "The hard cap says total cash conversion by a unit cannot exceed the production tokens allocated to it in the product tree. I test the boundary precisely: conversion exactly at the remaining allocation succeeds, one dong above it is rejected, and splitting one overspend into several smaller requests still cannot pass. If a unit genuinely needs more, the path is formal: request extra allocation, investment-board approval, then the capital fund mints additional production tokens. That raises the whole project's fee base, so every unit's fee burden grows — a deliberate peer-pressure mechanism, because other units now have a reason to watch each other. My tests cover who can request and approve, that minting without approval is impossible at the API (Application Programming Interface) level, that the new tokens land in the right compartment, and that fee calculations from that day use the increased base while earlier days stay unchanged.",
+  },
+  {
+    id: 'mi-112',
+    category: 'token',
+    question: 'What boundary cases do you test at product-tree handover?',
+    answer:
+      "Handover is where rules, signatures, and money meet, so I attack the edges. Completion at ninety-nine percent must not trigger anything; one hundred percent with both signatures must. Missing either signature — handing-over side or receiving side — blocks the handover, and a signature from the wrong unit or a revoked signer must be rejected. I submit the same acceptance minutes twice to check duplicate protection, and I tamper with the document after signing to confirm the on-chain hash mismatch is caught. Concurrency matters too: two units handing over connected branches at the same time, or the same handover submitted twice in parallel, must produce exactly one ownership change and one set of token movements. I also test a split branch, where one product feeds several receiving units and ownership must pass to all of them in the same atomic transaction. After every case I reconcile balances against the invariants.",
+  },
+  {
+    id: 'mi-113',
+    category: 'token',
+    question: 'How do four-source reconciliation and the coverage ratio help you detect discrepancies early?',
+    answer:
+      "Reconciliation means the same money truth is recorded in several places and they must agree: the on-chain token ledger, the off-chain database behind the screens, the project cash wallet and bank movements, and the accounting records. If any source disagrees, something is wrong even if every screen looks fine. I design checks that compare totals across sources after key scenarios — issuance, advance, conversion, handover, cash collection — using SQL (Structured Query Language) and API (Application Programming Interface) queries rather than trusting the interface. The coverage ratio is the other early-warning gauge: real cash and committed backing must cover outstanding token obligations at one hundred percent or more, and conversions are blocked if they would push it below. I test conversions exactly at the threshold, just below it, and after new backing is added. Catching a mismatch in reconciliation is far cheaper than explaining wrong money at final settlement.",
+  },
+  {
+    id: 'mi-114',
+    category: 'token',
+    question: 'What is the locked profit token for, and what time and milestone cases do you test around unlocking?',
+    answer:
+      "When a unit finishes its products under budget, the leftover production tokens become locked profit tokens. They are the unit's earned surplus, but deliberately not spendable: they act as a warranty that the unit stands behind its work for the whole project life, so nobody can take profit early and walk away. Unlocking happens only at final project settlement, after the warranty period, and only if no penalties or clawbacks arise; the fund may also issue extra profit tokens at the end as a surplus reward. My test cases follow the timeline: profit stays locked during the project even if the unit asks, partial unlock attempts fail, settlement before warranty ends is blocked, a penalty reduces the unlockable amount correctly, and final unlock converts exactly once. I also check locked balances are visible for transparency but excluded from every spendable-balance calculation.",
+  },
+  {
+    id: 'mi-115',
+    category: 'token',
+    question: 'What is your test strategy for smart-contract business rules?',
+    answer:
+      "I treat the smart contract as a state machine with money attached. First I map every state and allowed transition — issued, advanced, converted, handed over, burned, locked, unlocked — then test each transition's preconditions, especially the negative cases: wrong owner, insufficient balance, missing signature, wrong project state. Because records are immutable, mistakes cannot be edited away, so prevention matters more than correction; invalid operations must be rejected before anything is written. I test idempotency for retried requests, concurrency for simultaneous operations on one compartment, and the audit trail: every movement has a unique transaction hash, and the full history reconstructs current balances exactly. Where rules are numeric — fees, exchange rates, caps — I use worked examples calculated independently. Finally, regression is invariant-based: after any change, the eight system invariants are re-verified automatically, because they catch whole classes of defects that individual screen tests would miss.",
+  },
+  {
+    id: 'mi-116',
+    category: 'token',
+    question: 'What is the biggest testing challenge in this token system, and how did you handle it?',
+    answer:
+      "The hardest part is that correctness is global, not local. A single handover touches ownership, two token types, locked profit, fee responsibility, and downstream units, and a defect usually appears as quietly wrong money rather than an error message. On top of that, the ledger is immutable, so a wrong transaction in production cannot simply be edited; it needs a compensating transaction and an explanation. My response is to test from the invariants outward: define the equations that must always hold, build reconciliation checks that recompute truth from transaction history, and run end-to-end journeys with realistic multi-unit data instead of isolated screens. I also invest in negative and failure testing — partial failures, duplicates, concurrency — because half-finished states are the real danger in money systems. That combination, invariants plus reconciliation plus failure paths, is what makes me confident at release time.",
+  },
 ];
 
 // Câu hỏi đào sâu cho các câu chính quan trọng nhất — phỏng vấn viên thường hỏi tiếp
@@ -1107,6 +1235,42 @@ const MOCK_SHORT: Record<string, string> = {
     'I prepare realistic multi-unit data, support business users, reproduce and classify findings, and verify fixes. Regression is risk-based per module with cross-module journeys always included; shared-logic fixes expand regression beyond the changed module. UAT (User Acceptance Testing) should find business-fit issues, not basic defects.',
   'mi-98':
     'Interconnection: one flow crosses identity, permissions, marketplace, contract, project, and wallet, so small changes break journeys modules away, usually as wrong data. I answer with end-to-end journeys, direct data verification, and risk-based regression that keeps pace with thirteen sprints of new scope.',
+  'mi-99':
+    'I test an internal blockchain-based project-capital token platform: the capital fund issues tokens into a project wallet split into compartments per product-tree node, units earn handover only when work is accepted and signed by both sides, and three token types track production funding, completed assets, and locked profit. My focus is money correctness — balances, state transitions, permissions, reconciliation.',
+  'mi-100':
+    'Blockchain gives three things a normal database cannot: history that cannot be edited, a ledger many parties hold, and smart contracts that execute rules automatically when conditions are met. We keep it hybrid — token movements, ownership, and document hashes on-chain; metadata, logs, and document files off-chain — and I verify the hash always matches the stored document.',
+  'mi-101':
+    'Production-capital tokens fund the work, one token to one dong, and carry a daily capital fee. On acceptance they become asset tokens representing completed value still to collect, burned as cash arrives at an exchange rate encoding planned profit. Leftover surplus becomes locked profit tokens, held as warranty until final settlement. Production, then asset, then cash.',
+  'mi-102':
+    'The rate encodes the profit commitment: funded at 1,000 billion and expecting 1,200 billion revenue means a rate of one to 1.2, so collecting 120 billion cash burns exactly 100 billion asset tokens. Changing it needs investment-board approval and is recorded on-chain; I test who can change it and that collections use the correct rate before and after.',
+  'mi-103':
+    'The product tree lists every product with value, owning unit, inputs, and outputs; node values sum to the credit limit and branch weights are fixed. After investment-board approval it is locked, so value is never renegotiated at handover. Leaf nodes — sales and operating revenue — are where asset tokens finally become cash.',
+  'mi-104':
+    'Handover needs one hundred percent of a unit\u2019s products complete plus acceptance minutes signed by both sides; no partial handover. Then one atomic transaction moves ownership downstream, burns leftover production tokens into locked profit, and mints asset tokens equal to accepted value. All three together or not at all.',
+  'mi-105':
+    'The receiving unit carries the capital fee for its whole downstream branch because downstream units depend entirely on its output; if it is late, the whole branch is late and the project still pays. Subtree ownership forces speed and quality, and fee responsibility moves exactly with ownership at each handover.',
+  'mi-106':
+    'The project token wallet is the on-chain vault, split into compartments per product node with one owner each. Unit wallets hold tokens advanced from those compartments for daily activity. The single project cash wallet holds real money from loans, equity commitments, and sales, kept near zero with just-in-time funding.',
+  'mi-107':
+    'The green flow is internal tokens; the red flow is real bank cash. The conversion team bridges them and checks scope, contract purpose, and that the coverage ratio stays at or above one hundred percent before approving. Only then are tokens burned and cash paid out; unapproved conversions must never reach the cash wallet.',
+  'mi-108':
+    'I test against the invariants: burned production tokens equal cash converted plus locked profit; asset tokens minted equal original funding; cash collected equals asset tokens times rate; the fee base only falls when cash is collected. I verify with SQL (Structured Query Language) and API (Application Programming Interface) reconciliation, recomputing balances from history after every scenario.',
+  'mi-109':
+    'Atomic means all steps or none. I force failures at each step — bad account, insufficient cash, timeout after burning, duplicate and concurrent submissions — then verify full state: balances either unchanged or fully converted, locks released, retry safe without double-paying, and invariants still balancing exactly.',
+  'mi-110':
+    'The fee base is active production plus active asset tokens, so handover never reduces it; only collecting cash does. I calculate expected fees independently, then test date boundaries, leap year, mid-period rate changes, handovers, and collections, plus rerunning the daily job without double-charging.',
+  'mi-111':
+    'Conversion exactly at the remaining allocation passes; one dong above fails, even split into smaller requests. Extra funding needs a formal request, investment-board approval, and new minting, which raises the whole project\u2019s fee base. I test approval rights at the API (Application Programming Interface) level and that earlier fee days stay unchanged.',
+  'mi-112':
+    'Ninety-nine percent triggers nothing; one hundred percent with both signatures does. Missing or wrong-unit signatures block, duplicate minutes are rejected, tampered documents fail the hash check, and concurrent handovers produce exactly one ownership change. Split branches must pass ownership to all receivers atomically.',
+  'mi-113':
+    'The same money truth lives in the on-chain ledger, the off-chain database, the cash wallet and bank, and accounting records; I compare totals across sources after key scenarios. The coverage ratio must stay at or above one hundred percent, and conversions that would break it are blocked — tested exactly at the threshold.',
+  'mi-114':
+    'Leftover tokens from finishing under budget become locked profit: earned surplus held as warranty so a unit cannot take profit and walk away. Unlock only at final settlement after warranty, reduced by any penalties, exactly once. I test early and partial unlock attempts and that locked balances are never spendable.',
+  'mi-115':
+    'I model the contract as a state machine with money attached: every state, transition, and precondition, with emphasis on negative cases, because immutable records cannot be edited. Add idempotency, concurrency, a complete audit trail reconstructing balances, independently calculated numeric examples, and invariant-based regression after every change.',
+  'mi-116':
+    'Correctness is global: one handover touches ownership, two token types, locked profit, and fee responsibility, and defects appear as quietly wrong money on an immutable ledger. I answer with invariant-based checks, reconciliation from transaction history, realistic multi-unit journeys, and heavy failure-path testing against half-finished states.',
 };
 
 for (const item of MOCK_ITEMS) {
