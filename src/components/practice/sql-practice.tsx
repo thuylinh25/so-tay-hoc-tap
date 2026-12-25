@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Eye, EyeOff, Lightbulb, Loader2, Play, Terminal, Trash2, X } from 'lucide-react';
 import { EXERCISES, PRACTICE_TABLES, type SqlExercise } from '@/lib/practice';
 import { CHINOOK_EXERCISES, CHINOOK_TABLES } from '@/lib/practice-chinook';
@@ -8,7 +8,7 @@ import { SAKILA_EXERCISES } from '@/lib/practice-sakila';
 import { EMPLOYEES_EXERCISES } from '@/lib/practice-employees';
 import { MYSTERY_STEPS } from '@/lib/practice-mystery';
 import { DATAQA_EXERCISES } from '@/lib/practice-dataqa';
-import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
+import { checkExercise, getTablePreviews, locateErrorLine, runUserQuery, validateQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
 import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, saveResume, useLearning, readLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { cardHover, PageHeader, ProgressBar, timeAgo } from '../ui';
@@ -224,6 +224,9 @@ function ExerciseView({
   const [run, setRun] = useState<QueryResult | null>(null);
   const [runError, setRunError] = useState('');
   const [outcome, setOutcome] = useState<CheckOutcome | null>(null);
+  // Dòng (từ 1) đoán là gây lỗi SQL — hiện ở thông báo lỗi và tô đỏ ở cột số dòng.
+  const [errLine, setErrLine] = useState<number | null>(null);
+  const gutterRef = useRef<HTMLDivElement>(null);
   const [showHint, setShowHint] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const [answerResult, setAnswerResult] = useState<QueryResult | null>(null);
@@ -249,6 +252,15 @@ function ExerciseView({
     setRun(null);
     setRunError('');
     setOutcome(null);
+    setErrLine(null);
+  }
+
+  /** Lỗi do SQLite (không phải lỗi kiểm tra đầu vào) thì đoán dòng lỗi. */
+  function findErrLine(message: string) {
+    setErrLine(null);
+    if (validateQuery(sql)) return;
+    const q = sql;
+    void locateErrorLine(q, dbId, message).then((line) => setErrLine(line));
   }
 
   async function doRun() {
@@ -259,7 +271,9 @@ function ExerciseView({
       setRun(await runUserQuery(sql, dbId));
     } catch (e) {
       setRun(null);
-      setRunError(e instanceof Error ? e.message : 'Câu SQL lỗi.');
+      const msg = e instanceof Error ? e.message : 'Câu SQL lỗi.';
+      setRunError(msg);
+      findErrLine(msg);
     } finally {
       setRunning(false);
     }
@@ -271,6 +285,8 @@ function ExerciseView({
     try {
       const o = await checkExercise(exercise, sql, dbId);
       setOutcome(o);
+      if (!o.ok && !o.result) findErrLine(o.reason);
+      else setErrLine(null);
       if (o.ok) {
         markPracticeDone(exercise.id);
         setRun(o.result);
@@ -357,8 +373,24 @@ function ExerciseView({
               <span className="eyebrow">Câu SQL của bạn</span>
               <span className="text-xs text-muted">MySQL / PostgreSQL · Ctrl+Enter để chạy thử</span>
             </div>
+            <div className="relative overflow-hidden rounded-lg border border-line bg-bg motion-safe:transition-colors focus-within:border-accent">
+            <div
+              ref={gutterRef}
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 w-10 select-none overflow-hidden border-r border-line bg-sunk/60 py-3 text-right font-mono text-sm leading-relaxed text-muted"
+            >
+              {sql.split('\n').map((_, i) => (
+                <div key={i} className={`pr-2 ${errLine === i + 1 ? 'bg-danger-soft font-semibold text-danger' : ''}`}>
+                  {i + 1}
+                </div>
+              ))}
+            </div>
             <textarea
               value={sql}
+              onScroll={(e) => {
+                if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop;
+              }}
+              wrap="off"
               onChange={(e) => edit(e.target.value)}
               onKeyDown={(e) => {
                 if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -369,9 +401,11 @@ function ExerciseView({
               rows={8}
               spellCheck={false}
               placeholder="SELECT ..."
-              className="w-full resize-y rounded-lg border border-line bg-bg px-3.5 py-3 font-mono text-sm leading-relaxed outline-none motion-safe:transition-colors focus:border-accent"
+              className="block w-full resize-y bg-transparent py-3 pl-12 pr-3.5 font-mono text-sm leading-relaxed outline-none"
               aria-label="Câu SQL của bạn"
+              aria-invalid={errLine != null || undefined}
             />
+            </div>
           </div>
 
           <ItemNote
@@ -457,7 +491,10 @@ function ExerciseView({
           )}
 
           {runError && (
-            <p className="rounded-lg border border-danger/40 bg-danger-soft px-3.5 py-2.5 font-mono text-[13px] text-danger">{runError}</p>
+            <p className="rounded-lg border border-danger/40 bg-danger-soft px-3.5 py-2.5 font-mono text-[13px] text-danger">
+              {errLine != null && <span className="font-semibold">Dòng {errLine}: </span>}
+              {runError}
+            </p>
           )}
 
           {outcome &&
@@ -467,7 +504,11 @@ function ExerciseView({
               </p>
             ) : (
               <p className="inline-flex items-start gap-2 rounded-lg border border-danger/40 bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
-                <X className="mt-0.5 size-4 shrink-0" aria-hidden /> {outcome.reason}
+                <X className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>
+                  {!outcome.result && errLine != null && <span className="font-semibold">Dòng {errLine}: </span>}
+                  {outcome.reason}
+                </span>
               </p>
             ))}
 

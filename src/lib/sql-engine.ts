@@ -110,6 +110,41 @@ export async function runUserQuery(sql: string, dbId: PracticeDbId): Promise<Que
   }
 }
 
+/**
+ * Đoán dòng (đếm từ 1) gây ra lỗi `message` trong câu SQL của người học. sql.js không trả vị trí lỗi,
+ * nên: lỗi "no such column/table/function: x" → dòng đầu tiên nhắc tới x; còn lại → biên dịch thử
+ * (prepare, không chạy) các đoạn đầu câu lệnh dài dần, đoạn ngắn nhất cho ra đúng lỗi đó kết thúc ở dòng lỗi.
+ * Không đoán được thì trả null.
+ */
+export async function locateErrorLine(sql: string, dbId: PracticeDbId, message: string): Promise<number | null> {
+  const lines = sql.split('\n');
+  const missing = message.match(/no such (?:column|table|function): ([^\s]+)/i);
+  if (missing) {
+    const name = missing[1].toLowerCase();
+    const bare = name.split('.').pop()!;
+    const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`(^|[^\\w])(${esc(name)}|${esc(bare)})(?![\\w])`, 'i');
+    const i = lines.findIndex((l) => re.test(l.replace(/--.*$/, '')));
+    if (i >= 0) return i + 1;
+  }
+  let db: Database;
+  try {
+    db = await getDb(dbId);
+  } catch {
+    return null;
+  }
+  for (let k = 1; k <= lines.length; k++) {
+    const part = lines.slice(0, k).join('\n');
+    if (!part.trim()) continue;
+    try {
+      db.prepare(translateTsql(part)).free();
+    } catch (e) {
+      if (e instanceof Error && e.message === message) return k;
+    }
+  }
+  return null;
+}
+
 /** Dữ liệu mẫu để hiển thị: vài dòng đầu + tổng số dòng của từng bảng. */
 export async function getTablePreviews(dbId: PracticeDbId): Promise<TablePreview[]> {
   const db = await getDb(dbId);

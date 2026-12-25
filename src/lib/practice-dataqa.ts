@@ -171,7 +171,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     topic: 'Trùng · GROUP BY',
     level: 'Dễ',
     title: 'Email trùng y hệt',
-    prompt: 'Tìm các giá trị `email` xuất hiện ở nhiều hơn một khách hàng, so khớp y nguyên (phân biệt hoa thường, không cắt khoảng trắng). Mỗi email một dòng. Kết quả 2 cột theo thứ tự: `email` và `dup_count` (số khách có email đó).',
+    prompt: 'Tìm các giá trị `email` xuất hiện ở nhiều hơn một khách hàng, so khớp y nguyên (phân biệt hoa thường, không cắt khoảng trắng). Kết quả 2 cột theo thứ tự: `email` và `dup_count` (số khách có email đó).',
     hint: 'GROUP BY email rồi HAVING COUNT(*) > 1.',
     starter: 'SELECT email, COUNT(*) AS dup_count\nFROM customers\nGROUP BY email\nHAVING ',
     solution: 'SELECT email, COUNT(*) AS dup_count FROM customers GROUP BY email HAVING COUNT(*) > 1',
@@ -182,7 +182,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Trùng sau khi chuẩn hoá',
     prompt:
-      'Hệ thống coi email không phân biệt hoa thường và bỏ khoảng trắng hai đầu. Chuẩn hoá email bằng LOWER(LTRIM(RTRIM(email))), bỏ qua NULL và chuỗi rỗng, rồi tìm email chuẩn hoá bị trùng, mỗi email một dòng. Kết quả 2 cột theo thứ tự: `normalized_email` (email đã chuẩn hoá) và `dup_count` (số khách). So với bài trước để thấy so khớp y nguyên bỏ sót bao nhiêu.',
+      'Hệ thống coi email không phân biệt hoa thường và bỏ khoảng trắng hai đầu. Chuẩn hoá email bằng LOWER(LTRIM(RTRIM(email))), bỏ qua NULL và chuỗi rỗng, rồi tìm email chuẩn hoá bị trùng. Kết quả 2 cột theo thứ tự: `normalized_email` (email đã chuẩn hoá) và `dup_count` (số khách). So với bài trước để thấy so khớp y nguyên bỏ sót bao nhiêu.',
     hint: 'GROUP BY đúng biểu thức chuẩn hoá; lọc NULL và rỗng ở WHERE trước khi gom nhóm.',
     starter:
       "SELECT LOWER(LTRIM(RTRIM(email))) AS normalized_email, COUNT(*) AS dup_count\nFROM customers\nWHERE email IS NOT NULL AND LTRIM(RTRIM(email)) <> ''\nGROUP BY ",
@@ -195,7 +195,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Giao dịch bị ghi trùng',
     prompt:
-      'Mỗi `txn_ref` đáng lẽ chỉ có một dòng trong `transactions`. Tìm các mã bị ghi nhiều lần, mỗi mã một dòng. Kết quả 3 cột theo thứ tự: `txn_ref`, `row_count` (số dòng của mã đó) và `total_amount` (tổng `amount` của các dòng đó — số tiền đang bị tính).',
+      'Mỗi `txn_ref` đáng lẽ chỉ có một dòng trong `transactions`. Tìm các mã bị ghi nhiều lần. Kết quả 3 cột theo thứ tự: `txn_ref`, `row_count` (số dòng của mã đó) và `total_amount` (tổng `amount` của các dòng đó — số tiền đang bị tính).',
     hint: 'GROUP BY txn_ref, HAVING COUNT(*) > 1, SUM(amount).',
     starter: 'SELECT txn_ref, COUNT(*) AS row_count, SUM(amount) AS total_amount\nFROM transactions\nGROUP BY txn_ref\nHAVING ',
     solution: 'SELECT txn_ref, COUNT(*) AS row_count, SUM(amount) AS total_amount FROM transactions GROUP BY txn_ref HAVING COUNT(*) > 1',
@@ -280,7 +280,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Trạng thái ngoài danh mục',
     prompt:
-      'Trạng thái tài khoản hợp lệ: `ACTIVE`, `BLOCKED`, `CLOSED`. Trạng thái giao dịch hợp lệ: `SUCCESS`, `FAILED`, `PENDING`. Gộp mọi vi phạm (kể cả trạng thái NULL) của cả hai bảng vào một kết quả, mỗi bản ghi vi phạm một dòng. Kết quả 3 cột theo thứ tự: `source_table` (chữ `accounts` hoặc `transactions`), `record_id` (`account_id` hoặc `txn_id`) và `status_value` (giá trị trạng thái sai).',
+      'Trạng thái tài khoản hợp lệ: `ACTIVE`, `BLOCKED`, `CLOSED`. Trạng thái giao dịch hợp lệ: `SUCCESS`, `FAILED`, `PENDING`. Gộp mọi vi phạm (kể cả trạng thái NULL) của cả hai bảng vào một kết quả. Kết quả 3 cột theo thứ tự: `source_table` (chữ `accounts` hoặc `transactions`), `record_id` (`account_id` hoặc `txn_id`) và `status_value` (giá trị trạng thái sai).',
     hint: 'Hai câu SELECT với NOT IN (...) OR status IS NULL, nối bằng UNION ALL; cột đầu là một chuỗi cố định.',
     starter:
       "SELECT 'accounts' AS source_table, account_id AS record_id, status AS status_value\nFROM accounts\nWHERE status NOT IN ('ACTIVE', 'BLOCKED', 'CLOSED') OR status IS NULL\nUNION ALL\n",
