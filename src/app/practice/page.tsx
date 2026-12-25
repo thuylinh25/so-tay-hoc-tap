@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { SqlPractice } from '@/components/practice/sql-practice';
+import { PracticeHome } from '@/components/practice/practice-home';
 
-export const metadata: Metadata = { title: 'Practice SQL' };
+export const metadata: Metadata = { title: 'Practice' };
 
 export default function Page() {
-  return <SqlPractice />;
+  return <PracticeHome />;
 }

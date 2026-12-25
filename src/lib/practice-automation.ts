@@ -1,0 +1,1635 @@
+// Practice theo lộ trình chuyển sang Automation Tester (4–6 tháng, ~2 giờ/ngày).
+// Mỗi tháng là một đầu mục; bài chia ba loại:
+//  - Tự chấm (js / ts / pm / dom / html / css): chạy code trong trình duyệt, chấm bằng test (xem code-runner.ts).
+//  - Tự đánh giá (self): Playwright, Git, CI/CD… không chạy được trong trình duyệt — viết rồi so với đáp án
+//    mẫu và danh sách tiêu chí, tự bấm "Tôi đã làm đúng".
+// Dữ liệu trong bài đều là dữ liệu giả.
+import type { RunKind } from './code-runner';
+
+export type AutoKind = RunKind | 'self';
+
+export interface AutoExercise {
+  id: string;
+  topic: string;
+  level: 'Dễ' | 'Trung bình' | 'Khó';
+  title: string;
+  /** Đề bài: câu hỏi trước, rồi "Kết quả …"; đoạn trong dấu ` hiển thị dạng code. */
+  prompt: string;
+  hint: string;
+  kind: AutoKind;
+  /** Nhãn ngôn ngữ của ô soạn thảo. */
+  lang: string;
+  /** Lời giải mẫu (bài tự chấm: phải qua hết test). */
+  solution: string;
+  /** Test chạy sau code người học (bài tự chấm). */
+  tests?: string;
+  /** HTML trang mẫu: bài dom / css chạy trên trang này; bài self chỉ hiển thị. */
+  fixture?: string;
+  /** Tiêu chí tự đánh giá (bài self). */
+  checklist?: string[];
+}
+
+export interface AutoTrack {
+  id: string;
+  label: string;
+  /** Nội dung theo lộ trình. */
+  content: string;
+  /** Kết quả cần đạt sau tháng. */
+  goal: string;
+  exercises: AutoExercise[];
+  /** Phần đã có ở nơi khác trong sổ tay. */
+  links?: { label: string; href: string; note: string }[];
+}
+
+// ——— Tháng 1: JavaScript, HTML, CSS, DOM ———
+const M1: AutoExercise[] = [
+  {
+    id: 'at-js-sum-even',
+    topic: 'JavaScript · hàm & vòng lặp',
+    level: 'Dễ',
+    title: 'Tổng các số chẵn',
+    prompt: 'Viết hàm `sumEven(numbers)` nhận một mảng số và tính tổng các số chẵn trong mảng. Kết quả: hàm trả về một số, vd `sumEven([1, 2, 3, 4])` trả về `6`; mảng rỗng trả về `0`.',
+    hint: 'Duyệt mảng bằng for…of, số chẵn khi n % 2 === 0, cộng dồn vào một biến khởi tạo bằng 0.',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `function sumEven(numbers) {
+  let total = 0;
+  for (const n of numbers) {
+    if (n % 2 === 0) total += n;
+  }
+  return total;
+}`,
+    tests: `__t('sumEven([1, 2, 3, 4]) trả về 6', () => __eq(sumEven([1, 2, 3, 4]), 6));
+__t('mảng rỗng trả về 0', () => __eq(sumEven([]), 0));
+__t('có số âm: sumEven([-2, 5, 10]) trả về 8', () => __eq(sumEven([-2, 5, 10]), 8));
+__t('không có số chẵn: sumEven([1, 3]) trả về 0', () => __eq(sumEven([1, 3]), 0));`,
+  },
+  {
+    id: 'at-js-passed-names',
+    topic: 'JavaScript · mảng',
+    level: 'Dễ',
+    title: 'Lọc test case đã qua',
+    prompt: 'Cho mảng kết quả chạy test, mỗi phần tử có dạng `{ name, status }` với `status` là `passed`, `failed` hoặc `skipped`. Viết hàm `passedNames(results)` lấy tên các test đã qua. Kết quả: mảng tên (chuỗi), giữ nguyên thứ tự ban đầu.',
+    hint: 'Kết hợp filter (giữ phần tử status === "passed") và map (lấy name).',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `function passedNames(results) {
+  return results.filter((r) => r.status === 'passed').map((r) => r.name);
+}`,
+    tests: `const __data = [
+  { name: 'Đăng nhập', status: 'passed' },
+  { name: 'Thanh toán', status: 'failed' },
+  { name: 'Tìm kiếm', status: 'passed' },
+  { name: 'Xuất PDF', status: 'skipped' },
+];
+__t('lấy đúng tên test passed', () => __eq(passedNames(__data), ['Đăng nhập', 'Tìm kiếm']));
+__t('mảng rỗng trả về []', () => __eq(passedNames([]), []));
+__t('không có test passed trả về []', () => __eq(passedNames([{ name: 'A', status: 'failed' }]), []));`,
+  },
+  {
+    id: 'at-js-count-status',
+    topic: 'JavaScript · object',
+    level: 'Trung bình',
+    title: 'Đếm kết quả theo trạng thái',
+    prompt: 'Với cùng dạng dữ liệu `{ name, status }`, viết hàm `countByStatus(results)` đếm số test theo từng trạng thái. Kết quả: một object có khoá là trạng thái, giá trị là số lượng, chỉ gồm các trạng thái có xuất hiện; vd `{ passed: 2, failed: 1 }`. Mảng rỗng trả về `{}`.',
+    hint: 'Tạo object rỗng rồi duyệt: counts[r.status] = (counts[r.status] || 0) + 1. Hoặc dùng reduce.',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `function countByStatus(results) {
+  const counts = {};
+  for (const r of results) {
+    counts[r.status] = (counts[r.status] || 0) + 1;
+  }
+  return counts;
+}`,
+    tests: `__t('đếm đúng', () => __eq(countByStatus([
+  { name: 'A', status: 'passed' },
+  { name: 'B', status: 'failed' },
+  { name: 'C', status: 'passed' },
+]), { passed: 2, failed: 1 }));
+__t('có skipped', () => __eq(countByStatus([{ name: 'A', status: 'skipped' }]), { skipped: 1 }));
+__t('mảng rỗng trả về {}', () => __eq(countByStatus([]), {}));`,
+  },
+  {
+    id: 'at-js-test-id',
+    topic: 'JavaScript · chuỗi',
+    level: 'Dễ',
+    title: 'Tạo mã test từ tiêu đề',
+    prompt: 'Viết hàm `toTestId(title)` biến tiêu đề test thành mã viết thường, các từ nối bằng dấu gạch ngang. Kết quả: chuỗi đã bỏ khoảng trắng ở hai đầu, viết thường, mỗi cụm khoảng trắng giữa các từ thay bằng một dấu `-`; vd `toTestId("  Login   with valid user ")` trả về `"login-with-valid-user"`.',
+    hint: 'title.trim().toLowerCase() rồi split(/\\s+/) và join("-").',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `function toTestId(title) {
+  return title.trim().toLowerCase().split(/\\s+/).join('-');
+}`,
+    tests: `__t('nhiều khoảng trắng', () => __eq(toTestId('  Login   with valid user '), 'login-with-valid-user'));
+__t('một từ', () => __eq(toTestId('Checkout'), 'checkout'));
+__t('chữ hoa giữa câu', () => __eq(toTestId('Add To Cart'), 'add-to-cart'));`,
+  },
+  {
+    id: 'at-js-async-names',
+    topic: 'JavaScript · async/await',
+    level: 'Trung bình',
+    title: 'Lấy tên người dùng bằng async/await',
+    prompt: 'Cho hàm `fetchUser(id)` trả về một Promise, xong thì ra object `{ id, name }`. Viết hàm async `getUserNames(ids, fetchUser)` lấy tên của tất cả người dùng trong `ids`. Kết quả: Promise trả về mảng tên theo đúng thứ tự `ids`, kể cả khi các lời gọi xong không theo thứ tự.',
+    hint: 'async function + await từng lời gọi trong vòng lặp, hoặc nhanh hơn: await Promise.all(ids.map(fetchUser)) rồi map lấy name.',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `async function getUserNames(ids, fetchUser) {
+  const users = await Promise.all(ids.map((id) => fetchUser(id)));
+  return users.map((u) => u.name);
+}`,
+    tests: `const __fake = (id) => new Promise((r) => setTimeout(() => r({ id, name: 'User ' + id }), 40 - id * 10));
+__t('hàm trả về Promise', () => __ok(getUserNames([1], __fake) instanceof Promise, 'hàm phải là async (trả về Promise)'));
+__t('đúng tên, đúng thứ tự', async () => __eq(await getUserNames([1, 2, 3], __fake), ['User 1', 'User 2', 'User 3']));
+__t('mảng rỗng trả về []', async () => __eq(await getUserNames([], __fake), []));`,
+  },
+  {
+    id: 'at-js-retry',
+    topic: 'JavaScript · try/catch',
+    level: 'Trung bình',
+    title: 'Thử lại khi lỗi',
+    prompt: 'Test tự động hay phải thử lại một bước dễ lỗi. Viết hàm async `retry(fn, times)` gọi `fn()` (hàm async) tối đa `times` lần, dừng ngay khi có lần thành công. Kết quả: trả về giá trị của lần thành công đầu tiên; nếu cả `times` lần đều lỗi thì ném ra lỗi của lần cuối.',
+    hint: 'Vòng for với try { return await fn(); } catch (e) { lastError = e; }; hết vòng thì throw lastError.',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `async function retry(fn, times) {
+  let lastError;
+  for (let i = 0; i < times; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  throw lastError;
+}`,
+    tests: `__t('thành công ngay lần đầu thì chỉ gọi 1 lần', async () => {
+  let n = 0;
+  const r = await retry(async () => { n++; return 'ok'; }, 3);
+  __eq(r, 'ok'); __eq(n, 1, 'số lần gọi');
+});
+__t('lỗi 2 lần rồi thành công', async () => {
+  let n = 0;
+  const r = await retry(async () => { n++; if (n < 3) throw new Error('lỗi ' + n); return 'xong'; }, 3);
+  __eq(r, 'xong'); __eq(n, 3, 'số lần gọi');
+});
+__t('lỗi cả 3 lần thì ném lỗi của lần cuối', async () => {
+  let n = 0, msg = '';
+  try { await retry(async () => { n++; throw new Error('lỗi ' + n); }, 3); } catch (e) { msg = e.message; }
+  __eq(n, 3, 'số lần gọi'); __eq(msg, 'lỗi 3', 'thông báo lỗi');
+});`,
+  },
+  {
+    id: 'at-html-login-form',
+    topic: 'HTML',
+    level: 'Dễ',
+    title: 'Form đăng nhập chuẩn',
+    prompt: 'Viết HTML một form đăng nhập dễ kiểm thử và dễ tiếp cận. Kết quả: một thẻ `<form>` gồm ô `input` `type="email"` `name="email"` có nhãn `Email`, ô `type="password"` `name="password"` có nhãn `Mật khẩu` (mỗi nhãn là thẻ `<label for>` trỏ tới `id` của ô), và nút `<button type="submit">` ghi `Đăng nhập`.',
+    hint: 'Ví dụ một cặp: <label for="email">Email</label> <input id="email" name="email" type="email">. Nhãn gắn đúng thì Playwright tìm được ô bằng getByLabel("Email").',
+    kind: 'html',
+    lang: 'HTML',
+    solution: `<form>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email">
+
+  <label for="password">Mật khẩu</label>
+  <input id="password" name="password" type="password">
+
+  <button type="submit">Đăng nhập</button>
+</form>`,
+    tests: `const __in = (n) => document.querySelector('form input[name="' + n + '"]');
+__t('có thẻ <form>', () => __ok(document.querySelector('form'), 'chưa có <form>'));
+__t('ô email đúng type', () => { const i = __in('email'); __ok(i, 'thiếu input name="email" trong form'); __eq(i.type, 'email', 'type của ô email'); });
+__t('ô mật khẩu đúng type', () => { const i = __in('password'); __ok(i, 'thiếu input name="password" trong form'); __eq(i.type, 'password', 'type của ô mật khẩu'); });
+__t('nhãn gắn đúng ô', () => {
+  [['email', 'Email'], ['password', 'Mật khẩu']].forEach(([n, text]) => {
+    const i = __in(n);
+    __ok(i && i.labels && i.labels.length > 0, 'ô ' + n + ' chưa có <label for> trỏ tới id của nó');
+    __eq(i.labels[0].textContent.trim(), text, 'chữ trên nhãn của ô ' + n);
+  });
+});
+__t('nút submit ghi "Đăng nhập"', () => {
+  const b = document.querySelector('form button[type="submit"]');
+  __ok(b, 'thiếu <button type="submit"> trong form');
+  __eq(b.textContent.trim(), 'Đăng nhập', 'chữ trên nút');
+});`,
+  },
+  {
+    id: 'at-css-selectors',
+    topic: 'CSS · selector',
+    level: 'Dễ',
+    title: 'Selector theo class, id, thuộc tính',
+    prompt: 'Selector CSS cũng là cách tìm phần tử khi viết test. Trên trang mẫu bên dưới, viết CSS để: dòng kết quả `failed` có chữ màu `#dc2626`; đoạn có id `summary` in đậm; ẩn nút có thuộc tính `data-test="stop"`. Kết quả: dòng `passed` và nút `Chạy` không bị ảnh hưởng.',
+    hint: 'Hai class cùng phần tử viết liền: .result.failed. Id: #summary. Thuộc tính: [data-test="stop"]. Ẩn bằng display: none.',
+    kind: 'css',
+    lang: 'CSS',
+    fixture: `<div class="toolbar">
+  <button data-test="run">Chạy</button>
+  <button data-test="stop">Dừng</button>
+</div>
+<p id="summary">2 passed, 1 failed</p>
+<ul>
+  <li class="result passed">Đăng nhập</li>
+  <li class="result failed">Thanh toán</li>
+  <li class="result passed">Tìm kiếm</li>
+</ul>`,
+    solution: `.result.failed {
+  color: #dc2626;
+}
+
+#summary {
+  font-weight: bold;
+}
+
+[data-test="stop"] {
+  display: none;
+}`,
+    tests: `const __cs = (s) => getComputedStyle(document.querySelector(s));
+__t('dòng failed màu #dc2626', () => __eq(__cs('.result.failed').color, 'rgb(220, 38, 38)', 'màu dòng failed'));
+__t('dòng passed giữ màu mặc định', () => __eq(__cs('.result.passed').color, 'rgb(0, 0, 0)', 'màu dòng passed'));
+__t('#summary in đậm', () => __ok(['700', 'bold'].includes(__cs('#summary').fontWeight), 'font-weight của #summary đang là ' + __cs('#summary').fontWeight));
+__t('nút data-test="stop" bị ẩn', () => __eq(__cs('[data-test="stop"]').display, 'none'));
+__t('nút data-test="run" vẫn hiện', () => __ok(__cs('[data-test="run"]').display !== 'none', 'nút Chạy bị ẩn mất'));`,
+  },
+  {
+    id: 'at-dom-failed-titles',
+    topic: 'DOM · querySelector',
+    level: 'Dễ',
+    title: 'Đọc bảng kết quả test',
+    prompt: 'Trên trang mẫu có bảng kết quả, mỗi dòng là `tr.test-row` kèm class `passed` hoặc `failed`, tên test nằm trong ô `.title`. Viết hàm `getFailedTitles()` đọc trang và lấy tên các test `failed`. Kết quả: mảng tên theo thứ tự trên trang (đã bỏ khoảng trắng hai đầu); hàm phải đọc trang mỗi lần gọi, không viết cứng.',
+    hint: 'document.querySelectorAll(".test-row.failed .title") trả về NodeList; đổi sang mảng bằng [...list] hoặc Array.from rồi map(el => el.textContent.trim()).',
+    kind: 'dom',
+    lang: 'JavaScript',
+    fixture: `<table id="results">
+  <tr class="test-row passed"><td class="title">Đăng nhập</td><td>passed</td></tr>
+  <tr class="test-row failed"><td class="title">Thanh toán</td><td>failed</td></tr>
+  <tr class="test-row failed"><td class="title">Đổi mật khẩu</td><td>failed</td></tr>
+  <tr class="test-row passed"><td class="title">Tìm kiếm</td><td>passed</td></tr>
+</table>`,
+    solution: `function getFailedTitles() {
+  return [...document.querySelectorAll('.test-row.failed .title')].map((el) => el.textContent.trim());
+}`,
+    tests: `__t('lấy đúng tên test failed', () => __eq(getFailedTitles(), ['Thanh toán', 'Đổi mật khẩu']));
+__t('đọc lại trang khi có dòng mới', () => {
+  const tr = document.createElement('tr');
+  tr.className = 'test-row failed';
+  tr.innerHTML = '<td class="title"> Xuất hoá đơn </td><td>failed</td>';
+  document.querySelector('#results tbody, #results').appendChild(tr);
+  __eq(getFailedTitles(), ['Thanh toán', 'Đổi mật khẩu', 'Xuất hoá đơn']);
+});`,
+  },
+  {
+    id: 'at-dom-todo',
+    topic: 'DOM · sự kiện',
+    level: 'Trung bình',
+    title: 'Danh sách việc cần làm',
+    prompt: 'Trên trang mẫu có ô `#todo`, nút `#add`, danh sách `#list` và số đếm `#count`. Viết code để khi bấm `#add`: thêm một `<li>` chứa nội dung ô nhập vào `#list`, xoá trống ô nhập và cập nhật `#count` bằng số việc hiện có. Kết quả: ô nhập trống hoặc chỉ có khoảng trắng thì không thêm gì.',
+    hint: 'document.querySelector("#add").addEventListener("click", () => { … }). Tạo li bằng document.createElement("li"), gán textContent, appendChild; số việc = list.children.length.',
+    kind: 'dom',
+    lang: 'JavaScript',
+    fixture: `<input id="todo" placeholder="Việc cần làm">
+<button id="add">Thêm</button>
+<ul id="list"></ul>
+<p>Tổng: <span id="count">0</span></p>`,
+    solution: `const input = document.querySelector('#todo');
+const list = document.querySelector('#list');
+const count = document.querySelector('#count');
+
+document.querySelector('#add').addEventListener('click', () => {
+  const text = input.value.trim();
+  if (!text) return;
+  const li = document.createElement('li');
+  li.textContent = text;
+  list.appendChild(li);
+  input.value = '';
+  count.textContent = String(list.children.length);
+});`,
+    tests: `const __q = (s) => document.querySelector(s);
+const __add = (text) => { __q('#todo').value = text; __q('#add').click(); };
+const __items = () => [...document.querySelectorAll('#list li')].map((li) => li.textContent.trim());
+__t('bấm Thêm thì có việc mới', () => { __add('Viết test login'); __eq(__items(), ['Viết test login']); });
+__t('ô nhập được xoá trống', () => __eq(__q('#todo').value, ''));
+__t('số đếm cập nhật', () => { __add('Chạy regression'); __eq(__q('#count').textContent.trim(), '2'); });
+__t('ô chỉ có khoảng trắng thì không thêm', () => { __add('   '); __eq(__items().length, 2, 'số việc'); __eq(__q('#count').textContent.trim(), '2', 'số đếm'); });`,
+  },
+];
+
+// ——— Tháng 2: API Testing, HTTP, JSON, Postman ———
+const M2: AutoExercise[] = [
+  {
+    id: 'at-http-status-group',
+    topic: 'HTTP · status code',
+    level: 'Dễ',
+    title: 'Phân nhóm status code',
+    prompt: 'Viết hàm `statusGroup(code)` cho biết status code HTTP thuộc nhóm nào. Kết quả: `"success"` với 2xx, `"redirect"` với 3xx, `"client-error"` với 4xx, `"server-error"` với 5xx, còn lại `"unknown"`.',
+    hint: 'So sánh khoảng: code >= 200 && code < 300 … Hoặc lấy chữ số đầu: Math.floor(code / 100).',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `function statusGroup(code) {
+  if (code >= 200 && code < 300) return 'success';
+  if (code >= 300 && code < 400) return 'redirect';
+  if (code >= 400 && code < 500) return 'client-error';
+  if (code >= 500 && code < 600) return 'server-error';
+  return 'unknown';
+}`,
+    tests: `__t('2xx là success', () => [200, 201, 204].forEach((c) => __eq(statusGroup(c), 'success', String(c))));
+__t('3xx là redirect', () => [301, 304].forEach((c) => __eq(statusGroup(c), 'redirect', String(c))));
+__t('4xx là client-error', () => [400, 401, 404, 422].forEach((c) => __eq(statusGroup(c), 'client-error', String(c))));
+__t('5xx là server-error', () => [500, 503].forEach((c) => __eq(statusGroup(c), 'server-error', String(c))));
+__t('ngoài khoảng là unknown', () => [99, 600].forEach((c) => __eq(statusGroup(c), 'unknown', String(c))));`,
+  },
+  {
+    id: 'at-http-idempotent',
+    topic: 'HTTP · method',
+    level: 'Dễ',
+    title: 'Method nào idempotent?',
+    prompt: 'Một request idempotent gửi nhiều lần cho cùng kết quả như gửi một lần — quan trọng khi quyết định có được tự động gửi lại hay không. Viết hàm `isIdempotent(method)`. Kết quả: `true` với `GET`, `HEAD`, `OPTIONS`, `PUT`, `DELETE`; `false` với `POST`, `PATCH`; không phân biệt chữ hoa thường (`"get"` cũng là `true`).',
+    hint: 'Đưa method về chữ hoa bằng toUpperCase() rồi kiểm tra trong mảng ["GET", "HEAD", "OPTIONS", "PUT", "DELETE"] bằng includes.',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `function isIdempotent(method) {
+  return ['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE'].includes(method.toUpperCase());
+}`,
+    tests: `__t('GET, HEAD, OPTIONS, PUT, DELETE là true', () => ['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE'].forEach((m) => __eq(isIdempotent(m), true, m)));
+__t('POST, PATCH là false', () => ['POST', 'PATCH'].forEach((m) => __eq(isIdempotent(m), false, m)));
+__t('không phân biệt hoa thường', () => { __eq(isIdempotent('get'), true, 'get'); __eq(isIdempotent('Post'), false, 'Post'); });`,
+  },
+  {
+    id: 'at-json-emails',
+    topic: 'JSON',
+    level: 'Dễ',
+    title: 'Đọc email từ chuỗi JSON',
+    prompt: 'Response API là một chuỗi JSON dạng `{"data": [{"id": 1, "email": "an@test.vn"}, …]}`. Viết hàm `getEmails(jsonText)` nhận chuỗi đó và lấy danh sách email. Kết quả: mảng email theo thứ tự trong `data`.',
+    hint: 'Chuỗi JSON phải JSON.parse(jsonText) thành object trước, rồi .data.map(u => u.email).',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `function getEmails(jsonText) {
+  const body = JSON.parse(jsonText);
+  return body.data.map((u) => u.email);
+}`,
+    tests: `__t('đọc đúng email', () => __eq(getEmails('{"data":[{"id":1,"email":"an@test.vn"},{"id":2,"email":"binh@test.vn"}]}'), ['an@test.vn', 'binh@test.vn']));
+__t('data rỗng trả về []', () => __eq(getEmails('{"data":[]}'), []));`,
+  },
+  {
+    id: 'at-http-build-url',
+    topic: 'HTTP · URL & query string',
+    level: 'Trung bình',
+    title: 'Ghép URL có query string',
+    prompt: 'Viết hàm `buildUrl(base, path, params)` ghép URL gọi API. `params` là object tham số (có thể không truyền); tham số có giá trị `undefined` hoặc `null` thì bỏ qua. Kết quả: vd `buildUrl("https://api.test", "/users", { page: 2, q: "nguyen van", role: undefined })` trả về `"https://api.test/users?page=2&q=nguyen+van"`; không còn tham số nào thì không có dấu `?`.',
+    hint: 'new URLSearchParams() rồi append từng cặp khoá–giá trị hợp lệ; URLSearchParams tự mã hoá khoảng trắng thành +. Chuỗi query rỗng thì chỉ trả base + path.',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `function buildUrl(base, path, params = {}) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null) query.append(key, String(value));
+  }
+  const qs = query.toString();
+  return base + path + (qs ? '?' + qs : '');
+}`,
+    tests: `const __n = (u) => String(u).replace(/%20/g, '+');
+__t('ghép tham số và bỏ undefined', () => __eq(__n(buildUrl('https://api.test', '/users', { page: 2, q: 'nguyen van', role: undefined })), 'https://api.test/users?page=2&q=nguyen+van'));
+__t('bỏ cả null', () => __eq(__n(buildUrl('https://api.test', '/orders', { status: null, limit: 10 })), 'https://api.test/orders?limit=10'));
+__t('không có tham số thì không có dấu ?', () => { __eq(buildUrl('https://api.test', '/health', {}), 'https://api.test/health'); __eq(buildUrl('https://api.test', '/health'), 'https://api.test/health', 'không truyền params'); });`,
+  },
+  {
+    id: 'at-json-validate-user',
+    topic: 'JSON · kiểm cấu trúc',
+    level: 'Trung bình',
+    title: 'Kiểm cấu trúc response user',
+    prompt: 'Viết hàm `validateUser(user)` kiểm một object user trả về từ API. Kết quả: mảng thông báo lỗi theo đúng thứ tự `id` → `name` → `email` → `roles`: `"id phải là số"` nếu `id` không phải number, `"name phải là chuỗi"` nếu `name` không phải string, `"email không hợp lệ"` nếu `email` không phải chuỗi chứa `@`, `"roles phải là mảng"` nếu `roles` không phải mảng. User hợp lệ trả về `[]`.',
+    hint: 'typeof user.id === "number"; typeof x === "string"; Array.isArray(user.roles). Đẩy thông báo vào mảng errors theo đúng thứ tự.',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `function validateUser(user) {
+  const errors = [];
+  if (typeof user.id !== 'number') errors.push('id phải là số');
+  if (typeof user.name !== 'string') errors.push('name phải là chuỗi');
+  if (typeof user.email !== 'string' || !user.email.includes('@')) errors.push('email không hợp lệ');
+  if (!Array.isArray(user.roles)) errors.push('roles phải là mảng');
+  return errors;
+}`,
+    tests: `__t('user hợp lệ trả về []', () => __eq(validateUser({ id: 1, name: 'An', email: 'an@test.vn', roles: ['admin'] }), []));
+__t('id là chuỗi', () => __eq(validateUser({ id: '1', name: 'An', email: 'an@test.vn', roles: [] }), ['id phải là số']));
+__t('email thiếu @', () => __eq(validateUser({ id: 1, name: 'An', email: 'an.test.vn', roles: [] }), ['email không hợp lệ']));
+__t('object rỗng: đủ 4 lỗi đúng thứ tự', () => __eq(validateUser({}), ['id phải là số', 'name phải là chuỗi', 'email không hợp lệ', 'roles phải là mảng']));`,
+  },
+  {
+    id: 'at-pm-status-time',
+    topic: 'Postman · test cơ bản',
+    level: 'Dễ',
+    title: 'Kiểm status và thời gian phản hồi',
+    prompt: 'Viết script tab Tests của Postman cho một request lấy danh sách sản phẩm. Kết quả: ít nhất hai `pm.test`: một test kiểm status code là `200`, một test kiểm thời gian phản hồi (`pm.response.responseTime`) dưới `500` ms. Script được chạy thử với response đúng, response `404` và response chậm 900 ms.',
+    hint: 'pm.test("Status code là 200", () => { pm.response.to.have.status(200); }); và pm.expect(pm.response.responseTime).to.be.below(500).',
+    kind: 'pm',
+    lang: 'Postman script',
+    solution: `pm.test('Status code là 200', () => {
+  pm.response.to.have.status(200);
+});
+
+pm.test('Thời gian phản hồi dưới 500ms', () => {
+  pm.expect(pm.response.responseTime).to.be.below(500);
+});`,
+    tests: `__t('response đúng (200, 120ms): mọi pm.test đều qua', () => {
+  const r = __pmRun({ code: 200, time: 120, body: { items: [] } });
+  __ok(r.length >= 2, 'cần ít nhất 2 pm.test, đang có ' + r.length);
+  r.forEach((x) => __ok(x.ok, '"' + x.name + '" trượt: ' + x.message));
+});
+__t('status 404 thì có test trượt', () => __ok(__pmRun({ code: 404, time: 120, body: {} }).some((x) => !x.ok), 'không test nào bắt được status 404'));
+__t('phản hồi 900ms thì có test trượt', () => __ok(__pmRun({ code: 200, time: 900, body: {} }).some((x) => !x.ok), 'không test nào bắt được phản hồi chậm'));`,
+  },
+  {
+    id: 'at-pm-json-body',
+    topic: 'Postman · kiểm body JSON',
+    level: 'Dễ',
+    title: 'Kiểm nội dung body',
+    prompt: 'Request tạo đơn hàng trả về body dạng `{"success": true, "data": {"id": 101, "status": "pending"}}`. Viết script Tests kiểm `success` là `true` và `data.id` là một số. Kết quả: các `pm.test` qua với response đúng, và có test trượt khi `success` là `false` hoặc khi `id` là chuỗi `"101"`.',
+    hint: 'const json = pm.response.json(); rồi pm.expect(json.success).to.be.true; và pm.expect(json.data.id).to.be.a("number").',
+    kind: 'pm',
+    lang: 'Postman script',
+    solution: `const json = pm.response.json();
+
+pm.test('success là true', () => {
+  pm.expect(json.success).to.be.true;
+});
+
+pm.test('data.id là số', () => {
+  pm.expect(json.data.id).to.be.a('number');
+});`,
+    tests: `const __ok200 = (body) => __pmRun({ code: 200, body });
+__t('response đúng: mọi pm.test đều qua', () => {
+  const r = __ok200({ success: true, data: { id: 101, status: 'pending' } });
+  __ok(r.length >= 2, 'cần ít nhất 2 pm.test, đang có ' + r.length);
+  r.forEach((x) => __ok(x.ok, '"' + x.name + '" trượt: ' + x.message));
+});
+__t('success = false thì có test trượt', () => __ok(__ok200({ success: false, data: { id: 101 } }).some((x) => !x.ok), 'không test nào bắt được success = false'));
+__t('id là chuỗi thì có test trượt', () => __ok(__ok200({ success: true, data: { id: '101' } }).some((x) => !x.ok), 'không test nào bắt được id sai kiểu'));`,
+  },
+  {
+    id: 'at-pm-array',
+    topic: 'Postman · kiểm mảng',
+    level: 'Trung bình',
+    title: 'Kiểm từng phần tử trong danh sách',
+    prompt: 'Request danh sách người dùng trả về `{"total": 3, "users": [{"id": 1, "email": "an@test.vn"}, …]}`. Viết script Tests kiểm mọi user đều có `email` chứa `@`, và số phần tử của `users` bằng `total`. Kết quả: test qua với response đúng; có test trượt khi một email thiếu `@` hoặc khi `total` lệch số phần tử.',
+    hint: 'json.users.forEach(u => pm.expect(u.email).to.include("@")) bên trong một pm.test; số phần tử: pm.expect(json.users).to.have.lengthOf(json.total).',
+    kind: 'pm',
+    lang: 'Postman script',
+    solution: `const json = pm.response.json();
+
+pm.test('Mọi user có email chứa @', () => {
+  json.users.forEach((u) => {
+    pm.expect(u.email).to.include('@');
+  });
+});
+
+pm.test('Số user bằng total', () => {
+  pm.expect(json.users).to.have.lengthOf(json.total);
+});`,
+    tests: `const __users = [{ id: 1, email: 'an@test.vn' }, { id: 2, email: 'binh@test.vn' }, { id: 3, email: 'chi@test.vn' }];
+__t('response đúng: mọi pm.test đều qua', () => {
+  const r = __pmRun({ code: 200, body: { total: 3, users: __users } });
+  __ok(r.length >= 2, 'cần ít nhất 2 pm.test, đang có ' + r.length);
+  r.forEach((x) => __ok(x.ok, '"' + x.name + '" trượt: ' + x.message));
+});
+__t('một email thiếu @ thì có test trượt', () => __ok(__pmRun({ code: 200, body: { total: 3, users: [__users[0], { id: 2, email: 'binh.test.vn' }, __users[2]] } }).some((x) => !x.ok), 'không test nào bắt được email sai'));
+__t('total lệch thì có test trượt', () => __ok(__pmRun({ code: 200, body: { total: 4, users: __users } }).some((x) => !x.ok), 'không test nào bắt được total lệch'));`,
+  },
+  {
+    id: 'at-pm-save-token',
+    topic: 'Postman · biến môi trường',
+    level: 'Trung bình',
+    title: 'Lưu token để dùng cho request sau',
+    prompt: 'Request đăng nhập trả về `{"token": "abc.def.ghi", "expiresIn": 3600}`. Viết script Tests kiểm status `200` và `token` là chuỗi không rỗng, rồi lưu token vào biến môi trường `token` để các request sau dùng `{{token}}`. Kết quả: với response đúng, mọi test qua và biến `token` có giá trị `abc.def.ghi`; với response `401` thì có test trượt.',
+    hint: 'pm.environment.set("token", json.token). Kiểm chuỗi không rỗng: pm.expect(json.token).to.be.a("string").and.not.empty.',
+    kind: 'pm',
+    lang: 'Postman script',
+    solution: `pm.test('Đăng nhập thành công', () => {
+  pm.response.to.have.status(200);
+});
+
+const json = pm.response.json();
+
+pm.test('Có token', () => {
+  pm.expect(json.token).to.be.a('string').and.not.empty;
+});
+
+pm.environment.set('token', json.token);`,
+    tests: `__t('response đúng: mọi pm.test đều qua', () => {
+  const r = __pmRun({ code: 200, body: { token: 'abc.def.ghi', expiresIn: 3600 } });
+  __ok(r.length >= 2, 'cần ít nhất 2 pm.test, đang có ' + r.length);
+  r.forEach((x) => __ok(x.ok, '"' + x.name + '" trượt: ' + x.message));
+});
+__t('đã lưu biến môi trường token', () => __eq(__pmRun({ code: 200, body: { token: 'abc.def.ghi', expiresIn: 3600 } }).env.token, 'abc.def.ghi', 'pm.environment.get("token")'));
+__t('response 401 thì có test trượt', () => __ok(__pmRun({ code: 401, body: { error: 'Sai mật khẩu' } }).some((x) => !x.ok), 'không test nào bắt được đăng nhập thất bại'));`,
+  },
+  {
+    id: 'at-http-raw-request',
+    topic: 'HTTP · cấu trúc request',
+    level: 'Dễ',
+    title: 'Viết một HTTP request thô',
+    prompt: 'Không dùng công cụ, viết đầy đủ một request HTTP đăng nhập gửi tới `api.shop.test`, path `/api/login`, method `POST`, body JSON gồm `email` và `password` (dữ liệu giả). Kết quả: dòng đầu (method, path, phiên bản HTTP), các header cần thiết, một dòng trống, rồi body.',
+    hint: 'Dòng đầu: POST /api/login HTTP/1.1. Header tối thiểu: Host, Content-Type: application/json. Body đặt sau một dòng trống.',
+    kind: 'self',
+    lang: 'HTTP',
+    solution: `POST /api/login HTTP/1.1
+Host: api.shop.test
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "an@test.vn",
+  "password": "Test@1234"
+}`,
+    checklist: [
+      'Dòng đầu đủ ba phần: method POST, path /api/login, phiên bản HTTP/1.1.',
+      'Có header Host: api.shop.test.',
+      'Có header Content-Type: application/json (server dựa vào đây để đọc body).',
+      'Có đúng một dòng trống ngăn giữa header và body.',
+      'Body là JSON hợp lệ: khoá trong ngoặc kép, không dư dấu phẩy.',
+      'Biết response mong đợi: 200 kèm token khi đúng, 401 khi sai mật khẩu, 400 khi thiếu trường.',
+    ],
+  },
+];
+
+// ——— Tháng 3: TypeScript, Playwright ———
+const M3: AutoExercise[] = [
+  {
+    id: 'at-ts-format-duration',
+    topic: 'TypeScript · kiểu cơ bản',
+    level: 'Dễ',
+    title: 'Định dạng thời gian chạy test',
+    prompt: 'Viết hàm TypeScript `formatDuration(ms: number): string` hiển thị thời gian chạy test. Kết quả: dưới 1000 ms ghi dạng `"850ms"`; từ 1000 ms đến dưới 60 000 ms ghi số giây lấy 1 chữ số thập phân, vd `"1.5s"`, `"2.0s"`; từ 60 000 ms trở lên ghi `"<phút>m <giây>s"` với giây là số nguyên, vd 65 000 ms là `"1m 5s"`.',
+    hint: 'Giây: (ms / 1000).toFixed(1) + "s". Phút: Math.floor(ms / 60000); giây còn lại: Math.floor((ms % 60000) / 1000). Trình chạy thử chỉ bỏ phần kiểu rồi chạy, không báo lỗi kiểu — hãy tự khai báo kiểu cho đúng.',
+    kind: 'ts',
+    lang: 'TypeScript',
+    solution: `function formatDuration(ms: number): string {
+  if (ms < 1000) return \`\${ms}ms\`;
+  if (ms < 60000) return \`\${(ms / 1000).toFixed(1)}s\`;
+  const minutes = Math.floor(ms / 60000);
+  const seconds = Math.floor((ms % 60000) / 1000);
+  return \`\${minutes}m \${seconds}s\`;
+}`,
+    tests: `__t('dưới 1 giây', () => __eq(formatDuration(850), '850ms'));
+__t('giây có 1 chữ số thập phân', () => { __eq(formatDuration(1500), '1.5s'); __eq(formatDuration(2000), '2.0s'); });
+__t('từ 1 phút trở lên', () => { __eq(formatDuration(65000), '1m 5s'); __eq(formatDuration(120000), '2m 0s'); });`,
+  },
+  {
+    id: 'at-ts-interface',
+    topic: 'TypeScript · interface',
+    level: 'Dễ',
+    title: 'Interface cho test case',
+    prompt: 'Khai báo `interface TestCase` gồm `id: string`, `title: string`, `priority` chỉ nhận `"high"`, `"medium"` hoặc `"low"`, và `tags` là mảng chuỗi không bắt buộc. Viết hàm `highPriority(cases: TestCase[]): string[]`. Kết quả: mảng `id` của các case có `priority` là `"high"`, giữ nguyên thứ tự.',
+    hint: 'Kiểu hợp chuỗi: priority: "high" | "medium" | "low"; trường không bắt buộc: tags?: string[]. Thân hàm: filter rồi map.',
+    kind: 'ts',
+    lang: 'TypeScript',
+    solution: `interface TestCase {
+  id: string;
+  title: string;
+  priority: 'high' | 'medium' | 'low';
+  tags?: string[];
+}
+
+function highPriority(cases: TestCase[]): string[] {
+  return cases.filter((c) => c.priority === 'high').map((c) => c.id);
+}`,
+    tests: `__t('lấy đúng case high', () => __eq(highPriority([
+  { id: 'TC-01', title: 'Đăng nhập', priority: 'high', tags: ['smoke'] },
+  { id: 'TC-02', title: 'Đổi avatar', priority: 'low' },
+  { id: 'TC-03', title: 'Thanh toán', priority: 'high' },
+]), ['TC-01', 'TC-03']));
+__t('không có case high', () => __eq(highPriority([{ id: 'TC-09', title: 'X', priority: 'medium' }]), []));`,
+  },
+  {
+    id: 'at-ts-union',
+    topic: 'TypeScript · union & thu hẹp kiểu',
+    level: 'Trung bình',
+    title: 'Mở kết quả API',
+    prompt: 'Khai báo `type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string }`. Viết hàm `unwrap<T>(result: ApiResult<T>): T`. Kết quả: khi `ok` là `true` trả về `data`; khi `ok` là `false` ném `Error` với thông báo là `error`.',
+    hint: 'Kiểm if (result.ok) — TypeScript tự thu hẹp kiểu nên trong nhánh đó dùng được result.data, nhánh còn lại dùng được result.error.',
+    kind: 'ts',
+    lang: 'TypeScript',
+    solution: `type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };
+
+function unwrap<T>(result: ApiResult<T>): T {
+  if (result.ok) return result.data;
+  throw new Error(result.error);
+}`,
+    tests: `__t('ok = true trả về data', () => __eq(unwrap({ ok: true, data: { id: 7 } }), { id: 7 }));
+__t('ok = false ném lỗi', () => {
+  let msg = '';
+  try { unwrap({ ok: false, error: 'Không tìm thấy' }); } catch (e) { msg = e.message; }
+  __eq(msg, 'Không tìm thấy', 'thông báo lỗi');
+});`,
+  },
+  {
+    id: 'at-ts-generic-group',
+    topic: 'TypeScript · generic',
+    level: 'Trung bình',
+    title: 'Hàm groupBy dùng generic',
+    prompt: 'Viết hàm generic `groupBy<T>(items: T[], key: (item: T) => string): Record<string, T[]>` gom các phần tử theo khoá do hàm `key` trả về. Kết quả: object mà mỗi khoá chứa mảng các phần tử có khoá đó, giữ nguyên thứ tự gốc; vd gom test theo `suite`.',
+    hint: 'Khởi tạo const groups: Record<string, T[]> = {}; với mỗi item: const k = key(item); (groups[k] ??= []).push(item).',
+    kind: 'ts',
+    lang: 'TypeScript',
+    solution: `function groupBy<T>(items: T[], key: (item: T) => string): Record<string, T[]> {
+  const groups: Record<string, T[]> = {};
+  for (const item of items) {
+    const k = key(item);
+    if (!groups[k]) groups[k] = [];
+    groups[k].push(item);
+  }
+  return groups;
+}`,
+    tests: `const __tests = [
+  { name: 'login ok', suite: 'auth' },
+  { name: 'add cart', suite: 'cart' },
+  { name: 'logout', suite: 'auth' },
+];
+__t('gom theo suite', () => __eq(groupBy(__tests, (t) => t.suite), {
+  auth: [{ name: 'login ok', suite: 'auth' }, { name: 'logout', suite: 'auth' }],
+  cart: [{ name: 'add cart', suite: 'cart' }],
+}));
+__t('mảng rỗng trả về {}', () => __eq(groupBy([], (x) => String(x)), {}));
+__t('dùng với số', () => __eq(groupBy([1, 2, 3, 4], (n) => (n % 2 ? 'le' : 'chan')), { le: [1, 3], chan: [2, 4] }));`,
+  },
+  {
+    id: 'at-ts-class-report',
+    topic: 'TypeScript · class',
+    level: 'Trung bình',
+    title: 'Class tổng hợp báo cáo test',
+    prompt: 'Viết `class TestReport` có phương thức `add(name: string, status: "passed" | "failed" | "skipped")`, getter `passRate` và phương thức `summary()`. Kết quả: `passRate` = số passed / (passed + failed) × 100, làm tròn tới số nguyên (bỏ qua skipped; chưa có test nào thì `0`); `summary()` trả về dạng `"2/3 passed (67%)"` với mẫu số là passed + failed.',
+    hint: 'Lưu kết quả trong một mảng private. Đếm passed/failed bằng filter(...).length; làm tròn bằng Math.round.',
+    kind: 'ts',
+    lang: 'TypeScript',
+    solution: `type Status = 'passed' | 'failed' | 'skipped';
+
+class TestReport {
+  private results: { name: string; status: Status }[] = [];
+
+  add(name: string, status: Status): void {
+    this.results.push({ name, status });
+  }
+
+  private count(status: Status): number {
+    return this.results.filter((r) => r.status === status).length;
+  }
+
+  get passRate(): number {
+    const ran = this.count('passed') + this.count('failed');
+    return ran === 0 ? 0 : Math.round((this.count('passed') / ran) * 100);
+  }
+
+  summary(): string {
+    const ran = this.count('passed') + this.count('failed');
+    return \`\${this.count('passed')}/\${ran} passed (\${this.passRate}%)\`;
+  }
+}`,
+    tests: `__t('báo cáo rỗng', () => { const r = new TestReport(); __eq(r.passRate, 0, 'passRate'); __eq(r.summary(), '0/0 passed (0%)'); });
+__t('bỏ qua skipped khi tính', () => {
+  const r = new TestReport();
+  r.add('login', 'passed'); r.add('cart', 'failed'); r.add('search', 'passed'); r.add('export', 'skipped');
+  __eq(r.passRate, 67, 'passRate'); __eq(r.summary(), '2/3 passed (67%)');
+});
+__t('passRate là getter (không gọi như hàm)', () => { const r = new TestReport(); r.add('a', 'passed'); __eq(r.passRate, 100); });`,
+  },
+  {
+    id: 'at-pw-first-test',
+    topic: 'Playwright · test đầu tiên',
+    level: 'Dễ',
+    title: 'Test đầu tiên với TodoMVC',
+    prompt: 'Trang demo `https://demo.playwright.dev/todomvc` có ô nhập placeholder `What needs to be done?`. Viết một test Playwright mở trang, thêm việc `Mua sữa` (gõ rồi nhấn Enter) và kiểm danh sách có đúng 1 việc với nội dung đó. Kết quả: file `tests/todo.spec.ts` chạy được bằng `npx playwright test`.',
+    hint: 'import { test, expect } from "@playwright/test". Thao tác: page.goto, page.getByPlaceholder(...).fill(...), .press("Enter"). Kiểm: expect(page.getByTestId("todo-title")).toHaveText(["Mua sữa"]).',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    solution: `import { test, expect } from '@playwright/test';
+
+test('thêm một việc mới', async ({ page }) => {
+  await page.goto('https://demo.playwright.dev/todomvc');
+
+  const input = page.getByPlaceholder('What needs to be done?');
+  await input.fill('Mua sữa');
+  await input.press('Enter');
+
+  await expect(page.getByTestId('todo-title')).toHaveText(['Mua sữa']);
+});`,
+    checklist: [
+      'Import test và expect từ @playwright/test.',
+      'Callback của test là async và lấy page từ fixture ({ page }).',
+      'Mọi thao tác và expect đều có await.',
+      'Tìm ô nhập bằng getByPlaceholder (hoặc getByRole("textbox")), không dùng XPath dài.',
+      'Dùng assertion web-first (toHaveText / toHaveCount) thay vì tự đọc text rồi so sánh.',
+      'Đã tự chạy npx playwright test và thấy test qua.',
+    ],
+  },
+  {
+    id: 'at-pw-locators',
+    topic: 'Playwright · locator',
+    level: 'Dễ',
+    title: 'Chọn locator đúng cách',
+    prompt: 'Với đoạn HTML mẫu bên dưới, viết locator Playwright cho từng phần tử: ô Email, ô Mật khẩu, nút Đăng nhập, ô ghi nhớ đăng nhập, link Quên mật khẩu và thông báo lỗi. Kết quả: mỗi phần tử một dòng `const …`, ưu tiên locator theo vai trò/nhãn mà người dùng nhìn thấy.',
+    hint: 'Thứ tự nên ưu tiên: getByRole (kèm name) → getByLabel → getByPlaceholder → getByText → getByTestId; CSS/XPath là phương án cuối.',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    fixture: `<form>
+  <label for="email">Email</label>
+  <input id="email" type="email">
+  <label for="pw">Mật khẩu</label>
+  <input id="pw" type="password">
+  <label><input type="checkbox"> Ghi nhớ đăng nhập</label>
+  <button type="submit">Đăng nhập</button>
+  <a href="/forgot">Quên mật khẩu?</a>
+  <p data-testid="login-error" role="alert">Sai email hoặc mật khẩu</p>
+</form>`,
+    solution: `const email = page.getByLabel('Email');
+const password = page.getByLabel('Mật khẩu');
+const submit = page.getByRole('button', { name: 'Đăng nhập' });
+const remember = page.getByRole('checkbox', { name: 'Ghi nhớ đăng nhập' });
+const forgot = page.getByRole('link', { name: 'Quên mật khẩu?' });
+const error = page.getByTestId('login-error'); // hoặc page.getByRole('alert')`,
+    checklist: [
+      'Ô nhập dùng getByLabel (nhãn đã gắn bằng for/id).',
+      'Nút, link, checkbox dùng getByRole kèm name.',
+      'Thông báo lỗi dùng getByTestId hoặc getByRole("alert") — không dựa vào nội dung chữ có thể đổi.',
+      'Không dùng selector phụ thuộc cấu trúc như "form > input:nth-child(2)".',
+    ],
+  },
+  {
+    id: 'at-pw-assertions',
+    topic: 'Playwright · assertion',
+    level: 'Trung bình',
+    title: 'Assertion web-first',
+    prompt: 'Trên TodoMVC, viết test thêm 3 việc, đánh dấu hoàn thành việc thứ 2, rồi kiểm: còn `2 items left`, việc thứ 2 có class `completed`, và bấm link `Completed` thì URL kết thúc bằng `#/completed` và chỉ còn 1 việc hiển thị. Kết quả: một test dùng các assertion `toHaveText`, `toHaveClass`, `toHaveURL`, `toHaveCount`.',
+    hint: 'Danh sách việc: page.getByTestId("todo-item"); việc thứ 2: .nth(1); đánh dấu: .getByRole("checkbox").check(). Số việc còn lại: page.getByTestId("todo-count").',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    solution: `import { test, expect } from '@playwright/test';
+
+test('đánh dấu hoàn thành và lọc', async ({ page }) => {
+  await page.goto('https://demo.playwright.dev/todomvc');
+  const input = page.getByPlaceholder('What needs to be done?');
+  for (const todo of ['Mua sữa', 'Viết test', 'Gửi báo cáo']) {
+    await input.fill(todo);
+    await input.press('Enter');
+  }
+
+  const items = page.getByTestId('todo-item');
+  await items.nth(1).getByRole('checkbox').check();
+
+  await expect(page.getByTestId('todo-count')).toHaveText('2 items left');
+  await expect(items.nth(1)).toHaveClass(/completed/);
+
+  await page.getByRole('link', { name: 'Completed' }).click();
+  await expect(page).toHaveURL(/#\\/completed$/);
+  await expect(items).toHaveCount(1);
+});`,
+    checklist: [
+      'Mọi kiểm tra dùng await expect(locator).toHave… (tự chờ, không cần waitForTimeout).',
+      'toHaveClass dùng regex /completed/ để không phụ thuộc các class khác.',
+      'toHaveURL dùng regex hoặc chuỗi đầy đủ.',
+      'Không có page.waitForTimeout trong test.',
+    ],
+  },
+  {
+    id: 'at-pw-form-login',
+    topic: 'Playwright · form',
+    level: 'Trung bình',
+    title: 'Test form đăng nhập: đúng và sai',
+    prompt: 'Trang luyện tập `https://the-internet.herokuapp.com/login` có sẵn tài khoản demo ghi ngay trên trang. Viết hai test: đăng nhập đúng thì về trang `/secure` và thấy thông báo thành công; sai mật khẩu thì vẫn ở `/login` và thấy thông báo lỗi. Kết quả: một `test.describe` gồm 2 test, phần mở trang đặt trong `beforeEach`.',
+    hint: 'Ô nhập: page.getByLabel("Username") / page.getByLabel("Password"); nút: getByRole("button", { name: "Login" }); thông báo: page.locator("#flash").',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    solution: `import { test, expect } from '@playwright/test';
+
+test.describe('Đăng nhập', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('https://the-internet.herokuapp.com/login');
+  });
+
+  test('đúng tài khoản', async ({ page }) => {
+    await page.getByLabel('Username').fill('tomsmith');
+    await page.getByLabel('Password').fill('SuperSecretPassword!');
+    await page.getByRole('button', { name: 'Login' }).click();
+    await expect(page).toHaveURL(/\\/secure$/);
+    await expect(page.locator('#flash')).toContainText('You logged into a secure area!');
+  });
+
+  test('sai mật khẩu', async ({ page }) => {
+    await page.getByLabel('Username').fill('tomsmith');
+    await page.getByLabel('Password').fill('sai-mat-khau');
+    await page.getByRole('button', { name: 'Login' }).click();
+    await expect(page).toHaveURL(/\\/login$/);
+    await expect(page.locator('#flash')).toContainText('Your password is invalid!');
+  });
+});`,
+    checklist: [
+      'Có test.describe gom hai test cùng chủ đề.',
+      'Phần mở trang đặt trong test.beforeEach, không lặp lại trong từng test.',
+      'Mỗi test kiểm cả URL lẫn thông báo hiển thị.',
+      'Test sai mật khẩu kiểm đúng nội dung lỗi, không chỉ kiểm "không vào được".',
+      'Tên test mô tả rõ trường hợp.',
+    ],
+  },
+  {
+    id: 'at-pw-config',
+    topic: 'Playwright · cấu hình',
+    level: 'Trung bình',
+    title: 'Viết playwright.config.ts',
+    prompt: 'Viết file `playwright.config.ts` cho dự án. Kết quả: thư mục test `./tests`; `baseURL` lấy từ biến môi trường `BASE_URL`, mặc định `http://localhost:3000`; chạy lại 2 lần khi chạy trên CI (biến `CI` có giá trị), còn chạy máy cá nhân thì 0; báo cáo `html`; chụp màn hình chỉ khi test lỗi; ghi trace ở lần chạy lại đầu tiên; hai project `chromium` và `firefox`.',
+    hint: 'defineConfig({ testDir, retries: process.env.CI ? 2 : 0, reporter: "html", use: { baseURL, screenshot: "only-on-failure", trace: "on-first-retry" }, projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }, …] }).',
+    kind: 'self',
+    lang: 'TypeScript',
+    solution: `import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  retries: process.env.CI ? 2 : 0,
+  reporter: 'html',
+  use: {
+    baseURL: process.env.BASE_URL ?? 'http://localhost:3000',
+    screenshot: 'only-on-failure',
+    trace: 'on-first-retry',
+  },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+  ],
+});`,
+    checklist: [
+      'Dùng defineConfig để có gợi ý kiểu.',
+      'retries phụ thuộc process.env.CI.',
+      'baseURL đọc từ biến môi trường, có giá trị mặc định — trong test chỉ cần page.goto("/login").',
+      'screenshot: "only-on-failure" và trace: "on-first-retry" nằm trong use.',
+      'Hai project dùng devices[...] có sẵn.',
+    ],
+  },
+];
+
+// ——— Tháng 4: Playwright nâng cao, Page Object Model ———
+const FAKE_PAGE = `function __fakePage() {
+  const calls = [];
+  const loc = (d) => ({
+    fill: async (v) => { calls.push(d + '.fill(' + JSON.stringify(v) + ')'); },
+    click: async () => { calls.push(d + '.click()'); },
+    press: async (k) => { calls.push(d + '.press(' + JSON.stringify(k) + ')'); },
+    check: async () => { calls.push(d + '.check()'); },
+    count: async () => { calls.push(d + '.count()'); return 3; },
+    textContent: async () => { calls.push(d + '.textContent()'); return 'Sai email hoặc mật khẩu'; },
+    innerText: async () => { calls.push(d + '.innerText()'); return 'Sai email hoặc mật khẩu'; },
+    inputValue: async () => { calls.push(d + '.inputValue()'); return ''; },
+    isVisible: async () => { calls.push(d + '.isVisible()'); return true; },
+  });
+  return {
+    calls,
+    goto: async (u) => { calls.push('goto(' + JSON.stringify(u) + ')'); },
+    getByLabel: (n) => loc('label:' + n),
+    getByRole: (r, o) => loc('role:' + r + ':' + (o && o.name)),
+    getByPlaceholder: (p) => loc('placeholder:' + p),
+    getByTestId: (t) => loc('testid:' + t),
+    getByText: (t) => loc('text:' + t),
+    locator: (s) => loc('css:' + s),
+  };
+}`;
+
+const M4: AutoExercise[] = [
+  {
+    id: 'at-pom-login',
+    topic: 'Page Object Model',
+    level: 'Trung bình',
+    title: 'Page Object cho trang đăng nhập',
+    prompt: 'Viết `class LoginPage` nhận `page` qua constructor. Kết quả: phương thức `goto()` mở `/login`; `login(email, password)` điền ô có nhãn `Email`, ô có nhãn `Mật khẩu` rồi bấm nút (role `button`) tên `Đăng nhập`; `errorText()` trả về nội dung phần tử test id `login-error`. Trình chạy thử truyền vào một `page` giả ghi lại các lệnh gọi, nên không cần dòng import nào.',
+    hint: 'constructor(private page: Page) {} (hoặc gán this.page = page). Mọi phương thức đều async và await từng thao tác: this.page.getByLabel("Email").fill(email)…',
+    kind: 'ts',
+    lang: 'TypeScript',
+    solution: `import type { Page } from '@playwright/test';
+
+class LoginPage {
+  constructor(private page: Page) {}
+
+  async goto() {
+    await this.page.goto('/login');
+  }
+
+  async login(email: string, password: string) {
+    await this.page.getByLabel('Email').fill(email);
+    await this.page.getByLabel('Mật khẩu').fill(password);
+    await this.page.getByRole('button', { name: 'Đăng nhập' }).click();
+  }
+
+  async errorText() {
+    return this.page.getByTestId('login-error').textContent();
+  }
+}`,
+    tests: `${FAKE_PAGE}
+__t('goto() mở /login', async () => { const p = __fakePage(); await new LoginPage(p).goto(); __eq(p.calls, ['goto("/login")']); });
+__t('login() điền email, mật khẩu rồi bấm Đăng nhập', async () => {
+  const p = __fakePage();
+  await new LoginPage(p).login('an@test.vn', 'Test@1234');
+  __eq(p.calls, ['label:Email.fill("an@test.vn")', 'label:Mật khẩu.fill("Test@1234")', 'role:button:Đăng nhập.click()']);
+});
+__t('errorText() đọc phần tử login-error', async () => {
+  const p = __fakePage();
+  __eq(await new LoginPage(p).errorText(), 'Sai email hoặc mật khẩu');
+  __ok(p.calls.some((c) => c.startsWith('testid:login-error.')), 'cần đọc phần tử có test id login-error');
+});`,
+  },
+  {
+    id: 'at-pom-todo',
+    topic: 'Page Object Model',
+    level: 'Trung bình',
+    title: 'Page Object cho TodoMVC',
+    prompt: 'Viết `class TodoPage` nhận `page` qua constructor. Kết quả: `addTodo(text)` điền ô có placeholder `What needs to be done?` rồi nhấn phím `Enter`; `addTodos(texts)` thêm lần lượt từng việc theo thứ tự (việc trước xong mới đến việc sau); `count()` trả về số phần tử có test id `todo-item`.',
+    hint: 'addTodos: for (const t of texts) await this.addTodo(t); — tránh forEach với async vì nó không chờ. count: return this.page.getByTestId("todo-item").count().',
+    kind: 'ts',
+    lang: 'TypeScript',
+    solution: `import type { Page } from '@playwright/test';
+
+class TodoPage {
+  constructor(private page: Page) {}
+
+  async addTodo(text: string) {
+    const input = this.page.getByPlaceholder('What needs to be done?');
+    await input.fill(text);
+    await input.press('Enter');
+  }
+
+  async addTodos(texts: string[]) {
+    for (const text of texts) {
+      await this.addTodo(text);
+    }
+  }
+
+  async count() {
+    return this.page.getByTestId('todo-item').count();
+  }
+}`,
+    tests: `${FAKE_PAGE}
+const __ph = 'placeholder:What needs to be done?';
+__t('addTodo() điền rồi nhấn Enter', async () => { const p = __fakePage(); await new TodoPage(p).addTodo('Mua sữa'); __eq(p.calls, [__ph + '.fill("Mua sữa")', __ph + '.press("Enter")']); });
+__t('addTodos() thêm lần lượt đúng thứ tự', async () => {
+  const p = __fakePage();
+  await new TodoPage(p).addTodos(['A', 'B']);
+  __eq(p.calls, [__ph + '.fill("A")', __ph + '.press("Enter")', __ph + '.fill("B")', __ph + '.press("Enter")']);
+});
+__t('count() đếm todo-item', async () => { const p = __fakePage(); __eq(await new TodoPage(p).count(), 3); __eq(p.calls, ['testid:todo-item.count()']); });`,
+  },
+  {
+    id: 'at-pw-hooks',
+    topic: 'Playwright · describe & hooks',
+    level: 'Dễ',
+    title: 'Tổ chức test bằng describe và hooks',
+    prompt: 'Viết file test cho giỏ hàng gồm `test.describe("Giỏ hàng")` với 3 test: thêm sản phẩm, xoá sản phẩm, đổi số lượng. Kết quả: phần đăng nhập và mở trang `/cart` đặt trong `beforeEach`; một `afterEach` ghi tên test vừa chạy nếu test lỗi; test đổi số lượng tạm bỏ qua bằng `test.skip` kèm lý do.',
+    hint: 'test.afterEach(async ({}, testInfo) => { if (testInfo.status !== testInfo.expectedStatus) console.log(testInfo.title); }). Bỏ qua: test.skip("tên", async () => {}) hoặc test.skip(true, "lý do") trong thân test.',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    solution: `import { test, expect } from '@playwright/test';
+
+test.describe('Giỏ hàng', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/login');
+    await page.getByLabel('Email').fill('an@test.vn');
+    await page.getByLabel('Mật khẩu').fill('Test@1234');
+    await page.getByRole('button', { name: 'Đăng nhập' }).click();
+    await page.goto('/cart');
+  });
+
+  test.afterEach(async ({}, testInfo) => {
+    if (testInfo.status !== testInfo.expectedStatus) {
+      console.log(\`Lỗi: \${testInfo.title}\`);
+    }
+  });
+
+  test('thêm sản phẩm', async ({ page }) => {
+    await page.getByRole('button', { name: 'Thêm áo thun' }).click();
+    await expect(page.getByTestId('cart-item')).toHaveCount(1);
+  });
+
+  test('xoá sản phẩm', async ({ page }) => {
+    await page.getByRole('button', { name: 'Thêm áo thun' }).click();
+    await page.getByRole('button', { name: 'Xoá' }).click();
+    await expect(page.getByTestId('cart-item')).toHaveCount(0);
+  });
+
+  test('đổi số lượng', async ({ page }) => {
+    test.skip(true, 'Chờ dev sửa lỗi ô số lượng (BUG-123)');
+  });
+});`,
+    checklist: [
+      'Mọi test nằm trong một test.describe.',
+      'Bước chung (đăng nhập, mở trang) chỉ viết một lần trong beforeEach.',
+      'afterEach dùng testInfo để biết test có lỗi không.',
+      'test.skip có ghi lý do (vd mã bug), không chỉ comment code đi.',
+      'Mỗi test độc lập: chạy riêng một test vẫn qua.',
+    ],
+  },
+  {
+    id: 'at-pw-fixture',
+    topic: 'Playwright · fixture',
+    level: 'Trung bình',
+    title: 'Fixture tự tạo cho Page Object',
+    prompt: 'Thay vì `new LoginPage(page)` trong mọi test, tạo fixture. Kết quả: file `fixtures.ts` mở rộng `test` có hai fixture `loginPage` và `todoPage` (khởi tạo từ class đã viết), xuất lại `expect`; và một test dùng `loginPage` trực tiếp từ tham số.',
+    hint: 'export const test = base.extend<{ loginPage: LoginPage; todoPage: TodoPage }>({ loginPage: async ({ page }, use) => { await use(new LoginPage(page)); }, … }).',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    solution: `// fixtures.ts
+import { test as base, expect } from '@playwright/test';
+import { LoginPage } from './pages/login-page';
+import { TodoPage } from './pages/todo-page';
+
+type Pages = { loginPage: LoginPage; todoPage: TodoPage };
+
+export const test = base.extend<Pages>({
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
+  todoPage: async ({ page }, use) => {
+    await use(new TodoPage(page));
+  },
+});
+export { expect };
+
+// tests/login.spec.ts
+import { test, expect } from '../fixtures';
+
+test('sai mật khẩu báo lỗi', async ({ loginPage }) => {
+  await loginPage.goto();
+  await loginPage.login('an@test.vn', 'sai');
+  expect(await loginPage.errorText()).toContain('Sai email hoặc mật khẩu');
+});`,
+    checklist: [
+      'Dùng base.extend với kiểu khai báo rõ các fixture.',
+      'Mỗi fixture gọi await use(...) đúng một lần.',
+      'File test import test/expect từ fixtures.ts, không từ @playwright/test.',
+      'Test nhận loginPage qua tham số, không tự new.',
+    ],
+  },
+  {
+    id: 'at-pw-data-driven',
+    topic: 'Playwright · data-driven',
+    level: 'Trung bình',
+    title: 'Một kịch bản, nhiều bộ dữ liệu',
+    prompt: 'Form đăng ký cần kiểm nhiều email sai định dạng: `abc`, `abc@`, `@test.vn`, `an@@test.vn`, `an test@vn`. Viết test data-driven. Kết quả: một mảng dữ liệu và vòng lặp sinh ra mỗi email một test riêng có tên chứa email đó, mỗi test kiểm thông báo `Email không hợp lệ`.',
+    hint: 'for (const email of invalidEmails) { test(`báo lỗi với "${email}"`, async ({ page }) => { … }); } — vòng lặp đặt ở cấp file/describe, không đặt bên trong một test.',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    solution: `import { test, expect } from '@playwright/test';
+
+const invalidEmails = ['abc', 'abc@', '@test.vn', 'an@@test.vn', 'an test@vn'];
+
+test.describe('Đăng ký — email sai định dạng', () => {
+  for (const email of invalidEmails) {
+    test(\`báo lỗi với "\${email}"\`, async ({ page }) => {
+      await page.goto('/register');
+      await page.getByLabel('Email').fill(email);
+      await page.getByRole('button', { name: 'Đăng ký' }).click();
+      await expect(page.getByText('Email không hợp lệ')).toBeVisible();
+    });
+  }
+});`,
+    checklist: [
+      'Dữ liệu tách thành một mảng (hoặc file JSON), không lặp code 5 lần.',
+      'Vòng lặp nằm ngoài test, sinh ra 5 test riêng — một bộ dữ liệu lỗi không chặn các bộ khác.',
+      'Tên test chứa dữ liệu nên đọc báo cáo biết ngay bộ nào lỗi.',
+      'Tên test không trùng nhau.',
+    ],
+  },
+  {
+    id: 'at-pw-api',
+    topic: 'Playwright · API testing',
+    level: 'Trung bình',
+    title: 'Test API bằng request fixture',
+    prompt: 'Dùng fixture `request` của Playwright test API người dùng (baseURL đã cấu hình). Kết quả: test 1 gửi `POST /api/users` với JSON `{ name, email }`, kiểm status `201` và body có `id`; test 2 gửi `GET /api/users/<id vừa tạo>` kiểm status `200` và `email` khớp — cả hai trong cùng một test hoặc nối nhau qua biến.',
+    hint: 'const res = await request.post("/api/users", { data: {...} }); expect(res.status()).toBe(201); const body = await res.json().',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    solution: `import { test, expect } from '@playwright/test';
+
+test('tạo rồi đọc lại user', async ({ request }) => {
+  const created = await request.post('/api/users', {
+    data: { name: 'Nguyễn An', email: 'an.test@test.vn' },
+  });
+  expect(created.status()).toBe(201);
+  const user = await created.json();
+  expect(user).toHaveProperty('id');
+
+  const fetched = await request.get(\`/api/users/\${user.id}\`);
+  expect(fetched.status()).toBe(200);
+  expect(await fetched.json()).toMatchObject({ email: 'an.test@test.vn' });
+});`,
+    checklist: [
+      'Dùng fixture request, không cần mở trình duyệt.',
+      'Kiểm cả status lẫn body.',
+      'Dùng id từ response của bước tạo cho bước đọc, không viết cứng id.',
+      'toMatchObject chỉ so các trường quan tâm, không so cả object có thể thêm trường.',
+    ],
+  },
+  {
+    id: 'at-pw-storage-state',
+    topic: 'Playwright · đăng nhập một lần',
+    level: 'Khó',
+    title: 'Lưu trạng thái đăng nhập (storageState)',
+    prompt: 'Đăng nhập qua giao diện trong mọi test làm bộ test chậm. Kết quả: một file setup (`auth.setup.ts`) đăng nhập một lần rồi lưu `storageState` vào `playwright/.auth/user.json`; cấu hình project `setup` và project `chromium` phụ thuộc vào nó, dùng lại file trạng thái đó.',
+    hint: 'Trong setup: await page.context().storageState({ path: authFile }). Trong config: projects: [{ name: "setup", testMatch: /.*\\.setup\\.ts/ }, { name: "chromium", use: { storageState: authFile }, dependencies: ["setup"] }].',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    solution: `// tests/auth.setup.ts
+import { test as setup, expect } from '@playwright/test';
+
+const authFile = 'playwright/.auth/user.json';
+
+setup('đăng nhập', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(process.env.TEST_EMAIL!);
+  await page.getByLabel('Mật khẩu').fill(process.env.TEST_PASSWORD!);
+  await page.getByRole('button', { name: 'Đăng nhập' }).click();
+  await expect(page).toHaveURL(/\\/dashboard/);
+  await page.context().storageState({ path: authFile });
+});
+
+// playwright.config.ts (phần projects)
+projects: [
+  { name: 'setup', testMatch: /.*\\.setup\\.ts/ },
+  {
+    name: 'chromium',
+    use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/user.json' },
+    dependencies: ['setup'],
+  },
+],`,
+    checklist: [
+      'Setup chờ đăng nhập xong (expect URL/phần tử) rồi mới lưu storageState.',
+      'Tài khoản lấy từ biến môi trường, không viết cứng mật khẩu trong code.',
+      'Project chính có dependencies: ["setup"] và use.storageState.',
+      'Thư mục playwright/.auth được đưa vào .gitignore.',
+    ],
+  },
+  {
+    id: 'at-pw-route-mock',
+    topic: 'Playwright · mock network',
+    level: 'Khó',
+    title: 'Giả lập response API',
+    prompt: 'Muốn kiểm giao diện khi API danh sách sản phẩm lỗi mà không cần làm hỏng server thật. Viết test dùng `page.route` để mọi request tới `**/api/products` trả về status `500`, rồi kiểm trang hiện thông báo `Không tải được sản phẩm`. Kết quả: thêm một test thứ hai giả lập trả về mảng rỗng và kiểm thông báo `Chưa có sản phẩm`.',
+    hint: 'await page.route("**/api/products", (route) => route.fulfill({ status: 500, body: "" })) — đặt route TRƯỚC page.goto. Mảng rỗng: route.fulfill({ json: [] }).',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    solution: `import { test, expect } from '@playwright/test';
+
+test('API lỗi 500 thì báo lỗi', async ({ page }) => {
+  await page.route('**/api/products', (route) => route.fulfill({ status: 500, body: '' }));
+  await page.goto('/products');
+  await expect(page.getByText('Không tải được sản phẩm')).toBeVisible();
+});
+
+test('API trả mảng rỗng thì báo chưa có sản phẩm', async ({ page }) => {
+  await page.route('**/api/products', (route) => route.fulfill({ json: [] }));
+  await page.goto('/products');
+  await expect(page.getByText('Chưa có sản phẩm')).toBeVisible();
+});`,
+    checklist: [
+      'page.route được đăng ký trước khi page.goto.',
+      'Pattern URL dùng ** để khớp mọi domain/tiền tố.',
+      'Dùng route.fulfill với status/json phù hợp từng trường hợp.',
+      'Mỗi test kiểm thông báo tương ứng hiển thị trên giao diện.',
+    ],
+  },
+  {
+    id: 'at-pw-framework-structure',
+    topic: 'Cấu trúc test framework',
+    level: 'Trung bình',
+    title: 'Sơ đồ thư mục framework',
+    prompt: 'Thiết kế cấu trúc thư mục cho một framework Playwright + TypeScript dùng POM, có fixture, dữ liệu test, tiện ích và test API lẫn UI. Kết quả: một cây thư mục (vẽ bằng ký tự) kèm một dòng giải thích cho mỗi thư mục/file chính.',
+    hint: 'Gợi ý các phần: pages/, fixtures/, tests/ui, tests/api, test-data/, utils/, playwright.config.ts, .env.example, .github/workflows/.',
+    kind: 'self',
+    lang: 'Text',
+    solution: `automation/
+├── pages/                 # Page Object: mỗi trang/khối một class (login-page.ts, cart-page.ts)
+│   └── components/        # Khối dùng chung nhiều trang (header, modal)
+├── fixtures/
+│   └── index.ts           # base.extend: loginPage, cartPage, apiClient…
+├── tests/
+│   ├── ui/                # Test giao diện, đặt tên *.spec.ts theo tính năng
+│   ├── api/               # Test API dùng request fixture
+│   └── auth.setup.ts      # Đăng nhập một lần, lưu storageState
+├── test-data/             # Dữ liệu giả dạng JSON/TS cho data-driven
+├── utils/                 # Hàm tiện ích: sinh dữ liệu, đọc env, định dạng ngày
+├── playwright.config.ts   # baseURL, retries, reporter, projects
+├── .env.example           # Liệt kê biến cần có (không chứa giá trị thật)
+├── .gitignore             # node_modules, test-results, playwright-report, .auth, .env
+└── .github/workflows/
+    └── playwright.yml     # Chạy test trên GitHub Actions`,
+    checklist: [
+      'Tách riêng Page Object, test và dữ liệu test.',
+      'Có chỗ cho fixture và setup đăng nhập.',
+      'Test UI và test API tách thư mục.',
+      'Bí mật nằm ở .env (bị ignore), có .env.example để người khác biết cần biến gì.',
+      'Có workflow CI.',
+    ],
+  },
+  {
+    id: 'at-pw-parallel-tags',
+    topic: 'Playwright · song song & tag',
+    level: 'Trung bình',
+    title: 'Chạy song song và lọc theo tag',
+    prompt: 'Bộ test có test smoke và regression. Kết quả: gắn tag `@smoke` cho 2 test quan trọng và `@regression` cho test còn lại (dùng tuỳ chọn `tag`), cho các test trong file chạy song song, và viết 3 lệnh: chạy chỉ smoke; chạy tất cả trừ regression; chạy với 4 worker trên chromium.',
+    hint: 'test("…", { tag: "@smoke" }, async ({ page }) => {…}); test.describe.configure({ mode: "parallel" }). Lệnh: --grep @smoke, --grep-invert @regression, --workers 4 --project chromium.',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    solution: `import { test, expect } from '@playwright/test';
+
+test.describe.configure({ mode: 'parallel' });
+
+test('đăng nhập thành công', { tag: '@smoke' }, async ({ page }) => {
+  // …
+});
+
+test('thêm vào giỏ', { tag: '@smoke' }, async ({ page }) => {
+  // …
+});
+
+test('áp mã giảm giá hết hạn', { tag: '@regression' }, async ({ page }) => {
+  // …
+});
+
+// Lệnh chạy:
+// npx playwright test --grep @smoke
+// npx playwright test --grep-invert @regression
+// npx playwright test --workers 4 --project chromium`,
+    checklist: [
+      'Tag gắn qua tuỳ chọn { tag } (hoặc đặt trong tên test).',
+      'test.describe.configure({ mode: "parallel" }) ở đầu file.',
+      'Lệnh dùng đúng --grep / --grep-invert / --workers / --project.',
+      'Các test chạy song song không phụ thuộc dữ liệu của nhau.',
+    ],
+  },
+];
+
+// ——— Tháng 5: Git, GitHub, SQL, CI/CD ———
+const M5: AutoExercise[] = [
+  {
+    id: 'at-git-first-commit',
+    topic: 'Git cơ bản',
+    level: 'Dễ',
+    title: 'Khởi tạo repo và commit đầu tiên',
+    prompt: 'Bạn có thư mục `automation` chứa code test. Viết các lệnh Git để: khởi tạo repo, xem trạng thái file, đưa toàn bộ file vào staging, commit với thông điệp `Khởi tạo bộ test Playwright`, rồi xem lịch sử commit gọn mỗi commit một dòng. Kết quả: danh sách lệnh theo thứ tự, mỗi lệnh một dòng.',
+    hint: 'git init → git status → git add . → git commit -m "…" → git log --oneline.',
+    kind: 'self',
+    lang: 'Bash',
+    solution: `cd automation
+git init
+git status
+git add .
+git commit -m "Khởi tạo bộ test Playwright"
+git log --oneline`,
+    checklist: [
+      'Chạy git init trong đúng thư mục dự án.',
+      'Xem git status trước khi add để không đưa nhầm file.',
+      'Commit có thông điệp nói rõ thay đổi.',
+      'Biết khác nhau giữa working tree, staging (index) và commit.',
+    ],
+  },
+  {
+    id: 'at-git-gitignore',
+    topic: 'Git · .gitignore',
+    level: 'Dễ',
+    title: '.gitignore cho dự án Playwright',
+    prompt: 'Viết file `.gitignore` cho dự án Playwright + Node. Kết quả: bỏ qua thư mục thư viện, kết quả và báo cáo test, trạng thái đăng nhập đã lưu, file biến môi trường chứa bí mật — nhưng vẫn giữ lại `.env.example`.',
+    hint: 'node_modules/, test-results/, playwright-report/, blob-report/, playwright/.auth/, .env; giữ lại bằng dòng phủ định !.env.example.',
+    kind: 'self',
+    lang: '.gitignore',
+    solution: `node_modules/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+.env
+.env.*
+!.env.example`,
+    checklist: [
+      'Có node_modules/.',
+      'Có test-results/ và playwright-report/ (sinh ra mỗi lần chạy).',
+      'Có playwright/.auth/ (chứa cookie đăng nhập).',
+      'Có .env và giữ lại .env.example bằng dòng !.env.example.',
+    ],
+  },
+  {
+    id: 'at-git-branch-merge',
+    topic: 'Git · nhánh',
+    level: 'Dễ',
+    title: 'Làm việc trên nhánh riêng',
+    prompt: 'Viết lệnh để: tạo và chuyển sang nhánh `feature/login-tests` từ `main`, commit một file test mới `tests/login.spec.ts`, quay về `main`, lấy code mới nhất từ remote, rồi gộp nhánh vào. Kết quả: danh sách lệnh theo thứ tự.',
+    hint: 'git switch -c feature/login-tests (hoặc git checkout -b). Gộp: git switch main → git pull → git merge feature/login-tests.',
+    kind: 'self',
+    lang: 'Bash',
+    solution: `git switch main
+git switch -c feature/login-tests
+git add tests/login.spec.ts
+git commit -m "Thêm test đăng nhập"
+git switch main
+git pull
+git merge feature/login-tests`,
+    checklist: [
+      'Tạo nhánh từ main đã cập nhật.',
+      'Tên nhánh theo quy ước loại/mô-tả (feature/…, fix/…).',
+      'git pull trên main trước khi merge.',
+      'Biết khi nào merge tạo ra commit merge (fast-forward hay không).',
+    ],
+  },
+  {
+    id: 'at-git-conflict',
+    topic: 'Git · xử lý xung đột',
+    level: 'Trung bình',
+    title: 'Giải quyết conflict',
+    prompt: 'Khi merge, file `playwright.config.ts` bị xung đột như đoạn mẫu bên dưới: nhánh của bạn đổi `retries` thành `2`, còn `main` thêm `timeout: 30000`. Bạn muốn giữ cả hai thay đổi. Kết quả: nội dung đoạn đó sau khi sửa (không còn dấu `<<<<<<<`, `=======`, `>>>>>>>`) và các lệnh để hoàn tất merge.',
+    hint: 'Xoá ba dòng đánh dấu, giữ cả retries: 2 và timeout: 30000. Sau đó git add playwright.config.ts rồi git commit (hoặc git merge --continue).',
+    kind: 'self',
+    lang: 'Text',
+    fixture: `export default defineConfig({
+<<<<<<< HEAD
+  retries: 2,
+=======
+  retries: 0,
+  timeout: 30000,
+>>>>>>> main
+  reporter: 'html',
+});`,
+    solution: `export default defineConfig({
+  retries: 2,
+  timeout: 30000,
+  reporter: 'html',
+});
+
+# Hoàn tất merge:
+git add playwright.config.ts
+git commit
+# hoặc: git merge --continue`,
+    checklist: [
+      'Không còn dòng đánh dấu conflict nào.',
+      'Giữ retries: 2 của nhánh mình và timeout: 30000 của main.',
+      'git add file đã sửa để đánh dấu đã giải quyết.',
+      'Chạy lại test trước khi push để chắc code sau merge vẫn đúng.',
+    ],
+  },
+  {
+    id: 'at-git-undo',
+    topic: 'Git · sửa sai',
+    level: 'Trung bình',
+    title: 'Hoàn tác đúng cách',
+    prompt: 'Viết lệnh cho từng tình huống: (1) sửa thông điệp commit cuối chưa push; (2) bỏ thay đổi chưa add của file `tests/cart.spec.ts`; (3) gỡ file `.env` khỏi staging mà không xoá file; (4) đảo ngược một commit `a1b2c3d` đã push lên nhánh chung; (5) cất tạm thay đổi đang làm để chuyển nhánh, sau đó lấy lại. Kết quả: mỗi tình huống một hoặc vài lệnh.',
+    hint: 'commit --amend; restore; restore --staged; revert (không viết lại lịch sử chung); stash / stash pop.',
+    kind: 'self',
+    lang: 'Bash',
+    solution: `# (1) Sửa thông điệp commit cuối (chưa push)
+git commit --amend -m "Thêm test giỏ hàng"
+
+# (2) Bỏ thay đổi chưa add
+git restore tests/cart.spec.ts
+
+# (3) Gỡ khỏi staging, giữ file
+git restore --staged .env
+
+# (4) Đảo ngược commit đã push
+git revert a1b2c3d
+
+# (5) Cất tạm rồi lấy lại
+git stash
+git switch fix/flaky-test
+# … làm việc xong, quay lại …
+git switch -
+git stash pop`,
+    checklist: [
+      'Dùng --amend chỉ khi commit chưa push.',
+      'Commit đã push lên nhánh chung thì revert, không reset --hard rồi push -f.',
+      'Phân biệt restore (bỏ thay đổi) và restore --staged (chỉ gỡ khỏi staging).',
+      'stash pop sau khi quay lại đúng nhánh.',
+    ],
+  },
+  {
+    id: 'at-git-history',
+    topic: 'Git · lịch sử',
+    level: 'Dễ',
+    title: 'Truy vết thay đổi',
+    prompt: 'Một test bắt đầu fail từ hôm qua. Viết lệnh để: xem lịch sử dạng đồ thị nhánh; xem các commit chỉ đụng tới `tests/checkout.spec.ts`; xem nội dung thay đổi của commit `a1b2c3d`; xem từng dòng của file đó do commit nào sửa gần nhất. Kết quả: mỗi yêu cầu một lệnh.',
+    hint: 'git log --oneline --graph --all; git log --oneline -- <file>; git show <commit>; git blame <file>.',
+    kind: 'self',
+    lang: 'Bash',
+    solution: `git log --oneline --graph --all
+git log --oneline -- tests/checkout.spec.ts
+git show a1b2c3d
+git blame tests/checkout.spec.ts`,
+    checklist: [
+      'Dùng -- trước đường dẫn để lọc lịch sử theo file.',
+      'git show xem được cả thông điệp lẫn diff của một commit.',
+      'git blame chỉ ra commit và người sửa từng dòng.',
+    ],
+  },
+  {
+    id: 'at-github-pr',
+    topic: 'GitHub · pull request',
+    level: 'Trung bình',
+    title: 'Đẩy nhánh và mở pull request',
+    prompt: 'Bạn đã commit xong trên nhánh `feature/login-tests`. Viết lệnh đẩy nhánh lên GitHub và mở pull request vào `main` bằng GitHub CLI, tiêu đề `Thêm test đăng nhập`. Kết quả: các lệnh, kèm phần mô tả PR ngắn nêu đã thêm gì, cách chạy và kết quả chạy thử.',
+    hint: 'git push -u origin feature/login-tests; gh pr create --base main --title "…" --body "…".',
+    kind: 'self',
+    lang: 'Bash',
+    solution: `git push -u origin feature/login-tests
+
+gh pr create --base main --title "Thêm test đăng nhập" --body "## Thay đổi
+- Thêm tests/login.spec.ts: đăng nhập đúng, sai mật khẩu, bỏ trống email
+- Thêm LoginPage (POM)
+
+## Cách chạy
+npx playwright test tests/login.spec.ts
+
+## Kết quả
+3/3 test qua trên chromium và firefox"`,
+    checklist: [
+      'Push với -u để nhánh local theo dõi nhánh remote.',
+      'PR nhắm đúng nhánh base (main).',
+      'Mô tả nêu thay đổi, cách chạy, kết quả.',
+      'Chờ CI xanh và có người review trước khi merge.',
+    ],
+  },
+  {
+    id: 'at-ci-playwright-workflow',
+    topic: 'GitHub Actions · workflow',
+    level: 'Trung bình',
+    title: 'Workflow chạy Playwright',
+    prompt: 'Viết file `.github/workflows/playwright.yml` chạy test mỗi khi push lên `main` và mỗi pull request vào `main`. Kết quả: job chạy trên `ubuntu-latest`, các bước lấy code, cài Node bản LTS, `npm ci`, cài trình duyệt Playwright kèm thư viện hệ thống, chạy test, và luôn tải báo cáo `playwright-report` lên làm artifact (kể cả khi test lỗi).',
+    hint: 'actions/checkout@v4, actions/setup-node@v4 (node-version: lts/*, cache: npm), npx playwright install --with-deps, actions/upload-artifact@v4 với if: ${{ !cancelled() }}.',
+    kind: 'self',
+    lang: 'YAML',
+    solution: `name: Playwright Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: \${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14`,
+    checklist: [
+      'Trigger gồm push và pull_request vào main.',
+      'Dùng npm ci (cài đúng theo lock file), không npm install.',
+      'Cài trình duyệt bằng npx playwright install --with-deps.',
+      'Bước upload báo cáo có if: !cancelled() để vẫn chạy khi test lỗi.',
+      'Thụt lề YAML bằng dấu cách, đúng cấp.',
+    ],
+  },
+  {
+    id: 'at-ci-shard',
+    topic: 'GitHub Actions · matrix',
+    level: 'Trung bình',
+    title: 'Chia nhỏ bộ test chạy song song',
+    prompt: 'Bộ test chạy 40 phút. Sửa job để chia thành 4 phần chạy song song bằng `strategy.matrix`. Kết quả: matrix gồm `shardIndex` từ 1 đến 4 và `shardTotal` là 4, lệnh chạy dùng `--shard=<shardIndex>/<shardTotal>`, một phần lỗi không huỷ các phần còn lại, mỗi phần tải báo cáo lên với tên khác nhau.',
+    hint: 'strategy: { fail-fast: false, matrix: { shardIndex: [1, 2, 3, 4], shardTotal: [4] } }; run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}. Tên artifact đặt theo shardIndex để không chứa dấu "/".',
+    kind: 'self',
+    lang: 'YAML',
+    solution: `jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shardIndex: [1, 2, 3, 4]
+        shardTotal: [4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - run: npx playwright test --shard=\${{ matrix.shardIndex }}/\${{ matrix.shardTotal }}
+      - uses: actions/upload-artifact@v4
+        if: \${{ !cancelled() }}
+        with:
+          name: report-\${{ matrix.shardIndex }}
+          path: playwright-report/`,
+    checklist: [
+      'fail-fast: false để một phần lỗi không huỷ phần khác.',
+      'Lệnh dùng --shard=<phần>/<tổng>.',
+      'Tên artifact mỗi phần khác nhau và không có dấu "/".',
+      '(Nâng cao) biết dùng reporter blob + merge-reports để gộp báo cáo.',
+    ],
+  },
+  {
+    id: 'at-ci-schedule-secrets',
+    topic: 'GitHub Actions · lịch chạy & secrets',
+    level: 'Trung bình',
+    title: 'Chạy regression hằng đêm với secrets',
+    prompt: 'Viết workflow `nightly.yml` chạy bộ `@regression` lúc 1 giờ sáng giờ Việt Nam mỗi ngày, và chạy được bằng tay từ tab Actions. Kết quả: test đọc `BASE_URL` từ biến repository và `TEST_PASSWORD` từ secret, không viết giá trị thật vào file.',
+    hint: 'Cron của GitHub tính theo UTC: 1 giờ sáng VN (UTC+7) = 18:00 UTC hôm trước → "0 18 * * *". Thêm workflow_dispatch. env: BASE_URL: ${{ vars.BASE_URL }}, TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}.',
+    kind: 'self',
+    lang: 'YAML',
+    solution: `name: Nightly regression
+
+on:
+  schedule:
+    - cron: '0 18 * * *' # 01:00 giờ Việt Nam (UTC+7)
+  workflow_dispatch:
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    env:
+      BASE_URL: \${{ vars.BASE_URL }}
+      TEST_PASSWORD: \${{ secrets.TEST_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - run: npx playwright test --grep @regression
+      - uses: actions/upload-artifact@v4
+        if: \${{ !cancelled() }}
+        with:
+          name: nightly-report
+          path: playwright-report/`,
+    checklist: [
+      'Cron đổi đúng sang UTC (0 18 * * *).',
+      'Có workflow_dispatch để chạy tay.',
+      'Mật khẩu lấy từ secrets, URL từ vars — không có giá trị thật trong file.',
+      'Lọc đúng bộ test bằng --grep @regression.',
+    ],
+  },
+];
+
+export const AUTOMATION_TRACKS: AutoTrack[] = [
+  {
+    id: 'm1',
+    label: 'Tháng 1',
+    content: 'JavaScript, HTML, CSS, DOM',
+    goal: 'Nắm lập trình cơ bản',
+    exercises: M1,
+  },
+  {
+    id: 'm2',
+    label: 'Tháng 2',
+    content: 'API Testing, HTTP, JSON, Postman',
+    goal: 'Viết được API test',
+    exercises: M2,
+  },
+  {
+    id: 'm3',
+    label: 'Tháng 3',
+    content: 'TypeScript, Playwright',
+    goal: 'Viết được UI automation test',
+    exercises: M3,
+  },
+  {
+    id: 'm4',
+    label: 'Tháng 4',
+    content: 'Playwright nâng cao, Page Object Model',
+    goal: 'Xây dựng test framework',
+    exercises: M4,
+  },
+  {
+    id: 'm5',
+    label: 'Tháng 5',
+    content: 'Git, GitHub, SQL, CI/CD',
+    goal: 'Chạy test tự động bằng GitHub Actions',
+    exercises: M5,
+    links: [
+      { label: 'SQL · Kiểm dữ liệu QA', href: '/practice?ex=dq-count-star-vs-col', note: 'Phần SQL của tháng này: luyện truy vấn kiểm dữ liệu ở Practice SQL.' },
+    ],
+  },
+  {
+    id: 'm6',
+    label: 'Tháng 6',
+    content: 'Dự án thực tế, phỏng vấn',
+    goal: 'Chuẩn bị ứng tuyển Junior Automation Tester',
+    exercises: [],
+    links: [
+      { label: 'Phỏng vấn', href: '/interview', note: 'Luyện trả lời câu hỏi phỏng vấn QA/Automation.' },
+      { label: 'English · Mock interview', href: '/english', note: 'Luyện phỏng vấn tiếng Anh.' },
+    ],
+  },
+];
+
+export const AUTOMATION_EXERCISES: AutoExercise[] = AUTOMATION_TRACKS.flatMap((t) => t.exercises);
+
+/** Tháng chứa bài (theo id). */
+export function trackOf(id: string): AutoTrack | undefined {
+  return AUTOMATION_TRACKS.find((t) => t.exercises.some((e) => e.id === id));
+}

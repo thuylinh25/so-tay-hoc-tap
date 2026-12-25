@@ -114,7 +114,7 @@ function useResolvedItemNotes(entries: { key: string; note: ItemNote }[]) {
     if (!entries.some((e) => e.key.startsWith('english:') || e.key.startsWith('practice:'))) return;
     let alive = true;
     void (async () => {
-      const [qa, qaVi, mock, mockVi, star, starVi, ex, exVi, phrases, phraseVi, company, chinook, sakila, employees, mystery, dataqa] = await Promise.all([
+      const [qa, qaVi, mock, mockVi, star, starVi, ex, exVi, phrases, phraseVi, company, chinook, sakila, employees, mystery, dataqa, automation] = await Promise.all([
         import('@/lib/english-qa'),
         import('@/lib/english-qa-vi'),
         import('@/lib/english-mock'),
@@ -131,6 +131,7 @@ function useResolvedItemNotes(entries: { key: string; note: ItemNote }[]) {
         import('@/lib/practice-employees'),
         import('@/lib/practice-mystery'),
         import('@/lib/practice-dataqa'),
+        import('@/lib/practice-automation'),
       ]);
       if (!alive) return;
       const books: Record<string, { label: string; cats: { id: string; label: string }[]; items: { id: string; category: string; question: string }[]; vi: Record<string, { q: string }> }> = {
@@ -146,6 +147,7 @@ function useResolvedItemNotes(entries: { key: string; note: ItemNote }[]) {
         { label: 'Employees · Nhân sự lớn', items: employees.EMPLOYEES_EXERCISES },
         { label: 'Phá án · Murder Mystery', items: mystery.MYSTERY_STEPS },
         { label: 'Kiểm dữ liệu QA', items: dataqa.DATAQA_EXERCISES },
+        ...automation.AUTOMATION_TRACKS.map((t) => ({ label: `Automation ${t.label}`, items: t.exercises })),
       ];
       const out = new Map<string, { label: string; href: string }>();
       for (const { key } of entries) {
