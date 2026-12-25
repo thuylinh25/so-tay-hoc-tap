@@ -16,11 +16,11 @@ import { Btn } from './common';
 import { Breadcrumb } from '@/components/breadcrumb';
 
 /** Đề bài: đoạn trong dấu ` hiển thị dạng code. */
-function PromptText({ text }: { text: string }) {
-  const parts = text.split('`');
+/** Chữ thường + `code` trong backtick. */
+function InlineCode({ text }: { text: string }) {
   return (
-    <p className="leading-relaxed text-ink-2">
-      {parts.map((part, i) =>
+    <>
+      {text.split('`').map((part, i) =>
         i % 2 === 1 ? (
           <code key={i} className="rounded bg-bg px-1.5 py-0.5 font-mono text-[0.85em] text-accent">
             {part}
@@ -29,7 +29,59 @@ function PromptText({ text }: { text: string }) {
           <span key={i}>{part}</span>
         ),
       )}
-    </p>
+    </>
+  );
+}
+
+/**
+ * Tách đề thành [câu hỏi, câu "Kết quả …", phần còn lại]. Câu "Kết quả" kết thúc ở dấu chấm đầu tiên
+ * nằm ngoài ngoặc đơn và ngoài backtick, theo sau là khoảng trắng + chữ hoa (hoặc hết chuỗi).
+ */
+function splitPrompt(text: string): { question: string; result: string | null; after: string } {
+  const start = text.search(/(^|\s)Kết quả /);
+  if (start < 0) return { question: text, result: null, after: '' };
+  const from = text[start] === 'K' ? start : start + 1;
+  let depth = 0;
+  let inCode = false;
+  let end = text.length;
+  for (let i = from; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '`') inCode = !inCode;
+    else if (!inCode && ch === '(') depth++;
+    else if (!inCode && ch === ')') depth = Math.max(0, depth - 1);
+    else if (!inCode && depth === 0 && ch === '.' && (i === text.length - 1 || /^\s+\p{Lu}/u.test(text.slice(i + 1, i + 4)))) {
+      end = i + 1;
+      break;
+    }
+  }
+  return {
+    question: text.slice(0, from).trim(),
+    result: text.slice(from + 'Kết quả '.length, end).trim(),
+    after: text.slice(end).trim(),
+  };
+}
+
+function PromptText({ text }: { text: string }) {
+  const { question, result, after } = splitPrompt(text);
+  return (
+    <div className="flex flex-col gap-3 leading-relaxed text-ink-2">
+      {question && (
+        <p className="text-ink">
+          <InlineCode text={question} />
+        </p>
+      )}
+      {result && (
+        <div className="rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm">
+          <span className="eyebrow mb-1 block">Kết quả cần có</span>
+          <InlineCode text={result.charAt(0).toUpperCase() + result.slice(1)} />
+        </div>
+      )}
+      {after && (
+        <p>
+          <InlineCode text={after} />
+        </p>
+      )}
+    </div>
   );
 }
 
