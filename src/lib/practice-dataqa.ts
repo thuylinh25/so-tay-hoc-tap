@@ -125,7 +125,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Dễ',
     title: 'COUNT(*) khác COUNT(cột)',
     prompt:
-      'Trong 1 dòng, đếm tổng số khách hàng và số khách có giá trị ở cột email: 2 cột `total_customers` và `with_email`. So hai con số để thấy COUNT(cột) bỏ qua NULL nhưng vẫn đếm chuỗi rỗng.',
+      'Trong đúng 1 dòng, đếm tổng số khách hàng và số khách có giá trị ở cột `email`. Kết quả 2 cột theo thứ tự: `total_customers` (tổng số dòng của `customers`) và `with_email` (số dòng có `email` khác NULL — chuỗi rỗng vẫn tính). So hai con số để thấy đếm theo cột bỏ qua NULL nhưng vẫn đếm chuỗi rỗng.',
     hint: 'COUNT(*) đếm mọi dòng; COUNT(email) chỉ đếm dòng có email khác NULL.',
     starter: 'SELECT COUNT(*) AS total_customers,\n       COUNT(email) AS with_email\nFROM customers',
     solution: 'SELECT COUNT(*) AS total_customers, COUNT(email) AS with_email FROM customers',
@@ -136,7 +136,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Dễ',
     title: 'Khách thiếu email',
     prompt:
-      'Liệt kê khách hàng không có email dùng được: email là NULL, hoặc chỉ là chuỗi rỗng / toàn khoảng trắng. 2 cột `customer_id`, `full_name`.',
+      'Liệt kê khách hàng không có email dùng được: `email` là NULL, hoặc chỉ là chuỗi rỗng / toàn khoảng trắng. Kết quả 2 cột theo thứ tự: `customer_id`, `full_name`.',
     hint: "Điều kiện IS NULL không bắt được chuỗi rỗng — cần thêm LTRIM(RTRIM(email)) = ''.",
     starter: 'SELECT customer_id, full_name\nFROM customers\nWHERE ',
     solution: "SELECT customer_id, full_name FROM customers WHERE email IS NULL OR LTRIM(RTRIM(email)) = ''",
@@ -147,7 +147,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Email sai định dạng',
     prompt:
-      "Tìm khách có email (không NULL, không rỗng) nhưng sai định dạng tối thiểu: phải có ít nhất 1 ký tự trước `@`, ít nhất 1 ký tự sau `@`, rồi một dấu chấm và ít nhất 1 ký tự nữa — mẫu LIKE `'%_@_%._%'`. 3 cột `customer_id`, `full_name`, `email`.",
+      'Tìm khách có email (không NULL, không rỗng hay toàn khoảng trắng) nhưng sai định dạng tối thiểu: phải có ít nhất 1 ký tự trước `@`, ít nhất 1 ký tự sau `@`, rồi một dấu chấm và ít nhất 1 ký tự nữa — tức không khớp mẫu LIKE `\'%_@_%._%\'`. Kết quả 3 cột theo thứ tự: `customer_id`, `full_name`, `email`.',
     hint: "Lọc bỏ NULL và chuỗi rỗng trước, rồi dùng NOT LIKE '%_@_%._%'.",
     starter: "SELECT customer_id, full_name, email\nFROM customers\nWHERE email IS NOT NULL\n  AND LTRIM(RTRIM(email)) <> ''\n  AND ",
     solution:
@@ -159,7 +159,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Số điện thoại sai độ dài',
     prompt:
-      'Số điện thoại hợp lệ có đúng 10 chữ số. Tìm khách có số điện thoại (khác NULL) nhưng độ dài khác 10: 3 cột `customer_id`, `phone`, `phone_length`.',
+      'Số điện thoại hợp lệ có đúng 10 ký tự. Tìm khách có số điện thoại (khác NULL) nhưng độ dài khác 10. Kết quả 3 cột theo thứ tự: `customer_id`, `phone`, `phone_length` (số ký tự của `phone`).',
     hint: 'LENGTH(phone) cho độ dài; nhớ loại các dòng phone IS NULL.',
     starter: 'SELECT customer_id, phone, LENGTH(phone) AS phone_length\nFROM customers\nWHERE ',
     solution: 'SELECT customer_id, phone, LENGTH(phone) AS phone_length FROM customers WHERE phone IS NOT NULL AND LENGTH(phone) <> 10',
@@ -171,7 +171,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     topic: 'Trùng · GROUP BY',
     level: 'Dễ',
     title: 'Email trùng y hệt',
-    prompt: 'Tìm các email xuất hiện ở nhiều hơn một khách hàng (so khớp y nguyên): 2 cột `email` và `dup_count`.',
+    prompt: 'Tìm các giá trị `email` xuất hiện ở nhiều hơn một khách hàng, so khớp y nguyên (phân biệt hoa thường, không cắt khoảng trắng). Mỗi email một dòng. Kết quả 2 cột theo thứ tự: `email` và `dup_count` (số khách có email đó).',
     hint: 'GROUP BY email rồi HAVING COUNT(*) > 1.',
     starter: 'SELECT email, COUNT(*) AS dup_count\nFROM customers\nGROUP BY email\nHAVING ',
     solution: 'SELECT email, COUNT(*) AS dup_count FROM customers GROUP BY email HAVING COUNT(*) > 1',
@@ -182,7 +182,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Trùng sau khi chuẩn hoá',
     prompt:
-      "Hệ thống coi email không phân biệt hoa thường và bỏ khoảng trắng hai đầu. Chuẩn hoá email bằng LOWER(LTRIM(RTRIM(email))), bỏ qua NULL và chuỗi rỗng, rồi tìm email chuẩn hoá bị trùng: 2 cột `normalized_email`, `dup_count`. So với bài trước để thấy so khớp y nguyên bỏ sót bao nhiêu.",
+      'Hệ thống coi email không phân biệt hoa thường và bỏ khoảng trắng hai đầu. Chuẩn hoá email bằng LOWER(LTRIM(RTRIM(email))), bỏ qua NULL và chuỗi rỗng, rồi tìm email chuẩn hoá bị trùng, mỗi email một dòng. Kết quả 2 cột theo thứ tự: `normalized_email` (email đã chuẩn hoá) và `dup_count` (số khách). So với bài trước để thấy so khớp y nguyên bỏ sót bao nhiêu.',
     hint: 'GROUP BY đúng biểu thức chuẩn hoá; lọc NULL và rỗng ở WHERE trước khi gom nhóm.',
     starter:
       "SELECT LOWER(LTRIM(RTRIM(email))) AS normalized_email, COUNT(*) AS dup_count\nFROM customers\nWHERE email IS NOT NULL AND LTRIM(RTRIM(email)) <> ''\nGROUP BY ",
@@ -195,7 +195,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Giao dịch bị ghi trùng',
     prompt:
-      'Mỗi `txn_ref` đáng lẽ chỉ có một dòng. Tìm các mã bị ghi nhiều lần, kèm số dòng và tổng tiền đang bị tính: 3 cột `txn_ref`, `row_count`, `total_amount`.',
+      'Mỗi `txn_ref` đáng lẽ chỉ có một dòng trong `transactions`. Tìm các mã bị ghi nhiều lần, mỗi mã một dòng. Kết quả 3 cột theo thứ tự: `txn_ref`, `row_count` (số dòng của mã đó) và `total_amount` (tổng `amount` của các dòng đó — số tiền đang bị tính).',
     hint: 'GROUP BY txn_ref, HAVING COUNT(*) > 1, SUM(amount).',
     starter: 'SELECT txn_ref, COUNT(*) AS row_count, SUM(amount) AS total_amount\nFROM transactions\nGROUP BY txn_ref\nHAVING ',
     solution: 'SELECT txn_ref, COUNT(*) AS row_count, SUM(amount) AS total_amount FROM transactions GROUP BY txn_ref HAVING COUNT(*) > 1',
@@ -206,7 +206,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Khó',
     title: 'Dòng trùng cần dọn',
     prompt:
-      'Với mỗi `txn_ref` bị trùng, giữ dòng được ghi sớm nhất (theo `created_at`, hoà thì `txn_id` nhỏ hơn) và liệt kê các dòng còn lại — đó là danh sách cần dọn. 3 cột `txn_id`, `txn_ref`, `created_at`, sắp theo `txn_id`.',
+      'Với mỗi `txn_ref` bị trùng, giữ dòng được ghi sớm nhất (theo `created_at`, hoà thì `txn_id` nhỏ hơn) và liệt kê các dòng còn lại — đó là danh sách cần dọn. Kết quả 3 cột theo thứ tự: `txn_id`, `txn_ref`, `created_at`; sắp xếp theo `txn_id` tăng dần.',
     hint: 'ROW_NUMBER() OVER (PARTITION BY txn_ref ORDER BY created_at, txn_id) trong CTE, rồi lấy các dòng có số thứ tự > 1.',
     starter:
       'WITH ranked AS (\n  SELECT txn_id, txn_ref, created_at,\n         ROW_NUMBER() OVER (PARTITION BY txn_ref ORDER BY created_at, txn_id) AS rn\n  FROM transactions\n)\nSELECT txn_id, txn_ref, created_at\nFROM ranked\nWHERE ',
@@ -222,7 +222,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Tài khoản không có chủ',
     prompt:
-      'Tìm tài khoản có `customer_id` (khác NULL) nhưng không khớp khách hàng nào: 2 cột `account_id`, `customer_id`. Thử bỏ điều kiện khác NULL để thấy tài khoản có customer_id NULL cũng lọt vào kết quả.',
+      'Tìm tài khoản có `customer_id` (khác NULL) nhưng không khớp khách hàng nào trong `customers`. Kết quả 2 cột theo thứ tự: `account_id`, `customer_id`. Thử bỏ điều kiện khác NULL để thấy tài khoản có `customer_id` NULL cũng lọt vào kết quả.',
     hint: 'LEFT JOIN customers rồi giữ dòng c.customer_id IS NULL; thêm a.customer_id IS NOT NULL.',
     starter:
       'SELECT a.account_id, a.customer_id\nFROM accounts a\nLEFT JOIN customers c ON a.customer_id = c.customer_id\nWHERE ',
@@ -234,7 +234,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     topic: 'NOT EXISTS · mồ côi',
     level: 'Trung bình',
     title: 'Giao dịch trỏ vào tài khoản ma',
-    prompt: 'Dùng NOT EXISTS để tìm giao dịch có `account_id` không tồn tại trong bảng accounts: 3 cột `txn_id`, `txn_ref`, `account_id`.',
+    prompt: 'Dùng NOT EXISTS để tìm giao dịch có `account_id` không tồn tại trong bảng `accounts`. Kết quả 3 cột theo thứ tự: `txn_id`, `txn_ref`, `account_id`.',
     hint: 'WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.account_id = t.account_id).',
     starter: 'SELECT t.txn_id, t.txn_ref, t.account_id\nFROM transactions t\nWHERE NOT EXISTS (\n  \n)',
     solution:
@@ -246,7 +246,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Khó',
     title: 'Bẫy NOT IN gặp NULL',
     prompt:
-      'Câu `SELECT customer_id FROM customers WHERE customer_id NOT IN (SELECT customer_id FROM accounts)` trả về 0 dòng, dù có khách chưa mở tài khoản — vì cột accounts.customer_id có một giá trị NULL. Viết lại cho đúng để liệt kê khách chưa có tài khoản nào: 2 cột `customer_id`, `full_name`.',
+      'Câu `SELECT customer_id FROM customers WHERE customer_id NOT IN (SELECT customer_id FROM accounts)` trả về 0 dòng, dù có khách chưa mở tài khoản — vì cột `accounts.customer_id` có một giá trị NULL. Viết lại cho đúng để liệt kê khách chưa có tài khoản nào. Kết quả 2 cột theo thứ tự: `customer_id`, `full_name`.',
     hint: 'Dùng NOT EXISTS (hoặc LEFT JOIN ... IS NULL); hai cách này không bị NULL làm hỏng kết quả.',
     starter: 'SELECT c.customer_id, c.full_name\nFROM customers c\nWHERE ',
     solution:
@@ -259,7 +259,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     topic: 'NULL · miền giá trị',
     level: 'Dễ',
     title: 'Số tiền không hợp lệ',
-    prompt: 'Số tiền giao dịch phải lớn hơn 0. Tìm giao dịch có `amount` NULL, bằng 0 hoặc âm: 3 cột `txn_id`, `txn_ref`, `amount`.',
+    prompt: 'Số tiền giao dịch phải lớn hơn 0. Tìm giao dịch có `amount` NULL, bằng 0 hoặc âm. Kết quả 3 cột theo thứ tự: `txn_id`, `txn_ref`, `amount`.',
     hint: 'amount IS NULL OR amount <= 0 — so sánh với NULL luôn không đúng, nên phải kiểm IS NULL riêng.',
     starter: 'SELECT txn_id, txn_ref, amount\nFROM transactions\nWHERE ',
     solution: 'SELECT txn_id, txn_ref, amount FROM transactions WHERE amount IS NULL OR amount <= 0',
@@ -269,7 +269,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     topic: 'WHERE · miền giá trị',
     level: 'Dễ',
     title: 'Số dư âm',
-    prompt: 'Tài khoản không được có số dư âm. Tìm vi phạm: 3 cột `account_id`, `status`, `balance`.',
+    prompt: 'Tài khoản không được có số dư âm. Tìm các tài khoản vi phạm (`balance` nhỏ hơn 0). Kết quả 3 cột theo thứ tự: `account_id`, `status`, `balance`.',
     hint: 'WHERE balance < 0.',
     starter: 'SELECT account_id, status, balance\nFROM accounts\nWHERE ',
     solution: 'SELECT account_id, status, balance FROM accounts WHERE balance < 0',
@@ -280,7 +280,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Trạng thái ngoài danh mục',
     prompt:
-      "Trạng thái tài khoản hợp lệ: ACTIVE, BLOCKED, CLOSED. Trạng thái giao dịch hợp lệ: SUCCESS, FAILED, PENDING. Gộp mọi vi phạm (kể cả NULL) của cả hai bảng vào một kết quả: 3 cột `source_table` ('accounts' hoặc 'transactions'), `record_id`, `status_value`.",
+      'Trạng thái tài khoản hợp lệ: `ACTIVE`, `BLOCKED`, `CLOSED`. Trạng thái giao dịch hợp lệ: `SUCCESS`, `FAILED`, `PENDING`. Gộp mọi vi phạm (kể cả trạng thái NULL) của cả hai bảng vào một kết quả, mỗi bản ghi vi phạm một dòng. Kết quả 3 cột theo thứ tự: `source_table` (chữ `accounts` hoặc `transactions`), `record_id` (`account_id` hoặc `txn_id`) và `status_value` (giá trị trạng thái sai).',
     hint: 'Hai câu SELECT với NOT IN (...) OR status IS NULL, nối bằng UNION ALL; cột đầu là một chuỗi cố định.',
     starter:
       "SELECT 'accounts' AS source_table, account_id AS record_id, status AS status_value\nFROM accounts\nWHERE status NOT IN ('ACTIVE', 'BLOCKED', 'CLOSED') OR status IS NULL\nUNION ALL\n",
@@ -293,7 +293,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Giao dịch kẹt PENDING',
     prompt:
-      "Coi hôm nay là ngày 2026-03-03. Giao dịch PENDING từ 2 ngày trở lên (tính theo ngày lịch) là bị kẹt, cần đối soát. Liệt kê: 4 cột `txn_id`, `txn_ref`, `created_at`, `days_pending`, sắp theo `days_pending` giảm dần.",
+      'Coi hôm nay là ngày 2026-03-03. Giao dịch `PENDING` từ 2 ngày trở lên (số ngày lịch từ `created_at` tới 2026-03-03, tính cả 2) là bị kẹt, cần đối soát. Kết quả 4 cột theo thứ tự: `txn_id`, `txn_ref`, `created_at`, `days_pending` (số ngày đó); sắp xếp theo `days_pending` giảm dần.',
     hint: "DATEDIFF('2026-03-03', created_at) cho số ngày (MySQL: ngày cuối đứng trước, phần giờ bị bỏ qua; PostgreSQL: DATE '2026-03-03' - created_at::date); lọc status = 'PENDING' và kết quả >= 2.",
     starter:
       "SELECT txn_id, txn_ref, created_at,\n       DATEDIFF('2026-03-03', created_at) AS days_pending\nFROM transactions\nWHERE status = 'PENDING'\n  AND ",
@@ -309,7 +309,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Thành công ở mình, thiếu ở đối tác',
     prompt:
-      "Mọi giao dịch có status = 'SUCCESS' phải có trong file đối soát `partner_settlement` (khớp theo `txn_ref`). Liệt kê các mã thiếu, mỗi mã một dòng: 1 cột `txn_ref`.",
+      'Mọi giao dịch có `status` = `SUCCESS` phải có trong file đối soát `partner_settlement` (khớp theo `txn_ref`). Liệt kê các mã bị thiếu, mỗi mã chỉ một dòng. Kết quả 1 cột: `txn_ref`.',
     hint: 'SELECT DISTINCT txn_ref ... WHERE status = \'SUCCESS\' AND NOT EXISTS (... partner_settlement p WHERE p.txn_ref = t.txn_ref).',
     starter: "SELECT DISTINCT t.txn_ref\nFROM transactions t\nWHERE t.status = 'SUCCESS'\n  AND NOT EXISTS (\n    \n  )",
     solution:
@@ -320,7 +320,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     topic: 'Đối soát · LEFT JOIN',
     level: 'Trung bình',
     title: 'Đối tác có, hệ thống mình không có',
-    prompt: 'Tìm các dòng trong `partner_settlement` mà hệ thống mình không có giao dịch nào cùng `txn_ref`: 3 cột `txn_ref`, `amount`, `settled_date`.',
+    prompt: 'Tìm các dòng trong `partner_settlement` mà hệ thống mình không có giao dịch nào cùng `txn_ref` (bất kể trạng thái). Kết quả 3 cột theo thứ tự: `txn_ref`, `amount`, `settled_date`.',
     hint: 'LEFT JOIN transactions theo txn_ref rồi giữ dòng phía transactions IS NULL.',
     starter:
       'SELECT p.txn_ref, p.amount, p.settled_date\nFROM partner_settlement p\nLEFT JOIN transactions t ON t.txn_ref = p.txn_ref\nWHERE ',
@@ -333,7 +333,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Lệch số tiền với đối tác',
     prompt:
-      "So các giao dịch SUCCESS với dòng cùng `txn_ref` trong file đối tác và liệt kê những mã lệch tiền, mỗi mã một dòng: 4 cột `txn_ref`, `our_amount`, `partner_amount`, `diff` (= partner_amount − our_amount).",
+      'So các giao dịch `SUCCESS` với dòng cùng `txn_ref` trong file đối tác `partner_settlement` và liệt kê những mã lệch tiền, mỗi mã chỉ một dòng. Kết quả 4 cột theo thứ tự: `txn_ref`, `our_amount` (`amount` bên mình), `partner_amount` (`amount` bên đối tác) và `diff` (`partner_amount` − `our_amount`).',
     hint: "INNER JOIN theo txn_ref, lọc status = 'SUCCESS' và t.amount <> p.amount; dùng DISTINCT vì giao dịch trùng sẽ nhân dòng.",
     starter:
       "SELECT DISTINCT t.txn_ref, t.amount AS our_amount, p.amount AS partner_amount,\n       p.amount - t.amount AS diff\nFROM transactions t\nJOIN partner_settlement p ON p.txn_ref = t.txn_ref\nWHERE ",
@@ -346,7 +346,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Khó',
     title: 'Báo cáo ngày có khớp dữ liệu không?',
     prompt:
-      "Bảng `daily_report` ghi số giao dịch SUCCESS và tổng tiền mỗi ngày. Tự tính lại từ `transactions` (status = 'SUCCESS', gom theo ngày của `created_at`) và liệt kê các ngày báo cáo lệch số dòng hoặc lệch tổng tiền: 5 cột `report_date`, `report_count`, `actual_count`, `report_total`, `actual_total`, sắp theo ngày.",
+      'Bảng `daily_report` ghi số giao dịch SUCCESS (`txn_count`) và tổng tiền (`total_amount`) mỗi ngày. Tự tính lại từ `transactions` (`status` = `SUCCESS`, gom theo ngày của `created_at`) và liệt kê các ngày báo cáo lệch số dòng hoặc lệch tổng tiền. Kết quả 5 cột theo thứ tự: `report_date`, `report_count` (`txn_count` trong báo cáo), `actual_count` (số đếm lại), `report_total` (`total_amount` trong báo cáo), `actual_total` (tổng tính lại); sắp xếp theo `report_date` tăng dần.',
     hint: 'CTE: SELECT CAST(created_at AS DATE) AS d, COUNT(*), SUM(amount) ... GROUP BY CAST(created_at AS DATE); rồi JOIN với daily_report và lọc chỗ khác nhau.',
     starter:
       "WITH actual AS (\n  SELECT CAST(created_at AS DATE) AS d,\n         COUNT(*) AS actual_count,\n         SUM(amount) AS actual_total\n  FROM transactions\n  WHERE status = 'SUCCESS'\n  GROUP BY CAST(created_at AS DATE)\n)\nSELECT r.report_date, r.txn_count AS report_count, a.actual_count,\n       r.total_amount AS report_total, a.actual_total\nFROM daily_report r\nJOIN actual a ON a.d = r.report_date\nWHERE ",
@@ -360,7 +360,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Khó',
     title: 'Bảng điểm sức khoẻ dữ liệu',
     prompt:
-      "Tóm tắt chất lượng dữ liệu giao dịch trong 1 dòng, mỗi cột là một subquery: `duplicate_refs` (số txn_ref bị trùng), `orphan_txns` (giao dịch trỏ vào tài khoản không tồn tại), `invalid_amounts` (amount NULL hoặc <= 0), `stuck_pending` (PENDING trước ngày 2026-03-01).",
+      'Tóm tắt chất lượng dữ liệu giao dịch trong đúng 1 dòng, mỗi cột là một subquery. Kết quả 4 cột theo thứ tự: `duplicate_refs` (số mã `txn_ref` bị trùng), `orphan_txns` (số giao dịch trỏ vào tài khoản không tồn tại), `invalid_amounts` (số giao dịch có `amount` NULL hoặc ≤ 0) và `stuck_pending` (số giao dịch `PENDING` có `created_at` trước ngày 2026-03-01).',
     hint: 'SELECT (SELECT COUNT(*) FROM (... GROUP BY txn_ref HAVING COUNT(*) > 1) x) AS duplicate_refs, (SELECT COUNT(*) FROM ...) AS ..., ...',
     starter:
       "SELECT\n  (SELECT COUNT(*) FROM (SELECT txn_ref FROM transactions GROUP BY txn_ref HAVING COUNT(*) > 1) d) AS duplicate_refs,\n  (SELECT COUNT(*) FROM transactions t WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.account_id = t.account_id)) AS orphan_txns,\n  ",
