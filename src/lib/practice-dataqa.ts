@@ -293,7 +293,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Giao dịch kẹt PENDING',
     prompt:
-      'Coi hôm nay là ngày 2026-03-03. Giao dịch `PENDING` từ 2 ngày trở lên (số ngày lịch từ `created_at` tới 2026-03-03, tính cả 2) là bị kẹt, cần đối soát. Kết quả 4 cột theo thứ tự: `txn_id`, `txn_ref`, `created_at`, `days_pending` (số ngày đó); sắp xếp theo `days_pending` giảm dần.',
+      'Coi hôm nay là ngày 2026-03-03. Giao dịch `PENDING` từ 2 ngày trở lên (số ngày lịch từ `created_at` tới 2026-03-03) là bị kẹt, cần đối soát. Kết quả 4 cột theo thứ tự: `txn_id`, `txn_ref`, `created_at`, `days_pending` (số ngày đó); sắp xếp theo `days_pending` giảm dần.',
     hint: "DATEDIFF('2026-03-03', created_at) cho số ngày (MySQL: ngày cuối đứng trước, phần giờ bị bỏ qua; PostgreSQL: DATE '2026-03-03' - created_at::date); lọc status = 'PENDING' và kết quả >= 2.",
     starter:
       "SELECT txn_id, txn_ref, created_at,\n       DATEDIFF('2026-03-03', created_at) AS days_pending\nFROM transactions\nWHERE status = 'PENDING'\n  AND ",

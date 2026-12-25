@@ -107,7 +107,7 @@ export const MYSTERY_STEPS: SqlExercise[] = [
     topic: 'Kẻ chủ mưu',
     level: 'Khó',
     title: 'Người phụ nữ tóc đỏ',
-    prompt: 'Theo lời khai: kẻ chủ mưu là phụ nữ, cao từ 65 đến 67 inch (tính cả hai đầu), tóc đỏ, lái xe Tesla Model S. Lọc bảng `drivers_license` theo đúng các đặc điểm đó (giá trị trong bảng: `gender` = `female`, `hair_color` = `red`, `car_make` = `Tesla`, `car_model` = `Model S`). Kết quả 6 cột theo thứ tự: `id`, `height`, `hair_color`, `gender`, `car_make`, `car_model`.',
+    prompt: 'Theo lời khai: kẻ chủ mưu là phụ nữ, cao từ 65 đến 67 inch, tóc đỏ, lái xe Tesla Model S. Lọc bảng `drivers_license` theo đúng các đặc điểm đó (giá trị trong bảng: `gender` = `female`, `hair_color` = `red`, `car_make` = `Tesla`, `car_model` = `Model S`). Kết quả 6 cột theo thứ tự: `id`, `height`, `hair_color`, `gender`, `car_make`, `car_model`.',
     hint: "WHERE gender = 'female' AND hair_color = 'red' AND height BETWEEN 65 AND 67 AND car_make = 'Tesla' AND car_model = 'Model S'.",
     starter: 'SELECT id, height, hair_color, gender, car_make, car_model\nFROM drivers_license\nWHERE ',
     solution: "SELECT id, height, hair_color, gender, car_make, car_model FROM drivers_license WHERE gender = 'female' AND hair_color = 'red' AND height BETWEEN 65 AND 67 AND car_make = 'Tesla' AND car_model = 'Model S'",

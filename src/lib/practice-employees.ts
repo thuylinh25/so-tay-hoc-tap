@@ -106,7 +106,7 @@ export const EMPLOYEES_EXERCISES: SqlExercise[] = [
     topic: 'CASE WHEN',
     level: 'Trung bình',
     title: 'Phân tầng lương hiện tại',
-    prompt: 'Chia các dòng lương đang hiệu lực (`to_date` = `9999-01-01`) theo mức lương: dưới 60000 là `Dưới 60k`, từ 60000 đến 90000 (tính cả 90000) là `60k-90k`, trên 90000 là `Trên 90k`. Kết quả 2 cột theo thứ tự: `band` (đúng các chữ trên) và `emp_count` (số người); sắp xếp `emp_count` giảm dần.',
+    prompt: 'Chia các dòng lương đang hiệu lực (`to_date` = `9999-01-01`) theo mức lương: dưới 60000 là `Dưới 60k`, từ 60000 đến 90000 là `60k-90k`, trên 90000 là `Trên 90k`. Kết quả 2 cột theo thứ tự: `band` (đúng các chữ trên) và `emp_count` (số người); sắp xếp `emp_count` giảm dần.',
     hint: "Dùng CASE WHEN salary < 60000 THEN 'Dưới 60k' WHEN salary <= 90000 THEN '60k-90k' ELSE 'Trên 90k' END AS band rồi GROUP BY band.",
     starter: "SELECT CASE WHEN salary < 60000 THEN 'Dưới 60k' WHEN salary <= 90000 THEN '60k-90k' ELSE 'Trên 90k' END AS band, COUNT(*) AS emp_count\nFROM salaries\nWHERE \nGROUP BY \nORDER BY ",
     solution: "SELECT CASE WHEN salary < 60000 THEN 'Dưới 60k' WHEN salary <= 90000 THEN '60k-90k' ELSE 'Trên 90k' END AS band, COUNT(*) AS emp_count FROM salaries WHERE to_date = '9999-01-01' GROUP BY band ORDER BY emp_count DESC",
