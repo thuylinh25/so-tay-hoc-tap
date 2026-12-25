@@ -24,7 +24,7 @@ export function Quiz() {
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader
-        crumbs={[{ label: 'Học tập' }, { label: 'Quiz' }]}
+        crumbs={[{ label: 'Quiz' }]}
         title="Quiz trắc nghiệm"
         icon={<GraduationCap className="size-6" />}
         stat={Array.isArray(localized) ? { value: String(localized.filter((i) => i.short.length > 0).length), label: 'câu hỏi' } : undefined}

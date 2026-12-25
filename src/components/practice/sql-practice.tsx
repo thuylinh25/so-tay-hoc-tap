@@ -206,7 +206,6 @@ function ExerciseView({
     <div className="flex flex-col gap-5">
       <Breadcrumb
         items={[
-          { label: 'Học tập' },
           { label: 'Practice', onClick: onBack },
           { label: DBS.find((d) => d.id === dbId)?.label ?? dbId, onClick: onBack },
           { label: `Bài ${index + 1} — ${exercise.title}` },
@@ -477,7 +476,8 @@ export function SqlPractice({ modeSwitch }: { modeSwitch?: ReactNode } = {}) {
   if (current !== null) {
     const exercise = exercises[current];
     return (
-      <div className="mx-auto w-full max-w-[860px] px-4 py-8 sm:px-6">
+      <div className="mx-auto flex w-full max-w-[860px] flex-col gap-5 px-4 py-8 sm:px-6">
+        {modeSwitch}
         <ExerciseView
           key={exercise.id}
           exercise={exercise}
@@ -498,7 +498,7 @@ export function SqlPractice({ modeSwitch }: { modeSwitch?: ReactNode } = {}) {
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-8 px-4 py-8 sm:px-6">
       <PageHeader
-        crumbs={[{ label: 'Học tập' }, { label: 'Practice' }]}
+        crumbs={[{ label: 'Practice' }]}
         title="Practice"
         icon={<Terminal className="size-6" />}
         stat={{ value: `${exercises.length ? Math.round((doneIds.size / exercises.length) * 100) : 0}%`, label: 'hoàn thành' }}

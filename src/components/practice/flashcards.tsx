@@ -42,7 +42,7 @@ export function Flashcards() {
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader
-        crumbs={[{ label: 'Học tập' }, { label: 'Flashcards' }]}
+        crumbs={[{ label: 'Flashcards' }]}
         title="Flashcards"
         icon={<Layers className="size-6" />}
         stat={Array.isArray(localized) ? { value: String(localized.length), label: 'thẻ' } : undefined}

@@ -535,7 +535,7 @@ export function EnglishPhrases() {
   const bookLabel: Record<Book, string> = { phrases: 'Cụm câu giao tiếp', qa: 'Hỏi đáp kỹ thuật QA', mock: 'Mock interview', star: 'STAR stories', exercise: 'Live exercise' };
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-6">
-      <Breadcrumb items={[{ label: 'Học tập' }, { label: 'Ôn tập' }, { label: bookLabel[effBook] }]} />
+      <Breadcrumb items={[{ label: 'Ôn tập' }, { label: bookLabel[effBook] }]} />
       <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-surface p-1" role="tablist" aria-label="Ngân hàng nội dung">
         {lang === 'en' && segBtn(effBook === 'phrases', () => pickBook('phrases'), 'Cụm câu giao tiếp')}
         {segBtn(effBook === 'qa', () => pickBook('qa'), 'Hỏi đáp kỹ thuật QA')}

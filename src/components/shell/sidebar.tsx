@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react';
 import { Bookmark, BrainCircuit, ChevronRight, GraduationCap, Home, Languages, Layers, Library, Lock, LogOut, Map, MessagesSquare, NotebookPen, Plus, Terminal } from 'lucide-react';
 import { getDoc } from '@/lib/content';
 import { refreshDynamic, useIsAdmin, useMergedContent } from '@/lib/dynamic';
-import { percentDone, useLearning } from '@/lib/store';
+import { percentDone, saveResume, useLearning } from '@/lib/store';
+import { PRACTICE_MODE_EVENT, PRACTICE_MODES, type PracticeMode } from '@/components/practice/practice-home';
 
 export const navItems = [
   { href: '/', label: 'Trang chủ', icon: Home },
@@ -109,6 +110,56 @@ export function Sidebar() {
               const item = navItems.find((n) => n.href === href)!;
               const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
               const Icon = item.icon;
+              if (item.href === '/practice') {
+                // Practice có mục con: SQL / Lộ trình Automation. Tự bung khi đang ở trang Practice.
+                const navId = 'nav:/practice';
+                const expanded = isOpen(navId) || active;
+                const current = (learning.resume?.practiceMode as PracticeMode | undefined) === 'automation' ? 'automation' : 'sql';
+                const pick = (m: PracticeMode) => {
+                  saveResume('practiceMode', m);
+                  window.dispatchEvent(new CustomEvent(PRACTICE_MODE_EVENT, { detail: m }));
+                };
+                return (
+                  <li key={item.href}>
+                    <div className={`flex items-center rounded-md ${active ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-sunk hover:text-ink'}`}>
+                      <Link href={item.href} className="flex flex-1 items-center gap-2.5 px-2.5 py-2" aria-current={active ? 'page' : undefined}>
+                        <Icon className="size-4 shrink-0" aria-hidden />
+                        <span className="flex-1">{item.label}</span>
+                      </Link>
+                      {!active && (
+                        <button
+                          type="button"
+                          onClick={() => toggle(navId)}
+                          aria-expanded={expanded}
+                          aria-label={expanded ? 'Thu gọn mục Practice' : 'Mở các mục của Practice'}
+                          className="grid size-8 shrink-0 place-items-center rounded-md text-muted hover:text-ink"
+                        >
+                          <ChevronRight className={`size-3.5 transition-transform ${expanded ? 'rotate-90' : ''}`} aria-hidden />
+                        </button>
+                      )}
+                    </div>
+                    {expanded && (
+                      <ul className={`${SUBLIST} mt-0.5`}>
+                        {PRACTICE_MODES.map((m) => {
+                          const on = active && current === m.id;
+                          return (
+                            <li key={m.id}>
+                              <Link
+                                href="/practice"
+                                onClick={() => pick(m.id)}
+                                className={`flex items-center rounded-md px-2 py-1.5 leading-snug ${on ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-sunk hover:text-ink'}`}
+                                aria-current={on ? 'true' : undefined}
+                              >
+                                {m.label}
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </li>
+                );
+              }
               return (
                 <li key={item.href}>
                   <Link

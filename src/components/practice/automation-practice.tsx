@@ -108,7 +108,6 @@ function ExerciseView({
     <div className="flex flex-col gap-5">
       <Breadcrumb
         items={[
-          { label: 'Học tập' },
           { label: 'Practice', onClick: onBack },
           { label: `Automation · ${track.label}`, onClick: onBack },
           { label: `Bài ${index + 1} — ${exercise.title}` },
@@ -361,7 +360,8 @@ export function AutomationPractice({ modeSwitch }: { modeSwitch: ReactNode }) {
   if (current !== null && track.exercises[current]) {
     const exercise = track.exercises[current];
     return (
-      <div className="mx-auto w-full max-w-[860px] px-4 py-8 sm:px-6">
+      <div className="mx-auto flex w-full max-w-[860px] flex-col gap-5 px-4 py-8 sm:px-6">
+        {modeSwitch}
         <ExerciseView key={exercise.id} exercise={exercise} track={track} index={current} doneIds={doneIds} onBack={() => setCurrent(null)} onJump={(i) => setCurrent(i)} />
       </div>
     );
@@ -383,7 +383,7 @@ export function AutomationPractice({ modeSwitch }: { modeSwitch: ReactNode }) {
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-8 px-4 py-8 sm:px-6">
       <PageHeader
-        crumbs={[{ label: 'Học tập' }, { label: 'Practice' }]}
+        crumbs={[{ label: 'Practice' }]}
         title="Practice"
         icon={<Route className="size-6" />}
         stat={{ value: `${pct}%`, label: 'hoàn thành' }}

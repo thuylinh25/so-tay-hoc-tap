@@ -5,9 +5,13 @@ import { readLearning, saveResume } from '@/lib/store';
 import { AutomationPractice } from './automation-practice';
 import { SqlPractice } from './sql-practice';
 
-type Mode = 'sql' | 'automation';
+export type PracticeMode = 'sql' | 'automation';
+type Mode = PracticeMode;
 
-const MODES: { id: Mode; label: string }[] = [
+/** Sự kiện để nơi khác (thanh bên) chuyển phần SQL / Automation khi trang Practice đang mở. */
+export const PRACTICE_MODE_EVENT = 'practice-mode';
+
+export const PRACTICE_MODES: { id: Mode; label: string }[] = [
   { id: 'sql', label: 'SQL' },
   { id: 'automation', label: 'Lộ trình Automation Tester' },
 ];
@@ -25,12 +29,22 @@ export function PracticeHome() {
   useEffect(() => {
     if (mode) saveResume('practiceMode', mode);
   }, [mode]);
+  useEffect(() => {
+    const onPick = (e: Event) => {
+      const next = (e as CustomEvent<Mode>).detail;
+      if (next !== 'sql' && next !== 'automation') return;
+      if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+      setMode(next);
+    };
+    window.addEventListener(PRACTICE_MODE_EVENT, onPick);
+    return () => window.removeEventListener(PRACTICE_MODE_EVENT, onPick);
+  }, []);
 
   if (!mode) return null;
 
   const modeSwitch = (
     <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-sunk/60 p-1" role="tablist" aria-label="Chọn phần luyện tập">
-      {MODES.map((m) => (
+      {PRACTICE_MODES.map((m) => (
         <button
           key={m.id}
           type="button"
