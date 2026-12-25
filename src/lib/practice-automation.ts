@@ -1575,6 +1575,570 @@ jobs:
   },
 ];
 
+// ——— Tháng 6: Dự án thực tế, phỏng vấn ———
+// Dự án mẫu xuyên suốt: trang demo bán hàng https://www.saucedemo.com (tài khoản demo công khai,
+// phần tử gắn thuộc tính data-test). Tự làm trên máy, đưa lên GitHub làm portfolio.
+const M6: AutoExercise[] = [
+  {
+    id: 'at-proj-test-plan',
+    topic: 'Dự án thực tế · lập kế hoạch',
+    level: 'Dễ',
+    title: 'Kế hoạch test cho dự án portfolio',
+    prompt: 'Bạn chọn trang demo `https://www.saucedemo.com` (đăng nhập, danh sách sản phẩm, giỏ hàng, thanh toán) làm dự án automation để đưa vào CV. Viết kế hoạch test ngắn gọn trước khi code. Kết quả: các mục phạm vi (tính năng làm và không làm), 6–8 kịch bản sẽ tự động hoá xếp theo ưu tiên, công cụ, môi trường chạy, và tiêu chí hoàn thành dự án.',
+    hint: 'Ưu tiên luồng chính mang lại tiền (đăng nhập → thêm giỏ → thanh toán), rồi đến lỗi thường gặp (sai mật khẩu, bỏ trống form). Ghi rõ phần không làm (hiệu năng, giao diện mobile…) để phạm vi không phình ra.',
+    kind: 'self',
+    lang: 'Text',
+    solution: `KẾ HOẠCH TEST — SauceDemo automation
+
+1. Phạm vi
+   Làm: đăng nhập, danh sách sản phẩm (sắp xếp), giỏ hàng, thanh toán.
+   Không làm: hiệu năng, bảo mật, giao diện mobile, kiểm thử trực quan (visual).
+
+2. Kịch bản tự động hoá (ưu tiên giảm dần)
+   P1  Đăng nhập đúng → vào trang sản phẩm              @smoke
+   P1  Thêm 2 sản phẩm → thanh toán thành công            @smoke
+   P1  Đăng nhập tài khoản bị khoá → thấy thông báo lỗi
+   P2  Đăng nhập sai mật khẩu / bỏ trống
+   P2  Thanh toán bỏ trống mã bưu chính → báo lỗi
+   P2  Xoá sản phẩm khỏi giỏ → số trên biểu tượng giỏ giảm
+   P3  Sắp xếp giá thấp → cao đúng thứ tự
+   P3  Đăng xuất → quay về trang đăng nhập
+
+3. Công cụ
+   Playwright + TypeScript, Page Object Model, GitHub Actions, báo cáo HTML.
+
+4. Môi trường
+   Chromium và Firefox; chạy local và trên CI mỗi lần push / pull request.
+
+5. Hoàn thành khi
+   - 8 kịch bản trên đều tự động và qua ổn định 3 lần liên tiếp
+   - CI xanh, báo cáo tải được từ tab Actions
+   - README hướng dẫn cài và chạy trong 5 phút`,
+    checklist: [
+      'Có cả phần "làm" và "không làm" trong phạm vi.',
+      'Kịch bản xếp theo ưu tiên, luồng chính (thanh toán) đứng đầu.',
+      'Có cả kịch bản đúng và kịch bản lỗi (negative).',
+      'Tiêu chí hoàn thành đo được (số kịch bản, CI xanh, README).',
+    ],
+  },
+  {
+    id: 'at-proj-pick-automation',
+    topic: 'Dự án thực tế · lập kế hoạch',
+    level: 'Trung bình',
+    title: 'Chọn test case nên tự động hoá',
+    prompt: 'Mỗi test case thủ công có dạng `{ id, priority, runsPerRelease, stable, needsHumanEye }` với `priority` là `high`, `medium` hoặc `low`. Viết hàm `pickForAutomation(cases)` chọn case đáng tự động hoá: tính năng ổn định (`stable` là `true`), không cần mắt người đánh giá (`needsHumanEye` là `false`) và chạy ít nhất 2 lần mỗi bản phát hành. Kết quả: mảng `id`, xếp `high` → `medium` → `low`; cùng mức ưu tiên thì case chạy nhiều lần hơn đứng trước.',
+    hint: 'filter theo 3 điều kiện, rồi sort với bảng thứ hạng { high: 0, medium: 1, low: 2 }; nếu bằng nhau thì b.runsPerRelease - a.runsPerRelease. Cuối cùng map lấy id.',
+    kind: 'ts',
+    lang: 'TypeScript',
+    solution: `type Priority = 'high' | 'medium' | 'low';
+
+interface ManualCase {
+  id: string;
+  priority: Priority;
+  runsPerRelease: number;
+  stable: boolean;
+  needsHumanEye: boolean;
+}
+
+const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
+
+function pickForAutomation(cases: ManualCase[]): string[] {
+  return cases
+    .filter((c) => c.stable && !c.needsHumanEye && c.runsPerRelease >= 2)
+    .sort((a, b) => RANK[a.priority] - RANK[b.priority] || b.runsPerRelease - a.runsPerRelease)
+    .map((c) => c.id);
+}`,
+    tests: `const __cases = [
+  { id: 'TC-01', priority: 'low', runsPerRelease: 5, stable: true, needsHumanEye: false },
+  { id: 'TC-02', priority: 'high', runsPerRelease: 2, stable: true, needsHumanEye: false },
+  { id: 'TC-03', priority: 'high', runsPerRelease: 8, stable: true, needsHumanEye: false },
+  { id: 'TC-04', priority: 'high', runsPerRelease: 9, stable: false, needsHumanEye: false },
+  { id: 'TC-05', priority: 'medium', runsPerRelease: 3, stable: true, needsHumanEye: true },
+  { id: 'TC-06', priority: 'medium', runsPerRelease: 1, stable: true, needsHumanEye: false },
+  { id: 'TC-07', priority: 'medium', runsPerRelease: 4, stable: true, needsHumanEye: false },
+];
+__t('lọc đúng và xếp đúng thứ tự', () => __eq(pickForAutomation(__cases), ['TC-03', 'TC-02', 'TC-07', 'TC-01']));
+__t('chạy đúng 2 lần vẫn được chọn', () => __eq(pickForAutomation([{ id: 'A', priority: 'low', runsPerRelease: 2, stable: true, needsHumanEye: false }]), ['A']));
+__t('mảng rỗng trả về []', () => __eq(pickForAutomation([]), []));`,
+  },
+  {
+    id: 'at-proj-inventory-page',
+    topic: 'Dự án thực tế · Page Object & dữ liệu',
+    level: 'Trung bình',
+    title: 'Page Object trang sản phẩm',
+    prompt: 'Trên SauceDemo mỗi phần tử có thuộc tính `data-test` (cấu hình `testIdAttribute: "data-test"` để `getByTestId` đọc thuộc tính này). Viết `class InventoryPage` nhận `page` qua constructor. Kết quả: `goto()` mở `/inventory.html`; `addToCart(slug)` bấm phần tử test id `add-to-cart-<slug>`, vd `addToCart("sauce-labs-backpack")` bấm `add-to-cart-sauce-labs-backpack`; `openCart()` bấm test id `shopping-cart-link`; `cartCount()` trả về số trên biểu tượng giỏ (test id `shopping-cart-badge`) dạng số. Lưu ý: giỏ trống thì trang không hiện phần tử này, mà `textContent()` gặp phần tử không tồn tại sẽ chờ tới hết giờ rồi báo lỗi — nên khi không có phần tử thì trả về `0`.',
+    hint: 'Ghép test id: "add-to-cart-" + slug. cartCount: const badge = this.page.getByTestId("shopping-cart-badge"); nếu await badge.count() bằng 0 thì return 0, ngược lại return Number(await badge.textContent()).',
+    kind: 'ts',
+    lang: 'TypeScript',
+    solution: `import type { Page } from '@playwright/test';
+
+class InventoryPage {
+  constructor(private page: Page) {}
+
+  async goto() {
+    await this.page.goto('/inventory.html');
+  }
+
+  async addToCart(slug: string) {
+    await this.page.getByTestId(\`add-to-cart-\${slug}\`).click();
+  }
+
+  async openCart() {
+    await this.page.getByTestId('shopping-cart-link').click();
+  }
+
+  async cartCount(): Promise<number> {
+    const badge = this.page.getByTestId('shopping-cart-badge');
+    if ((await badge.count()) === 0) return 0; // giỏ trống: không có badge
+    return Number(await badge.textContent());
+  }
+}`,
+    tests: `${FAKE_PAGE}
+function __badgePage(text) {
+  const p = __fakePage();
+  const base = p.getByTestId;
+  p.getByTestId = (t) => {
+    const d = 'testid:' + t;
+    const read = (m) => async () => { p.calls.push(d + '.' + m + '()'); if (!text) throw new Error('Timeout 5000ms: không tìm thấy ' + d + ' (giỏ trống thì trang không có phần tử này)'); return text; };
+    return { ...base(t), count: async () => { p.calls.push(d + '.count()'); return text ? 1 : 0; }, isVisible: async () => { p.calls.push(d + '.isVisible()'); return !!text; }, textContent: read('textContent'), innerText: read('innerText') };
+  };
+  return p;
+}
+__t('goto() mở /inventory.html', async () => { const p = __fakePage(); await new InventoryPage(p).goto(); __eq(p.calls, ['goto("/inventory.html")']); });
+__t('addToCart() bấm đúng nút theo slug', async () => {
+  const p = __fakePage();
+  await new InventoryPage(p).addToCart('sauce-labs-backpack');
+  __eq(p.calls, ['testid:add-to-cart-sauce-labs-backpack.click()']);
+});
+__t('openCart() bấm biểu tượng giỏ', async () => { const p = __fakePage(); await new InventoryPage(p).openCart(); __eq(p.calls, ['testid:shopping-cart-link.click()']); });
+__t('cartCount() trả về số', async () => {
+  const p = __badgePage('2');
+  __eq(await new InventoryPage(p).cartCount(), 2);
+  __ok(p.calls.some((c) => c.startsWith('testid:shopping-cart-badge.')), 'cần đọc phần tử có test id shopping-cart-badge');
+});
+__t('giỏ trống (không có badge) thì cartCount() trả về 0', async () => __eq(await new InventoryPage(__badgePage(null)).cartCount(), 0));`,
+  },
+  {
+    id: 'at-proj-user-factory',
+    topic: 'Dự án thực tế · Page Object & dữ liệu',
+    level: 'Trung bình',
+    title: 'Sinh dữ liệu khách hàng không trùng',
+    prompt: 'Các test chạy song song không được dùng chung một bộ dữ liệu. Viết hàm `createCustomerFactory(prefix)` trả về một hàm `build(overrides)`. Kết quả: mỗi lần gọi `build()` trả về object mới `{ firstName, lastName, email, postalCode }` với `firstName` là `"Test"`, `lastName` là `"User<n>"`, `email` là `"<prefix>+<n>@example.com"`, `postalCode` là `"10000"`, trong đó `n` bắt đầu từ `1` và tăng sau mỗi lần gọi; trường nào có trong `overrides` thì thay giá trị mặc định. Hai factory khác nhau đếm riêng.',
+    hint: 'Dùng closure: biến let n = 0 nằm trong createCustomerFactory, mỗi lần build thì n += 1. Gộp bằng spread: return { ...defaults, ...overrides }.',
+    kind: 'ts',
+    lang: 'TypeScript',
+    solution: `interface Customer {
+  firstName: string;
+  lastName: string;
+  email: string;
+  postalCode: string;
+}
+
+function createCustomerFactory(prefix: string) {
+  let n = 0;
+  return function build(overrides: Partial<Customer> = {}): Customer {
+    n += 1;
+    return {
+      firstName: 'Test',
+      lastName: \`User\${n}\`,
+      email: \`\${prefix}+\${n}@example.com\`,
+      postalCode: '10000',
+      ...overrides,
+    };
+  };
+}`,
+    tests: `__t('lần gọi đầu tiên', () => __eq(createCustomerFactory('qa')(), { firstName: 'Test', lastName: 'User1', email: 'qa+1@example.com', postalCode: '10000' }));
+__t('số thứ tự tăng, email không trùng', () => {
+  const build = createCustomerFactory('qa');
+  const a = build(); const b = build(); const c = build();
+  __eq([a.email, b.email, c.email], ['qa+1@example.com', 'qa+2@example.com', 'qa+3@example.com']);
+});
+__t('overrides thay giá trị mặc định', () => {
+  const build = createCustomerFactory('qa');
+  __eq(build({ postalCode: '' }), { firstName: 'Test', lastName: 'User1', email: 'qa+1@example.com', postalCode: '' });
+});
+__t('hai factory đếm riêng', () => {
+  const a = createCustomerFactory('a'); const b = createCustomerFactory('b');
+  a(); a();
+  __eq(b().email, 'b+1@example.com');
+});
+__t('mỗi lần trả về object mới', () => { const build = createCustomerFactory('x'); __ok(build() !== build(), 'hai lần gọi trả về cùng một object'); });`,
+  },
+  {
+    id: 'at-proj-checkout-spec',
+    topic: 'Dự án thực tế · test E2E',
+    level: 'Khó',
+    title: 'Test E2E luồng thanh toán',
+    prompt: 'Dùng các Page Object `LoginPage`, `InventoryPage`, `CheckoutPage` (giả sử đã có) và một fixture cung cấp chúng, viết file `tests/checkout.spec.ts` gồm hai test. (1) Đăng nhập `standard_user`, thêm `sauce-labs-backpack` và `sauce-labs-bike-light`, kiểm giỏ hiện `2`, thanh toán với thông tin hợp lệ và kiểm tiêu đề `Thank you for your order!`. (2) Thanh toán bỏ trống mã bưu chính thì thấy lỗi `Error: Postal Code is required`. Kết quả: file chạy được, mật khẩu đọc từ biến môi trường, không có `waitForTimeout`.',
+    hint: 'Tạo fixture bằng test.extend<{ loginPage: LoginPage; … }>. Dùng beforeEach cho bước đăng nhập + thêm hàng chung. Kiểm bằng expect(locator).toHaveText(...) — tự chờ, không cần sleep.',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    solution: `// Giả sử Page Object có: InventoryPage.cartBadge = page.getByTestId('shopping-cart-badge');
+// CheckoutPage: start(), fillInfo(), finish(), completeHeader, error.
+
+// playwright.config.ts (phần liên quan)
+import 'dotenv/config'; // npm i -D dotenv — nạp SAUCE_PASSWORD từ .env
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  use: {
+    baseURL: 'https://www.saucedemo.com',
+    testIdAttribute: 'data-test', // getByTestId đọc thuộc tính data-test
+  },
+});
+
+// fixtures/index.ts
+import { test as base } from '@playwright/test';
+import { LoginPage } from '../pages/login-page';
+import { InventoryPage } from '../pages/inventory-page';
+import { CheckoutPage } from '../pages/checkout-page';
+
+type Pages = { loginPage: LoginPage; inventoryPage: InventoryPage; checkoutPage: CheckoutPage };
+
+export const test = base.extend<Pages>({
+  loginPage: async ({ page }, use) => use(new LoginPage(page)),
+  inventoryPage: async ({ page }, use) => use(new InventoryPage(page)),
+  checkoutPage: async ({ page }, use) => use(new CheckoutPage(page)),
+});
+export { expect } from '@playwright/test';
+
+// tests/checkout.spec.ts
+import { test, expect } from '../fixtures';
+
+test.describe('Thanh toán', () => {
+  test.beforeEach(async ({ loginPage, inventoryPage }) => {
+    await loginPage.goto();
+    await loginPage.login('standard_user', process.env.SAUCE_PASSWORD!);
+    await inventoryPage.addToCart('sauce-labs-backpack');
+    await inventoryPage.addToCart('sauce-labs-bike-light');
+    await expect(inventoryPage.cartBadge).toHaveText('2');
+    await inventoryPage.openCart();
+  });
+
+  test('thanh toán thành công', { tag: '@smoke' }, async ({ checkoutPage }) => {
+    await checkoutPage.start();
+    await checkoutPage.fillInfo({ firstName: 'Test', lastName: 'User1', postalCode: '10000' });
+    await checkoutPage.finish();
+    await expect(checkoutPage.completeHeader).toHaveText('Thank you for your order!');
+  });
+
+  test('bỏ trống mã bưu chính thì báo lỗi', async ({ checkoutPage }) => {
+    await checkoutPage.start();
+    await checkoutPage.fillInfo({ firstName: 'Test', lastName: 'User2', postalCode: '' });
+    await expect(checkoutPage.error).toHaveText('Error: Postal Code is required');
+  });
+});`,
+    checklist: [
+      'Test dùng Page Object qua fixture, không gọi page.getBy… trực tiếp trong test.',
+      'Bước chung (đăng nhập, thêm hàng) nằm trong beforeEach.',
+      'Mật khẩu đọc từ process.env (nạp .env bằng dotenv), không viết cứng.',
+      'Config có baseURL và testIdAttribute: "data-test".',
+      'Kiểm bằng assertion web-first (toHaveText), không có waitForTimeout.',
+      'Hai test độc lập: chạy riêng từng test vẫn qua.',
+      'Đã chạy thật trên máy và trên CI đều xanh.',
+    ],
+  },
+  {
+    id: 'at-proj-report-summary',
+    topic: 'Dự án thực tế · báo cáo',
+    level: 'Khó',
+    title: 'Tổng hợp báo cáo JSON, tìm test flaky',
+    prompt: 'Reporter `json` của Playwright cho ra cây `suites`; mỗi suite có thể có `suites` con và `specs`; mỗi spec có `tests`; mỗi test có mảng `results` theo thứ tự lần chạy (lần đầu rồi các lần retry), mỗi phần tử có `status` là `passed`, `failed`, `timedOut` hoặc `skipped`. Viết hàm `summarize(report)`. Kết quả: object `{ total, passed, failed, flaky, skipped }` đếm theo test — `flaky` khi lần chạy cuối `passed` nhưng có lần trước đó không qua; `passed` khi qua ngay từ lần đầu; `failed` khi lần cuối là `failed` hoặc `timedOut`; `skipped` khi lần cuối là `skipped`.',
+    hint: 'Viết hàm đệ quy walk(suite) duyệt suite.suites (có thể không có) và suite.specs. Với mỗi test: const last = results[results.length - 1].status; flaky khi last === "passed" && results.length > 1.',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `function summarize(report) {
+  const sum = { total: 0, passed: 0, failed: 0, flaky: 0, skipped: 0 };
+
+  function walk(suite) {
+    for (const child of suite.suites || []) walk(child);
+    for (const spec of suite.specs || []) {
+      for (const test of spec.tests) {
+        const results = test.results;
+        const last = results[results.length - 1].status;
+        sum.total += 1;
+        if (last === 'passed') {
+          if (results.length > 1) sum.flaky += 1;
+          else sum.passed += 1;
+        } else if (last === 'skipped') {
+          sum.skipped += 1;
+        } else {
+          sum.failed += 1;
+        }
+      }
+    }
+  }
+
+  for (const suite of report.suites) walk(suite);
+  return sum;
+}`,
+    tests: `const __r = (...statuses) => ({ results: statuses.map((status) => ({ status })) });
+const __report = {
+  suites: [
+    {
+      title: 'login.spec.ts',
+      specs: [
+        { title: 'đăng nhập đúng', tests: [__r('passed'), __r('passed')] },
+        { title: 'sai mật khẩu', tests: [__r('failed', 'passed')] },
+      ],
+    },
+    {
+      title: 'checkout.spec.ts',
+      specs: [],
+      suites: [
+        {
+          title: 'Thanh toán',
+          specs: [
+            { title: 'thành công', tests: [__r('timedOut', 'timedOut')] },
+            { title: 'mã giảm giá', tests: [__r('skipped')] },
+            { title: 'bỏ trống form', tests: [__r('failed')] },
+          ],
+        },
+      ],
+    },
+  ],
+};
+__t('đếm đúng cả suite lồng nhau', () => __eq(summarize(__report), { total: 6, passed: 2, failed: 2, flaky: 1, skipped: 1 }));
+__t('báo cáo rỗng', () => __eq(summarize({ suites: [] }), { total: 0, passed: 0, failed: 0, flaky: 0, skipped: 0 }));
+__t('trượt cả lần retry là failed', () => __eq(summarize({ suites: [{ specs: [{ tests: [__r('failed', 'failed')] }] }] }).failed, 1));`,
+  },
+  {
+    id: 'at-proj-bug-report',
+    topic: 'Dự án thực tế · báo cáo',
+    level: 'Dễ',
+    title: 'Viết bug report từ test trượt',
+    prompt: 'Test `xoá sản phẩm khỏi giỏ` trên CI trượt với log bên dưới; bạn mở trace và thấy sau khi bấm Remove, sản phẩm biến mất nhưng số trên biểu tượng giỏ vẫn là `2`. Chạy tay lại vẫn bị. Kết quả: một bug report có tiêu đề, môi trường, các bước tái hiện, kết quả mong đợi, kết quả thực tế, mức độ, và bằng chứng đính kèm.',
+    hint: 'Tiêu đề nêu vị trí + hiện tượng. Bước tái hiện viết cho người không đọc code test. Bằng chứng: ảnh chụp, video hoặc trace.zip của Playwright, link lần chạy CI.',
+    kind: 'self',
+    lang: 'Text',
+    fixture: `✘ [chromium] › tests/cart.spec.ts:18:7 › Giỏ hàng › xoá sản phẩm khỏi giỏ (5.1s)
+
+  Error: Timed out 5000ms waiting for expect(locator).toHaveText(expected)
+
+  Locator: getByTestId('shopping-cart-badge')
+  Expected string: "1"
+  Received string: "2"
+
+    22 |     await cartPage.remove('sauce-labs-backpack');
+  > 23 |     await expect(inventoryPage.cartBadge).toHaveText('1');
+       |                                           ^
+
+  attachment #1: trace (application/zip)
+  test-results/cart-xoa-san-pham-chromium/trace.zip`,
+    solution: `Tiêu đề: [Giỏ hàng] Xoá sản phẩm khỏi giỏ nhưng số trên biểu tượng giỏ không giảm
+
+Môi trường: https://www.saucedemo.com · Chromium 1xx · CI (GitHub Actions) và chạy tay trên Windows 11
+Tài khoản: standard_user
+
+Các bước tái hiện:
+1. Đăng nhập bằng standard_user.
+2. Thêm "Sauce Labs Backpack" và "Sauce Labs Bike Light" vào giỏ.
+3. Bấm biểu tượng giỏ hàng.
+4. Bấm Remove ở dòng "Sauce Labs Backpack".
+
+Kết quả mong đợi: Sản phẩm biến mất khỏi giỏ và số trên biểu tượng giỏ giảm từ 2 xuống 1.
+Kết quả thực tế: Sản phẩm biến mất nhưng số trên biểu tượng giỏ vẫn là 2 (tải lại trang vẫn là 2).
+
+Mức độ: Major — số lượng giỏ sai, người dùng có thể thanh toán nhầm.
+Tần suất: 5/5 lần.
+
+Bằng chứng: trace.zip (mở bằng npx playwright show-trace), ảnh chụp màn hình, link lần chạy CI #123.
+Test tự động: tests/cart.spec.ts:18 — tạm đánh dấu test.fail() kèm link bug cho tới khi sửa.`,
+    checklist: [
+      'Tiêu đề nêu được chỗ lỗi và hiện tượng, đọc là hiểu.',
+      'Bước tái hiện viết cho người không xem code test.',
+      'Tách rõ kết quả mong đợi và thực tế.',
+      'Đã xác nhận lỗi tái hiện bằng tay, không phải do test viết sai.',
+      'Có bằng chứng (trace / ảnh / video / link CI) và mức độ.',
+    ],
+  },
+  {
+    id: 'at-proj-readme',
+    topic: 'Dự án thực tế · portfolio',
+    level: 'Dễ',
+    title: 'README cho repo portfolio',
+    prompt: 'Nhà tuyển dụng thường chỉ đọc README trong một phút. Viết `README.md` cho repo dự án SauceDemo. Kết quả: có tên dự án kèm huy hiệu trạng thái CI, công nghệ dùng, các kịch bản đã tự động, cấu trúc thư mục rút gọn, cách cài và chạy (kể cả biến môi trường cần có), và cách xem báo cáo.',
+    hint: 'Huy hiệu GitHub Actions: ![CI](https://github.com/<user>/<repo>/actions/workflows/playwright.yml/badge.svg). Viết lệnh trong khối code để người đọc copy được.',
+    kind: 'self',
+    lang: 'Markdown',
+    solution: `# SauceDemo — Playwright automation
+
+![CI](https://github.com/<user>/saucedemo-playwright/actions/workflows/playwright.yml/badge.svg)
+
+Bộ test tự động cho trang demo https://www.saucedemo.com, viết bằng Playwright + TypeScript theo Page Object Model.
+
+## Công nghệ
+Playwright · TypeScript · Page Object Model · GitHub Actions · HTML report
+
+## Kịch bản đã tự động
+- Đăng nhập: đúng, sai mật khẩu, tài khoản bị khoá
+- Giỏ hàng: thêm, xoá, số lượng trên biểu tượng giỏ
+- Thanh toán: thành công, bỏ trống thông tin
+- Sắp xếp sản phẩm theo giá
+
+## Cấu trúc
+\`\`\`
+pages/      Page Object
+fixtures/   Fixture cung cấp Page Object
+tests/      Test theo tính năng
+test-data/  Dữ liệu giả
+\`\`\`
+
+## Cài và chạy
+\`\`\`bash
+npm ci
+npx playwright install --with-deps
+cp .env.example .env   # điền SAUCE_PASSWORD (config nạp bằng dotenv)
+npx playwright test
+\`\`\`
+
+Chỉ chạy smoke: \`npx playwright test --grep @smoke\`
+
+## Báo cáo
+\`npx playwright show-report\` — trên CI, tải artifact \`playwright-report\` ở tab Actions.`,
+    checklist: [
+      'Có huy hiệu CI để người xem biết test đang xanh.',
+      'Liệt kê kịch bản đã làm, không chỉ công nghệ.',
+      'Lệnh cài và chạy copy là chạy được trên máy mới.',
+      'Nêu biến môi trường cần có, không để lộ giá trị thật.',
+      'Repo để public, có .gitignore, lịch sử commit rõ ràng.',
+    ],
+  },
+  {
+    id: 'at-iv-duplicates',
+    topic: 'Phỏng vấn · live coding',
+    level: 'Dễ',
+    title: 'Tìm phần tử bị trùng',
+    prompt: 'Câu hay gặp khi phỏng vấn: viết hàm `findDuplicates(items)` tìm các giá trị xuất hiện từ 2 lần trở lên trong mảng (vd danh sách email đăng ký). Kết quả: mảng các giá trị trùng, mỗi giá trị chỉ một lần, theo thứ tự lần đầu nó bị lặp lại; không có giá trị trùng thì trả về `[]`. Cố gắng chỉ duyệt mảng một lần.',
+    hint: 'Dùng hai Set: seen (đã gặp) và dup (đã ghi nhận trùng). Gặp giá trị đã có trong seen mà chưa có trong dup thì đẩy vào kết quả.',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `function findDuplicates(items) {
+  const seen = new Set();
+  const dup = new Set();
+  const result = [];
+  for (const item of items) {
+    if (seen.has(item) && !dup.has(item)) {
+      dup.add(item);
+      result.push(item);
+    }
+    seen.add(item);
+  }
+  return result;
+}`,
+    tests: `__t('tìm email trùng', () => __eq(findDuplicates(['a@x.vn', 'b@x.vn', 'a@x.vn', 'c@x.vn', 'b@x.vn', 'a@x.vn']), ['a@x.vn', 'b@x.vn']));
+__t('thứ tự theo lần đầu bị lặp', () => __eq(findDuplicates([3, 1, 1, 3]), [1, 3]));
+__t('không trùng trả về []', () => __eq(findDuplicates([1, 2, 3]), []));
+__t('mảng rỗng trả về []', () => __eq(findDuplicates([]), []));`,
+  },
+  {
+    id: 'at-iv-brackets',
+    topic: 'Phỏng vấn · live coding',
+    level: 'Trung bình',
+    title: 'Kiểm tra dấu ngoặc cân bằng',
+    prompt: 'Viết hàm `isBalanced(text)` kiểm tra các dấu ngoặc `()`, `[]`, `{}` trong chuỗi có đóng mở đúng cặp và đúng thứ tự không (các ký tự khác bỏ qua). Kết quả: `true` hoặc `false`; vd `isBalanced("{ a: [1, (2)] }")` là `true`, `isBalanced("([)]")` là `false`, chuỗi rỗng là `true`.',
+    hint: 'Dùng mảng làm ngăn xếp: gặp ngoặc mở thì push, gặp ngoặc đóng thì pop và so với ngoặc mở tương ứng. Hết chuỗi mà ngăn xếp còn phần tử là sai.',
+    kind: 'js',
+    lang: 'JavaScript',
+    solution: `function isBalanced(text) {
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  for (const ch of text) {
+    if (ch === '(' || ch === '[' || ch === '{') {
+      stack.push(ch);
+    } else if (ch in pairs) {
+      if (stack.pop() !== pairs[ch]) return false;
+    }
+  }
+  return stack.length === 0;
+}`,
+    tests: `__t('lồng nhau đúng', () => __eq(isBalanced('{ a: [1, (2)] }'), true));
+__t('sai thứ tự', () => __eq(isBalanced('([)]'), false));
+__t('thiếu ngoặc đóng', () => __eq(isBalanced('(()'), false));
+__t('ngoặc đóng đứng đầu', () => __eq(isBalanced(')('), false));
+__t('chuỗi rỗng là true', () => __eq(isBalanced(''), true));
+__t('không có ngoặc là true', () => __eq(isBalanced('abc'), true));`,
+  },
+  {
+    id: 'at-iv-fix-flaky',
+    topic: 'Phỏng vấn · đọc & sửa test',
+    level: 'Trung bình',
+    title: 'Sửa test flaky',
+    prompt: 'Người phỏng vấn đưa đoạn test bên dưới: lúc qua lúc trượt trên CI. Chỉ ra các vấn đề và viết lại test. Kết quả: danh sách vấn đề (mỗi vấn đề kèm lý do gây flaky hoặc khó bảo trì) và bản test đã sửa dùng locator theo vai trò/test id, assertion web-first, không chờ cứng.',
+    hint: 'Tìm: waitForTimeout, CSS nth-child phụ thuộc bố cục, thiếu await, đọc textContent rồi so bằng expect thường (không tự chờ), mật khẩu viết cứng.',
+    kind: 'self',
+    lang: 'Playwright · TypeScript',
+    fixture: `test('thêm vào giỏ', async ({ page }) => {
+  await page.goto('https://www.saucedemo.com');
+  await page.fill('#user-name', 'standard_user');
+  await page.fill('#password', 'secret_sauce');
+  page.click('#login-button');
+  await page.waitForTimeout(3000);
+  await page.click('div.inventory_item:nth-child(1) button');
+  const badge = await page.locator('.shopping_cart_badge').textContent();
+  expect(badge).toBe('1');
+});`,
+    solution: `// Vấn đề:
+// 1. page.click('#login-button') thiếu await — bước sau có thể chạy trước khi bấm xong.
+// 2. waitForTimeout(3000): chậm hơn 3s thì trượt, nhanh hơn thì phí thời gian.
+// 3. nth-child(1) phụ thuộc thứ tự sản phẩm — đổi sắp xếp là bấm nhầm.
+// 4. Đọc textContent rồi expect(...).toBe: chỉ đọc một lần, không tự chờ cập nhật.
+// 5. Mật khẩu viết cứng trong test; URL đầy đủ thay vì baseURL.
+// (Config cần baseURL: 'https://www.saucedemo.com' và testIdAttribute: 'data-test'.)
+
+import { test, expect } from '@playwright/test';
+
+test('thêm vào giỏ', async ({ page }) => {
+  await page.goto('/');
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill(process.env.SAUCE_PASSWORD!);
+  await page.getByRole('button', { name: 'Login' }).click();
+  await expect(page).toHaveURL(/inventory/);
+
+  await page.getByTestId('add-to-cart-sauce-labs-backpack').click();
+  await expect(page.getByTestId('shopping-cart-badge')).toHaveText('1');
+});`,
+    checklist: [
+      'Chỉ ra thiếu await ở bước bấm Login.',
+      'Thay waitForTimeout bằng chờ điều kiện (toHaveURL / toBeVisible).',
+      'Thay nth-child bằng locator gắn với sản phẩm cụ thể.',
+      'Dùng expect(locator).toHaveText thay vì đọc text rồi toBe.',
+      'Giải thích được vì sao mỗi thay đổi làm test ổn định hơn.',
+    ],
+  },
+  {
+    id: 'at-iv-pitch',
+    topic: 'Phỏng vấn · trình bày',
+    level: 'Trung bình',
+    title: 'Giới thiệu dự án automation trong 2 phút',
+    prompt: 'Câu gần như chắc chắn được hỏi: "Kể về framework automation bạn đã xây". Viết bài nói khoảng 2 phút về dự án SauceDemo (hoặc dự án của bạn). Kết quả: bài nói đi theo thứ tự bối cảnh → bạn đã làm gì (kiến trúc, lựa chọn công cụ và lý do) → khó khăn và cách giải quyết → kết quả bằng con số → điều sẽ cải thiện tiếp; kèm 3 câu hỏi người phỏng vấn có thể hỏi tiếp và ý trả lời.',
+    hint: 'Nói "tôi" thay vì "chúng tôi" ở phần mình làm. Con số phải là số thật của dự án bạn: số kịch bản, thời gian chạy, tỉ lệ flaky trước/sau. Chuẩn bị cho câu "Vì sao chọn Playwright?", "Xử lý test flaky thế nào?", "Dữ liệu test lấy ở đâu?".',
+    kind: 'self',
+    lang: 'Text',
+    solution: `Bối cảnh: Để chuyển từ test thủ công sang automation, tôi tự xây một bộ test cho trang bán hàng demo SauceDemo, mô phỏng quy trình làm việc thật.
+
+Tôi đã làm: Tôi dùng Playwright với TypeScript vì có auto-wait, chạy nhiều trình duyệt và có sẵn trace để điều tra lỗi. Code tổ chức theo Page Object Model, Page Object được đưa vào test qua fixture nên test chỉ còn các bước nghiệp vụ. Dữ liệu khách hàng sinh bằng factory để các test chạy song song không đụng nhau. Đăng nhập một lần bằng storageState để tiết kiệm thời gian.
+
+Khó khăn: Ban đầu vài test trượt ngẫu nhiên trên CI. Tôi mở trace, thấy nguyên nhân là chờ cứng bằng waitForTimeout và locator theo vị trí; tôi đổi sang assertion web-first và locator theo data-test, bật retries chỉ trên CI và theo dõi test flaky trong báo cáo.
+
+Kết quả: <số> kịch bản cho đăng nhập, giỏ hàng, thanh toán; chạy trên Chromium và Firefox trong <số> phút nhờ chia shard; CI chạy mỗi pull request và hằng đêm; tỉ lệ flaky giảm từ <số>% xuống 0.
+
+Tiếp theo: thêm test API để tạo dữ liệu nhanh hơn qua giao diện, và kiểm thử trực quan cho trang sản phẩm.
+
+Câu hỏi tiếp có thể gặp:
+1. Vì sao Playwright mà không phải Selenium? → auto-wait, trace viewer, chạy song song sẵn, một API cho nhiều trình duyệt; nhưng Selenium có cộng đồng lớn và hỗ trợ nhiều ngôn ngữ hơn.
+2. Test flaky xử lý thế nào? → tái hiện bằng --repeat-each, đọc trace tìm nguyên nhân gốc, sửa chờ/locator/dữ liệu; retries chỉ để giảm nhiễu, không che lỗi.
+3. Test nào không nên tự động? → test khám phá, kiểm tra cảm nhận giao diện, tính năng thay đổi liên tục hoặc chỉ chạy một lần.`,
+    checklist: [
+      'Đúng thứ tự: bối cảnh → việc mình làm → khó khăn → kết quả → hướng tiếp.',
+      'Nêu lý do chọn công cụ / thiết kế, không chỉ liệt kê tên công nghệ.',
+      'Có ít nhất một khó khăn thật và cách mình giải quyết.',
+      'Kết quả có con số của chính dự án (không bịa).',
+      'Đã tập nói thành tiếng, bấm giờ khoảng 2 phút.',
+    ],
+  },
+];
+
 export const AUTOMATION_TRACKS: AutoTrack[] = [
   {
     id: 'm1',
@@ -1619,7 +2183,7 @@ export const AUTOMATION_TRACKS: AutoTrack[] = [
     label: 'Tháng 6',
     content: 'Dự án thực tế, phỏng vấn',
     goal: 'Chuẩn bị ứng tuyển Junior Automation Tester',
-    exercises: [],
+    exercises: M6,
     links: [
       { label: 'Phỏng vấn', href: '/interview', note: 'Luyện trả lời câu hỏi phỏng vấn QA/Automation.' },
       { label: 'English · Mock interview', href: '/english', note: 'Luyện phỏng vấn tiếng Anh.' },
