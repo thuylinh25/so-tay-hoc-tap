@@ -3,6 +3,7 @@ import { BookOpenText, CheckCircle2, CircleDashed, CircleDot, FileText, Globe, I
 import type { DocKind, Level } from '@/lib/content';
 import { levelLabel } from '@/lib/content';
 import type { Status } from '@/lib/store';
+import { Breadcrumb, type Crumb } from './breadcrumb';
 
 export const statusLabel: Record<Status, string> = {
   'not-started': 'Chưa học',
@@ -67,6 +68,7 @@ export function chipClass(active: boolean) {
  */
 export function PageHeader({
   eyebrow,
+  crumbs,
   title,
   icon,
   stat,
@@ -75,6 +77,8 @@ export function PageHeader({
   children,
 }: {
   eyebrow?: string;
+  /** Breadcrumb (sau "Trang chủ"), thay cho eyebrow. */
+  crumbs?: Crumb[];
   title: string;
   icon?: ReactNode;
   stat?: { value: string; label: string };
@@ -91,7 +95,7 @@ export function PageHeader({
           </span>
         )}
         <div className="min-w-0 flex-1">
-          {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+          {crumbs ? <Breadcrumb items={crumbs} /> : eyebrow && <div className="eyebrow">{eyebrow}</div>}
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
           {children && <div className="mt-2 max-w-[65ch] text-ink-2">{children}</div>}
         </div>

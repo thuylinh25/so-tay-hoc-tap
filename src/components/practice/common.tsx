@@ -99,7 +99,7 @@ export function SourceLink({ item }: { item: QaItem }) {
   );
 }
 
-export function Btn({ children, onClick, tone = 'default', className = '', ...rest }: { children: ReactNode; onClick?: () => void; tone?: 'primary' | 'default'; className?: string; disabled?: boolean; type?: 'button' | 'submit'; 'aria-expanded'?: boolean }) {
+export function Btn({ children, onClick, tone = 'default', className = '', ...rest }: { children: ReactNode; onClick?: () => void; tone?: 'primary' | 'default'; className?: string; disabled?: boolean; title?: string; type?: 'button' | 'submit'; 'aria-expanded'?: boolean }) {
   const t = tone === 'primary' ? 'border-accent bg-accent text-accent-ink hover:opacity-90' : 'border-line bg-surface text-ink hover:border-ink-2';
   return (
     <button type="button" onClick={onClick} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium motion-safe:transition disabled:opacity-50 ${t} ${className}`} {...rest}>

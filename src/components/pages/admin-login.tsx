@@ -43,7 +43,7 @@ export function AdminLogin() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 px-4 py-10 sm:px-8">
-      <PageHeader eyebrow="Admin" title="Đăng nhập quản trị" icon={<Lock className="size-6" />}>
+      <PageHeader crumbs={[{ label: 'Admin' }]} title="Đăng nhập quản trị" icon={<Lock className="size-6" />}>
         Chỉ admin mới tạo/sửa/xóa bài. Phiên được giữ bằng cookie; API được bảo vệ ở server.
       </PageHeader>
 

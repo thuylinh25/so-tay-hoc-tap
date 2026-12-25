@@ -187,7 +187,7 @@ export function ArticleForm() {
 
   return (
     <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
-      <PageHeader eyebrow="Thư viện" title="Bài viết mới" />
+      <PageHeader crumbs={[{ label: 'Thư viện', href: '/library' }, { label: 'Bài viết mới' }]} title="Bài viết mới" />
 
       <div className="flex flex-col gap-5">
         <label className="flex flex-col gap-1.5">

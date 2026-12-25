@@ -6,7 +6,7 @@ import { Bookmark, Languages, MessagesSquare, NotebookPen, Plus, Search, StickyN
 import { domains, getDoc, tocHeadings } from '@/lib/content';
 import { useQa } from '@/lib/qa';
 import { fold } from '@/lib/text';
-import { deleteItemNote, deleteQaNote, removeBookmark, saveResume, useLearning, type ItemNote } from '@/lib/store';
+import { deleteItemNote, deleteQaNote, removeBookmark, saveResume, useLearning, type ItemNote, readLearning } from '@/lib/store';
 import { NoteCard, NoteEditor, RichNoteText } from '../notes';
 import { stripNoteImages } from '@/lib/note-image';
 import { cardHover, EmptyState, KindIcon, PageHeader, formatDate } from '../ui';
@@ -15,7 +15,7 @@ export function BookmarksPage() {
   const s = useLearning();
   return (
     <div className="mx-auto flex w-full max-w-[880px] flex-col gap-8 px-4 py-8 sm:px-8">
-      <PageHeader eyebrow="Bookmark" title="Đã đánh dấu" icon={<Bookmark className="size-6" />} stat={{ value: String(s.bookmarks.length), label: 'bookmark' }}>
+      <PageHeader crumbs={[{ label: 'Bookmark' }]} title="Đã đánh dấu" icon={<Bookmark className="size-6" />} stat={{ value: String(s.bookmarks.length), label: 'bookmark' }}>
         Bookmark cả bài bằng nút trong trang đọc, hoặc bookmark từng mục bằng biểu tượng cạnh mục đó trong mục lục.
       </PageHeader>
       {!s.bookmarks.length && <EmptyState icon={<Bookmark className="size-6" />} title="Chưa có bookmark" />}
@@ -196,7 +196,7 @@ export function NotesPage() {
   const [creating, setCreating] = useState(false);
   const [restored, setRestored] = useState(false);
   useEffect(() => {
-    const pos = s.resume?.notes as { q?: string } | undefined;
+    const pos = readLearning().resume?.notes as { q?: string } | undefined;
     if (pos?.q) setQ(pos.q);
     setRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -254,7 +254,7 @@ export function NotesPage() {
   return (
     <div className="mx-auto flex w-full max-w-[880px] flex-col gap-8 px-4 py-8 sm:px-8">
       <PageHeader
-        eyebrow="Ghi chú"
+        crumbs={[{ label: 'Ghi chú' }]}
         title="Ghi chú cá nhân"
         icon={<NotebookPen className="size-6" />}
         stat={{ value: String(s.notes.length + qaEntries.length + itemEntries.length), label: 'ghi chú' }}

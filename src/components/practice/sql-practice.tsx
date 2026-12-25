@@ -9,10 +9,11 @@ import { EMPLOYEES_EXERCISES } from '@/lib/practice-employees';
 import { MYSTERY_STEPS } from '@/lib/practice-mystery';
 import { DATAQA_EXERCISES } from '@/lib/practice-dataqa';
 import { checkExercise, getTablePreviews, runUserQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
-import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, saveResume, useLearning } from '@/lib/store';
+import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, saveResume, useLearning, readLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { cardHover, PageHeader, ProgressBar, timeAgo } from '../ui';
 import { Btn } from './common';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 /** Đề bài: đoạn trong dấu ` hiển thị dạng code. */
 function PromptText({ text }: { text: string }) {
@@ -256,6 +257,14 @@ function ExerciseView({
 
   return (
     <div className="flex flex-col gap-5">
+      <Breadcrumb
+        items={[
+          { label: 'Học tập' },
+          { label: 'Practice', onClick: onBack },
+          { label: DBS.find((d) => d.id === dbId)?.label ?? dbId, onClick: onBack },
+          { label: `Bài ${index + 1} — ${exercise.title}` },
+        ]}
+      />
       <div className="flex items-center gap-4">
         <ProgressBar value={total ? Math.round((doneIds.size / total) * 100) : 0} className="flex-1" />
         <span className="tabular text-sm text-muted">
@@ -313,8 +322,19 @@ function ExerciseView({
             />
           </div>
 
+          <ItemNote
+            key={exercise.id}
+            note={s.itemNotes?.[`practice:${exercise.id}`]}
+            onSave={(t) => saveItemNote(`practice:${exercise.id}`, noteLabel, t, `/practice?ex=${exercise.id}`)}
+            onDelete={() => deleteItemNote(`practice:${exercise.id}`)}
+            onMove={(x, y) => moveItemNote(`practice:${exercise.id}`, x, y)}
+            createLabel="Tạo note"
+            title={`Bài ${index + 1} — ${exercise.title}`}
+            placeholder="Ghi lại kiến thức rút ra từ bài này…"
+          />
+
           <div className="flex flex-wrap gap-2">
-            <Btn onClick={onBack}>
+            <Btn onClick={() => onJump(index - 1)} disabled={index === 0} title={index === 0 ? 'Đây là bài đầu tiên' : 'Về bài trước'}>
               <ArrowLeft className="size-4" aria-hidden /> Quay lại
             </Btn>
             <Btn tone="primary" onClick={() => void doRun()} disabled={running}>
@@ -342,17 +362,6 @@ function ExerciseView({
               </Btn>
             )}
           </div>
-
-          <ItemNote
-            key={exercise.id}
-            note={s.itemNotes?.[`practice:${exercise.id}`]}
-            onSave={(t) => saveItemNote(`practice:${exercise.id}`, noteLabel, t, `/practice?ex=${exercise.id}`)}
-            onDelete={() => deleteItemNote(`practice:${exercise.id}`)}
-            onMove={(x, y) => moveItemNote(`practice:${exercise.id}`, x, y)}
-            createLabel="Tạo note"
-            title={`Bài ${index + 1} — ${exercise.title}`}
-            placeholder="Ghi lại kiến thức rút ra từ bài này…"
-          />
 
           {showHint && (
             <p className="rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm text-ink-2">{exercise.hint}</p>
@@ -475,7 +484,7 @@ export function SqlPractice() {
     const ex = new URLSearchParams(window.location.search).get('ex');
     if (!ex) {
       // Vào lại đúng chỗ đã dừng: database và bài đang làm dở.
-      const pos = s.resume?.practice as { dbId?: PracticeDbId; current?: number | null } | undefined;
+      const pos = readLearning().resume?.practice as { dbId?: PracticeDbId; current?: number | null } | undefined;
       if (pos?.dbId) setDbId(pos.dbId);
       if (pos?.current != null) setCurrent(pos.current);
       setRestored(true);
@@ -499,7 +508,7 @@ export function SqlPractice() {
       }
     }
     // Mã bài không tồn tại: quay về vị trí resume như vào trang bình thường.
-    const pos = s.resume?.practice as { dbId?: PracticeDbId; current?: number | null } | undefined;
+    const pos = readLearning().resume?.practice as { dbId?: PracticeDbId; current?: number | null } | undefined;
     if (pos?.dbId) setDbId(pos.dbId);
     if (pos?.current != null) setCurrent(pos.current);
     setRestored(true);
@@ -549,7 +558,7 @@ export function SqlPractice() {
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-8 px-4 py-8 sm:px-6">
       <PageHeader
-        eyebrow="Học tập"
+        crumbs={[{ label: 'Học tập' }, { label: 'Practice' }]}
         title="Practice SQL"
         icon={<Terminal className="size-6" />}
         stat={{ value: `${exercises.length ? Math.round((doneIds.size / exercises.length) * 100) : 0}%`, label: 'hoàn thành' }}
@@ -578,7 +587,7 @@ export function SqlPractice() {
       </div>
 
       {(() => {
-        // Lịch sử làm bài (giống QA): các bài đang làm dở ở cả năm database, gần nhất trước — bấm vào là làm tiếp đúng bài đó.
+        // Lịch sử làm bài: 10 bài làm gần nhất ở mọi database (đang dở và đã làm đúng), gần nhất trước — bấm vào là mở lại đúng bài đó.
         const lookup = new Map<string, { exercise: SqlExercise; db: PracticeDbId; index: number }>();
         EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'company', index: i }));
         CHINOOK_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'chinook', index: i }));
@@ -586,23 +595,24 @@ export function SqlPractice() {
         EMPLOYEES_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'employees', index: i }));
         MYSTERY_STEPS.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'mystery', index: i }));
         DATAQA_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'dataqa', index: i }));
-        const inProgress = Object.entries(s.practice ?? {})
-          .filter(([, a]) => a.sql?.trim() && !a.done)
+        const history = Object.entries(s.practice ?? {})
+          .filter(([, a]) => a.done || a.sql?.trim())
           .flatMap(([id, a]) => {
             const hit = lookup.get(id);
-            return hit ? [{ id, at: a.at, ...hit }] : [];
+            return hit ? [{ id, at: a.at, done: !!a.done, ...hit }] : [];
           })
-          .sort((x, y) => y.at - x.at);
+          .sort((x, y) => y.at - x.at)
+          .slice(0, 10);
         return (
           <section className="flex flex-col gap-3">
             <h2 className="eyebrow">Lịch sử làm bài</h2>
-            {inProgress.length === 0 ? (
+            {history.length === 0 ? (
               <p className="rounded-xl border border-dashed border-line bg-surface px-4 py-3.5 text-sm text-muted">
-                Chưa có bài nào đang làm dở. Mở một bài và bắt đầu viết SQL — bài đang dở sẽ hiện ở đây để bạn làm tiếp.
+                Chưa làm bài nào. Mở một bài và bắt đầu viết SQL — bài vừa làm sẽ hiện ở đây để bạn mở lại.
               </p>
             ) : (
               <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-              {inProgress.map(({ id, at, exercise, db, index }) => (
+              {history.map(({ id, at, done, exercise, db, index }) => (
                 <li key={id} className="flex items-center gap-2 px-4 py-3">
                   <button
                     type="button"
@@ -614,9 +624,10 @@ export function SqlPractice() {
                   >
                     <span className="font-medium">{exercise.title}</span>
                     <span className="text-xs text-muted">
-                      {DBS.find((d) => d.id === db)?.label ?? db} · Đang làm dở · {timeAgo(at)}
+                      {DBS.find((d) => d.id === db)?.label ?? db} · {done ? <span className="text-success">Đã làm đúng</span> : 'Đang làm dở'} · {timeAgo(at)}
                     </span>
                   </button>
+                  {!done && (
                   <button
                     type="button"
                     aria-label="Xoá bản nháp này"
@@ -628,6 +639,7 @@ export function SqlPractice() {
                   >
                     <Trash2 className="size-4" aria-hidden />
                   </button>
+                  )}
                 </li>
               ))}
               </ul>

@@ -216,6 +216,16 @@ function getSnapshot() {
   return state;
 }
 
+/**
+ * Đọc trạng thái hiện tại ngoài render (vd. trong useEffect khôi phục vị trí khi mount).
+ * Lúc hydrate, useLearning() trả EMPTY ở lần render đầu, nên effect mount đọc giá trị đó sẽ
+ * thấy rỗng rồi ghi đè vị trí đã lưu.
+ */
+export function readLearning(): LearningState {
+  load();
+  return state;
+}
+
 export function useLearning(): LearningState {
   return useSyncExternalStore(subscribe, getSnapshot, () => EMPTY);
 }

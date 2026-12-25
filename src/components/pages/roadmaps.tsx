@@ -5,6 +5,7 @@ import { ArrowRight, Check, Map } from 'lucide-react';
 import { docSummary, getDoc, getRoadmap, getTopic, roadmaps, type Roadmap } from '@/lib/content';
 import { percentDone, statusOf, useLearning, type LearningState } from '@/lib/store';
 import { KindIcon, LevelBadge, PageHeader, ProgressBar } from '../ui';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 type NodeState = 'completed' | 'current' | 'learning' | 'not-started';
 
@@ -32,7 +33,7 @@ export function RoadmapsIndex() {
   const s = useLearning();
   return (
     <div className="mx-auto flex w-full max-w-[880px] flex-col gap-8 px-4 py-8 sm:px-8">
-      <PageHeader eyebrow="Lộ trình" title="Lộ trình học">
+      <PageHeader crumbs={[{ label: 'Lộ trình' }]} title="Lộ trình học">
         Mỗi lộ trình là chuỗi tài liệu thật trong kho, xếp theo thứ tự nên học.
       </PageHeader>
       <ul className="grid gap-4 md:grid-cols-2">
@@ -106,7 +107,7 @@ export function RoadmapDetail({ id }: { id: string }) {
             <Map className="size-6" />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="eyebrow">Lộ trình</div>
+            <Breadcrumb items={[{ label: 'Lộ trình', href: '/roadmaps' }, { label: r.title }]} />
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">{r.title}</h1>
             <p className="mt-2 max-w-[65ch] text-ink-2">{r.description}</p>
           </div>

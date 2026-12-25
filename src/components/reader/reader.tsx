@@ -9,6 +9,7 @@ import { GalleryView, HtmlFrame, MarkdownBody, PdfView, scrollToHeading, type Bo
 import { Toc } from './toc';
 import { NotesPanel } from '../notes';
 import { cardHover, KindIcon, LevelBadge, ProgressBar, StatusBadge } from '../ui';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 const SPY_OFFSET = 110;
 
@@ -144,17 +145,14 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
         {/* Bài Markdown/PDF: khung bài rộng đúng cột chữ (72ch) để mục lục nằm sát bên, không bỏ trống giữa. */}
         <article className={`min-w-0 flex-1 ${compact ? '' : 'xl:max-w-[72ch]'}`}>
           <header className={`flex flex-col gap-3 rounded-2xl border border-line bg-gradient-to-br from-accent-soft via-surface to-surface ${compact ? 'mb-6 p-5' : 'mb-10 max-w-[72ch] p-5 sm:p-7'}`}>
-            <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted" aria-label="Breadcrumb">
-              <Link href="/library" className="hover:text-accent">
-                Thư viện
-              </Link>
-              <span aria-hidden>›</span>
-              <Link href={`/library#${doc.domain}`} className="hover:text-accent">
-                {domain?.title}
-              </Link>
-              <span aria-hidden>›</span>
-              <span>{topic?.title}</span>
-            </nav>
+            <Breadcrumb
+              items={[
+                { label: 'Thư viện', href: '/library' },
+                ...(domain ? [{ label: domain.title, href: `/library#${doc.domain}` }] : []),
+                ...(topic ? [{ label: topic.title }] : []),
+                { label: doc.title },
+              ]}
+            />
             <h1 className={`font-display font-bold tracking-tight ${compact ? 'text-2xl' : 'text-3xl sm:text-[2.1rem]'}`}>{doc.title}</h1>
             {doc.subtitle && <p className="text-ink-2">{doc.subtitle}</p>}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">

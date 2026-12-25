@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Layers, RotateCcw } from 'lucide-react';
 import { inScope, localizeAll, scopeLabel, shuffle, useQa, type QaItem } from '@/lib/qa';
-import { deleteQaNote, moveQaNote, nextInterval, reviewCard, saveQaNote, saveResume, useLearning, type LearningState, type Rating } from '@/lib/store';
+import { deleteQaNote, moveQaNote, nextInterval, reviewCard, saveQaNote, saveResume, useLearning, type LearningState, type Rating, readLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { EmptyState, PageHeader, ProgressBar } from '../ui';
 import { AnswerBody, Btn, Kbd, QaGate, QaLangSelect, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
@@ -42,7 +42,7 @@ export function Flashcards() {
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader
-        eyebrow="Học tập"
+        crumbs={[{ label: 'Học tập' }, { label: 'Flashcards' }]}
         title="Flashcards"
         icon={<Layers className="size-6" />}
         stat={Array.isArray(localized) ? { value: String(localized.length), label: 'thẻ' } : undefined}
@@ -64,7 +64,7 @@ function Deck({ all }: { all: QaItem[] }) {
   const [restored, setRestored] = useState(false);
   // Vào lại đúng chỗ đã dừng: phạm vi, số thẻ mới và lượt ôn đang dở.
   useEffect(() => {
-    const pos = s.resume?.flashcards as { scope?: string; newLimit?: number; queue?: string[] | null; done?: number } | undefined;
+    const pos = readLearning().resume?.flashcards as { scope?: string; newLimit?: number; queue?: string[] | null; done?: number } | undefined;
     if (pos) {
       if (pos.scope) setScope(pos.scope);
       if (pos.newLimit) setNewLimit(pos.newLimit);

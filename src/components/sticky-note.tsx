@@ -233,7 +233,7 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
           </>
         ) : (
           <>
-            <RichNoteText text={note!.text} className="min-h-64 text-[15px] leading-[1.65]" />
+            <RichNoteText text={note!.text} className="text-[15px] leading-[1.65]" />
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" onClick={remove} className={ghostBtn}>
                 Xoá

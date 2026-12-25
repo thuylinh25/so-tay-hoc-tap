@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, GraduationCap, RotateCcw, X } from 'lucide-react';
 import { choicesFor, inScope, localizeAll, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { deleteQaNote, moveQaNote, recordAnswer, saveQaNote, saveResume, saveSession, useLearning } from '@/lib/store';
+import { deleteQaNote, moveQaNote, recordAnswer, saveQaNote, saveResume, saveSession, useLearning, readLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, Kbd, QaGate, QaLangSelect, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
@@ -24,7 +24,7 @@ export function Quiz() {
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader
-        eyebrow="Học tập"
+        crumbs={[{ label: 'Học tập' }, { label: 'Quiz' }]}
         title="Quiz trắc nghiệm"
         icon={<GraduationCap className="size-6" />}
         stat={Array.isArray(localized) ? { value: String(localized.filter((i) => i.short.length > 0).length), label: 'câu hỏi' } : undefined}
@@ -46,7 +46,7 @@ function QuizRunner({ all }: { all: QaItem[] }) {
   const [restored, setRestored] = useState(false);
   // Vào lại đúng chỗ đã dừng: phạm vi, số câu và lượt làm đang dở (câu nào đã chọn gì).
   useEffect(() => {
-    const pos = s.resume?.quiz as
+    const pos = readLearning().resume?.quiz as
       | { scope?: string; size?: number; index?: number; questions?: { id: string; choices: string[]; picked: number | null }[] | null }
       | undefined;
     if (pos) {

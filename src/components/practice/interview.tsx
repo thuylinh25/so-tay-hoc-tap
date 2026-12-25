@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, History, Loader2, MessagesSquare, RotateCcw, Send, Timer, Trash2 } from 'lucide-react';
 import { gradeAnswer, type GradeResult } from '@/lib/grade';
 import { inScope, localizeAll, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
-import { clearDraft, deleteSessionSnapshot, recordAnswer, saveDraft, saveResume, saveSession, saveSessionSnapshot, useLearning, type DraftSession } from '@/lib/store';
+import { clearDraft, deleteSessionSnapshot, recordAnswer, saveDraft, saveResume, saveSession, saveSessionSnapshot, useLearning, type DraftSession, readLearning } from '@/lib/store';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
 import { AnswerBody, Btn, QaGate, QaLangSelect, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
 
@@ -33,7 +33,7 @@ export function Interview() {
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader
-        eyebrow="Học tập"
+        crumbs={[{ label: 'Học tập' }, { label: 'Luyện trả lời' }]}
         title="Luyện trả lời"
         icon={<MessagesSquare className="size-6" />}
         stat={Array.isArray(localized) ? { value: String(localized.length), label: 'câu hỏi' } : undefined}
@@ -98,13 +98,14 @@ function Session({ all }: { all: QaItem[] }) {
 
   // Vào lại đúng chỗ đã dừng: lựa chọn phạm vi/số câu/thời gian, và lượt đang làm dở mở thẳng vào câu đang dở.
   useEffect(() => {
-    const pos = s.resume?.qa as { scope?: string; size?: number; limit?: number } | undefined;
+    const pos = readLearning().resume?.qa as { scope?: string; size?: number; limit?: number } | undefined;
     if (pos) {
       if (pos.scope) setScope(pos.scope);
       if (pos.size) setSize(pos.size);
       if (pos.limit != null) setLimit(pos.limit);
     }
-    if (s.draft && s.draft.turns.some((t) => t.grade === null)) resumeFrom(s.draft);
+    const draft = readLearning().draft;
+    if (draft && draft.turns.some((t) => t.grade === null)) resumeFrom(draft);
     setRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

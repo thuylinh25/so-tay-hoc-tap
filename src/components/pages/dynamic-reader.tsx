@@ -11,6 +11,7 @@ import { Bookmark, Check, RotateCcw } from 'lucide-react';
 import { getCategory, getDomain, levelLabel, type Level } from '@/lib/content';
 import { isBookmarked, markOpened, setStatus, statusOf, toggleBookmark, useLearning } from '@/lib/store';
 import { StatusBadge } from '../ui';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 interface DynArticleFull {
   slug: string;
@@ -79,25 +80,14 @@ export function DynamicReader() {
   return (
     <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
       <div className="flex flex-col gap-3">
-        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted" aria-label="Breadcrumb">
-          <Link href="/library" className="hover:text-accent">
-            Thư viện
-          </Link>
-          {domain && (
-            <>
-              <span aria-hidden>›</span>
-              <Link href={`/library#${article.domain}`} className="hover:text-accent">
-                {domain.title}
-              </Link>
-            </>
-          )}
-          {category && category.id !== article.domain && (
-            <>
-              <span aria-hidden>·</span>
-              <span>{category.title}</span>
-            </>
-          )}
-        </nav>
+        <Breadcrumb
+          items={[
+            { label: 'Thư viện', href: '/library' },
+            ...(domain ? [{ label: domain.title, href: `/library#${article.domain}` }] : []),
+            ...(category && category.id !== article.domain ? [{ label: category.title }] : []),
+            { label: article.title },
+          ]}
+        />
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-[2.1rem]">{article.title}</h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
           <StatusBadge status={status} />

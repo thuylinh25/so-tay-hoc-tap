@@ -8,6 +8,7 @@ export const SOURCE_DIR = 'Tài liệu học';
 // layout: 'flat'  → bài nằm trực tiếp dưới category (không ép topic); phân loại sâu dùng tags của từng bài.
 export const categories = [
   { id: 'lap-trinh', title: 'Công nghệ thông tin', layout: 'tree', description: 'Automation, ngôn ngữ, web, database, DevOps, data/AI và khoa học máy tính.' },
+  { id: 'tieng-anh', title: 'Tiếng Anh', layout: 'tree', description: 'Tài liệu luyện thi và học tiếng Anh.' },
   { id: 'suc-khoe', title: 'Sức khỏe', layout: 'tree', description: 'Kiến thức sức khỏe sưu tập tự do. Tài liệu giáo dục, không thay thế chẩn đoán hoặc điều trị y tế.' },
 ];
 
@@ -22,6 +23,7 @@ export const domains = [
   { id: 'other', category: 'lap-trinh', title: 'Chưa phân loại', description: 'Tài liệu mới chưa được xếp vào taxonomy.' },
   // Sức khỏe: subcategory = domain. Thêm nhóm mới (Tác động cột sống, Bấm huyệt…) chỉ cần khai thêm domain + topic ở đây.
   { id: 'giai-phau', category: 'suc-khoe', title: 'Giải phẫu', description: 'Giải phẫu cơ – xương – mô mềm phục vụ trị liệu và tác động cột sống.' },
+  { id: 'ielts', category: 'tieng-anh', title: 'IELTS', description: 'Tài liệu luyện thi IELTS.' },
   { id: 'business-analysis', category: 'lap-trinh', title: 'Business Analysis', description: 'Phân tích nghiệp vụ: khơi gợi, mô hình hoá và quản lý yêu cầu.' },
 ];
 
@@ -58,6 +60,7 @@ export const topics = [
   { id: 'ba', domain: 'business-analysis', title: 'Business Analysis (BA)' },
   { id: 'automation-testing', domain: 'automation', title: 'Automation Testing' },
   { id: 'design', domain: 'web', title: 'Thiết kế UI/UX' },
+  { id: 'ielts-reading', domain: 'ielts', title: 'Reading' },
 ];
 
 // source: đường dẫn tương đối trong SOURCE_DIR (file, hoặc folder với tài liệu dạng ảnh).
@@ -223,7 +226,7 @@ export const docs = [
   { source: "HTTP2 vs HTTP3.md", slug: "http-2-vs-http-3", title: "HTTP/2 vs HTTP/3", topic: "networking", level: "intermediate", tags: [] },
   { source: "Firebase.md", slug: "firebase", title: "Firebase", topic: "mobile-testing", level: "intermediate", tags: [] },
   { source: "DNS.md", slug: "dns", title: "DNS", topic: "networking", level: "intermediate", tags: [] },
-  { source: "Blockchain.md", slug: "blockchain", title: "Blockchain", topic: "uncategorized", level: "intermediate", tags: [] },
+  { source: "Blockchain.md", slug: "blockchain", title: "Blockchain", topic: "system-design", level: "intermediate", tags: [] },
   { source: "VPS (Virtual Private Server).md", slug: "vps-virtual-private-server", title: "VPS (Virtual Private Server)", topic: "cloud", level: "intermediate", tags: [] },
   { source: "SSL (Secure Sockets Layer).md", slug: "ssl-secure-sockets-layer", title: "SSL (Secure Sockets Layer)", topic: "networking", level: "intermediate", tags: [] },
   { source: "Website vs Web App.md", slug: "website-vs-web-app", title: "Website vs Web App", topic: "backend", level: "intermediate", tags: [] },
@@ -240,7 +243,7 @@ export const docs = [
   { source: "Logstash.md", slug: "logstash", title: "Logstash", topic: "devops", level: "intermediate", tags: [] },
   { source: "Elasticsearch.md", slug: "elasticsearch", title: "Elasticsearch", topic: "devops", level: "intermediate", tags: [] },
   { source: "ELK Stack.md", slug: "elk-stack", title: "ELK Stack", topic: "devops", level: "intermediate", tags: [] },
-  { source: "File .md.md", slug: "file-md", title: "File .md", topic: "uncategorized", level: "beginner", tags: [] },
+  { source: "File .md.md", slug: "file-md", title: "File .md", topic: "git", level: "beginner", tags: [] },
   { source: "Hosts vs DNS.md", slug: "hosts-vs-dns", title: "Hosts vs DNS", topic: "networking", level: "intermediate", tags: [] },
   { source: "IP private vs IP public.md", slug: "ip-private-vs-ip-public", title: "IP private vs IP public", topic: "networking", level: "intermediate", tags: [] },
   { source: "NAT (Network Address Translation).md", slug: "nat-network-address-translation", title: "NAT (Network Address Translation)", topic: "networking", level: "intermediate", tags: [] },
@@ -328,11 +331,12 @@ export const docs = [
   { source: "AI.md", slug: "ai", title: "AI", topic: "ai-agent", level: "intermediate", tags: [] },
   { source: "Workflow Domain → DNS → Website.md", slug: "workflow-domain-dns-website", title: "Workflow Domain → DNS → Website", topic: "networking", level: "intermediate", tags: [] },
   { source: "QA skill.md", slug: "qa-skill", title: "QA skill", topic: "manual-testing", level: "intermediate", tags: [] },
+  { source: 'A&M IELTS _ Boost your comprehension_Cambridge_IELTS_11.pdf', slug: 'a-m-ielts-boost-your-comprehension-cambridge-ielts-11', title: 'A&M IELTS _ Boost your comprehension_Cambridge_IELTS_11', topic: 'ielts-reading', level: 'beginner', tags: [] },
   { source: "Mobile Testing.md", slug: "mobile-testing", title: "Mobile Testing", topic: "mobile-testing", level: "beginner", tags: [] },
 ];
 
 // File trong SOURCE_DIR không phải tài liệu học.
-export const ignore = [/\.lnk$/i, /^desktop\.ini$/i, /^thumbs\.db$/i, /^~\$/, /^sample\.md$/i];
+export const ignore = [/\.lnk$/i, /^desktop\.ini$/i, /^thumbs\.db$/i, /^~\$/, /^sample\.md$/i, /^Study note$/i];
 
 export const roadmaps = [
   {

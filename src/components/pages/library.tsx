@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Bookmark, Library as LibraryIcon, Plus, SearchX } from 'lucide-react';
 import { docSummary, type Doc } from '@/lib/content';
 import { useIsAdmin, useMergedContent } from '@/lib/dynamic';
-import { isBookmarked, percentDone, saveResume, statusOf, useLearning, type LearningState } from '@/lib/store';
+import { isBookmarked, percentDone, saveResume, statusOf, useLearning, type LearningState, readLearning } from '@/lib/store';
 import { cardHover, chipClass, EmptyState, KindIcon, LevelBadge, PageHeader, ProgressBar, StatusBadge, StatusIcon } from '../ui';
 
 const FILTERS = [
@@ -30,7 +30,7 @@ export function Library() {
   const [filter, setFilter] = useState<Filter>('all');
   const [restored, setRestored] = useState(false);
   useEffect(() => {
-    const pos = s.resume?.library as { filter?: Filter } | undefined;
+    const pos = readLearning().resume?.library as { filter?: Filter } | undefined;
     if (pos?.filter && FILTERS.some((f) => f.id === pos.filter)) setFilter(pos.filter);
     setRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -71,7 +71,7 @@ export function Library() {
   return (
     <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-8 px-4 py-8 sm:px-8">
       <PageHeader
-        eyebrow="Thư viện"
+        crumbs={[{ label: 'Thư viện' }]}
         title="Toàn bộ tài liệu"
         icon={<LibraryIcon className="size-6" />}
         stat={{ value: `${overallPct}%`, label: 'hoàn thành' }}

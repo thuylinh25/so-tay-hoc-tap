@@ -12,7 +12,8 @@ import { STAR_ITEMS, STAR_CATEGORIES } from '@/lib/english-star';
 import { STAR_VI } from '@/lib/english-star-vi';
 import { EXERCISE_ITEMS, EXERCISE_CATEGORIES } from '@/lib/english-exercise';
 import { EXERCISE_VI } from '@/lib/english-exercise-vi';
-import { deleteItemNote, moveItemNote, saveItemNote, saveResume, saveReviewPos, setReviewLang, useLearning } from '@/lib/store';
+import { deleteItemNote, moveItemNote, saveItemNote, saveResume, saveReviewPos, setReviewLang, useLearning, readLearning } from '@/lib/store';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 type ReviewLang = 'en' | 'vi';
 
@@ -433,7 +434,7 @@ export function EnglishPhrases() {
   const [exerciseCat, setExerciseCat] = useState('all');
   const [restored, setRestored] = useState(false);
   useEffect(() => {
-    const pos = s.reviewPos;
+    const pos = readLearning().reviewPos;
     if (pos) {
       if (['phrases', 'qa', 'mock', 'star', 'exercise'].includes(pos.book)) setBook(pos.book as Book);
       if (pos.cats?.phrases) setTopic(pos.cats.phrases);
@@ -531,8 +532,10 @@ export function EnglishPhrases() {
   );
 
   if (!restored) return <div className="mx-auto w-full max-w-[860px] px-4 py-8 sm:px-6" aria-hidden />;
+  const bookLabel: Record<Book, string> = { phrases: 'Cụm câu giao tiếp', qa: 'Hỏi đáp kỹ thuật QA', mock: 'Mock interview', star: 'STAR stories', exercise: 'Live exercise' };
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-6">
+      <Breadcrumb items={[{ label: 'Học tập' }, { label: 'Ôn tập' }, { label: bookLabel[effBook] }]} />
       <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-surface p-1" role="tablist" aria-label="Ngân hàng nội dung">
         {lang === 'en' && segBtn(effBook === 'phrases', () => pickBook('phrases'), 'Cụm câu giao tiếp')}
         {segBtn(effBook === 'qa', () => pickBook('qa'), 'Hỏi đáp kỹ thuật QA')}
