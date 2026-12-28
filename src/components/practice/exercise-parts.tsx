@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { useLearning } from '@/lib/store';
 
 /** Chữ thường + `code` trong backtick. */
 export function InlineCode({ text }: { text: string }) {
@@ -82,24 +83,29 @@ export function ExerciseTiles({
   doneIds: Set<string>;
   onJump: (i: number) => void;
 }) {
+  const s = useLearning();
+  const skippedIds = new Set(exercises.filter((e) => !doneIds.has(e.id) && s.practice?.[e.id]?.skipped).map((e) => e.id));
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-6 gap-1.5 min-[1350px]:grid-cols-5">
         {exercises.map((ex, i) => {
           const done = doneIds.has(ex.id);
+          const skipped = skippedIds.has(ex.id);
           const cur = i === current;
           return (
             <button
               key={ex.id}
               type="button"
               onClick={() => onJump(i)}
-              aria-label={`Bài ${i + 1}: ${ex.title}`}
+              aria-label={`Bài ${i + 1}: ${ex.title}${done ? ' (đã làm đúng)' : skipped ? ' (đã bỏ qua)' : ''}`}
               className={`flex h-9 items-center justify-center rounded-lg border text-[13px] motion-safe:transition-colors ${
                 cur
                   ? 'border-accent font-bold text-accent ring-1 ring-accent'
                   : done
                     ? 'border-success/50 bg-success/10 text-success hover:border-success'
-                    : 'border-line bg-surface text-muted hover:border-ink-2 hover:text-ink'
+                    : skipped
+                      ? 'border-warn/50 bg-warn/10 text-warn hover:border-warn'
+                      : 'border-line bg-surface text-muted hover:border-ink-2 hover:text-ink'
               }`}
             >
               {i + 1}
@@ -112,7 +118,10 @@ export function ExerciseTiles({
           <span className="size-2 rounded-full bg-success" aria-hidden /> Đã làm đúng ({doneIds.size})
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="size-2 rounded-full bg-line" aria-hidden /> Chưa làm ({exercises.length - doneIds.size})
+          <span className="size-2 rounded-full bg-warn" aria-hidden /> Đã bỏ qua ({skippedIds.size})
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="size-2 rounded-full bg-line" aria-hidden /> Chưa làm ({exercises.length - doneIds.size - skippedIds.size})
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="size-2 rounded-full border-2 border-accent" aria-hidden /> Bài hiện tại

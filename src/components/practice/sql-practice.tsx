@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Eye, EyeOff, Lightbulb, Loader2, Play, Terminal, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Eye, EyeOff, Lightbulb, Loader2, Play, SkipForward, Terminal, Trash2, Undo2, X } from 'lucide-react';
 import { EXERCISES, PRACTICE_TABLES, type SqlExercise } from '@/lib/practice';
 import { CHINOOK_EXERCISES, CHINOOK_TABLES } from '@/lib/practice-chinook';
 import { SAKILA_EXERCISES } from '@/lib/practice-sakila';
@@ -9,7 +9,7 @@ import { EMPLOYEES_EXERCISES } from '@/lib/practice-employees';
 import { MYSTERY_STEPS } from '@/lib/practice-mystery';
 import { DATAQA_EXERCISES } from '@/lib/practice-dataqa';
 import { checkExercise, getTablePreviews, locateErrorLine, runUserQuery, validateQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
-import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, saveResume, useLearning, readLearning } from '@/lib/store';
+import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, saveResume, setPracticeSkipped, useLearning, readLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { cardHover, PageHeader, ProgressBar, timeAgo } from '../ui';
 import { Btn } from './common';
@@ -284,15 +284,34 @@ function ExerciseView({
               {showAnswer ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
               {showAnswer ? 'Ẩn đáp án' : 'Xem đáp án'}
             </Btn>
+            <div className="ml-auto flex flex-wrap justify-end gap-2">
+            {!attempt?.done &&
+              (attempt?.skipped ? (
+                <Btn onClick={() => setPracticeSkipped(exercise.id, false)}>
+                  <Undo2 className="size-4" aria-hidden /> Bỏ dấu bỏ qua
+                </Btn>
+              ) : (
+                <Btn
+                  onClick={() => {
+                    setPracticeSkipped(exercise.id, true);
+                    if (isLast) onBack();
+                    else onJump(index + 1);
+                  }}
+                  title="Đánh dấu bài này là đã bỏ qua (làm sau) và sang bài tiếp"
+                >
+                  <SkipForward className="size-4" aria-hidden /> Bỏ qua
+                </Btn>
+              ))}
             {!isLast ? (
-              <Btn tone="primary" onClick={() => onJump(index + 1)} className="ml-auto">
+              <Btn tone="primary" onClick={() => onJump(index + 1)}>
                 Bài tiếp <ArrowRight className="size-4" aria-hidden />
               </Btn>
             ) : (
-              <Btn tone="primary" onClick={onBack} className="ml-auto">
+              <Btn tone="primary" onClick={onBack}>
                 Về danh sách
               </Btn>
             )}
+            </div>
           </div>
 
           {showHint && (
@@ -599,6 +618,7 @@ export function SqlPractice({ modeSwitch }: { modeSwitch?: ReactNode } = {}) {
           lastTopic = ex.topic;
           const done = doneIds.has(ex.id);
           const attempted = !!s.practice?.[ex.id]?.sql && !done;
+          const skipped = !done && !!s.practice?.[ex.id]?.skipped;
           return (
             <div key={ex.id} className="flex flex-col gap-2">
               {head && <h2 className="eyebrow mt-2">{head}</h2>}
@@ -609,14 +629,14 @@ export function SqlPractice({ modeSwitch }: { modeSwitch?: ReactNode } = {}) {
               >
                 <span
                   className={`flex size-9 shrink-0 items-center justify-center rounded-lg border text-[13px] font-semibold ${
-                    done ? 'border-success/50 bg-success/10 text-success' : 'border-line text-muted'
+                    done ? 'border-success/50 bg-success/10 text-success' : skipped ? 'border-warn/50 bg-warn/10 text-warn' : 'border-line text-muted'
                   }`}
                 >
                   {i + 1}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="font-medium">{ex.title}</span>
-                  <span className="text-xs text-muted">Mức {ex.level}{attempted ? ' · đang làm dở' : ''}</span>
+                  <span className="text-xs text-muted">Mức {ex.level}{skipped ? ' · đã bỏ qua' : attempted ? ' · đang làm dở' : ''}</span>
                 </span>
                 {done && <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />}
               </button>

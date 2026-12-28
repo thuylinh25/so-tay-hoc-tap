@@ -136,6 +136,8 @@ export interface PracticeAttempt {
   sql: string;
   done: boolean;
   at: number;
+  /** Người học bấm "Bỏ qua": chưa làm, để làm sau. Làm đúng thì tự bỏ dấu này. */
+  skipped?: boolean;
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
@@ -485,8 +487,17 @@ export function deletePracticeAttempt(id: string) {
 export function savePracticeAttempt(id: string, sql: string) {
   update((s) => ({
     ...s,
-    practice: { ...(s.practice ?? {}), [id]: { sql, done: s.practice?.[id]?.done ?? false, at: Date.now() } },
+    practice: { ...(s.practice ?? {}), [id]: { ...s.practice?.[id], sql, done: s.practice?.[id]?.done ?? false, at: Date.now() } },
   }));
+}
+
+/** Đánh dấu / bỏ dấu "Bỏ qua" cho một bài Practice (bài đã làm đúng thì không đánh dấu). */
+export function setPracticeSkipped(id: string, skipped: boolean) {
+  update((s) => {
+    const prev = s.practice?.[id];
+    if (prev?.done || !!prev?.skipped === skipped) return s;
+    return { ...s, practice: { ...(s.practice ?? {}), [id]: { sql: prev?.sql ?? '', done: false, at: prev?.at ?? Date.now(), skipped } } };
+  });
 }
 
 /** Chọn ngôn ngữ câu hỏi QA / Flashcards / Quiz (tiến độ dùng chung hai ngôn ngữ). */
