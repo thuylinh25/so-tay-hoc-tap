@@ -338,7 +338,8 @@ export function AutomationPractice({ modeSwitch }: { modeSwitch: ReactNode }) {
   const allDone = AUTOMATION_EXERCISES.filter((e) => s.practice?.[e.id]?.done).length;
 
   useEffect(() => {
-    const ex = new URLSearchParams(window.location.search).get('ex');
+    // ?ex= (từ trang Ghi chú), không thì bài mở gần nhất — kể cả khi lần trước đã quay về danh sách.
+    const ex = new URLSearchParams(window.location.search).get('ex') ?? (readLearning().resume?.practiceAutoLast as string | undefined);
     const hit = ex ? AUTOMATION_TRACKS.map((t) => ({ t, i: t.exercises.findIndex((e) => e.id === ex) })).find((x) => x.i >= 0) : undefined;
     if (hit) {
       setTrackId(hit.t.id);
@@ -355,6 +356,8 @@ export function AutomationPractice({ modeSwitch }: { modeSwitch: ReactNode }) {
   }, []);
   useEffect(() => {
     if (restored) saveResume('practiceAuto', { trackId, current });
+    if (restored && current !== null && track.exercises[current]) saveResume('practiceAutoLast', track.exercises[current].id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restored, trackId, current]);
 
   if (current !== null && track.exercises[current]) {

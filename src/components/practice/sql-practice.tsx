@@ -418,9 +418,9 @@ export function SqlPractice({ modeSwitch }: { modeSwitch?: ReactNode } = {}) {
               ? DATAQA_EXERCISES
               : MYSTERY_STEPS;
   const doneIds = new Set(exercises.filter((e) => s.practice?.[e.id]?.done).map((e) => e.id));
-  // Mở thẳng một bài khi đến từ trang Ghi chú (/practice?ex=<exerciseId>).
+  // Mở thẳng một bài: ?ex=<exerciseId> (từ trang Ghi chú), không thì bài mở gần nhất.
   useEffect(() => {
-    const ex = new URLSearchParams(window.location.search).get('ex');
+    const ex = new URLSearchParams(window.location.search).get('ex') ?? (readLearning().resume?.practiceLast as string | undefined);
     if (!ex) {
       // Vào lại đúng chỗ đã dừng: database và bài đang làm dở.
       const pos = readLearning().resume?.practice as { dbId?: PracticeDbId; current?: number | null } | undefined;
@@ -455,6 +455,9 @@ export function SqlPractice({ modeSwitch }: { modeSwitch?: ReactNode } = {}) {
   }, []);
   useEffect(() => {
     if (restored) saveResume('practice', { dbId, current });
+    // Nhớ bài mở gần nhất, kể cả khi đã quay về danh sách — lần sau vào Practice mở lại bài này.
+    if (restored && current !== null && exercises[current]) saveResume('practiceLast', exercises[current].id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restored, dbId, current]);
 
   useEffect(() => {
