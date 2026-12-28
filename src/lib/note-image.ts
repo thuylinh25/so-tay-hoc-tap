@@ -118,13 +118,38 @@ export async function compressNoteImage(file: File): Promise<CompressedNoteImage
   }
 }
 
-/** Chèn Markdown ảnh vào vị trí con trỏ, trả về nội dung mới + vị trí con trỏ sau ảnh. */
-export function insertNoteImage(text: string, start: number, end: number, dataUrl: string): { text: string; cursor: number } {
+/**
+ * Ô soạn ghi chú không hiện chuỗi base64 dài: mỗi ảnh hiện thành nhãn ngắn `![ảnh N]`,
+ * map nhãn → data URL giữ riêng; khi lưu/xem trước/copy thì đổi nhãn lại thành ảnh thật.
+ */
+export const NOTE_IMAGE_TOKEN_RE = /!\[(ảnh \d+)\](?!\()/g;
+
+/** Đổi mọi `![…](data:image…)` trong text thành nhãn `![ảnh N]`, ghi data URL vào map. */
+export function compactNoteImages(text: string, map: Map<string, string>): string {
+  let n = Math.max(0, ...[...map.keys()].map((k) => Number(k.slice(4)) || 0));
+  return text.replace(NOTE_IMAGE_MD_RE, (_m, _alt: string, url: string) => {
+    for (const [label, v] of map) if (v === url) return `![${label}]`;
+    const label = `ảnh ${++n}`;
+    map.set(label, url);
+    return `![${label}]`;
+  });
+}
+
+/** Đổi nhãn `![ảnh N]` có trong map lại thành Markdown ảnh đầy đủ. Nhãn lạ giữ nguyên. */
+export function expandNoteImages(text: string, map: Map<string, string>): string {
+  return text.replace(NOTE_IMAGE_TOKEN_RE, (m, label: string) => {
+    const url = map.get(label);
+    return url ? `![ảnh](${url})` : m;
+  });
+}
+
+/** Chèn Markdown ảnh (hoặc nhãn `token` thay cho nó) vào vị trí con trỏ, trả về nội dung mới + vị trí con trỏ sau ảnh. */
+export function insertNoteImage(text: string, start: number, end: number, dataUrl: string, token?: string): { text: string; cursor: number } {
   const before = text.slice(0, start);
   const after = text.slice(end);
   const lead = before && !before.endsWith('\n') ? '\n' : '';
   const tail = after && !after.startsWith('\n') ? '\n' : '';
-  const snippet = `${lead}![ảnh](${dataUrl})${tail}`;
+  const snippet = `${lead}${token ?? `![ảnh](${dataUrl})`}${tail}`;
   return { text: before + snippet + after, cursor: before.length + snippet.length };
 }
 

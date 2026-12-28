@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
 import { ImagePlus, Plus, X } from 'lucide-react';
 import { NOTE_QUOTA_MESSAGE } from '@/lib/note-image';
-import { RichNoteText, useNoteImageInsert } from './notes';
+import { NoteImageStrip, RichNoteText, useNoteImageInsert, useNoteImageStore } from './notes';
 import { timeAgo } from './ui';
 
 /** Dữ liệu tối thiểu của một tờ note vàng (dùng chung cho QaNote và ItemNote). */
@@ -41,7 +41,8 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
   const [text, setText] = useState('');
   const [saveError, setSaveError] = useState<string | null>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
-  const img = useNoteImageInsert(() => text, setText, taRef);
+  const store = useNoteImageStore();
+  const img = useNoteImageInsert(() => text, setText, taRef, store);
   const sheetRef = useRef<HTMLDivElement>(null);
   const stored = note?.x != null && note?.y != null ? { x: note.x, y: note.y } : null;
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
@@ -110,12 +111,12 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
   }, [text, editing]);
 
   function openEditor() {
-    setText(note?.text ?? '');
+    setText(store.compact(note?.text ?? ''));
     setEditing(true);
   }
 
   function save() {
-    const v = text.trim();
+    const v = store.expand(text).trim();
     if (v) {
       if (onSave(v) === false) {
         setSaveError(NOTE_QUOTA_MESSAGE);
@@ -187,6 +188,8 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
               value={text}
               onChange={(e) => setText(e.target.value)}
               onPaste={img.onPaste}
+              onCopy={img.onCopy}
+              onCut={img.onCut}
               onDrop={img.onDrop}
               onDragOver={img.onDragOver}
               autoFocus
@@ -194,6 +197,7 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
               placeholder={placeholder ?? 'Ghi lại kiến thức cần nhớ…'}
               className="min-h-80 w-full resize-none bg-transparent text-[15px] leading-[1.65] outline-none placeholder:text-[#a08c2e]"
             />
+            <NoteImageStrip store={store} text={text} className="mt-3" />
             {(img.error || saveError) && (
               <p role="alert" className="mt-3 rounded-lg bg-[#45400d]/10 px-3 py-2 text-[13px] font-medium">
                 {saveError ?? img.error}

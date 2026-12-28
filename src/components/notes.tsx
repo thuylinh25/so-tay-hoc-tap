@@ -5,7 +5,7 @@ import Markdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { ImagePlus, Pencil, Trash2, X } from 'lucide-react';
 import type { Heading } from '@/lib/content';
-import { compressNoteImage, insertNoteImage, NOTE_IMAGE_MD_RE, NOTE_QUOTA_MESSAGE } from '@/lib/note-image';
+import { compactNoteImages, compressNoteImage, expandNoteImages, insertNoteImage, NOTE_IMAGE_MD_RE, NOTE_IMAGE_TOKEN_RE, NOTE_QUOTA_MESSAGE } from '@/lib/note-image';
 import { deleteNote, saveNote, type Note } from '@/lib/store';
 import { timeAgo } from './ui';
 
@@ -53,10 +53,53 @@ export function RichNoteText({ text, className }: { text: string; className?: st
 }
 
 /**
- * Logic chèn ảnh dùng chung cho các ô soạn ghi chú: chọn file, dán (paste),
- * kéo-thả. Ảnh được nén rồi chèn dạng Markdown tại vị trí con trỏ.
+ * Kho ảnh của một ô soạn ghi chú: trong ô soạn mỗi ảnh chỉ là nhãn ngắn `![ảnh N]`
+ * thay vì chuỗi base64 dài. compact() khi nạp nội dung vào ô soạn, expand() khi lưu / xem trước.
  */
-export function useNoteImageInsert(getText: () => string, setText: (t: string) => void, taRef: React.RefObject<HTMLTextAreaElement | null>) {
+export function useNoteImageStore() {
+  const map = useRef(new Map<string, string>()).current;
+  return {
+    map,
+    compact: (text: string) => compactNoteImages(text, map),
+    expand: (text: string) => expandNoteImages(text, map),
+    /** Ảnh đang có trong nội dung ô soạn (theo thứ tự xuất hiện) — để hiện ảnh thu nhỏ. */
+    inText: (text: string) =>
+      [...new Set([...text.matchAll(NOTE_IMAGE_TOKEN_RE)].map((m) => m[1]))].flatMap((label) => {
+        const src = map.get(label);
+        return src ? [{ label, src }] : [];
+      }),
+  };
+}
+export type NoteImageStore = ReturnType<typeof useNoteImageStore>;
+
+/** Ảnh thu nhỏ của các nhãn `![ảnh N]` đang có trong ô soạn. */
+export function NoteImageStrip({ store, text, className = '' }: { store: NoteImageStore; text: string; className?: string }) {
+  const list = store.inText(text);
+  if (!list.length) return null;
+  return (
+    <ul className={`flex flex-wrap gap-2 ${className}`} aria-label="Ảnh trong ghi chú">
+      {list.map(({ label, src }) => (
+        <li key={label} className="flex flex-col items-center gap-0.5 text-[11px] opacity-80">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} alt={label} className="h-16 w-auto max-w-[120px] rounded border border-black/10 object-cover" />
+          <span>{label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Logic chèn ảnh dùng chung cho các ô soạn ghi chú: chọn file, dán (paste),
+ * kéo-thả. Ảnh được nén rồi chèn dạng nhãn `![ảnh N]` tại vị trí con trỏ.
+ * Copy/cut trong ô soạn chép ảnh thật (Markdown đầy đủ) để dán sang ghi chú khác vẫn còn ảnh.
+ */
+export function useNoteImageInsert(
+  getText: () => string,
+  setText: (t: string) => void,
+  taRef: React.RefObject<HTMLTextAreaElement | null>,
+  store: NoteImageStore,
+) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -76,7 +119,8 @@ export function useNoteImageInsert(getText: () => string, setText: (t: string) =
       let end = ta?.selectionEnd ?? text.length;
       for (const file of images) {
         const img = await compressNoteImage(file);
-        const r = insertNoteImage(text, start, end, img.dataUrl);
+        const token = store.compact(`![ảnh](${img.dataUrl})`);
+        const r = insertNoteImage(text, start, end, img.dataUrl, token);
         text = r.text;
         start = end = r.cursor;
       }
@@ -102,12 +146,44 @@ export function useNoteImageInsert(getText: () => string, setText: (t: string) =
     fileRef,
     insertFiles,
     pick: () => fileRef.current?.click(),
-    onPaste: (e: React.ClipboardEvent) => {
-      const files = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/'));
+    onPaste: (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+      const cd = e.clipboardData;
+      const fromFiles = [...(cd?.files ?? [])].filter((f) => f.type.startsWith('image/'));
+      const files = fromFiles.length
+        ? fromFiles
+        : [...(cd?.items ?? [])].filter((i) => i.kind === 'file' && i.type.startsWith('image/')).flatMap((i) => i.getAsFile() ?? []);
       if (files.length) {
         e.preventDefault();
         void insertFiles(files);
+        return;
       }
+      // Dán chữ có ảnh (copy từ ghi chú khác): đổi ảnh thành nhãn ngắn.
+      const plain = cd?.getData('text/plain') ?? '';
+      if (plain.search(NOTE_IMAGE_MD_RE) < 0) return;
+      e.preventDefault();
+      const ta = e.currentTarget;
+      const t = getText();
+      const ins = store.compact(plain);
+      const at = ta.selectionStart + ins.length;
+      setText(t.slice(0, ta.selectionStart) + ins + t.slice(ta.selectionEnd));
+      requestAnimationFrame(() => taRef.current?.setSelectionRange(at, at));
+    },
+    onCopy: (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+      const ta = e.currentTarget;
+      const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+      if (sel.search(NOTE_IMAGE_TOKEN_RE) < 0) return;
+      e.preventDefault();
+      e.clipboardData.setData('text/plain', store.expand(sel));
+    },
+    onCut: (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+      const ta = e.currentTarget;
+      const { selectionStart: a, selectionEnd: b } = ta;
+      const sel = ta.value.slice(a, b);
+      if (sel.search(NOTE_IMAGE_TOKEN_RE) < 0) return;
+      e.preventDefault();
+      e.clipboardData.setData('text/plain', store.expand(sel));
+      setText(ta.value.slice(0, a) + ta.value.slice(b));
+      requestAnimationFrame(() => taRef.current?.setSelectionRange(a, a));
     },
     onDrop: (e: React.DragEvent) => {
       const files = [...(e.dataTransfer?.files ?? [])];
@@ -136,12 +212,13 @@ interface EditorProps {
 export function NoteEditor({ docSlug, headings, initial, defaultSection = null, onDone, onCancel }: EditorProps) {
   const standalone = docSlug === '';
   const [section, setSection] = useState<string>(initial?.sectionId ?? defaultSection ?? '');
-  const [body, setBody] = useState(initial?.body ?? '');
+  const store = useNoteImageStore();
+  const [body, setBody] = useState(() => store.compact(initial?.body ?? ''));
   const [tab, setTab] = useState<'write' | 'preview'>('write');
   const [saveError, setSaveError] = useState<string | null>(null);
   const idBase = initial?.id ?? 'new';
   const taRef = useRef<HTMLTextAreaElement>(null);
-  const img = useNoteImageInsert(() => body, (t) => { setBody(t); setTab('write'); }, taRef);
+  const img = useNoteImageInsert(() => body, (t) => { setBody(t); setTab('write'); }, taRef, store);
 
   useEffect(() => {
     if (!initial) setSection(defaultSection ?? '');
@@ -151,7 +228,7 @@ export function NoteEditor({ docSlug, headings, initial, defaultSection = null, 
     e.preventDefault();
     if (!body.trim() || img.busy) return;
     const h = headings.find((x) => x.id === section);
-    const ok = saveNote({ id: initial?.id, docSlug, sectionId: standalone ? null : (h?.id ?? null), sectionTitle: standalone ? null : (h?.text ?? null), body: body.trim() });
+    const ok = saveNote({ id: initial?.id, docSlug, sectionId: standalone ? null : (h?.id ?? null), sectionTitle: standalone ? null : (h?.text ?? null), body: store.expand(body).trim() });
     if (!ok) {
       setSaveError(NOTE_QUOTA_MESSAGE);
       return;
@@ -226,6 +303,8 @@ export function NoteEditor({ docSlug, headings, initial, defaultSection = null, 
           value={body}
           onChange={(e) => setBody(e.target.value)}
           onPaste={img.onPaste}
+          onCopy={img.onCopy}
+          onCut={img.onCut}
           rows={6}
           autoFocus={standalone && !initial}
           placeholder={standalone ? 'Ghi chú của bạn… (**đậm**, `code`, - danh sách, chèn ảnh bằng nút trên hoặc dán ảnh vào đây)' : 'Ghi chú của bạn… (**đậm**, `code`, - danh sách)'}
@@ -235,8 +314,9 @@ export function NoteEditor({ docSlug, headings, initial, defaultSection = null, 
           }}
         />
       ) : (
-        <div className="min-h-32 rounded-lg border border-line bg-bg px-3 py-2">{body.trim() ? <NoteMarkdown body={body} /> : <span className="text-sm text-muted">Chưa có nội dung.</span>}</div>
+        <div className="min-h-32 rounded-lg border border-line bg-bg px-3 py-2">{body.trim() ? <NoteMarkdown body={store.expand(body)} /> : <span className="text-sm text-muted">Chưa có nội dung.</span>}</div>
       )}
+      {tab === 'write' && <NoteImageStrip store={store} text={body} className="text-muted" />}
       {(img.error || saveError) && (
         <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
           {saveError ?? img.error}
