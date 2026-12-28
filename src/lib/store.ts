@@ -138,6 +138,8 @@ export interface PracticeAttempt {
   at: number;
   /** Người học bấm "Bỏ qua": chưa làm, để làm sau. Làm đúng thì tự bỏ dấu này. */
   skipped?: boolean;
+  /** Đã bấm Kiểm tra / Chạy & chấm mà sai (chưa làm đúng lần nào). Làm đúng thì tự bỏ dấu này. */
+  wrong?: boolean;
 }
 
 const KEY = 'so-tay-hoc-tap:v1';
@@ -489,6 +491,15 @@ export function savePracticeAttempt(id: string, sql: string) {
     ...s,
     practice: { ...(s.practice ?? {}), [id]: { ...s.practice?.[id], sql, done: s.practice?.[id]?.done ?? false, at: Date.now() } },
   }));
+}
+
+/** Đánh dấu bài vừa chấm sai (bài đã làm đúng thì giữ nguyên). */
+export function markPracticeWrong(id: string) {
+  update((s) => {
+    const prev = s.practice?.[id];
+    if (prev?.done || prev?.wrong) return s;
+    return { ...s, practice: { ...(s.practice ?? {}), [id]: { ...prev, sql: prev?.sql ?? '', done: false, at: Date.now(), wrong: true } } };
+  });
 }
 
 /** Đánh dấu / bỏ dấu "Bỏ qua" cho một bài Practice (bài đã làm đúng thì không đánh dấu). */

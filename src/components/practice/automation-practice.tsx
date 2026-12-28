@@ -5,11 +5,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, CircleX, Copy, Eye, EyeOff, Lightbulb, Loader2, Play, Route, SkipForward, Trash2, Undo2 } from 'lucide-react';
 import { AUTOMATION_EXERCISES, AUTOMATION_TRACKS, type AutoExercise, type AutoTrack } from '@/lib/practice-automation';
 import { previewHtml, runCode, type RunReport } from '@/lib/code-runner';
-import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, readLearning, saveItemNote, savePracticeAttempt, saveResume, setPracticeSkipped, useLearning } from '@/lib/store';
+import { deleteItemNote, deletePracticeAttempt, markPracticeDone, markPracticeWrong, moveItemNote, readLearning, saveItemNote, savePracticeAttempt, saveResume, setPracticeSkipped, useLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { cardHover, PageHeader, ProgressBar, timeAgo } from '../ui';
 import { Btn } from './common';
-import { CodeEditor, ExerciseTiles, PromptText } from './exercise-parts';
+import { CodeEditor, ExerciseTiles, practiceStatus, PromptText, STATUS_LABEL, STATUS_TILE } from './exercise-parts';
 import { Breadcrumb } from '@/components/breadcrumb';
 
 const KIND_LABEL: Record<AutoExercise['kind'], string> = {
@@ -83,7 +83,9 @@ function ExerciseView({
       setReport(r);
       setRanCode(code);
       if (!r.error && r.tests.length > 0 && r.tests.every((t) => t.ok)) markPracticeDone(exercise.id);
+      else if (code.trim()) markPracticeWrong(exercise.id);
     } catch (e) {
+      if (code.trim()) markPracticeWrong(exercise.id);
       setReport({ tests: [], logs: [], error: e instanceof Error ? e.message : String(e) });
       setRanCode(code);
     } finally {
@@ -468,7 +470,7 @@ export function AutomationPractice({ modeSwitch }: { modeSwitch: ReactNode }) {
                 >
                   <span className="font-medium">{exercise.title}</span>
                   <span className="text-xs text-muted">
-                    {t.label} · {done ? <span className="text-success">Đã xong</span> : 'Đang làm dở'} · {timeAgo(at)}
+                    {t.label} · {done ? <span className="text-success">Đã xong</span> : s.practice?.[id]?.wrong ? <span className="text-danger">Làm sai</span> : 'Đang làm dở'} · {timeAgo(at)}
                   </span>
                 </button>
                 {!done && (
@@ -495,19 +497,18 @@ export function AutomationPractice({ modeSwitch }: { modeSwitch: ReactNode }) {
           {track.exercises.map((ex, i) => {
             const head = ex.topic !== lastTopic ? ex.topic : null;
             lastTopic = ex.topic;
-            const done = doneIds.has(ex.id);
-            const attempted = !!s.practice?.[ex.id]?.sql && !done;
-            const skipped = !done && !!s.practice?.[ex.id]?.skipped;
+            const st = practiceStatus(s.practice?.[ex.id]);
+            const done = st === 'done';
             return (
               <div key={ex.id} className="flex flex-col gap-2">
                 {head && <h2 className="eyebrow mt-2">{head}</h2>}
                 <button type="button" onClick={() => setCurrent(i)} className={`flex min-h-11 items-center gap-3.5 rounded-xl border border-line bg-surface px-4 py-3.5 text-left ${cardHover}`}>
-                  <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg border text-[13px] font-semibold ${done ? 'border-success/50 bg-success/10 text-success' : skipped ? 'border-warn/50 bg-warn/10 text-warn' : 'border-line text-muted'}`}>{i + 1}</span>
+                  <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg border text-[13px] font-semibold ${STATUS_TILE[st]}`}>{i + 1}</span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="font-medium">{ex.title}</span>
                     <span className="text-xs text-muted">
                       Mức {ex.level} · {KIND_LABEL[ex.kind]} · {ex.lang}
-                      {skipped ? ' · đã bỏ qua' : attempted ? ' · đang làm dở' : ''}
+                      {st !== 'none' && st !== 'done' ? ` · ${STATUS_LABEL[st]}` : ''}
                     </span>
                   </span>
                   {done && <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />}

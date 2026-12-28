@@ -9,11 +9,11 @@ import { EMPLOYEES_EXERCISES } from '@/lib/practice-employees';
 import { MYSTERY_STEPS } from '@/lib/practice-mystery';
 import { DATAQA_EXERCISES } from '@/lib/practice-dataqa';
 import { checkExercise, getTablePreviews, locateErrorLine, runUserQuery, validateQuery, type CheckOutcome, type PracticeDbId, type QueryResult, type TablePreview } from '@/lib/sql-engine';
-import { deleteItemNote, deletePracticeAttempt, markPracticeDone, moveItemNote, saveItemNote, savePracticeAttempt, saveResume, setPracticeSkipped, useLearning, readLearning } from '@/lib/store';
+import { deleteItemNote, deletePracticeAttempt, markPracticeDone, markPracticeWrong, moveItemNote, saveItemNote, savePracticeAttempt, saveResume, setPracticeSkipped, useLearning, readLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { cardHover, PageHeader, ProgressBar, timeAgo } from '../ui';
 import { Btn } from './common';
-import { CodeEditor, ExerciseTiles, PromptText } from './exercise-parts';
+import { CodeEditor, ExerciseTiles, practiceStatus, PromptText, STATUS_LABEL, STATUS_TILE } from './exercise-parts';
 import { Breadcrumb } from '@/components/breadcrumb';
 
 function DataTable({ columns, rows }: { columns: string[]; rows: (string | number | null)[][] }) {
@@ -203,7 +203,7 @@ function ExerciseView({
         markPracticeDone(exercise.id);
         setRun(o.result);
         setRunError('');
-      }
+      } else if (sql.trim()) markPracticeWrong(exercise.id);
     } finally {
       setChecking(false);
     }
@@ -621,7 +621,7 @@ export function SqlPractice({ modeSwitch }: { modeSwitch?: ReactNode } = {}) {
                   >
                     <span className="font-medium">{exercise.title}</span>
                     <span className="text-xs text-muted">
-                      {DBS.find((d) => d.id === db)?.label ?? db} · {done ? <span className="text-success">Đã làm đúng</span> : 'Đang làm dở'} · {timeAgo(at)}
+                      {DBS.find((d) => d.id === db)?.label ?? db} · {done ? <span className="text-success">Đã làm đúng</span> : s.practice?.[id]?.wrong ? <span className="text-danger">Làm sai</span> : 'Đang làm dở'} · {timeAgo(at)}
                     </span>
                   </button>
                   {!done && (
@@ -649,9 +649,8 @@ export function SqlPractice({ modeSwitch }: { modeSwitch?: ReactNode } = {}) {
         {exercises.map((ex, i) => {
           const head = ex.topic !== lastTopic ? ex.topic : null;
           lastTopic = ex.topic;
-          const done = doneIds.has(ex.id);
-          const attempted = !!s.practice?.[ex.id]?.sql && !done;
-          const skipped = !done && !!s.practice?.[ex.id]?.skipped;
+          const st = practiceStatus(s.practice?.[ex.id]);
+          const done = st === 'done';
           return (
             <div key={ex.id} className="flex flex-col gap-2">
               {head && <h2 className="eyebrow mt-2">{head}</h2>}
@@ -662,14 +661,14 @@ export function SqlPractice({ modeSwitch }: { modeSwitch?: ReactNode } = {}) {
               >
                 <span
                   className={`flex size-9 shrink-0 items-center justify-center rounded-lg border text-[13px] font-semibold ${
-                    done ? 'border-success/50 bg-success/10 text-success' : skipped ? 'border-warn/50 bg-warn/10 text-warn' : 'border-line text-muted'
+                    STATUS_TILE[st]
                   }`}
                 >
                   {i + 1}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="font-medium">{ex.title}</span>
-                  <span className="text-xs text-muted">Mức {ex.level}{skipped ? ' · đã bỏ qua' : attempted ? ' · đang làm dở' : ''}</span>
+                  <span className="text-xs text-muted">Mức {ex.level}{st !== 'none' && st !== 'done' ? ` · ${STATUS_LABEL[st]}` : ''}</span>
                 </span>
                 {done && <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />}
               </button>

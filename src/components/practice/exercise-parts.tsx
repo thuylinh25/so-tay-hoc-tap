@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef } from 'react';
-import { useLearning } from '@/lib/store';
+import { useLearning, type PracticeAttempt } from '@/lib/store';
 
 /** Chữ thường + `code` trong backtick. */
 export function InlineCode({ text }: { text: string }) {
@@ -72,40 +72,68 @@ export function PromptText({ text }: { text: string }) {
   );
 }
 
+/** Trạng thái một bài Practice để tô màu: đúng > bỏ qua > làm sai > đang làm dở > chưa làm. */
+export type PracticeStatus = 'done' | 'skipped' | 'wrong' | 'draft' | 'none';
+export function practiceStatus(a: PracticeAttempt | undefined): PracticeStatus {
+  if (!a) return 'none';
+  if (a.done) return 'done';
+  if (a.skipped) return 'skipped';
+  if (a.wrong) return 'wrong';
+  return a.sql?.trim() ? 'draft' : 'none';
+}
+/** Màu ô số bài theo trạng thái (dùng chung lưới bài và danh sách bài). */
+export const STATUS_TILE: Record<PracticeStatus, string> = {
+  done: 'border-success/50 bg-success/10 text-success',
+  skipped: 'border-warn/50 bg-warn/10 text-warn',
+  wrong: 'border-danger/50 bg-danger/10 text-danger',
+  draft: 'border-dashed border-ink-2/60 bg-surface text-ink-2',
+  none: 'border-line bg-surface text-muted',
+};
+export const STATUS_LABEL: Record<PracticeStatus, string> = {
+  done: 'đã làm đúng',
+  skipped: 'đã bỏ qua',
+  wrong: 'làm sai',
+  draft: 'đang làm dở',
+  none: 'chưa làm',
+};
+const STATUS_ORDER: PracticeStatus[] = ['done', 'wrong', 'draft', 'skipped', 'none'];
+const STATUS_DOT: Record<PracticeStatus, string> = {
+  done: 'bg-success',
+  wrong: 'bg-danger',
+  draft: 'border border-dashed border-ink-2',
+  skipped: 'bg-warn',
+  none: 'bg-line',
+};
+
 export function ExerciseTiles({
   exercises,
   current,
-  doneIds,
   onJump,
 }: {
   exercises: { id: string; title: string }[];
   current: number;
-  doneIds: Set<string>;
+  /** Giữ để tương thích chỗ gọi cũ; trạng thái đọc thẳng từ store. */
+  doneIds?: Set<string>;
   onJump: (i: number) => void;
 }) {
   const s = useLearning();
-  const skippedIds = new Set(exercises.filter((e) => !doneIds.has(e.id) && s.practice?.[e.id]?.skipped).map((e) => e.id));
+  const statuses = exercises.map((e) => practiceStatus(s.practice?.[e.id]));
+  const count = (st: PracticeStatus) => statuses.filter((x) => x === st).length;
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-6 gap-1.5 min-[1350px]:grid-cols-5">
         {exercises.map((ex, i) => {
-          const done = doneIds.has(ex.id);
-          const skipped = skippedIds.has(ex.id);
+          const st = statuses[i];
           const cur = i === current;
           return (
             <button
               key={ex.id}
               type="button"
               onClick={() => onJump(i)}
-              aria-label={`Bài ${i + 1}: ${ex.title}${done ? ' (đã làm đúng)' : skipped ? ' (đã bỏ qua)' : ''}`}
-              className={`flex h-9 items-center justify-center rounded-lg border text-[13px] motion-safe:transition-colors ${
-                cur
-                  ? 'border-accent font-bold text-accent ring-1 ring-accent'
-                  : done
-                    ? 'border-success/50 bg-success/10 text-success hover:border-success'
-                    : skipped
-                      ? 'border-warn/50 bg-warn/10 text-warn hover:border-warn'
-                      : 'border-line bg-surface text-muted hover:border-ink-2 hover:text-ink'
+              aria-label={`Bài ${i + 1}: ${ex.title} (${STATUS_LABEL[st]})`}
+              aria-current={cur ? 'true' : undefined}
+              className={`flex h-9 items-center justify-center rounded-lg border text-[13px] motion-safe:transition-colors hover:brightness-95 ${STATUS_TILE[st]} ${
+                cur ? 'font-bold ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''
               }`}
             >
               {i + 1}
@@ -114,17 +142,13 @@ export function ExerciseTiles({
         })}
       </div>
       <div className="flex flex-col gap-1 text-xs text-muted">
+        {STATUS_ORDER.map((st) => (
+          <span key={st} className="inline-flex items-center gap-2">
+            <span className={`size-2 rounded-full ${STATUS_DOT[st]}`} aria-hidden /> {STATUS_LABEL[st].charAt(0).toUpperCase() + STATUS_LABEL[st].slice(1)} ({count(st)})
+          </span>
+        ))}
         <span className="inline-flex items-center gap-2">
-          <span className="size-2 rounded-full bg-success" aria-hidden /> Đã làm đúng ({doneIds.size})
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="size-2 rounded-full bg-warn" aria-hidden /> Đã bỏ qua ({skippedIds.size})
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="size-2 rounded-full bg-line" aria-hidden /> Chưa làm ({exercises.length - doneIds.size - skippedIds.size})
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="size-2 rounded-full border-2 border-accent" aria-hidden /> Bài hiện tại
+          <span className="size-2 rounded-full ring-2 ring-accent" aria-hidden /> Bài hiện tại
         </span>
       </div>
     </div>
