@@ -23,7 +23,7 @@ const KIND_LABEL: Record<AutoExercise['kind'], string> = {
 };
 
 function CodeBlock({ code }: { code: string }) {
-  return <pre className="overflow-x-auto rounded-lg border border-line bg-surface px-3.5 py-3 font-mono text-[13px] leading-relaxed whitespace-pre">{code}</pre>;
+  return <pre className="whitespace-pre-wrap break-words rounded-lg border border-line bg-surface px-3.5 py-3 font-mono text-[13px] leading-relaxed">{code}</pre>;
 }
 
 /** Trang xem trước, không chạy script (sandbox rỗng). */

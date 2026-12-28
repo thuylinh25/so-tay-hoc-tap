@@ -331,7 +331,7 @@ function ExerciseView({
                   {copied ? 'Đã sao chép' : 'Sao chép'}
                 </button>
               </div>
-              <pre className="overflow-x-auto rounded-lg border border-line bg-surface px-3.5 py-3 font-mono text-sm leading-relaxed whitespace-pre">{exercise.solution}</pre>
+              <pre className="whitespace-pre-wrap break-words rounded-lg border border-line bg-surface px-3.5 py-3 font-mono text-sm leading-relaxed">{exercise.solution}</pre>
               {answerLoading ? (
                 <p className="inline-flex items-center gap-2 text-sm text-muted">
                   <Loader2 className="size-4 animate-spin" aria-hidden /> Đang chạy đáp án…
