@@ -187,14 +187,20 @@ export function CodeEditor({
   const gutterRef = useRef<HTMLDivElement>(null);
   return (
     <div className="relative overflow-hidden rounded-lg border border-line bg-bg motion-safe:transition-colors focus-within:border-accent">
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-10 border-r border-line bg-sunk/60" />
+      {/* Lớp nền cùng font/bề rộng với ô soạn: chữ trong suốt, tự xuống dòng y như textarea,
+          nên số dòng đứng đúng đầu mỗi dòng code kể cả khi một dòng bị gói thành nhiều hàng. */}
       <div
         ref={gutterRef}
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 w-10 select-none overflow-hidden border-r border-line bg-sunk/60 py-3 text-right font-mono text-sm leading-relaxed text-muted"
+        className="pointer-events-none absolute inset-0 select-none overflow-hidden py-3 pl-12 pr-3.5 font-mono text-sm leading-relaxed [scrollbar-gutter:stable]"
       >
-        {value.split('\n').map((_, i) => (
-          <div key={i} className={`pr-2 ${errLine === i + 1 ? 'bg-danger-soft font-semibold text-danger' : ''}`}>
-            {i + 1}
+        {value.split('\n').map((line, i) => (
+          <div key={i} className="relative whitespace-pre-wrap break-words text-transparent">
+            {line || ' '}
+            <span className={`absolute inset-y-0 right-full mr-2 w-10 pr-2 text-right ${errLine === i + 1 ? 'bg-danger-soft font-semibold text-danger' : 'text-muted'}`}>
+              {i + 1}
+            </span>
           </div>
         ))}
       </div>
@@ -203,7 +209,6 @@ export function CodeEditor({
         onScroll={(e) => {
           if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop;
         }}
-        wrap="off"
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
           if (onRun && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -217,7 +222,7 @@ export function CodeEditor({
         rows={rows}
         spellCheck={false}
         placeholder={placeholder}
-        className="block w-full resize-y bg-transparent py-3 pl-12 pr-3.5 font-mono text-sm leading-relaxed outline-none"
+        className="relative block w-full resize-y whitespace-pre-wrap break-words bg-transparent py-3 pl-12 pr-3.5 font-mono text-sm leading-relaxed outline-none [scrollbar-gutter:stable]"
         aria-label={label}
         aria-invalid={errLine != null || undefined}
       />
