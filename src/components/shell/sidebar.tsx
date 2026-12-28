@@ -65,14 +65,14 @@ export function Sidebar() {
     });
 
   // Lá cuối của sidebar là chủ đề (topic) — không liệt kê bài để sidebar không dài theo số lượng bài.
-  // Bấm vào chủ đề sẽ nhảy tới đúng section lĩnh vực trong Thư viện, nơi các bài được liệt kê.
-  function TopicLink({ id, title, domainId, slugs }: { id: string; title: string; domainId: string; slugs: string[] }) {
+  // Bấm vào chủ đề sẽ mở Thư viện chỉ hiển thị các bài của đúng chủ đề đó.
+  function TopicLink({ id, title, slugs }: { id: string; title: string; slugs: string[] }) {
     const active = activeDoc?.topic === id;
     const pct = percentDone(learning, slugs);
     return (
       <li>
         <Link
-          href={`/library#${domainId}`}
+          href={`/library?topic=${encodeURIComponent(id)}`}
           className={`flex items-center gap-2 rounded-md px-2 py-1.5 ${active ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-sunk hover:text-ink'}`}
           aria-current={active ? 'page' : undefined}
         >
@@ -201,7 +201,7 @@ export function Sidebar() {
                               {topicsInDomain(dm.id).map((t) => {
                                 const tDocs = docsInTopic(t.id);
                                 if (!tDocs.length) return null;
-                                return <TopicLink key={t.id} id={t.id} title={t.title} domainId={dm.id} slugs={tDocs.map((d) => d.slug)} />;
+                                return <TopicLink key={t.id} id={t.id} title={t.title} slugs={tDocs.map((d) => d.slug)} />;
                               })}
                             </ul>
                           )}

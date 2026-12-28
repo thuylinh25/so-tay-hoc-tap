@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Bookmark, Library as LibraryIcon, Plus, SearchX } from 'lucide-react';
 import { docSummary, type Doc } from '@/lib/content';
@@ -38,8 +39,21 @@ export function Library() {
   useEffect(() => {
     if (restored) saveResume('library', { filter });
   }, [restored, filter]);
-  const total = categories.reduce((n, c) => n + docsInCategory(c.id).filter((d) => matches(s, d, filter)).length, 0);
-  const allDocs = categories.flatMap((c) => docsInCategory(c.id));
+  // ?topic=<id> (từ sidebar): chỉ hiển thị bài của đúng chủ đề đó.
+  const topicParam = useSearchParams().get('topic');
+  const scope = (() => {
+    if (!topicParam) return null;
+    for (const cat of categories)
+      for (const dm of domainsInCategory(cat.id)) {
+        const topic = topicsInDomain(dm.id).find((t) => t.id === topicParam);
+        if (topic) return { cat, dm, topic };
+      }
+    return null;
+  })();
+  const total = scope
+    ? docsInTopic(scope.topic.id).filter((d) => matches(s, d, filter)).length
+    : categories.reduce((n, c) => n + docsInCategory(c.id).filter((d) => matches(s, d, filter)).length, 0);
+  const allDocs = scope ? docsInTopic(scope.topic.id) : categories.flatMap((c) => docsInCategory(c.id));
   const doneAll = allDocs.filter((d) => statusOf(s, d.slug) === 'completed').length;
   const overallPct = allDocs.length ? Math.round((doneAll / allDocs.length) * 100) : 0;
 
@@ -70,14 +84,33 @@ export function Library() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-8 px-4 py-8 sm:px-8">
-      <PageHeader
-        crumbs={[{ label: 'Thư viện' }]}
-        title="Toàn bộ tài liệu"
-        icon={<LibraryIcon className="size-6" />}
-        stat={{ value: `${overallPct}%`, label: 'hoàn thành' }}
-      >
-        Xếp theo nhóm, lĩnh vực và chủ đề. Bài học (Markdown/HTML) đọc được và tìm được toàn văn; sổ tay dạng ảnh mới tìm được theo tên.
-      </PageHeader>
+      {scope ? (
+        <PageHeader
+          crumbs={[
+            { label: 'Thư viện', href: '/library' },
+            { label: scope.cat.title },
+            { label: scope.dm.title, href: `/library#${scope.dm.id}` },
+            { label: scope.topic.title },
+          ]}
+          title={scope.topic.title}
+          icon={<LibraryIcon className="size-6" />}
+          stat={{ value: `${overallPct}%`, label: 'hoàn thành' }}
+        >
+          {allDocs.length} tài liệu trong chủ đề này.{' '}
+          <Link href="/library" className="text-accent underline-offset-2 hover:underline">
+            Xem toàn bộ thư viện
+          </Link>
+        </PageHeader>
+      ) : (
+        <PageHeader
+          crumbs={[{ label: 'Thư viện' }]}
+          title="Toàn bộ tài liệu"
+          icon={<LibraryIcon className="size-6" />}
+          stat={{ value: `${overallPct}%`, label: 'hoàn thành' }}
+        >
+          Xếp theo nhóm, lĩnh vực và chủ đề. Bài học (Markdown/HTML) đọc được và tìm được toàn văn; sổ tay dạng ảnh mới tìm được theo tên.
+        </PageHeader>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Lọc theo trạng thái">
@@ -110,7 +143,9 @@ export function Library() {
         </EmptyState>
       )}
 
-      {categories.map((cat) => {
+      {scope && total > 0 && docList(docsInTopic(scope.topic.id).filter((d) => matches(s, d, filter)))}
+
+      {!scope && categories.map((cat) => {
         const catDocs = docsInCategory(cat.id);
         const catVisible = catDocs.filter((d) => matches(s, d, filter));
         if (!catVisible.length) return null;
