@@ -101,6 +101,47 @@ function partName(raw: string, literals: string[]): string {
   return raw.trim().replace(/^["[]|["\]]$/g, '').toLowerCase();
 }
 
+/** Độ dài dấu mở comment một dòng tại vị trí i: `--`, `//` → 2; `#` (MySQL) → 1; không phải → 0. */
+function lineCommentAt(input: string, i: number): number {
+  const two = input.slice(i, i + 2);
+  if (two === '--' || two === '//') return 2;
+  return input[i] === '#' ? 1 : 0;
+}
+
+/** Bỏ mọi comment (`-- …`, `# …`, `// …`, `/* … *\/`) khỏi câu SQL, giữ nguyên nội dung trong chuỗi '…'. */
+export function stripSqlComments(input: string): string {
+  let out = '';
+  for (let i = 0; i < input.length; ) {
+    const ch = input[i];
+    if (ch === "'") {
+      let j = i + 1;
+      while (j < input.length) {
+        if (input[j] === "'") {
+          if (input[j + 1] === "'") j += 2;
+          else break;
+        } else j++;
+      }
+      out += input.slice(i, j + 1);
+      i = j + 1;
+      continue;
+    }
+    if (lineCommentAt(input, i)) {
+      const j = input.indexOf('\n', i);
+      i = j === -1 ? input.length : j;
+      continue;
+    }
+    if (ch === '/' && input[i + 1] === '*') {
+      const j = input.indexOf('*/', i + 2);
+      i = j === -1 ? input.length : j + 2;
+      out += ' ';
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
 export function translateTsql(input: string): string {
   // 1) Bảo vệ literal chuỗi và comment bằng placeholder (chứa \u0001<i>\u0002)
   //    để các bước dịch sau không đụng vào nội dung bên trong chúng.
@@ -123,10 +164,13 @@ export function translateTsql(input: string): string {
       i = j + 1;
       continue;
     }
-    if (ch === '-' && input[i + 1] === '-') {
+    const lineComment = lineCommentAt(input, i);
+    if (lineComment) {
       let j = input.indexOf('\n', i);
       if (j === -1) j = input.length;
-      literals.push(input.slice(i, j));
+      // # (MySQL) và // đổi thành -- để SQLite hiểu; luôn kết thúc bằng xuống dòng để
+      // LIMIT gắn vào cuối câu (bước 9) không bị comment ở dòng cuối nuốt mất.
+      literals.push(`--${input.slice(i + lineComment, j)}\n`);
       text += `\u0001${literals.length - 1}\u0002`;
       i = j;
       continue;

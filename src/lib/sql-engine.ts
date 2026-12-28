@@ -12,7 +12,7 @@ import { SAKILA_TABLES } from './practice-sakila';
 import { MYSTERY_TABLES } from './practice-mystery';
 import { EMPLOYEES_TABLES } from './practice-employees';
 import { DATAQA_SEED_SQL, DATAQA_TABLES } from './practice-dataqa';
-import { translateTsql } from './tsql';
+import { stripSqlComments, translateTsql } from './tsql';
 
 export type PracticeDbId = 'company' | 'chinook' | 'sakila' | 'employees' | 'mystery' | 'dataqa';
 
@@ -90,7 +90,7 @@ const FORBIDDEN = /\b(insert|update|delete|drop|alter|create|replace|truncate|at
 
 /** Kiểm tra câu SQL của người học: chỉ cho SELECT/WITH, một câu lệnh duy nhất. Trả về thông báo lỗi hoặc null. */
 export function validateQuery(sql: string): string | null {
-  const cleaned = sql.replace(/--[^\n]*/g, '').trim().replace(/;+\s*$/, '');
+  const cleaned = stripSqlComments(sql).trim().replace(/;+\s*$/, '');
   if (!cleaned) return 'Hãy viết câu SQL trước đã.';
   if (cleaned.includes(';')) return 'Chỉ chạy một câu lệnh mỗi lần (bỏ dấu ; ở giữa).';
   if (!/^(select|with)\b/i.test(cleaned)) return 'Chỉ hỗ trợ câu truy vấn SELECT (hoặc WITH ... SELECT).';
@@ -124,7 +124,7 @@ export async function locateErrorLine(sql: string, dbId: PracticeDbId, message: 
     const bare = name.split('.').pop()!;
     const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const re = new RegExp(`(^|[^\\w])(${esc(name)}|${esc(bare)})(?![\\w])`, 'i');
-    const i = lines.findIndex((l) => re.test(l.replace(/--.*$/, '')));
+    const i = lines.findIndex((l) => re.test(stripSqlComments(l)));
     if (i >= 0) return i + 1;
   }
   let db: Database;

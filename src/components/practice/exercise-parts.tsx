@@ -122,7 +122,39 @@ export function ExerciseTiles({
   );
 }
 
-/** Ô soạn code có cột số dòng (tô đỏ dòng lỗi) — Ctrl+Enter gọi onRun. */
+/** Bật/tắt comment (`prefix`) cho các dòng có vùng chọn trong textarea; giữ vùng chọn sau khi đổi. */
+function toggleLineComment(el: HTMLTextAreaElement, prefix: string, onChange: (v: string) => void) {
+  const { value, selectionStart: start, selectionEnd: end } = el;
+  const from = value.lastIndexOf('\n', start - 1) + 1;
+  const toBreak = value.indexOf('\n', end > start && value[end - 1] === '\n' ? end - 1 : end);
+  const to = toBreak === -1 ? value.length : toBreak;
+  const lines = value.slice(from, to).split('\n');
+  const bare = prefix.trimEnd();
+  const filled = lines.filter((l) => l.trim());
+  const uncomment = filled.length > 0 && filled.every((l) => l.trimStart().startsWith(bare));
+  let delta0 = 0;
+  let delta = 0;
+  const next = lines.map((l, i) => {
+    if (!l.trim()) return l;
+    const indent = l.length - l.trimStart().length;
+    if (uncomment) {
+      const cut = l.slice(indent).startsWith(prefix) ? prefix.length : bare.length;
+      if (i === 0) delta0 = -Math.min(cut, Math.max(0, start - from - indent));
+      delta -= cut;
+      return l.slice(0, indent) + l.slice(indent + cut);
+    }
+    if (i === 0 && start - from >= indent) delta0 = prefix.length;
+    delta += prefix.length;
+    return l.slice(0, indent) + prefix + l.slice(indent);
+  });
+  onChange(value.slice(0, from) + next.join('\n') + value.slice(to));
+  requestAnimationFrame(() => {
+    el.selectionStart = Math.max(from, start + delta0);
+    el.selectionEnd = Math.max(from, end + delta);
+  });
+}
+
+/** Ô soạn code có cột số dòng (tô đỏ dòng lỗi) — Ctrl+Enter gọi onRun; Ctrl+/ bật/tắt comment khi có commentPrefix. */
 export function CodeEditor({
   value,
   onChange,
@@ -131,6 +163,7 @@ export function CodeEditor({
   placeholder,
   label,
   rows = 8,
+  commentPrefix,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -139,6 +172,8 @@ export function CodeEditor({
   placeholder?: string;
   label: string;
   rows?: number;
+  /** Dấu comment một dòng, ví dụ '-- ' cho SQL. Có thì Ctrl+/ bật/tắt comment các dòng đang chọn. */
+  commentPrefix?: string;
 }) {
   const gutterRef = useRef<HTMLDivElement>(null);
   return (
@@ -165,6 +200,9 @@ export function CodeEditor({
           if (onRun && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();
             onRun();
+          } else if (commentPrefix && (e.ctrlKey || e.metaKey) && e.key === '/') {
+            e.preventDefault();
+            toggleLineComment(e.currentTarget, commentPrefix, onChange);
           }
         }}
         rows={rows}

@@ -249,9 +249,9 @@ function ExerciseView({
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="eyebrow">Câu SQL của bạn</span>
-              <span className="text-xs text-muted">MySQL / PostgreSQL · Ctrl+Enter để chạy thử</span>
+              <span className="text-xs text-muted">MySQL / PostgreSQL · -- comment (Ctrl+/) · Ctrl+Enter để chạy thử</span>
             </div>
-            <CodeEditor value={sql} onChange={edit} onRun={() => void doRun()} errLine={errLine} placeholder="SELECT ..." label="Câu SQL của bạn" />
+            <CodeEditor value={sql} onChange={edit} onRun={() => void doRun()} errLine={errLine} placeholder="SELECT ..." label="Câu SQL của bạn" commentPrefix="-- " />
           </div>
 
           <ItemNote
