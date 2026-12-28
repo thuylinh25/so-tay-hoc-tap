@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Eye, EyeOff, Lightbulb, Loader2, Play, SkipForward, Terminal, Trash2, Undo2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, Copy, Eye, EyeOff, Lightbulb, Loader2, Play, SkipForward, Terminal, Trash2, Undo2, X } from 'lucide-react';
 import { EXERCISES, PRACTICE_TABLES, type SqlExercise } from '@/lib/practice';
 import { CHINOOK_EXERCISES, CHINOOK_TABLES } from '@/lib/practice-chinook';
 import { SAKILA_EXERCISES } from '@/lib/practice-sakila';
@@ -61,15 +61,48 @@ function tablesForExercise(exercise: SqlExercise, dbId: PracticeDbId): string[] 
 }
 
 function SampleTables({ previews }: { previews: TablePreview[] }) {
+  // Bảng nào đang thu gọn (nhớ giữa các lần vào, dùng chung mọi bài).
+  const [collapsed, setCollapsed] = useState<string[]>([]);
+  useEffect(() => {
+    const saved = readLearning().resume?.practiceTablesCollapsed;
+    if (Array.isArray(saved)) setCollapsed(saved.filter((x): x is string => typeof x === 'string'));
+  }, []);
+  const toggle = (name: string) =>
+    setCollapsed((c) => {
+      const next = c.includes(name) ? c.filter((x) => x !== name) : [...c, name];
+      saveResume('practiceTablesCollapsed', next);
+      return next;
+    });
   return (
     <div className="flex flex-col gap-4">
-      {previews.map((t) => (
-        <div key={t.name} className="overflow-hidden rounded-md border border-line">
-          <div className="bg-surface px-3 py-2 font-mono text-[13px] font-semibold text-accent">{t.name}</div>
-          <DataTable columns={t.columns} rows={t.rows} />
-          {t.total > t.rows.length && <p className="px-3 py-1.5 text-xs text-muted">Hiển thị {t.rows.length}/{t.total} dòng</p>}
-        </div>
-      ))}
+      {previews.map((t) => {
+        const open = !collapsed.includes(t.name);
+        return (
+          <div key={t.name} className="overflow-hidden rounded-md border border-line">
+            <button
+              type="button"
+              onClick={() => toggle(t.name)}
+              aria-expanded={open}
+              title={open ? 'Thu gọn bảng' : 'Xổ bảng ra'}
+              className="flex w-full items-center gap-2 bg-surface px-3 py-2 text-left hover:bg-sunk"
+            >
+              <ChevronRight className={`size-3.5 shrink-0 text-muted motion-safe:transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden />
+              <span className="font-mono text-[13px] font-semibold text-accent">{t.name}</span>
+              {!open && (
+                <span className="truncate text-xs text-muted">
+                  {t.columns.join(', ')} · {t.total} dòng
+                </span>
+              )}
+            </button>
+            {open && (
+              <>
+                <DataTable columns={t.columns} rows={t.rows} />
+                {t.total > t.rows.length && <p className="px-3 py-1.5 text-xs text-muted">Hiển thị {t.rows.length}/{t.total} dòng</p>}
+              </>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

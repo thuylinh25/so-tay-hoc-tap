@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useLearning } from '@/lib/store';
 
 /** Chữ thường + `code` trong backtick. */
@@ -171,7 +171,7 @@ export function CodeEditor({
   errLine,
   placeholder,
   label,
-  rows = 8,
+  rows = 3,
   commentPrefix,
 }: {
   value: string;
@@ -180,11 +180,27 @@ export function CodeEditor({
   errLine: number | null;
   placeholder?: string;
   label: string;
+  /** Số dòng tối thiểu; ô soạn tự cao thêm theo nội dung. */
   rows?: number;
   /** Dấu comment một dòng, ví dụ '-- ' cho SQL. Có thì Ctrl+/ bật/tắt comment các dòng đang chọn. */
   commentPrefix?: string;
 }) {
   const gutterRef = useRef<HTMLDivElement>(null);
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  // Ô soạn cao vừa nội dung (không chừa khoảng trống, không thanh cuộn dọc); tính lại khi
+  // đổi nội dung hoặc khi bề rộng đổi (dòng dài gói lại thành nhiều hàng hơn / ít hơn).
+  useLayoutEffect(() => {
+    const ta = taRef.current;
+    if (!ta) return;
+    const fit = () => {
+      ta.style.height = 'auto';
+      ta.style.height = `${ta.scrollHeight + 2}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(ta);
+    return () => ro.disconnect();
+  }, [value]);
   return (
     <div className="relative overflow-hidden rounded-lg border border-line bg-bg motion-safe:transition-colors focus-within:border-accent">
       <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-10 border-r border-line bg-sunk/60" />
@@ -193,7 +209,7 @@ export function CodeEditor({
       <div
         ref={gutterRef}
         aria-hidden
-        className="pointer-events-none absolute inset-0 select-none overflow-hidden py-3 pl-12 pr-3.5 font-mono text-sm leading-relaxed [scrollbar-gutter:stable]"
+        className="pointer-events-none absolute inset-0 select-none overflow-hidden py-3 pl-12 pr-3.5 font-mono text-sm leading-relaxed"
       >
         {value.split('\n').map((line, i) => (
           <div key={i} className="relative whitespace-pre-wrap break-words text-transparent">
@@ -205,6 +221,7 @@ export function CodeEditor({
         ))}
       </div>
       <textarea
+        ref={taRef}
         value={value}
         onScroll={(e) => {
           if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop;
@@ -222,7 +239,7 @@ export function CodeEditor({
         rows={rows}
         spellCheck={false}
         placeholder={placeholder}
-        className="relative block w-full resize-y whitespace-pre-wrap break-words bg-transparent py-3 pl-12 pr-3.5 font-mono text-sm leading-relaxed outline-none [scrollbar-gutter:stable]"
+        className="relative block w-full resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent py-3 pl-12 pr-3.5 font-mono text-sm leading-relaxed outline-none"
         aria-label={label}
         aria-invalid={errLine != null || undefined}
       />

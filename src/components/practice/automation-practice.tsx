@@ -156,7 +156,7 @@ function ExerciseView({
               onChange={edit}
               onRun={auto ? () => void doRun() : undefined}
               errLine={errLine}
-              rows={auto ? 10 : 12}
+              rows={4}
               label={`Bài làm của bạn (${exercise.lang})`}
               placeholder={auto ? 'Viết code ở đây…' : 'Viết bài làm ở đây…'}
             />
