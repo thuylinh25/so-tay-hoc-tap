@@ -110,6 +110,21 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
     }
   }, [text, editing]);
 
+  // Mở soạn thì đặt con trỏ ở cuối nội dung để gõ tiếp ngay.
+  useEffect(() => {
+    const ta = taRef.current;
+    if (editing && ta) {
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+  }, [editing]);
+
+  function cancel() {
+    setEditing(false);
+    setSaveError(null);
+    if (panel && !note) onClose?.();
+  }
+
   function openEditor() {
     setText(store.compact(note?.text ?? ''));
     setEditing(true);
@@ -192,10 +207,18 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
               onCut={img.onCut}
               onDrop={img.onDrop}
               onDragOver={img.onDragOver}
-              autoFocus
-              rows={12}
+              onKeyDown={(e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                  e.preventDefault();
+                  if (text.trim() || note) save();
+                } else if (e.key === 'Escape') {
+                  e.preventDefault();
+                  cancel();
+                }
+              }}
+              rows={2}
               placeholder={placeholder ?? 'Ghi lại kiến thức cần nhớ…'}
-              className="min-h-80 w-full resize-none bg-transparent text-[15px] leading-[1.65] outline-none placeholder:text-[#a08c2e]"
+              className="min-h-16 w-full resize-none overflow-hidden bg-transparent text-[15px] leading-[1.65] outline-none placeholder:text-[#a08c2e]"
             />
             <NoteImageStrip store={store} text={text} className="mt-3" />
             {(img.error || saveError) && (
@@ -219,25 +242,32 @@ export function ItemNote({ note, onSave, onDelete, onMove, createLabel, title, p
                   e.target.value = '';
                 }}
               />
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(false);
-                  setSaveError(null);
-                  if (panel && !note) onClose?.();
-                }}
-                className={ghostBtn}
-              >
+              <button type="button" onClick={cancel} className={ghostBtn} title="Huỷ (Esc)">
                 Huỷ
               </button>
-              <button type="button" onClick={save} disabled={(!text.trim() && !note) || img.busy} className={darkBtn}>
+              <button type="button" onClick={save} disabled={(!text.trim() && !note) || img.busy} className={darkBtn} title="Lưu (Ctrl+Enter)">
                 Lưu note
               </button>
             </div>
           </>
         ) : (
           <>
-            <RichNoteText text={note!.text} className="text-[15px] leading-[1.65]" />
+            {/* Bấm thẳng vào nội dung là sửa ngay tại chỗ. */}
+            <div
+              role="button"
+              tabIndex={0}
+              title="Bấm để sửa ghi chú"
+              onClick={openEditor}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openEditor();
+                }
+              }}
+              className="-mx-2 cursor-text rounded-md px-2 py-1 transition-colors hover:bg-[#45400d]/5 focus-visible:bg-[#45400d]/5 focus-visible:outline-none"
+            >
+              <RichNoteText text={note!.text} className="text-[15px] leading-[1.65]" />
+            </div>
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" onClick={remove} className={ghostBtn}>
                 Xoá
