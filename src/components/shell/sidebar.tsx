@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
 import { Bookmark, BrainCircuit, ChevronRight, GraduationCap, Home, Languages, Layers, Library, Lock, LogOut, Map, MessagesSquare, NotebookPen, Plus, Terminal } from 'lucide-react';
 import { getDoc } from '@/lib/content';
 import { refreshDynamic, useIsAdmin, useMergedContent } from '@/lib/dynamic';
@@ -30,6 +30,13 @@ const navGroups: { title: string; hrefs: readonly string[] }[] = [
 ];
 
 const OPEN_KEY = 'so-tay-tree-open';
+
+/** Đọc ?topic= của Thư viện. Tách riêng trong Suspense để phần còn lại của sidebar vẫn prerender được. */
+function TopicParam({ onChange }: { onChange: (topic: string | null) => void }) {
+  const topic = useSearchParams().get('topic');
+  useEffect(() => onChange(topic), [topic, onChange]);
+  return null;
+}
 const SUBLIST = 'mb-1 ml-[1.05rem] flex flex-col gap-0.5 border-l border-line pl-2';
 
 export function Sidebar() {
@@ -45,7 +52,12 @@ export function Sidebar() {
   const activeSlug = pathname.startsWith('/learn/') ? decodeURIComponent(pathname.split('/')[2] ?? '') : null;
   const activeDoc = activeSlug ? getDoc(activeSlug) : undefined;
   // Mọi nhánh chứa bài đang mở sẽ tự bung (trừ khi người dùng đã tự đóng).
-  const activeTrail = new Set<string>(activeDoc ? [activeDoc.category, activeDoc.domain, activeDoc.topic] : []);
+  // Đang xem một chủ đề trong Thư viện (/library?topic=<id>): tô sáng và bung nhánh của chủ đề đó.
+  const [topicParam, setTopicParam] = useState<string | null>(null);
+  const libraryTopic = pathname.startsWith('/library') ? topicParam : null;
+  const topicDoc = libraryTopic ? docsInTopic(libraryTopic)[0] : undefined;
+  const trailDoc = activeDoc ?? topicDoc;
+  const activeTrail = new Set<string>(trailDoc ? [trailDoc.category, trailDoc.domain, trailDoc.topic] : []);
   const [open, setOpen] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -67,7 +79,7 @@ export function Sidebar() {
   // Lá cuối của sidebar là chủ đề (topic) — không liệt kê bài để sidebar không dài theo số lượng bài.
   // Bấm vào chủ đề sẽ mở Thư viện chỉ hiển thị các bài của đúng chủ đề đó.
   function TopicLink({ id, title, slugs }: { id: string; title: string; slugs: string[] }) {
-    const active = activeDoc?.topic === id;
+    const active = activeDoc ? activeDoc.topic === id : libraryTopic === id;
     const pct = percentDone(learning, slugs);
     return (
       <li>
@@ -102,6 +114,9 @@ export function Sidebar() {
 
   return (
     <nav className="flex flex-col gap-6 px-3 py-4 text-sm" aria-label="Điều hướng chính">
+      <Suspense fallback={null}>
+        <TopicParam onChange={setTopicParam} />
+      </Suspense>
       {navGroups.map((group) => (
         <div key={group.title} className="flex flex-col gap-1">
           <div className="eyebrow px-2.5 pb-1">{group.title}</div>
