@@ -380,7 +380,7 @@ export function AutomationPractice({ modeSwitch }: { modeSwitch: ReactNode }) {
       return hit ? [{ id, at: a.at, done: !!a.done, ...hit }] : [];
     })
     .sort((x, y) => y.at - x.at)
-    .slice(0, 10);
+    .slice(0, 1);
   let lastTopic = '';
 
   return (

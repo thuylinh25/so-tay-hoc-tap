@@ -532,7 +532,7 @@ export function SqlPractice({ modeSwitch }: { modeSwitch?: ReactNode } = {}) {
       </div>
 
       {(() => {
-        // Lịch sử làm bài: 10 bài làm gần nhất ở mọi database (đang dở và đã làm đúng), gần nhất trước — bấm vào là mở lại đúng bài đó.
+        // Lịch sử làm bài: chỉ bài làm gần nhất ở mọi database (đang dở hoặc đã làm đúng) — bấm vào là mở lại đúng bài đó.
         const lookup = new Map<string, { exercise: SqlExercise; db: PracticeDbId; index: number }>();
         EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'company', index: i }));
         CHINOOK_EXERCISES.forEach((e, i) => lookup.set(e.id, { exercise: e, db: 'chinook', index: i }));
@@ -547,7 +547,7 @@ export function SqlPractice({ modeSwitch }: { modeSwitch?: ReactNode } = {}) {
             return hit ? [{ id, at: a.at, done: !!a.done, ...hit }] : [];
           })
           .sort((x, y) => y.at - x.at)
-          .slice(0, 10);
+          .slice(0, 1);
         return (
           <section className="flex flex-col gap-3">
             <h2 className="eyebrow">Lịch sử làm bài</h2>
