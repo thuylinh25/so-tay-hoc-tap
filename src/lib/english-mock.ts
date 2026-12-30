@@ -9,6 +9,7 @@ export const MOCK_CATEGORIES: QaCategory[] = [
   { id: 'current', label: 'Dự án hiện tại' },
   { id: 'token', label: 'Tài chính' },
   { id: 'banking', label: 'Ngân hàng' },
+  { id: 'payment', label: 'Thanh toán & Loyalty' },
   { id: 'technical', label: 'Kỹ thuật' },
   { id: 'situations', label: 'Quy trình & tình huống' },
   { id: 'closing', label: 'Kết buổi' },
@@ -989,6 +990,106 @@ export const MOCK_ITEMS: QaItem[] = [
     answer:
       "I never trust the system's own output as the expected result. For each calculation I build an independent worked example — spreadsheet or hand calculation from the policy text — with dates, balances, and rates chosen to expose rounding: amounts that produce fractions of a unit, percentage fees hitting their floor, installment schedules that do not divide evenly, foreign currency conversion with a rate that creates repeating decimals. Then I check where rounding happens: per transaction or per day, per component or on the total, half-up or truncation, because each choice moves real money across thousands of accounts. I also test the calendar edges that feed calculations — statement dates on weekends and holidays, February in leap years, due dates shifted by non-working days — and I re-run the same examples after any tariff or parameter change as a regression pack. Finally, I verify the customer-facing numbers: statement, projected interest, and support screens must show the same figures the ledger holds, rounded the same way. Confidence comes from independent calculation plus boundary hunting, not from more executions of the same path.",
   },
+  {
+    id: 'mi-139',
+    category: 'banking',
+    question: "A customer repays only part of the statement balance. Walk me through the interest with numbers.",
+    answer:
+      "Take an example policy: twenty-four percent a year on a 365-day basis, interest on the end-of-day balance. The customer buys for 10,000,000 on 5 June, the statement closes on 20 June, and the due date is 5 July. On 5 July they pay 6,000,000. Because the statement was not paid in full, the grace period is lost and interest goes back to the purchase date. From 5 June to 4 July the balance is 10,000,000 for 30 days; from 5 July to 19 July it is 4,000,000 for 15 days. Interest at the next statement is (10,000,000 × 30 + 4,000,000 × 15) × 24% ÷ 365, which is about 236,712. The classic defect is charging only the remaining 4,000,000 for the whole period, which gives about 118,356, half the right amount. I test payments of the full balance, one unit less than full, exactly the minimum, and several partial payments in one cycle, and I confirm three rules in the policy first: the day-count convention, whether the payment day itself counts, and the rounding point.",
+  },
+  {
+    id: 'mi-140',
+    category: 'banking',
+    question: "How is interest on a credit card cash withdrawal different, and which cases do you test?",
+    answer:
+      "A cash withdrawal normally has no grace period, so interest starts on the transaction date even if the customer later pays the whole statement on time. It also carries a cash advance fee, usually a percentage with a floor. For example, 5,000,000 withdrawn on 10 June and fully repaid on 25 June at twenty-four percent a year is 15 days of interest, about 49,315, plus the fee. My cases are: withdrawal repaid before the statement closes, where interest must still appear; a purchase and a withdrawal in the same cycle with full payment, where only the withdrawal bears interest; a partial payment, to see which balance is cleared first; the fee just below and above its floor; and the cash limit, which is often smaller than the credit limit. I also test an ATM (Automated Teller Machine) withdrawal that is reversed because no cash came out: principal, fee, and interest must all disappear.",
+  },
+  {
+    id: 'mi-141',
+    category: 'banking',
+    question: "A customer pays less than the minimum, or pays late. How do you test the late fee and overdue interest?",
+    answer:
+      "I separate three things that people often mix: normal interest, the late payment fee, and the overdue rate. Example: the statement is 10,000,000, the minimum is five percent, so 500,000, and the customer pays 200,000. The unpaid minimum is 300,000. If the late fee is four percent with a floor of 100,000, four percent gives only 12,000, so the floor applies and the fee is 100,000. Normal interest still accrues from the transaction dates, and the overdue rate applies only to the balance and from the day the policy defines. I test payment on the due date, just before and just after the cut-off time, a due date on a weekend or holiday, a payment that covers the minimum in two parts, and a late payment that cures the overdue status. I also check that the fee is charged once per cycle, that rerunning the end-of-day job does not charge it twice, and that a blocked overdue card can still receive repayments.",
+  },
+  {
+    id: 'mi-142',
+    category: 'banking',
+    question: "The card is already blocked. Which transactions must be declined, and which must still go through?",
+    answer:
+      "New spending must be declined; money that is already owed or coming back must still be processed. So I declare the expected result per transaction type. Purchases, ATM (Automated Teller Machine) withdrawals, e-commerce, saved-card and recurring payments are declined with the correct response code, no hold, and no fee. A purchase approved before the block but cleared after it must normally still post, because the merchant holds a valid authorization. A reversal must release the hold, a refund must credit the customer, and a repayment must reduce the debt. Interest and fees on the existing debt continue according to policy. Then I test by block type: a temporary block that the customer can lift, a lost or stolen block that cannot simply be reopened, an overdue block, and cancellation. The edge cases are timing ones: blocking while an authorization is in flight, the delay before the block reaches every channel, and a replaced card, where the old number must fail while the account history stays intact.",
+  },
+
+  // ——— Thanh toán, đặt chỗ & loyalty ———
+  {
+    id: 'mi-143',
+    category: 'payment',
+    question: "How do you test an online booking with card payment through Stripe, end to end?",
+    answer:
+      "I treat it as three records that must agree: the booking in our system, the payment in Stripe, and what the customer sees. I start from a state model: booking pending, paid, confirmed, cancelled, refunded, and for each transition I note which event causes it. In Stripe test mode I run the happy path, then declines, extra authentication, abandonment, and refund, using Stripe's test cards. For every case I check the same points: booking status, payment status and amount in the Stripe dashboard, the database record with the payment id, availability of the slot, the email, and any loyalty points. Amounts need care because Stripe uses the smallest currency unit, so 12.50 pounds is sent as 1250. The most important rule is that the booking is confirmed by the server from Stripe's result, never only because the browser reached the success page.",
+  },
+  {
+    id: 'mi-144',
+    category: 'payment',
+    question: "How do you test failed payments?",
+    answer:
+      "I group failures by who caused them, because the correct behavior differs. Card failures: generic decline, insufficient funds, expired card, wrong security code; Stripe has a test card for each, for example 4000 0000 0000 0002 for a generic decline and 4000 0000 0000 9995 for insufficient funds. Authentication failures: the 3-D Secure (Three-Domain Secure) step fails, is cancelled, or is never finished. Technical failures: our server times out after Stripe has already accepted the payment, which is the dangerous one because the money may have moved. For all of them I expect no confirmed booking, no points, a clear message that does not expose internal details, and the ability to retry with another card without filling in the booking again. The held slot must be released after the defined time. After a retry succeeds there must be exactly one successful payment and one booking. For the timeout case, the system must look up the real payment result before it offers another payment.",
+  },
+  {
+    id: 'mi-145',
+    category: 'payment',
+    question: "How do you test refunds — full, partial, and failed?",
+    answer:
+      "First I get the refund policy as a decision table: who cancels, how long before the activity, and what percentage comes back. Then I test at the time boundaries, including time zones and daylight saving, because one minute can change the refund amount. For money, I check that a full refund equals the amount paid, not the list price, when a discount or points were used; that several partial refunds never exceed the original payment; and that rounding does not leave a penny behind. For status, a refund is not instant: it can be pending and it can fail later, for example when the card account is closed, so the system must not tell the customer that the money has arrived when it was only requested. I also test side effects: the slot returns if policy says so, the provider's commission is adjusted, points are reversed, and the email states the right amount. Finally I test double refund attempts, such as an admin and a customer cancelling at the same moment, and a refund made directly in the Stripe dashboard, which our system must also pick up.",
+  },
+  {
+    id: 'mi-146',
+    category: 'payment',
+    question: "A payment webhook arrives late or out of order. What can go wrong and how do you test it?",
+    answer:
+      "Stripe does not guarantee the order of events, and when our endpoint fails it retries later, for up to about three days in live mode. So the system must work when the customer is already on the success page but the webhook has not arrived. I expect a clear 'payment processing' state, not an error and not a request to pay again. To test it, I make the endpoint unavailable, pay, check what the customer sees, then bring the endpoint back and resend the event with the Stripe CLI (Command Line Interface) or the dashboard. The booking must become confirmed exactly once. Next I test order: a refund event processed before the payment success event must not end with a confirmed, paid booking. The hardest case is a success event arriving after the slot hold has expired and someone else has booked the slot. There is money but no place, so the requirement must say whether we refund automatically or offer another slot. If it does not say, that is a finding I raise before testing.",
+  },
+  {
+    id: 'mi-147',
+    category: 'payment',
+    question: "The same webhook is delivered twice. How do you prove nothing is processed twice?",
+    answer:
+      "Duplicate delivery is normal behavior for Stripe, not an error, so the handler must be idempotent: processing the same event again changes nothing. I pay once, record the state, then resend the same event several times. After that I count rows, not screens: one booking confirmation, one payment record, one set of loyalty points, one email, one commission entry. Then I send two copies at the same moment, because a check like 'have I seen this event id?' can pass in both requests before either one is saved; a unique constraint in the database is what really protects us. I also test a failure in the middle: the booking is updated but points fail, so Stripe retries. The retry must complete the missing part without repeating the finished part. Finally I check security: a request with a missing or wrong signature must be rejected and must change nothing.",
+  },
+  {
+    id: 'mi-148',
+    category: 'payment',
+    question: "The customer clicks Pay twice. How do you test that they are charged only once?",
+    answer:
+      "Disabling the button is good for usability, but it is not the protection, so I test the server as well. On the UI (User Interface) I double-click, press Enter and click together, use a slow network, refresh during payment, and go back and pay again. Then I open the same booking in two tabs, or on phone and web, and pay in both. After that I skip the screen and send two identical requests at the same time to the API (Application Programming Interface). The expected result is one successful payment in Stripe and one booking. On the technical side, Stripe supports idempotency keys: the same key returns the original result instead of creating a second charge. So I check that the key belongs to the payment attempt and stays the same on a network retry; if the code creates a new key on every click, the protection does not exist. The opposite mistake matters too: a customer who really wants a second booking must not be blocked as a duplicate.",
+  },
+  {
+    id: 'mi-149',
+    category: 'payment',
+    question: "How do you test loyalty point calculation and rounding?",
+    answer:
+      "I start with questions, because rounding defects usually come from an unclear rule. Do we round down, up, or to the nearest? Per item or on the total? Before or after discount, tax, and fees? Do we earn points on the part that was paid with points? Suppose the rule is one point per pound, rounded down, and the basket has three items at 9.99. Per item the result is 27 points; on the total of 29.97 it is 29. Both look reasonable, so only the requirement can decide. I pick amounts around the boundary, such as 9.99, 10.00, and 10.01, amounts too small to earn a point, a multiplier campaign such as one and a half times, and a large value. Then I check that every place shows the same number: the preview at checkout, the confirmation, the email, the history, and the balance. I also verify in the database that the balance equals the sum of the ledger entries, because a balance that is stored separately can drift.",
+  },
+  {
+    id: 'mi-150',
+    category: 'payment',
+    question: "A booking is cancelled or refunded. What should happen to the loyalty points?",
+    answer:
+      "There are two directions, and people often forget the second one: points earned from the booking are taken back, and points spent on the booking are returned. For a full cancellation both should be reversed completely. For a partial refund I need the rule. For example, a 100-pound booking earned 100 points and 30 pounds is refunded: I expect 30 points to be removed. With several partial refunds, the rounded parts must not add up to more than the points originally earned. I check that the reversal is a new ledger entry linked to the booking, not an edit or deletion of the old one, so the history can be explained to the customer. I test cancelling before the points become available, returned points whose original expiry date has already passed, and points earned at a campaign multiplier, which must be reversed at the same multiplier. And because refunds come through webhooks, I resend the refund event and confirm that points are taken back only once.",
+  },
+  {
+    id: 'mi-151',
+    category: 'payment',
+    question: "Two customers try to book the last available place at the same time. How do you test it?",
+    answer:
+      "The rule I protect is simple: confirmed bookings never exceed capacity, and nobody pays for a place they do not get. I set capacity to one, take two accounts to the payment step, and pay at the same moment, first by hand and then with parallel API (Application Programming Interface) requests, because timing by hand rarely hits the race. Exactly one booking must succeed; the other customer gets a clear message and is not charged, or is refunded automatically if the payment already went through. Then I test the hold: when it starts, how long it lasts, what the second customer sees during it, and what happens when it expires while the first customer is still on the payment page. I also test a booking for several people when fewer places remain, a cancellation that releases a place, and a waiting list if there is one. At the end I count confirmed places in the database against capacity, because the screen can look correct while the data is oversold.",
+  },
+  {
+    id: 'mi-152',
+    category: 'payment',
+    question: "You have one day to test the payment, booking, and loyalty flow before release. What do you test first?",
+    answer:
+      "I order by damage: wrong money first, wrong booking second, wrong points third, display last. In the morning I cover the money path: one successful payment, one decline with a retry, one authentication, a double click, a repeated webhook, and a full and a partial refund. For each I compare booking, Stripe, and the database. Next is the booking: the last available place, cancellation at the policy boundary, and an expired hold. Then points: earn, spend, and reverse on refund, with one rounding boundary. If time remains, I check emails, messages, and other devices. By midday I share status with the open risks, not only at the end of the day. In the final report I state what I tested, what I did not test, and my recommendation. I also ask for a safety net: monitoring for payments without a booking and for bookings without a payment, so that anything we missed is found within minutes rather than by a customer.",
+  },
 ];
 
 // Câu hỏi đào sâu cho các câu chính quan trọng nhất — phỏng vấn viên thường hỏi tiếp
@@ -1212,6 +1313,41 @@ const MOCK_FOLLOW_UPS: Record<string, { question: string; answer: string }[]> = 
       question: "How do you keep simulator tests trustworthy?",
       answer:
         "I validate the simulator itself against known-good messages first, keep templates under version control with the test cases, and always assert the platform-side result, not only the response code. If the simulator and the host disagree, the raw message log is the evidence — I keep it attached to any defect so developers see exact bytes, not my summary of them.",
+    },
+  ],
+  'mi-139': [
+    {
+      question: "What if the customer pays everything except one unit of currency?",
+      answer:
+        "By a strict reading the statement is not fully paid, so the grace is lost and interest applies to the original balance. Many issuers configure a small tolerance for this. I test just below, at, and just above that tolerance, and if the policy does not mention one, I raise it as a question instead of assuming.",
+    },
+  ],
+  'mi-142': [
+    {
+      question: "A merchant sends a clearing record after the card was cancelled. Is posting it a defect?",
+      answer:
+        "Not by itself. If a valid authorization existed before cancellation, the issuer normally has to settle it. It becomes a defect if the amount does not match the authorization beyond what the rules allow, if there was no authorization and no exception was raised, or if the customer cannot see or dispute it.",
+    },
+  ],
+  'mi-143': [
+    {
+      question: "What happens if the customer closes the browser right after paying?",
+      answer:
+        "The booking must still be confirmed, because the webhook reaches our server without the browser. I test it by closing the tab just after confirming the payment, then checking that the booking, email, and slot are correct, and that reopening the app shows the confirmed booking instead of asking for payment again.",
+    },
+  ],
+  'mi-146': [
+    {
+      question: "Should the system confirm the booking from the success page instead, to avoid the delay?",
+      answer:
+        "Not from the page alone, because a customer can open that URL without paying. A safe option is for the server to ask Stripe for the payment status when the page loads, and to keep the webhook as well. Then both paths may run, so I test that together they confirm the booking only once.",
+    },
+  ],
+  'mi-150': [
+    {
+      question: "The customer has already spent the points that must be taken back. What do you expect?",
+      answer:
+        "That is a business decision: allow a negative balance, take only what is left, or deduct the value from the refund. I ask the product owner to choose, then test it, including what a negative balance does to the next earning and to redemption. If nobody decided, it is also an abuse risk: book, earn, spend the points, then cancel.",
     },
   ],
 };
@@ -1499,6 +1635,34 @@ const MOCK_SHORT: Record<string, string> = {
     "Three records must agree: scheme clearing file, card platform postings, and core account movements. I run a mixed day of transactions through end-of-day reconciliation, verify totals and one-to-one matching, then inject breaks — missing authorization, duplicate file, amount mismatch, wrong currency, late file — each must surface as an exception. Money in must equal money out plus reported exceptions.",
   'mi-138':
     "I calculate expected results independently from policy text, choosing amounts that force rounding fractions, fee floors, uneven installment division, and currency conversion decimals, then verify where and how rounding is applied, calendar edges like weekends and leap years, and that statement and support figures match the ledger. Same examples rerun after every tariff change.",
+  'mi-139':
+    "Paying part of the statement loses the grace period, so interest goes back to the purchase date. With 10,000,000 bought on 5 June and 6,000,000 paid on 5 July at 24%, I expect 30 days on 10,000,000 plus 15 days on 4,000,000, about 236,712 by the next statement. The classic bug is charging only the remaining 4,000,000. I confirm day count, payment-day treatment, and rounding in the policy first.",
+  'mi-140':
+    "Cash withdrawals have no grace: interest runs from day one, plus a fee with a floor. For example 5,000,000 for 15 days at 24% is about 49,315 plus the fee. I test early repayment, purchase and cash mixed in one cycle, partial payment allocation, the fee floor, the separate cash limit, and a failed ATM (Automated Teller Machine) withdrawal whose reversal must remove principal, fee, and interest.",
+  'mi-141':
+    "I separate normal interest, late fee, and overdue rate. If the minimum is 500,000 and 200,000 is paid, four percent of the missing 300,000 is only 12,000, so a 100,000 floor applies. I test the due date and cut-off time, weekends, split payments, curing the overdue status, no double fee when the end-of-day job reruns, and repayment on a card blocked for overdue.",
+  'mi-142':
+    "New spending is declined with the right code, no hold, no fee. But a purchase approved before the block still posts, reversals release holds, refunds credit the customer, and repayments reduce debt. I test each block type — temporary, lost or stolen, overdue, cancelled — plus timing: blocking during an authorization, delay across channels, and the old number after replacement.",
+  'mi-143':
+    "Three records must agree: our booking, the Stripe payment, and what the customer sees. I model booking states, then run success, declines, authentication, abandonment, and refund with Stripe test cards. Each time I check status, amount in the smallest currency unit, payment id, slot availability, email, and points. A booking is confirmed by the server from Stripe's result, never just by reaching the success page.",
+  'mi-144':
+    "I group failures: card declines, authentication failures, and technical failures. Stripe has test cards for each decline type. I expect no confirmed booking, no points, a clear message, an easy retry, and the slot released on time. The dangerous case is a timeout after Stripe accepted the payment: the system must check the real result before asking the customer to pay again.",
+  'mi-145':
+    "I turn the refund policy into a decision table and test the time boundaries. Refunds equal what was actually paid, partial refunds never exceed it, and rounding loses nothing. A refund can be pending or fail later, so status must be honest. I check slot, commission, points, and email, then double refunds and refunds made directly in the Stripe dashboard.",
+  'mi-146':
+    "Stripe does not guarantee event order and retries failed deliveries for up to about three days. I block the endpoint, pay, and expect a 'processing' state, then resend the event and expect one confirmation. I also send events in the wrong order. The hardest case is success arriving after the slot was given away: the requirement must define refund or rebooking.",
+  'mi-147':
+    "Duplicate webhooks are normal, so the handler must be idempotent. I resend the same event, then count database rows: one confirmation, one payment, one set of points, one email. I send copies in parallel to expose race conditions, fail halfway and retry, and send an invalid signature, which must be rejected.",
+  'mi-148':
+    "A disabled button is not protection. I double-click, refresh, go back, pay in two tabs, then send parallel requests straight to the API (Application Programming Interface). I expect one Stripe payment and one booking. The idempotency key must stay the same when an attempt is retried, and a genuine second booking must not be blocked.",
+  'mi-149':
+    "Rounding defects come from unclear rules, so I ask: round down or nearest, per item or total, before or after discount? Three items at 9.99, one point per pound rounded down, give 27 per item but 29 on the total. I test around each boundary, small amounts, and multipliers, and check that preview, history, balance, and the ledger sum all agree.",
+  'mi-150':
+    "Two directions: earned points are taken back, spent points are returned. A 30-pound refund on a 100-pound booking that earned 100 points removes 30, and several partial refunds never remove more than was earned. The reversal is a new ledger entry. I test pending points, expired points, campaign multipliers, and a repeated refund webhook.",
+  'mi-151':
+    "Confirmed bookings must never exceed capacity, and nobody pays for a place they do not get. I set capacity to one and send parallel payments from two accounts: one succeeds, the other is not charged or is refunded. I test the hold expiring during payment, group bookings, and released places, then compare confirmed places with capacity in the database.",
+  'mi-152':
+    "I order by damage: money, booking, points, then display. First success, decline and retry, authentication, double click, repeated webhook, and refunds, comparing booking, Stripe, and database. Then the last place, cancellation boundary, and expired hold, then earning and reversing points. I report untested areas honestly and ask for monitoring of payments without bookings.",
 };
 
 for (const item of MOCK_ITEMS) {

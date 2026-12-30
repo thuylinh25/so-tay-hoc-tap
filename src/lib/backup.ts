@@ -74,6 +74,7 @@ export function parseBackup(text: string): Backup {
     ...(d.reviewMode === 'recall' || d.reviewMode === 'read' ? { reviewMode: d.reviewMode } : {}),
     ...(isObj(pos) && isStr(pos.book) && isObj(pos.cats) && isObj(pos.cards) ? { reviewPos: pos as unknown as LearningState['reviewPos'] } : {}),
     ...(isObj(d.resume) ? { resume: d.resume } : {}),
+    ...(isObj(d.resumeAt) ? { resumeAt: record<number>(d.resumeAt, isNum) } : {}),
   };
   return { exportedAt: isNum(raw.exportedAt) ? raw.exportedAt : null, data };
 }
@@ -119,6 +120,7 @@ export function mergeStates(cur: LearningState, inc: LearningState): LearningSta
     }),
     reviewPos: cur.reviewPos ?? inc.reviewPos,
     resume: { ...inc.resume, ...cur.resume },
+    resumeAt: { ...inc.resumeAt, ...cur.resumeAt },
   };
 }
 

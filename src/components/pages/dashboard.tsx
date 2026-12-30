@@ -44,6 +44,47 @@ function todayTasks(s: LearningState) {
   return tasks;
 }
 
+interface Activity {
+  at: number;
+  href: string;
+  title: string;
+  sub: string;
+  /** Phần trăm đã làm; không có thì không hiện thanh tiến độ. */
+  pct?: number;
+}
+
+/** Việc học gần nhất ngoài Thư viện: Ôn tập, Practice, hoặc lượt Luyện trả lời / Flashcards / Quiz đang dở. */
+function latestActivity(s: LearningState): Activity | null {
+  const at = s.resumeAt ?? {};
+  const list: Activity[] = [];
+  // Nhãn có dạng "Ôn tập · Mock interview · Ngân hàng — câu hỏi".
+  const addCtx = (key: 'englishCtx' | 'practiceCtx', fallbackAt = 0) => {
+    const ctx = s.resume?.[key] as { label?: string; href?: string } | undefined;
+    const t = at[key] ?? fallbackAt;
+    if (!ctx?.label || !ctx.href || !t) return;
+    const i = ctx.label.indexOf(' — ');
+    list.push({ at: t, href: ctx.href, title: i < 0 ? ctx.label : ctx.label.slice(i + 3), sub: i < 0 ? '' : ctx.label.slice(0, i) });
+  };
+  addCtx('englishCtx');
+  // Dữ liệu cũ chưa có resumeAt: lấy giờ làm bài Practice đó.
+  const ex = (s.resume?.practiceCtx as { href?: string } | undefined)?.href?.split('ex=')[1];
+  addCtx('practiceCtx', ex ? s.practice?.[ex]?.at : 0);
+
+  const draft = s.draft;
+  if (draft?.turns.some((t) => t.grade === null)) {
+    const done = draft.turns.filter((t) => t.grade !== null).length;
+    list.push({ at: draft.at, href: '/interview', title: `Lượt đang dở: ${done}/${draft.turns.length} câu`, sub: 'Luyện trả lời', pct: Math.round((done / draft.turns.length) * 100) });
+  }
+  const cards = s.resume?.flashcards as { queue?: string[] | null; done?: number } | undefined;
+  if (cards?.queue?.length && at.flashcards) list.push({ at: at.flashcards, href: '/flashcards', title: `Lượt ôn đang dở: còn ${cards.queue.length} thẻ`, sub: 'Flashcards' });
+  const quiz = s.resume?.quiz as { index?: number; questions?: unknown[] | null } | undefined;
+  if (quiz?.questions?.length && at.quiz) {
+    const done = quiz.index ?? 0;
+    list.push({ at: at.quiz, href: '/quiz', title: `Lượt đang dở: ${done}/${quiz.questions.length} câu`, sub: 'Quiz', pct: Math.round((done / quiz.questions.length) * 100) });
+  }
+  return list.sort((a, b) => b.at - a.at)[0] ?? null;
+}
+
 export function Dashboard() {
   const s = useLearning();
   const opened = Object.entries(s.progress)
@@ -51,9 +92,12 @@ export function Dashboard() {
     .map(([slug, p]) => ({ doc: getDoc(slug), p }))
     .filter((x): x is { doc: Doc; p: (typeof x)['p'] } => !!x.doc);
   const current = opened.find((x) => x.p.status === 'learning') ?? null;
+  // Thẻ "Tiếp tục học" theo hoạt động mới nhất ở mọi mục, không chỉ bài trong Thư viện.
+  const latest = latestActivity(s);
+  const activity = latest && latest.at > (current?.p.lastOpened ?? 0) ? latest : null;
   const recommended = nextInRoadmap(s, current?.doc.slug ?? null);
   // Không có bài đang học thì thẻ trái đã dùng `recommended` → thẻ phải gợi ý bước sau đó, tránh trùng.
-  const upNext = current ? recommended : nextInRoadmap(s, recommended?.slug ?? null);
+  const upNext = current || activity ? recommended : nextInRoadmap(s, recommended?.slug ?? null);
   const tasks = todayTasks(s);
 
   const completed = docs.filter((d) => statusOf(s, d.slug) === 'completed').length;
@@ -81,8 +125,27 @@ export function Dashboard() {
 
       <section className="grid gap-4 lg:grid-cols-[3fr_2fr]">
         <div className="flex flex-col gap-4 rounded-xl border border-accent bg-surface p-5 shadow-pop sm:p-6">
-          <div className="eyebrow">{current ? 'Tiếp tục học' : 'Bắt đầu từ đây'}</div>
-          {(() => {
+          <div className="eyebrow">{current || activity ? 'Tiếp tục học' : 'Bắt đầu từ đây'}</div>
+          {activity ? (
+            <>
+              <div className="flex flex-col gap-1">
+                <span className="text-sm text-muted">{activity.sub}</span>
+                <Link href={activity.href} className="line-clamp-3 font-display text-xl font-semibold hover:text-accent">
+                  {activity.title}
+                </Link>
+                <span className="text-xs text-muted">Mở {timeAgo(activity.at)}</span>
+              </div>
+              {activity.pct !== undefined && (
+                <div className="flex items-center gap-3">
+                  <ProgressBar value={activity.pct} className="flex-1" />
+                  <span className="tabular text-sm text-muted">{activity.pct}%</span>
+                </div>
+              )}
+              <Link href={activity.href} className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink motion-safe:transition hover:opacity-90">
+                Học tiếp <ArrowRight className="size-4" />
+              </Link>
+            </>
+          ) : (() => {
             const d = current?.doc ?? recommended ?? docs[0];
             const pct = current ? Math.round(current.p.readPct * 100) : 0;
             return (
@@ -138,7 +201,7 @@ export function Dashboard() {
             </>
           ) : (
             <p className="text-sm text-muted">
-              {recommended && !current
+              {recommended && !current && !activity
                 ? 'Bài bên trái là bước cuối của Lộ trình Automation Tester.'
                 : 'Bạn đã hoàn thành Lộ trình Automation Tester.'}
             </p>

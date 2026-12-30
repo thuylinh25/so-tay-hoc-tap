@@ -124,6 +124,8 @@ export interface LearningState {
   reviewMode?: ReviewMode;
   /** Chỗ đã dừng của các mục còn lại (Flashcards, Quiz, QA, Practice, Thư viện, Ghi chú…). */
   resume?: Record<string, unknown>;
+  /** Lần gần nhất ghi chỗ dừng của từng mục (cùng khoá với `resume`), để Trang chủ biết mục nào học sau cùng. */
+  resumeAt?: Record<string, number>;
 }
 
 export type ReviewMode = 'read' | 'recall';
@@ -565,7 +567,7 @@ export function saveReviewPos(patch: { book?: string; cat?: [string, string]; ca
 
 /** Lưu chỗ đã dừng của một mục (Flashcards, Quiz, QA, Practice…) để vào lại đúng chỗ đó. */
 export function saveResume(key: string, value: unknown) {
-  update((s) => ({ ...s, resume: { ...(s.resume ?? {}), [key]: value } }));
+  update((s) => ({ ...s, resume: { ...(s.resume ?? {}), [key]: value }, resumeAt: { ...(s.resumeAt ?? {}), [key]: Date.now() } }));
 }
 
 /** Đánh dấu một bài Practice đã làm đúng. */
