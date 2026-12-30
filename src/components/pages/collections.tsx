@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Bookmark, Languages, MessagesSquare, NotebookPen, Plus, Search, StickyNote, Terminal, Trash2 } from 'lucide-react';
 import { domains, getDoc, tocHeadings } from '@/lib/content';
+import { loadBanks } from '@/lib/bank-index';
 import { useQa } from '@/lib/qa';
 import { fold } from '@/lib/text';
 import { deleteItemNote, deleteQaNote, removeBookmark, saveResume, useLearning, type ItemNote, readLearning } from '@/lib/store';
@@ -113,76 +114,10 @@ function useResolvedItemNotes(entries: { key: string; note: ItemNote }[]) {
   useEffect(() => {
     if (!entries.some((e) => e.key.startsWith('english:') || e.key.startsWith('practice:'))) return;
     let alive = true;
-    void (async () => {
-      const [qa, qaVi, mock, mockVi, star, starVi, ex, exVi, phrases, phraseVi, company, chinook, sakila, employees, mystery, dataqa, automation] = await Promise.all([
-        import('@/lib/english-qa'),
-        import('@/lib/english-qa-vi'),
-        import('@/lib/english-mock'),
-        import('@/lib/english-mock-vi'),
-        import('@/lib/english-star'),
-        import('@/lib/english-star-vi'),
-        import('@/lib/english-exercise'),
-        import('@/lib/english-exercise-vi'),
-        import('@/lib/english'),
-        import('@/lib/english-phrases-vi'),
-        import('@/lib/practice'),
-        import('@/lib/practice-chinook'),
-        import('@/lib/practice-sakila'),
-        import('@/lib/practice-employees'),
-        import('@/lib/practice-mystery'),
-        import('@/lib/practice-dataqa'),
-        import('@/lib/practice-automation'),
-      ]);
-      if (!alive) return;
-      const books: Record<string, { label: string; cats: { id: string; label: string }[]; items: { id: string; category: string; question: string }[]; vi: Record<string, { q: string }> }> = {
-        qa: { label: 'Hỏi đáp kỹ thuật QA', cats: qa.QA_CATEGORIES, items: qa.QA_ITEMS, vi: qaVi.QA_VI },
-        mock: { label: 'Mock interview', cats: mock.MOCK_CATEGORIES, items: mock.MOCK_ITEMS, vi: mockVi.MOCK_VI },
-        star: { label: 'STAR stories', cats: star.STAR_CATEGORIES, items: star.STAR_ITEMS, vi: starVi.STAR_VI },
-        exercise: { label: 'Live exercise', cats: ex.EXERCISE_CATEGORIES, items: ex.EXERCISE_ITEMS, vi: exVi.EXERCISE_VI },
-      };
-      const dbs: { label: string; items: { id: string; title: string }[] }[] = [
-        { label: 'Database công ty', items: company.EXERCISES },
-        { label: 'Chinook · Cửa hàng nhạc', items: chinook.CHINOOK_EXERCISES },
-        { label: 'Sakila · Cho thuê phim', items: sakila.SAKILA_EXERCISES },
-        { label: 'Employees · Nhân sự lớn', items: employees.EMPLOYEES_EXERCISES },
-        { label: 'Phá án · Murder Mystery', items: mystery.MYSTERY_STEPS },
-        { label: 'Kiểm dữ liệu QA', items: dataqa.DATAQA_EXERCISES },
-        ...automation.AUTOMATION_TRACKS.map((t) => ({ label: `Automation ${t.label}`, items: t.exercises })),
-      ];
-      const out = new Map<string, { label: string; href: string }>();
-      for (const { key } of entries) {
-        if (key.startsWith('english:phrases:')) {
-          const id = key.slice('english:phrases:'.length);
-          const p = phrases.PHRASES.find((x) => x.id === id);
-          if (p)
-            out.set(key, {
-              label: `Ôn tập · Cụm câu giao tiếp · ${phrases.topicLabel(p.topic)} — ${phraseVi.PHRASE_VI[p.id] ?? p.phrase}`,
-              href: `/english?book=phrases&cat=${p.topic}&card=${p.id}`,
-            });
-        } else if (key.startsWith('english:')) {
-          const [, book, id] = key.split(':');
-          const bank = books[book];
-          const item = bank?.items.find((x) => x.id === id);
-          if (bank && item) {
-            const cat = bank.cats.find((c) => c.id === item.category)?.label ?? item.category;
-            out.set(key, {
-              label: `Ôn tập · ${bank.label} · ${cat} — ${bank.vi[item.id]?.q ?? item.question}`,
-              href: `/english?book=${book}&cat=${item.category}&card=${item.id}`,
-            });
-          }
-        } else if (key.startsWith('practice:')) {
-          const id = key.slice('practice:'.length);
-          for (const db of dbs) {
-            const i = db.items.findIndex((x) => x.id === id);
-            if (i >= 0) {
-              out.set(key, { label: `Practice · ${db.label} — Bài ${i + 1}: ${db.items[i].title}`, href: `/practice?ex=${id}` });
-              break;
-            }
-          }
-        }
-      }
-      setResolved(out);
-    })();
+    loadBanks().then(
+      (items) => alive && setResolved(new Map(items.map((x) => [x.key, { label: x.label, href: x.href }]))),
+      () => {}, // không tải được thì dùng nhãn đã lưu kèm note
+    );
     return () => {
       alive = false;
     };

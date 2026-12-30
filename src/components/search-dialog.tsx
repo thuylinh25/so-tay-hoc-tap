@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import MiniSearch, { type SearchResult } from 'minisearch';
-import { CornerDownLeft, Hash, Search, X } from 'lucide-react';
+import { CornerDownLeft, Hash, Languages, Search, Terminal, X } from 'lucide-react';
 import { excerpt, fold, tokenize } from '@/lib/text';
 import { getDoc, getDomain } from '@/lib/content';
+import { loadBanks } from '@/lib/bank-index';
+import { openOnSamePage } from './deep-link';
 import { KindIcon } from './ui';
 
 interface Entry {
@@ -17,6 +19,11 @@ interface Entry {
   tags: string;
   heading: string;
   text: string;
+  /** Tìm được nhưng không hiển thị (vd bản tiếng Anh của câu Ôn tập). */
+  extra?: string;
+  /** Câu Ôn tập / bài Practice: loại và đường dẫn mở đúng chỗ. */
+  kind?: 'review' | 'practice';
+  href?: string;
 }
 
 let indexPromise: Promise<MiniSearch<Entry>> | null = null;
@@ -47,8 +54,8 @@ function loadIndex() {
       text: '',
     }));
     const ms = new MiniSearch<Entry>({
-      fields: ['title', 'category', 'tags', 'heading', 'text'],
-      storeFields: ['slug', 'anchor', 'title', 'category', 'heading', 'text'],
+      fields: ['title', 'category', 'tags', 'heading', 'text', 'extra'],
+      storeFields: ['slug', 'anchor', 'title', 'category', 'heading', 'text', 'kind', 'href'],
       tokenize,
       processTerm: (t) => fold(t),
       searchOptions: { prefix: true, fuzzy: 0.15, combineWith: 'AND', boost: { title: 4, tags: 3, heading: 2.5, category: 1.5 } },
@@ -59,6 +66,23 @@ function loadIndex() {
   return indexPromise;
 }
 
+let banksPromise: Promise<void> | null = null;
+
+/** Thêm câu Ôn tập và bài Practice vào chỉ mục. Tải sau tài liệu để ô tìm kiếm dùng được ngay. */
+function addBanks(ms: MiniSearch<Entry>): Promise<void> {
+  banksPromise ??= loadBanks()
+    .then((items) => {
+      ms.addAll(
+        items.map((x) => ({ id: x.key, slug: x.bank, anchor: null, title: x.title, category: x.category, tags: '', heading: '', text: x.text, extra: x.extra, kind: x.kind, href: x.href })),
+      );
+    })
+    .catch((e) => {
+      banksPromise = null;
+      throw e;
+    });
+  return banksPromise;
+}
+
 type Hit = SearchResult & Entry;
 
 export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -66,6 +90,8 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState<MiniSearch<Entry> | null>(null);
   const [error, setError] = useState(false);
+  // Câu Ôn tập / bài Practice: đang tải, đã có trong chỉ mục, hoặc tải lỗi (vẫn tìm được tài liệu).
+  const [banks, setBanks] = useState<'loading' | 'ready' | 'error'>('loading');
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -74,7 +100,16 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
     if (!open) return;
     setActive(0);
     requestAnimationFrame(() => inputRef.current?.select());
-    loadIndex().then(setIndex, () => setError(true));
+    loadIndex().then(
+      (ms) => {
+        setIndex(ms);
+        addBanks(ms).then(
+          () => setBanks('ready'),
+          () => setBanks('error'),
+        );
+      },
+      () => setError(true),
+    );
   }, [open]);
 
   const results = useMemo(() => {
@@ -90,7 +125,9 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
         return n < 4;
       })
       .slice(0, 30);
-  }, [index, query]);
+    // `banks` đổi khi chỉ mục được bổ sung (cùng một đối tượng index) nên phải tìm lại.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, query, banks]);
 
   useEffect(() => setActive(0), [query]);
   useEffect(() => {
@@ -101,6 +138,10 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
 
   const go = (h: Hit) => {
     onClose();
+    if (h.href) {
+      if (!openOnSamePage(h.href)) router.push(h.href);
+      return;
+    }
     router.push(`/learn/${h.slug}${h.anchor ? `#${h.anchor}` : ''}`);
   };
 
@@ -138,7 +179,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKey}
-            placeholder="Tìm bài, mục, nội dung… (gõ không dấu cũng được)"
+            placeholder="Tìm bài đọc, câu Ôn tập, bài Practice… (không dấu cũng được)"
             className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
             autoComplete="off"
             spellCheck={false}
@@ -155,7 +196,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
             <li className="px-3 py-6 text-center text-sm text-muted">Gõ ít nhất 2 ký tự. Ví dụ: “polymorphism”, “stale element”, “xpath”, “inner join”.</li>
           )}
           {index && query.trim().length >= 2 && !results.length && (
-            <li className="px-3 py-6 text-center text-sm text-muted">Không có kết quả cho “{query}”.</li>
+            <li className="px-3 py-6 text-center text-sm text-muted">{banks === 'loading' ? 'Đang tải thêm câu Ôn tập và bài Practice…' : `Không có kết quả cho “${query}”.`}</li>
           )}
           {results.map((h, i) => {
             const doc = getDoc(h.slug);
@@ -167,7 +208,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
                   onMouseMove={() => setActive(i)}
                   className={`flex w-full gap-3 rounded-lg px-3 py-2.5 text-left ${i === active ? 'bg-accent-soft' : ''}`}
                 >
-                  <span className="mt-0.5 text-muted">{h.anchor ? <Hash className="size-4" /> : <KindIcon kind={doc?.kind ?? 'markdown'} />}</span>
+                  <span className="mt-0.5 text-muted">{h.kind === 'review' ? <Languages className="size-4" aria-label="Ôn tập" /> : h.kind === 'practice' ? <Terminal className="size-4" aria-label="Practice" /> : h.anchor ? <Hash className="size-4" /> : <KindIcon kind={doc?.kind ?? 'markdown'} />}</span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="flex flex-wrap items-baseline gap-x-2">
                       <span className="font-medium">{h.heading || h.title}</span>
@@ -190,7 +231,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
           <span>↑↓ chọn</span>
           <span>Enter mở</span>
           <span>Esc đóng</span>
-          <span className="ml-auto">Nội dung trong ảnh chưa tìm được (cần OCR)</span>
+          <span className="ml-auto">{banks === 'error' ? 'Chưa tải được câu Ôn tập và bài Practice' : 'Nội dung trong ảnh chưa tìm được (cần OCR)'}</span>
         </div>
       </div>
     </div>
