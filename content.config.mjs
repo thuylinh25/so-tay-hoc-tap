@@ -333,10 +333,14 @@ export const docs = [
   { source: "QA skill.md", slug: "qa-skill", title: "QA skill", topic: "manual-testing", level: "intermediate", tags: [] },
   { source: 'A&M IELTS _ Boost your comprehension_Cambridge_IELTS_11.pdf', slug: 'a-m-ielts-boost-your-comprehension-cambridge-ielts-11', title: 'A&M IELTS _ Boost your comprehension_Cambridge_IELTS_11', topic: 'ielts-reading', level: 'beginner', tags: [] },
   { source: "Mobile Testing.md", slug: "mobile-testing", title: "Mobile Testing", topic: "mobile-testing", level: "beginner", tags: [] },
+  // ——— câu hỏi PV — nhập 2026-12-30 (PDF dạng bảng; Q&A chép tay ở qa/<slug>.md; bản Manual & Automation đăng markdown đã ẩn tên ngân hàng, không đăng PDF gốc) ———
+  { source: 'Cau hoi manual - phan loai.pdf', slug: 'manual-test-30-cau-phan-loai', title: '30 câu hỏi Manual Test thường gặp (phân loại)', subtitle: 'Chia 8 nhóm: dự án, test design, functional, integration, API, bug, issue, test report', topic: 'manual-testing', level: 'beginner', tags: ['interview'], related: ['manual-test-13-cau-thuong-gap', 'on-tap-phong-van-manual-auto'] },
+  { source: 'Cau hoi manual test TC 1.pdf', slug: 'manual-test-13-cau-thuong-gap', title: 'Bộ câu hỏi thường gặp Manual Test', subtitle: '13 câu kèm câu trả lời mẫu cho Manual Tester', topic: 'manual-testing', level: 'beginner', tags: ['interview'], related: ['manual-test-30-cau-phan-loai', 'on-tap-phong-van-manual-auto'] },
+  { source: 'on-tap-phong-van-manual-auto.md', slug: 'on-tap-phong-van-manual-auto', title: 'Ôn tập phỏng vấn Manual & Automation', subtitle: 'Manual, Automation (Serenity/Selenium/Appium/Rest Assured), CI/CD, Java, nghiệp vụ banking, soft skills', topic: 'automation-interview', level: 'intermediate', tags: ['interview'], note: 'Một số câu trả lời ở mục 4.3.2 trở đi bị cắt mép phải ngay trong PDF gốc.', related: ['manual-test-30-cau-phan-loai', 'automation-interview-3-5-nam', 'api-testing'] },
 ];
 
 // File trong SOURCE_DIR không phải tài liệu học.
-export const ignore = [/\.lnk$/i, /^desktop\.ini$/i, /^thumbs\.db$/i, /^~\$/, /^sample\.md$/i, /^Study note$/i];
+export const ignore = [/^Cau hoi on pv manual & auto/i, /\.lnk$/i, /^desktop\.ini$/i, /^thumbs\.db$/i, /^~\$/, /^sample\.md$/i, /^Study note$/i];
 
 export const roadmaps = [
   {
