@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Bookmark, Check, ChevronDown, Info, NotebookPen, Paperclip, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, Check, ChevronDown, GraduationCap, Info, Layers, NotebookPen, Paperclip, RotateCcw } from 'lucide-react';
 import { getDoc, getDomain, getTopic, neighbours, tocHeadings, type Doc } from '@/lib/content';
 import { isBookmarked, markOpened, recordReading, recordScroll, setStatus, statusOf, toggleBookmark, useLearning } from '@/lib/store';
 import { GalleryView, HtmlFrame, MarkdownBody, PdfView, scrollToHeading, type BodyHandle } from './bodies';
@@ -13,7 +13,7 @@ import { Breadcrumb } from '@/components/breadcrumb';
 
 const SPY_OFFSET = 110;
 
-export function Reader({ slug, html }: { slug: string; html: string | null }) {
+export function Reader({ slug, html, hasQa = false }: { slug: string; html: string | null; hasQa?: boolean }) {
   const doc = getDoc(slug) as Doc;
   const learning = useLearning();
   const body = useRef<BodyHandle>(null);
@@ -237,6 +237,28 @@ export function Reader({ slug, html }: { slug: string; html: string | null }) {
                   <Check className="size-4" /> Đánh dấu đã học
                 </button>
               </div>
+            )}
+
+            {hasQa && (
+              <section className="flex flex-col gap-3">
+                <h2 className="eyebrow">Tự kiểm tra bài này</h2>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Link href={`/quiz?scope=doc:${slug}`} className={`flex items-start gap-2.5 rounded-xl border border-line bg-surface px-4 py-3 text-sm ${cardHover}`}>
+                    <GraduationCap className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                    <span className="flex flex-col">
+                      <span className="font-medium">Làm Quiz về bài này</span>
+                      <span className="text-xs text-muted">Trắc nghiệm 4 phương án, chấm ngay</span>
+                    </span>
+                  </Link>
+                  <Link href={`/flashcards?scope=doc:${slug}`} className={`flex items-start gap-2.5 rounded-xl border border-line bg-surface px-4 py-3 text-sm ${cardHover}`}>
+                    <Layers className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                    <span className="flex flex-col">
+                      <span className="font-medium">Ôn bằng Flashcards</span>
+                      <span className="text-xs text-muted">Tự nhớ, hệ thống nhắc ôn đúng hạn</span>
+                    </span>
+                  </Link>
+                </div>
+              </section>
             )}
 
             {doc.related.length > 0 && (

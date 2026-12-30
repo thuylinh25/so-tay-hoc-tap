@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Volume2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Volume2 } from 'lucide-react';
 import { PHRASES, PHRASE_TOPICS, topicLabel, type Phrase } from '@/lib/english';
 import { PHRASE_VI } from '@/lib/english-phrases-vi';
 import { QA_ITEMS, QA_CATEGORIES, type QaItem, type QaCategory } from '@/lib/english-qa';
@@ -12,7 +12,7 @@ import { STAR_ITEMS, STAR_CATEGORIES } from '@/lib/english-star';
 import { STAR_VI } from '@/lib/english-star-vi';
 import { EXERCISE_ITEMS, EXERCISE_CATEGORIES } from '@/lib/english-exercise';
 import { EXERCISE_VI } from '@/lib/english-exercise-vi';
-import { deleteItemNote, moveItemNote, saveItemNote, saveResume, saveReviewPos, setReviewLang, useLearning, readLearning } from '@/lib/store';
+import { deleteItemNote, moveItemNote, reviewCard, reviewKey, saveItemNote, saveResume, saveReviewPos, setReviewLang, setReviewMode, useLearning, readLearning, type LearningState, type Rating, type ReviewMode } from '@/lib/store';
 import { Breadcrumb } from '@/components/breadcrumb';
 
 type ReviewLang = 'en' | 'vi';
@@ -60,7 +60,8 @@ function glossOnce(item: QaItem): QaItem {
   return { ...item, question, shortAnswer, answer, followUps };
 }
 import { ItemNote } from '../sticky-note';
-import { Btn } from './common';
+import { Btn, Kbd, RatingButtons, RATINGS } from './common';
+import { EmptyState } from '../ui';
 
 /** Đọc to một câu bằng giọng đọc có sẵn của trình duyệt, theo ngôn ngữ đang chọn. */
 function speak(text: string, lang: ReviewLang = 'en') {
@@ -87,13 +88,147 @@ function SpeakBtn({ text, className = '', lang = 'en' }: { text: string; classNa
   );
 }
 
+/** Mục đặc biệt: các thẻ đã tự chấm và tới hạn ôn lại (chỉ có ở chế độ Tự nhớ). */
+const DUE = 'due';
+
+/** Thẻ đến hạn của một ngân hàng, hạn sớm nhất trước. */
+function dueIds(s: LearningState, book: string, items: { id: string }[]): string[] {
+  const now = Date.now();
+  const at = (id: string) => s.qa[reviewKey(book, id)]?.due ?? Infinity;
+  return items
+    .map((i) => i.id)
+    .filter((id) => at(id) <= now)
+    .sort((a, b) => at(a) - at(b));
+}
+
+/**
+ * Bộ thẻ dùng chung cho Cụm câu và Hỏi đáp: vị trí, phím tắt, mở đáp án, tự chấm.
+ * Mục "Đến hạn" chụp hàng đợi lúc vào — chấm xong thẻ không biến mất giữa chừng làm nhảy thẻ;
+ * thẻ "Quên" quay lại cuối hàng đợi.
+ */
+function useDeck<T extends { id: string }>({ all, inCat, category, book, mode, initialId, onCard }: { all: T[]; inCat: T[]; category: string; book: Book; mode: ReviewMode; initialId?: string; onCard?: (id: string) => void }) {
+  const isDue = category === DUE;
+  const recall = mode === 'recall';
+  const [queue, setQueue] = useState<string[]>(() => (isDue ? dueIds(readLearning(), book, all) : []));
+  const deck = useMemo(() => (isDue ? queue.flatMap((id) => all.find((x) => x.id === id) ?? []) : inCat), [isDue, queue, all, inCat]);
+  const [index, setIndex] = useState(() => (isDue ? 0 : Math.max(0, deck.findIndex((x) => x.id === initialId))));
+  const [revealed, setRevealed] = useState(false);
+  const finished = isDue && index >= deck.length;
+  const current: T | undefined = finished ? undefined : deck[Math.min(index, deck.length - 1)];
+
+  // Báo thẻ đang xem lên trang cha ngay khi mở/đổi thẻ (resume + ngữ cảnh ghi chú).
+  useEffect(() => {
+    if (current) onCard?.(current.id);
+    // Đổi thẻ thì ngắt giọng đọc của thẻ trước.
+    return () => window.speechSynthesis?.cancel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.id]);
+
+  function go(i: number) {
+    if (!deck.length) return;
+    // Mục Đến hạn đi hết hàng đợi thì dừng; các mục khác quay vòng như cũ.
+    setIndex(isDue ? Math.min(Math.max(i, 0), deck.length) : ((i % deck.length) + deck.length) % deck.length);
+    setRevealed(false);
+  }
+
+  function rate(r: Rating) {
+    if (!current) return;
+    reviewCard(reviewKey(book, current.id), r);
+    if (isDue) {
+      if (r === 'again') setQueue((q) => [...q, current.id]);
+      setIndex((i) => i + 1);
+      setRevealed(false);
+    } else go(index + 1);
+  }
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.ctrlKey || e.metaKey || e.altKey || !current) return;
+      const t = e.target instanceof HTMLElement ? e.target : null;
+      if (t?.closest('input,textarea,select,[contenteditable="true"]')) return;
+      if (e.key === 'ArrowLeft') go(index - 1);
+      else if (e.key === 'ArrowRight') go(index + 1);
+      else if (recall && !revealed && (e.key === ' ' || e.key === 'Enter')) {
+        if (t?.closest('button,a')) return; // để phím bấm đúng nút đang focus
+        e.preventDefault();
+        setRevealed(true);
+      } else if (recall && revealed) {
+        const hit = RATINGS.find((x) => x.key === e.key);
+        if (hit) rate(hit.r);
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const restart = () => {
+    setQueue(dueIds(readLearning(), book, all));
+    setIndex(0);
+    setRevealed(false);
+  };
+
+  return { restart, deck, index, current, finished, recall, open: !recall || revealed, reveal: () => setRevealed(true), go, rate, isDue };
+}
+
+function DeckProgress({ index, total }: { index: number; total: number }) {
+  const n = Math.min(index + 1, total);
+  return (
+    <div className="flex items-center gap-4">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunk">
+        <div className="h-full rounded-full bg-accent motion-safe:transition-[width]" style={{ width: `${total ? (n / total) * 100 : 0}%` }} />
+      </div>
+      <span className="tabular text-sm text-muted">
+        Thẻ {n}/{total}
+      </span>
+    </div>
+  );
+}
+
+/** Mục Đến hạn đã hết thẻ (ôn xong lượt, hoặc chưa có thẻ nào tới hạn). */
+function DeckDone({ total, left, onRestart, onAll }: { total: number; left: number; onRestart: () => void; onAll: () => void }) {
+  if (left > 0)
+    return (
+      <EmptyState icon={<CheckCircle2 className="size-6" />} title={`Còn ${left} thẻ đến hạn chưa chấm`}>
+        <span className="flex flex-col items-center gap-3">
+          Thẻ chỉ được xếp lịch ôn lại sau khi bạn mở đáp án và tự chấm.
+          <span className="flex flex-wrap justify-center gap-2">
+            <Btn tone="primary" onClick={onRestart}>
+              Ôn tiếp {left} thẻ
+            </Btn>
+            <Btn onClick={onAll}>Xem tất cả thẻ</Btn>
+          </span>
+        </span>
+      </EmptyState>
+    );
+  return (
+    <EmptyState icon={<CheckCircle2 className="size-6 text-success" />} title={total ? 'Xong lượt ôn!' : 'Chưa có thẻ nào đến hạn'}>
+      <span className="flex flex-col items-center gap-3">
+        {total ? 'Các thẻ sẽ quay lại đúng lúc cần ôn.' : 'Tự chấm thẻ ở chế độ Tự nhớ, thẻ sẽ hiện ở đây khi tới hạn ôn lại.'}
+        <Btn onClick={onAll}>Xem tất cả thẻ</Btn>
+      </span>
+    </EmptyState>
+  );
+}
+
+function RevealBox({ onReveal, hint }: { onReveal: () => void; hint: string }) {
+  return (
+    <div className="flex flex-col items-center gap-3 border-t border-line pt-6 pb-2 text-center">
+      <p className="text-sm text-muted">{hint}</p>
+      <Btn tone="primary" onClick={onReveal}>
+        Hiện đáp án <Kbd>Space</Kbd>
+      </Btn>
+    </div>
+  );
+}
+
 // Chọn mục dạng dropdown (thay hàng chip dài nhiều dòng), cùng kiểu với ô Phạm vi ở Quiz/Flashcards.
-function CategorySelect({ value, onChange, options, total }: { value: string; onChange: (v: string) => void; options: { id: string; label: string; n: number }[]; total: number }) {
+function CategorySelect({ value, onChange, options, total, due }: { due?: number; value: string; onChange: (v: string) => void; options: { id: string; label: string; n: number }[]; total: number }) {
   return (
     <label className="flex max-w-md flex-col gap-1.5 text-sm">
       <span className="eyebrow">Mục</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="h-11 rounded-lg border border-line bg-surface px-3 motion-safe:transition-colors hover:border-ink-2 focus:border-accent">
         <option value="all">Tất cả ({total})</option>
+        {due != null && <option value={DUE}>Đến hạn ôn ({due})</option>}
         {options.map((o) => (
           <option key={o.id} value={o.id}>
             {o.label} ({o.n})
@@ -104,12 +239,13 @@ function CategorySelect({ value, onChange, options, total }: { value: string; on
   );
 }
 
-function TopicChips({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function TopicChips({ value, onChange, due }: { due?: number; value: string; onChange: (v: string) => void }) {
   return (
     <CategorySelect
       value={value}
       onChange={onChange}
       total={PHRASES.length}
+      due={due}
       options={PHRASE_TOPICS.map((t) => ({ id: t.id, label: t.label, n: PHRASES.filter((p) => p.topic === t.id).length }))}
     />
   );
@@ -121,54 +257,27 @@ function byTopic(topic: string): Phrase[] {
 
 // ————————————————— Thẻ —————————————————
 
-function CardsView({ topic, lang, initialId, onCard }: { topic: string; lang: ReviewLang; initialId?: string; onCard?: (id: string) => void }) {
+function CardsView({ topic, lang, mode, initialId, onCard, onAll }: { topic: string; lang: ReviewLang; mode: ReviewMode; initialId?: string; onCard?: (id: string) => void; onAll: () => void }) {
   const s = useLearning();
-  const deck = useMemo(() => byTopic(topic), [topic]);
-  const [index, setIndex] = useState(() => Math.max(0, deck.findIndex((p) => p.id === initialId)));
-  const current = deck[Math.min(index, deck.length - 1)];
+  const inCat = useMemo(() => byTopic(topic), [topic]);
+  const { deck, index, current, finished, recall, open, reveal, go, rate, isDue, restart } = useDeck({ all: PHRASES, inCat, category: topic, book: 'phrases', mode, initialId, onCard });
 
-  // Báo thẻ đang xem lên trang cha ngay khi mở/đổi thẻ (resume + ngữ cảnh ghi chú).
-  useEffect(() => {
-    if (current) onCard?.(current.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current?.id]);
-
-  function go(i: number) {
-    const ni = ((i % deck.length) + deck.length) % deck.length;
-    setIndex(ni);
-    if (deck[ni]) onCard?.(deck[ni].id);
-  }
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-      if (e.key === 'ArrowLeft') go(index - 1);
-      else if (e.key === 'ArrowRight') go(index + 1);
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
-
+  if (finished) return <DeckDone total={deck.length} left={dueIds(s, 'phrases', PHRASES).length} onRestart={restart} onAll={onAll} />;
   if (!current) return null;
+  // Tự nhớ: đưa nghĩa tiếng Việt làm đề, người học tự nói cụm tiếng Anh rồi mới mở.
+  const asVi = lang === 'vi' || !open;
+  const prompt = asVi ? (PHRASE_VI[current.id] ?? current.phrase) : current.phrase;
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-4">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunk">
-          <div className="h-full rounded-full bg-accent motion-safe:transition-[width]" style={{ width: `${deck.length ? ((Math.min(index, deck.length - 1) + 1) / deck.length) * 100 : 0}%` }} />
-        </div>
-        <span className="tabular text-sm text-muted">
-          Thẻ {Math.min(index + 1, deck.length)}/{deck.length}
-        </span>
-      </div>
+      <DeckProgress index={index} total={deck.length} />
 
       <article className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-pop sm:p-7">
         <div className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-2.5">
             <span className="eyebrow">{topicLabel(current.topic)}</span>
-            <p className="text-[24px] font-bold leading-snug sm:text-[27px]">{lang === 'vi' ? (PHRASE_VI[current.id] ?? current.phrase) : current.phrase}</p>
+            <p className="text-[24px] font-bold leading-snug sm:text-[27px]">{prompt}</p>
           </div>
-          <SpeakBtn text={lang === 'vi' ? (PHRASE_VI[current.id] ?? current.phrase) : current.phrase} lang={lang} />
+          <SpeakBtn text={prompt} lang={asVi ? 'vi' : lang} />
         </div>
         {lang === 'vi' && (
           <div className="flex flex-col gap-2 border-t border-line pt-4">
@@ -179,32 +288,47 @@ function CardsView({ topic, lang, initialId, onCard }: { topic: string; lang: Re
             </div>
           </div>
         )}
-        <div className="flex flex-col gap-2 border-t border-line pt-4">
-          <span className="eyebrow">Ngữ cảnh</span>
-          <p className="italic leading-relaxed text-ink-2">“{current.context}”</p>
-        </div>
+        {recall && open && (
+          <div className="flex flex-col gap-2 border-t border-line pt-4">
+            <span className="eyebrow">Nghĩa tiếng Việt</span>
+            <p className="leading-relaxed text-ink-2">{PHRASE_VI[current.id]}</p>
+          </div>
+        )}
+        {open ? (
+          <div className="flex flex-col gap-2 border-t border-line pt-4">
+            <span className="eyebrow">Ngữ cảnh</span>
+            <p className="italic leading-relaxed text-ink-2">“{current.context}”</p>
+          </div>
+        ) : (
+          <RevealBox onReveal={reveal} hint="Nói thành tiếng cụm tiếng Anh tương ứng, rồi mở ra so." />
+        )}
       </article>
 
-      <ItemNote
-        key={current.id}
-        note={s.itemNotes?.[`english:phrases:${current.id}`]}
-        onSave={(t) =>
-          saveItemNote(
-            `english:phrases:${current.id}`,
-            `Ôn tập · Cụm câu giao tiếp · ${topicLabel(current.topic)} — ${current.phrase}`,
-            t,
-            englishHref('phrases', current.topic, current.id),
-          )
-        }
-        onDelete={() => deleteItemNote(`english:phrases:${current.id}`)}
-        onMove={(x, y) => moveItemNote(`english:phrases:${current.id}`, x, y)}
-        createLabel="Tạo note cho cụm này"
-        title={current.phrase}
-        placeholder="Ghi lại cách dùng, lưu ý về cụm câu này…"
-      />
+      {recall && open && <RatingButtons state={s.qa[reviewKey('phrases', current.id)]} onRate={rate} />}
+
+      {/* Note có thể chứa đáp án: ở chế độ Tự nhớ chỉ hiện sau khi mở đáp án. */}
+      {open && (
+        <ItemNote
+          key={current.id}
+          note={s.itemNotes?.[`english:phrases:${current.id}`]}
+          onSave={(t) =>
+            saveItemNote(
+              `english:phrases:${current.id}`,
+              `Ôn tập · Cụm câu giao tiếp · ${topicLabel(current.topic)} — ${current.phrase}`,
+              t,
+              englishHref('phrases', current.topic, current.id),
+            )
+          }
+          onDelete={() => deleteItemNote(`english:phrases:${current.id}`)}
+          onMove={(x, y) => moveItemNote(`english:phrases:${current.id}`, x, y)}
+          createLabel="Tạo note cho cụm này"
+          title={current.phrase}
+          placeholder="Ghi lại cách dùng, lưu ý về cụm câu này…"
+        />
+      )}
 
       <div className="flex items-center justify-between gap-3">
-        <Btn onClick={() => go(index - 1)}>
+        <Btn onClick={() => go(index - 1)} disabled={isDue && index === 0}>
           <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
         </Btn>
         <Btn onClick={() => go(index + 1)}>
@@ -223,12 +347,13 @@ function byCategory(items: QaItem[], cat: string): QaItem[] {
   return cat === 'all' ? items : items.filter((q) => q.category === cat);
 }
 
-function QaCategoryChips({ value, onChange, categories, items }: { value: string; onChange: (v: string) => void; categories: QaCategory[]; items: QaItem[] }) {
+function QaCategoryChips({ value, onChange, categories, items, due }: { due?: number; value: string; onChange: (v: string) => void; categories: QaCategory[]; items: QaItem[] }) {
   return (
     <CategorySelect
       value={value}
       onChange={onChange}
       total={items.length}
+      due={due}
       options={categories.map((c) => ({ id: c.id, label: c.label, n: items.filter((q) => q.category === c.id).length }))}
     />
   );
@@ -313,47 +438,17 @@ function FollowUps({ items, small }: { items?: { question: string; answer: strin
   );
 }
 
-function QaCardsView({ category, items, categories, book, lang, initialId, onCard }: { category: string; items: QaItem[]; categories: QaCategory[]; book: 'qa' | 'mock' | 'star' | 'exercise'; lang: ReviewLang; initialId?: string; onCard?: (id: string) => void }) {
+function QaCardsView({ category, items, categories, book, lang, mode, initialId, onCard, onAll }: { category: string; items: QaItem[]; categories: QaCategory[]; book: 'qa' | 'mock' | 'star' | 'exercise'; lang: ReviewLang; mode: ReviewMode; initialId?: string; onCard?: (id: string) => void; onAll: () => void }) {
   const s = useLearning();
-  const deck = useMemo(() => byCategory(items, category), [items, category]);
-  const [index, setIndex] = useState(() => Math.max(0, deck.findIndex((q) => q.id === initialId)));
-  const current = deck[Math.min(index, deck.length - 1)];
+  const inCat = useMemo(() => byCategory(items, category), [items, category]);
+  const { deck, index, current, finished, recall, open, reveal, go, rate, isDue, restart } = useDeck({ all: items, inCat, category, book, mode, initialId, onCard });
   const shown = useMemo(() => (current ? glossOnce(current) : undefined), [current]);
 
-  // Báo thẻ đang xem lên trang cha ngay khi mở/đổi thẻ (resume + ngữ cảnh ghi chú).
-  useEffect(() => {
-    if (current) onCard?.(current.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current?.id]);
-
-  function go(i: number) {
-    const ni = ((i % deck.length) + deck.length) % deck.length;
-    setIndex(ni);
-    if (deck[ni]) onCard?.(deck[ni].id);
-  }
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-      if (e.key === 'ArrowLeft') go(index - 1);
-      else if (e.key === 'ArrowRight') go(index + 1);
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
-
+  if (finished) return <DeckDone total={deck.length} left={dueIds(s, book, items).length} onRestart={restart} onAll={onAll} />;
   if (!current || !shown) return null;
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-4">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunk">
-          <div className="h-full rounded-full bg-accent motion-safe:transition-[width]" style={{ width: `${deck.length ? ((Math.min(index, deck.length - 1) + 1) / deck.length) * 100 : 0}%` }} />
-        </div>
-        <span className="tabular text-sm text-muted">
-          Thẻ {Math.min(index + 1, deck.length)}/{deck.length}
-        </span>
-      </div>
+      <DeckProgress index={index} total={deck.length} />
 
       <article className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-pop sm:p-7">
         <div className="flex items-start gap-3">
@@ -361,36 +456,47 @@ function QaCardsView({ category, items, categories, book, lang, initialId, onCar
             <span className="eyebrow">{catLabel(categories, current.category)} · Câu hỏi phỏng vấn</span>
             <p className="text-[22px] font-bold leading-snug sm:text-[25px]">{shown.question}</p>
           </div>
-          <SpeakBtn text={`${shown.question} ${shown.answer}`} lang={lang} />
+          <SpeakBtn text={open ? `${shown.question} ${shown.answer}` : shown.question} lang={lang} />
         </div>
-        <ShortAnswer text={shown.shortAnswer} />
-        <div className="flex flex-col gap-2 border-t border-line pt-4">
-          <span className="eyebrow">Trả lời mẫu</span>
-          <AnswerText text={shown.answer} />
-        </div>
-        <FollowUps items={shown.followUps} />
+        {open ? (
+          <>
+            <ShortAnswer text={shown.shortAnswer} />
+            <div className="flex flex-col gap-2 border-t border-line pt-4">
+              <span className="eyebrow">Trả lời mẫu</span>
+              <AnswerText text={shown.answer} />
+            </div>
+            <FollowUps items={shown.followUps} />
+          </>
+        ) : (
+          <RevealBox onReveal={reveal} hint="Tự trả lời thành tiếng trong khoảng 30 giây, rồi mở đáp án để so." />
+        )}
       </article>
 
-      <ItemNote
-        key={current.id}
-        note={s.itemNotes?.[`english:${book}:${current.id}`]}
-        onSave={(t) =>
-          saveItemNote(
-            `english:${book}:${current.id}`,
-            `Ôn tập · ${BOOK_LABELS[book]} · ${catLabel(categories, current.category)} — ${current.question}`,
-            t,
-            englishHref(book, current.category, current.id),
-          )
-        }
-        onDelete={() => deleteItemNote(`english:${book}:${current.id}`)}
-        onMove={(x, y) => moveItemNote(`english:${book}:${current.id}`, x, y)}
-        createLabel="Tạo note cho câu này"
-        title={current.question}
-        placeholder="Ghi lại ý chính, từ vựng hay cần nhớ cho câu này…"
-      />
+      {recall && open && <RatingButtons state={s.qa[reviewKey(book, current.id)]} onRate={rate} />}
+
+      {/* Note có thể chứa đáp án: ở chế độ Tự nhớ chỉ hiện sau khi mở đáp án. */}
+      {open && (
+        <ItemNote
+          key={current.id}
+          note={s.itemNotes?.[`english:${book}:${current.id}`]}
+          onSave={(t) =>
+            saveItemNote(
+              `english:${book}:${current.id}`,
+              `Ôn tập · ${BOOK_LABELS[book]} · ${catLabel(categories, current.category)} — ${current.question}`,
+              t,
+              englishHref(book, current.category, current.id),
+            )
+          }
+          onDelete={() => deleteItemNote(`english:${book}:${current.id}`)}
+          onMove={(x, y) => moveItemNote(`english:${book}:${current.id}`, x, y)}
+          createLabel="Tạo note cho câu này"
+          title={current.question}
+          placeholder="Ghi lại ý chính, từ vựng hay cần nhớ cho câu này…"
+        />
+      )}
 
       <div className="flex items-center justify-between gap-3">
-        <Btn onClick={() => go(index - 1)}>
+        <Btn onClick={() => go(index - 1)} disabled={isDue && index === 0}>
           <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
         </Btn>
         <Btn onClick={() => go(index + 1)}>
@@ -464,7 +570,10 @@ export function EnglishPhrases() {
       let cat = 'all';
       if (item && dCat && (dCat === 'all' || (dCat === item.category && bank.cats.some((c) => c.id === dCat)))) cat = dCat;
       else if (item) cat = item.category;
-      else if (dCat && (dCat === 'all' || bank.cats.some((c) => c.id === dCat))) cat = dCat;
+      else if (dCat === DUE) {
+        cat = DUE;
+        setReviewMode('recall');
+      } else if (dCat && (dCat === 'all' || bank.cats.some((c) => c.id === dCat))) cat = dCat;
       setBook(book);
       if (book === 'phrases') {
         setTopic(cat);
@@ -479,6 +588,17 @@ export function EnglishPhrases() {
     // Chỉ khôi phục một lần khi vào trang.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const mode: ReviewMode = s.reviewMode ?? 'read';
+  // Số thẻ đến hạn của ngân hàng đang mở (chỉ hiện ở chế độ Tự nhớ).
+  const dueOf = (b: Book, items: { id: string }[]) => (mode === 'recall' ? dueIds(s, b, items).length : undefined);
+  const pickMode = (m: ReviewMode) => {
+    setReviewMode(m);
+    // Mục "Đến hạn" không có ở chế độ Đọc: đưa các ngân hàng đang đứng ở đó về Tất cả.
+    if (m === 'read') {
+      const cats: [Book, string, (v: string) => void][] = [['phrases', topic, setTopic], ['qa', qaCat, setQaCat], ['mock', mockCat, setMockCat], ['star', starCat, setStarCat], ['exercise', exerciseCat, setExerciseCat]];
+      for (const [b, cat, set] of cats) if (cat === DUE) pickCat(b, set)('all');
+    }
+  };
   const pickBook = (b: Book) => {
     setBook(b);
     saveReviewPos({ book: b });
@@ -549,36 +669,41 @@ export function EnglishPhrases() {
           {segBtn(lang === 'vi', () => setReviewLang('vi'), 'Tiếng Việt')}
           {segBtn(lang === 'en', () => setReviewLang('en'), 'English')}
         </div>
+        <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-surface p-1" role="group" aria-label="Cách học">
+          {segBtn(mode === 'read', () => pickMode('read'), 'Đọc')}
+          {segBtn(mode === 'recall', () => pickMode('recall'), 'Tự nhớ')}
+        </div>
+        {mode === 'recall' && <span className="text-xs text-muted">Đáp án được ẩn. Tự trả lời, mở ra so, rồi tự chấm để được nhắc ôn lại.</span>}
       </div>
 
       {effBook === 'phrases' && (
         <>
-          <TopicChips value={topic} onChange={pickCat('phrases', setTopic)} />
-          <CardsView key={topic} topic={topic} lang={lang} initialId={savedCard(`phrases:${topic}`)} onCard={cardSaver(`phrases:${topic}`)} />
+          <TopicChips due={dueOf('phrases', PHRASES)} value={topic} onChange={pickCat('phrases', setTopic)} />
+          <CardsView key={`${topic}:${mode}`} mode={mode} onAll={() => pickCat('phrases', setTopic)('all')} topic={topic} lang={lang} initialId={savedCard(`phrases:${topic}`)} onCard={cardSaver(`phrases:${topic}`)} />
         </>
       )}
       {effBook === 'qa' && (
         <>
-          <QaCategoryChips value={qaCat} onChange={pickCat('qa', setQaCat)} categories={QA_CATEGORIES} items={qaItems} />
-          <QaCardsView key={qaCat} category={qaCat} items={qaItems} categories={QA_CATEGORIES} book="qa" lang={lang} initialId={savedCard(`qa:${qaCat}`)} onCard={cardSaver(`qa:${qaCat}`)} />
+          <QaCategoryChips due={dueOf('qa', qaItems)} value={qaCat} onChange={pickCat('qa', setQaCat)} categories={QA_CATEGORIES} items={qaItems} />
+          <QaCardsView key={`${qaCat}:${mode}`} mode={mode} onAll={() => pickCat('qa', setQaCat)('all')} category={qaCat} items={qaItems} categories={QA_CATEGORIES} book="qa" lang={lang} initialId={savedCard(`qa:${qaCat}`)} onCard={cardSaver(`qa:${qaCat}`)} />
         </>
       )}
       {effBook === 'mock' && (
         <>
-          <QaCategoryChips value={mockCat} onChange={pickCat('mock', setMockCat)} categories={MOCK_CATEGORIES} items={mockItems} />
-          <QaCardsView key={mockCat} category={mockCat} items={mockItems} categories={MOCK_CATEGORIES} book="mock" lang={lang} initialId={savedCard(`mock:${mockCat}`)} onCard={cardSaver(`mock:${mockCat}`)} />
+          <QaCategoryChips due={dueOf('mock', mockItems)} value={mockCat} onChange={pickCat('mock', setMockCat)} categories={MOCK_CATEGORIES} items={mockItems} />
+          <QaCardsView key={`${mockCat}:${mode}`} mode={mode} onAll={() => pickCat('mock', setMockCat)('all')} category={mockCat} items={mockItems} categories={MOCK_CATEGORIES} book="mock" lang={lang} initialId={savedCard(`mock:${mockCat}`)} onCard={cardSaver(`mock:${mockCat}`)} />
         </>
       )}
       {effBook === 'star' && (
         <>
-          <QaCategoryChips value={starCat} onChange={pickCat('star', setStarCat)} categories={STAR_CATEGORIES} items={starItems} />
-          <QaCardsView key={starCat} category={starCat} items={starItems} categories={STAR_CATEGORIES} book="star" lang={lang} initialId={savedCard(`star:${starCat}`)} onCard={cardSaver(`star:${starCat}`)} />
+          <QaCategoryChips due={dueOf('star', starItems)} value={starCat} onChange={pickCat('star', setStarCat)} categories={STAR_CATEGORIES} items={starItems} />
+          <QaCardsView key={`${starCat}:${mode}`} mode={mode} onAll={() => pickCat('star', setStarCat)('all')} category={starCat} items={starItems} categories={STAR_CATEGORIES} book="star" lang={lang} initialId={savedCard(`star:${starCat}`)} onCard={cardSaver(`star:${starCat}`)} />
         </>
       )}
       {effBook === 'exercise' && (
         <>
-          <QaCategoryChips value={exerciseCat} onChange={pickCat('exercise', setExerciseCat)} categories={EXERCISE_CATEGORIES} items={exerciseItems} />
-          <QaCardsView key={exerciseCat} category={exerciseCat} items={exerciseItems} categories={EXERCISE_CATEGORIES} book="exercise" lang={lang} initialId={savedCard(`exercise:${exerciseCat}`)} onCard={cardSaver(`exercise:${exerciseCat}`)} />
+          <QaCategoryChips due={dueOf('exercise', exerciseItems)} value={exerciseCat} onChange={pickCat('exercise', setExerciseCat)} categories={EXERCISE_CATEGORIES} items={exerciseItems} />
+          <QaCardsView key={`${exerciseCat}:${mode}`} mode={mode} onAll={() => pickCat('exercise', setExerciseCat)('all')} category={exerciseCat} items={exerciseItems} categories={EXERCISE_CATEGORIES} book="exercise" lang={lang} initialId={savedCard(`exercise:${exerciseCat}`)} onCard={cardSaver(`exercise:${exerciseCat}`)} />
         </>
       )}
     </div>

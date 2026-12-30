@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, GraduationCap, RotateCcw, X } from 'lucide-react';
-import { choicesFor, inScope, localizeAll, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
+import { choicesFor, inScope, localizeAll, scopeFromUrl, scopeLabel, shuffle, sourceHref, useQa, type QaItem } from '@/lib/qa';
 import { deleteQaNote, moveQaNote, recordAnswer, saveQaNote, saveResume, saveSession, useLearning, readLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { PageHeader, ProgressBar, timeAgo } from '../ui';
@@ -44,6 +44,10 @@ function QuizRunner({ all }: { all: QaItem[] }) {
   const [index, setIndex] = useState(0);
   const [showWhy, setShowWhy] = useState(false);
   const [restored, setRestored] = useState(false);
+  // Mở từ cuối bài đọc (?scope=): chọn sẵn phạm vi bài đó. Đọc một lần rồi bỏ khỏi URL để tải lại trang vẫn mở đúng lượt đang dở.
+  const [linked] = useState(() => scopeFromUrl(all));
+  // Đang có lượt dở ở phạm vi khác: giữ nguyên bản lưu đó cho tới khi người học thật sự bắt đầu lượt mới.
+  const keepSaved = useRef(false);
   // Vào lại đúng chỗ đã dừng: phạm vi, số câu và lượt làm đang dở (câu nào đã chọn gì).
   useEffect(() => {
     const pos = readLearning().resume?.quiz as
@@ -52,7 +56,7 @@ function QuizRunner({ all }: { all: QaItem[] }) {
     if (pos) {
       if (pos.scope) setScope(pos.scope);
       if (pos.size) setSize(pos.size);
-      if (pos.questions?.length) {
+      if (pos.questions?.length && (!linked || linked === pos.scope)) {
         const byId = new Map(all.map((i) => [i.id, i]));
         const restoredQs = pos.questions.flatMap((q) => {
           const item = byId.get(q.id);
@@ -64,11 +68,18 @@ function QuizRunner({ all }: { all: QaItem[] }) {
         }
       }
     }
+    if (linked) {
+      keepSaved.current = !!pos?.questions?.length && linked !== pos.scope;
+      setScope(linked);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
     setRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!restored) return;
+    if (questions) keepSaved.current = false;
+    if (keepSaved.current) return;
     const active = questions && index < questions.length ? questions : null;
     saveResume('quiz', {
       scope,
@@ -82,7 +93,11 @@ function QuizRunner({ all }: { all: QaItem[] }) {
   const pool = useMemo(() => usable.filter((i) => inScope(i, scope)), [usable, scope]);
 
   function start() {
-    setQuestions(shuffle(pool).slice(0, size).map((item) => ({ item, choices: choicesFor(item, usable), picked: null })));
+    startWith(shuffle(pool).slice(0, size));
+  }
+
+  function startWith(items: QaItem[]) {
+    setQuestions(items.map((item) => ({ item, choices: choicesFor(item, usable), picked: null })));
     setIndex(0);
     setShowWhy(false);
   }
@@ -151,7 +166,7 @@ function QuizRunner({ all }: { all: QaItem[] }) {
     );
   }
 
-  if (finished) return <Result questions={questions} scope={scope} onRestart={start} onBack={() => setQuestions(null)} />;
+  if (finished) return <Result questions={questions} scope={scope} onRestart={start} onRetry={(items) => startWith(shuffle(items))} onBack={() => setQuestions(null)} />;
 
   const q = current!;
   const answered = q.picked !== null;
@@ -232,7 +247,7 @@ function QuizRunner({ all }: { all: QaItem[] }) {
   );
 }
 
-function Result({ questions, scope, onRestart, onBack }: { questions: Question[]; scope: string; onRestart: () => void; onBack: () => void }) {
+function Result({ questions, scope, onRestart, onRetry, onBack }: { questions: Question[]; scope: string; onRestart: () => void; onRetry: (items: QaItem[]) => void; onBack: () => void }) {
   const isRight = (q: Question) => q.choices[q.picked!] === q.item.short;
   const right = questions.filter(isRight).length;
   const pct = Math.round((right / questions.length) * 100);
@@ -257,9 +272,14 @@ function Result({ questions, scope, onRestart, onBack }: { questions: Question[]
           {right}/{questions.length}
         </span>
         <span className="text-sm text-muted">{pct >= 80 ? 'Rất tốt!' : pct >= 50 ? 'Khá ổn, ôn thêm phần yếu nhé.' : 'Cần ôn lại, bắt đầu từ các chủ đề bên dưới.'}</span>
-        <div className="mt-4 flex gap-2">
-          <Btn tone="primary" onClick={onRestart}>
-            <RotateCcw className="size-4" aria-hidden /> Làm lượt mới
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {wrong.length > 0 && (
+            <Btn tone="primary" onClick={() => onRetry(wrong.map((q) => q.item))}>
+              <RotateCcw className="size-4" aria-hidden /> Làm lại {wrong.length} câu sai
+            </Btn>
+          )}
+          <Btn tone={wrong.length > 0 ? 'default' : 'primary'} onClick={onRestart}>
+            Làm lượt mới
           </Btn>
           <Btn onClick={onBack}>Đổi phạm vi</Btn>
         </div>

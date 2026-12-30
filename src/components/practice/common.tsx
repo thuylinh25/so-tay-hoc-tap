@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowUpRight, CircleAlert, Loader2 } from 'lucide-react';
 import { scopeOptions, sourceHref, sourceLabel, type QaItem, type QaLang } from '@/lib/qa';
-import { setQaLang, useLearning } from '@/lib/store';
+import { nextInterval, setQaLang, useLearning, type QaState, type Rating } from '@/lib/store';
 import { EmptyState } from '../ui';
 
 export function QaGate({ items, children }: { items: QaItem[] | null | 'error'; children: (items: QaItem[]) => ReactNode }) {
@@ -62,6 +62,41 @@ export function Segmented<T extends string | number>({ label, options, value, on
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+export const RATINGS: { r: Rating; label: string; key: string; tone: string }[] = [
+  { r: 'again', label: 'Quên', key: '1', tone: 'border-danger/40 text-danger hover:bg-danger-soft' },
+  { r: 'hard', label: 'Khó', key: '2', tone: 'border-warn/40 text-warn hover:bg-warn-soft' },
+  { r: 'good', label: 'Nhớ', key: '3', tone: 'border-success/40 text-success hover:bg-success-soft' },
+  { r: 'easy', label: 'Dễ', key: '4', tone: 'border-accent/40 text-accent hover:bg-accent-soft' },
+];
+
+function formatIvl(days: number) {
+  if (days === 0) return '< 1 phút';
+  if (days < 30) return `${days} ngày`;
+  if (days < 365) return `${Math.round(days / 30)} tháng`;
+  return `${(days / 365).toFixed(1)} năm`;
+}
+
+/** Bốn nút tự chấm sau khi xem đáp án, kèm khoảng thời gian thẻ sẽ quay lại. */
+export function RatingButtons({ state, onRate }: { state: QaState | undefined; onRate: (r: Rating) => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Bạn nhớ câu này tới đâu?">
+      {RATINGS.map((x) => (
+        <button
+          key={x.r}
+          type="button"
+          onClick={() => onRate(x.r)}
+          className={`flex min-h-11 flex-col items-center justify-center rounded-lg border bg-surface px-3 py-2 text-sm font-medium motion-safe:transition-colors ${x.tone}`}
+        >
+          <span className="flex items-center gap-1.5">
+            {x.label} <Kbd>{x.key}</Kbd>
+          </span>
+          <span className="text-xs font-normal opacity-80">{formatIvl(nextInterval(state, x.r))}</span>
+        </button>
+      ))}
     </div>
   );
 }

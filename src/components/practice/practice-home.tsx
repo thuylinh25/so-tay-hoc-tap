@@ -1,20 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { PRACTICE_MODE_EVENT, PRACTICE_MODES, type PracticeMode } from '@/lib/practice-mode';
 import { readLearning, saveResume } from '@/lib/store';
 import { AutomationPractice } from './automation-practice';
 import { SqlPractice } from './sql-practice';
 
-export type PracticeMode = 'sql' | 'automation';
 type Mode = PracticeMode;
-
-/** Sự kiện để nơi khác (thanh bên) chuyển phần SQL / Automation khi trang Practice đang mở. */
-export const PRACTICE_MODE_EVENT = 'practice-mode';
-
-export const PRACTICE_MODES: { id: Mode; label: string }[] = [
-  { id: 'sql', label: 'SQL' },
-  { id: 'automation', label: 'Lộ trình Automation Tester' },
-];
 
 /** Trang Practice: hai phần SQL và lộ trình Automation; nhớ phần đang mở. */
 export function PracticeHome() {

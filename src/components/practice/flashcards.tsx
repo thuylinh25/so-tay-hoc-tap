@@ -1,26 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Layers, RotateCcw } from 'lucide-react';
-import { inScope, localizeAll, scopeLabel, shuffle, useQa, type QaItem } from '@/lib/qa';
-import { deleteQaNote, moveQaNote, nextInterval, reviewCard, saveQaNote, saveResume, useLearning, type LearningState, type Rating, readLearning } from '@/lib/store';
+import { inScope, localizeAll, scopeFromUrl, scopeLabel, shuffle, useQa, type QaItem } from '@/lib/qa';
+import { deleteQaNote, moveQaNote, reviewCard, saveQaNote, saveResume, useLearning, type LearningState, type Rating, readLearning } from '@/lib/store';
 import { ItemNote } from '../sticky-note';
 import { EmptyState, PageHeader, ProgressBar } from '../ui';
-import { AnswerBody, Btn, Kbd, QaGate, QaLangSelect, QuestionText, ScopeSelect, Segmented, SourceLink } from './common';
-
-const RATINGS: { r: Rating; label: string; key: string; tone: string }[] = [
-  { r: 'again', label: 'Quên', key: '1', tone: 'border-danger/40 text-danger hover:bg-danger-soft' },
-  { r: 'hard', label: 'Khó', key: '2', tone: 'border-warn/40 text-warn hover:bg-warn-soft' },
-  { r: 'good', label: 'Nhớ', key: '3', tone: 'border-success/40 text-success hover:bg-success-soft' },
-  { r: 'easy', label: 'Dễ', key: '4', tone: 'border-accent/40 text-accent hover:bg-accent-soft' },
-];
-
-function formatIvl(days: number) {
-  if (days === 0) return '< 1 phút';
-  if (days < 30) return `${days} ngày`;
-  if (days < 365) return `${Math.round(days / 30)} tháng`;
-  return `${(days / 365).toFixed(1)} năm`;
-}
+import { AnswerBody, Btn, Kbd, QaGate, QaLangSelect, QuestionText, RatingButtons, RATINGS, ScopeSelect, Segmented, SourceLink } from './common';
 
 function deckStats(s: LearningState, pool: QaItem[], now: number) {
   let due = 0;
@@ -62,22 +48,33 @@ function Deck({ all }: { all: QaItem[] }) {
   const [done, setDone] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [restored, setRestored] = useState(false);
+  // Mở từ cuối bài đọc (?scope=): chọn sẵn phạm vi bài đó. Đọc một lần rồi bỏ khỏi URL để tải lại trang vẫn mở đúng lượt đang dở.
+  const [linked] = useState(() => scopeFromUrl(all));
+  // Đang có lượt dở ở phạm vi khác: giữ nguyên bản lưu đó cho tới khi người học thật sự bắt đầu lượt mới.
+  const keepSaved = useRef(false);
   // Vào lại đúng chỗ đã dừng: phạm vi, số thẻ mới và lượt ôn đang dở.
   useEffect(() => {
     const pos = readLearning().resume?.flashcards as { scope?: string; newLimit?: number; queue?: string[] | null; done?: number } | undefined;
     if (pos) {
       if (pos.scope) setScope(pos.scope);
       if (pos.newLimit) setNewLimit(pos.newLimit);
-      if (pos.queue?.length) {
+      if (pos.queue?.length && (!linked || linked === pos.scope)) {
         setQueue(pos.queue.filter((id) => byId.has(id)));
         setDone(pos.done ?? 0);
       }
+    }
+    if (linked) {
+      keepSaved.current = !!pos?.queue?.length && linked !== pos.scope;
+      setScope(linked);
+      window.history.replaceState(null, '', window.location.pathname);
     }
     setRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!restored) return;
+    if (queue) keepSaved.current = false;
+    if (keepSaved.current) return;
     saveResume('flashcards', { scope, newLimit, queue: queue?.length ? queue : null, done });
   }, [restored, scope, newLimit, queue, done]);
 
@@ -209,21 +206,7 @@ function Deck({ all }: { all: QaItem[] }) {
       />
 
       {revealed && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {RATINGS.map((x) => (
-            <button
-              key={x.r}
-              type="button"
-              onClick={() => rate(x.r)}
-              className={`flex min-h-11 flex-col items-center justify-center rounded-lg border bg-surface px-3 py-2 text-sm font-medium motion-safe:transition-colors ${x.tone}`}
-            >
-              <span className="flex items-center gap-1.5">
-                {x.label} <Kbd>{x.key}</Kbd>
-              </span>
-              <span className="text-xs font-normal opacity-80">{formatIvl(nextInterval(q, x.r))}</span>
-            </button>
-          ))}
-        </div>
+        <RatingButtons state={q} onRate={rate} />
       )}
     </div>
   );

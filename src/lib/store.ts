@@ -120,9 +120,13 @@ export interface LearningState {
   reviewLang: 'en' | 'vi';
   /** Vị trí đang xem ở mục Ôn tập để vào lại đúng chỗ đã dừng. */
   reviewPos?: ReviewPos;
+  /** Cách học ở mục Ôn tập: đọc sẵn đáp án, hay tự nhớ trước rồi mới mở đáp án và tự chấm. */
+  reviewMode?: ReviewMode;
   /** Chỗ đã dừng của các mục còn lại (Flashcards, Quiz, QA, Practice, Thư viện, Ghi chú…). */
   resume?: Record<string, unknown>;
 }
+
+export type ReviewMode = 'read' | 'recall';
 
 /** Chỗ đang dừng ở mục Ôn tập: tab, mục lọc của từng tab, thẻ đang xem theo "tab:mục". */
 export interface ReviewPos {
@@ -267,6 +271,24 @@ export function streak(s: LearningState) {
   return n;
 }
 
+/** Khoá lịch ôn của một thẻ Ôn tập trong `qa` (tách với thẻ Flashcards bằng tiền tố). */
+export const reviewKey = (book: string, id: string) => `english:${book}:${id}`;
+
+/** Số thẻ đến hạn: Flashcards riêng, Ôn tập đếm theo từng ngân hàng. */
+export function dueCounts(s: LearningState, now = Date.now()) {
+  let cards = 0;
+  const review: Record<string, number> = {};
+  for (const [id, q] of Object.entries(s.qa)) {
+    if (q.due == null || q.due > now) continue;
+    if (!id.startsWith('english:')) cards++;
+    else {
+      const book = id.split(':')[1];
+      review[book] = (review[book] ?? 0) + 1;
+    }
+  }
+  return { cards, review };
+}
+
 // ---------- actions ----------
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -383,7 +405,7 @@ export function recordAnswer(id: string, correct: boolean) {
     const q = s.qa[id] ?? { seen: 0, right: 0 };
     const next: QaState = { ...q, seen: q.seen + 1, right: q.right + (correct ? 1 : 0) };
     if (!correct) Object.assign(next, { due: Date.now(), ivl: 0, reps: 0 });
-    return { ...s, qa: { ...s.qa, [id]: next } };
+    return { ...s, days: touchDay(s), qa: { ...s.qa, [id]: next } };
   });
 }
 
@@ -497,8 +519,10 @@ export function savePracticeAttempt(id: string, sql: string) {
 export function markPracticeWrong(id: string) {
   update((s) => {
     const prev = s.practice?.[id];
-    if (prev?.done || prev?.wrong) return s;
-    return { ...s, practice: { ...(s.practice ?? {}), [id]: { ...prev, sql: prev?.sql ?? '', done: false, at: Date.now(), wrong: true } } };
+    // Có làm bài là có học: tính vào chuỗi ngày kể cả khi trạng thái bài không đổi.
+    const days = touchDay(s);
+    if (prev?.done || prev?.wrong) return { ...s, days };
+    return { ...s, days, practice: { ...(s.practice ?? {}), [id]: { ...prev, sql: prev?.sql ?? '', done: false, at: Date.now(), wrong: true } } };
   });
 }
 
@@ -519,6 +543,11 @@ export function setQaLang(lang: 'vi' | 'en') {
 /** Chọn ngôn ngữ nội dung mục Ôn tập. */
 export function setReviewLang(lang: 'en' | 'vi') {
   update((s) => (s.reviewLang === lang ? s : { ...s, reviewLang: lang }));
+}
+
+/** Chọn cách học ở mục Ôn tập. */
+export function setReviewMode(mode: ReviewMode) {
+  update((s) => (s.reviewMode === mode ? s : { ...s, reviewMode: mode }));
 }
 
 /** Lưu chỗ đang dừng ở mục Ôn tập (tab / mục lọc / thẻ) để vào lại đúng chỗ đó. */
@@ -543,8 +572,9 @@ export function saveResume(key: string, value: unknown) {
 export function markPracticeDone(id: string) {
   update((s) => {
     const prev = s.practice?.[id];
-    if (prev?.done) return s;
-    return { ...s, practice: { ...(s.practice ?? {}), [id]: { sql: prev?.sql ?? '', done: true, at: Date.now() } } };
+    const days = touchDay(s);
+    if (prev?.done) return { ...s, days };
+    return { ...s, days, practice: { ...(s.practice ?? {}), [id]: { sql: prev?.sql ?? '', done: true, at: Date.now() } } };
   });
 }
 

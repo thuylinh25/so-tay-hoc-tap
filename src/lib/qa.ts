@@ -75,6 +75,12 @@ export function inScope(item: QaItem, scope: string) {
   return kind === 'domain' ? item.domain === id : kind === 'topic' ? item.topic === id : item.doc === id;
 }
 
+/** Phạm vi trên URL (?scope=doc:<slug>, mở từ cuối bài đọc); null nếu không có hoặc không khớp câu nào. */
+export function scopeFromUrl(items: QaItem[]): string | null {
+  const scope = new URLSearchParams(window.location.search).get('scope');
+  return scope && scope !== 'all' && items.some((i) => inScope(i, scope)) ? scope : null;
+}
+
 export function scopeLabel(scope: string) {
   if (scope === 'all') return 'Tất cả';
   const [kind, id] = scope.split(':');

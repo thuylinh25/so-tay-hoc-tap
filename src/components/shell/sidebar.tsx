@@ -7,7 +7,7 @@ import { Bookmark, BrainCircuit, ChevronRight, GraduationCap, Home, Languages, L
 import { getDoc } from '@/lib/content';
 import { refreshDynamic, useIsAdmin, useMergedContent } from '@/lib/dynamic';
 import { percentDone, saveResume, useLearning } from '@/lib/store';
-import { PRACTICE_MODE_EVENT, PRACTICE_MODES, type PracticeMode } from '@/components/practice/practice-home';
+import { PRACTICE_MODE_EVENT, PRACTICE_MODES, type PracticeMode } from '@/lib/practice-mode';
 
 export const navItems = [
   { href: '/', label: 'Trang chủ', icon: Home },

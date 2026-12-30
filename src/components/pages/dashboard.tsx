@@ -1,15 +1,47 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookMarked, Bookmark, Check, Flame, Layers, Sparkles } from 'lucide-react';
+import { ArrowRight, BookMarked, Bookmark, Check, Flame, Languages, Layers, RotateCcw, Sparkles, Terminal } from 'lucide-react';
 import { docs, docsInDomain, domains, getDoc, getRoadmap, getTopic, type Doc } from '@/lib/content';
-import { percentDone, setStatus, statusOf, streak, useLearning, type LearningState } from '@/lib/store';
+import { dueCounts, percentDone, setStatus, statusOf, streak, useLearning, type LearningState } from '@/lib/store';
 import { cardHover, KindIcon, PageHeader, ProgressBar, StatusIcon, timeAgo } from '../ui';
 
 function nextInRoadmap(s: LearningState, exclude: string | null): Doc | null {
   const r = getRoadmap('automation-tester');
   const slug = r?.steps.find((x) => statusOf(s, x) !== 'completed' && x !== exclude);
   return slug ? getDoc(slug) ?? null : null;
+}
+
+/** Tên các ngân hàng Ôn tập (chép nhãn, không import để khỏi kéo cả nội dung vào Trang chủ). */
+const REVIEW_BOOKS: Record<string, string> = { phrases: 'Cụm câu giao tiếp', qa: 'Hỏi đáp kỹ thuật QA', mock: 'Mock interview', star: 'STAR stories', exercise: 'Live exercise' };
+
+/** Việc nên làm hôm nay: thẻ đến hạn, bài Practice làm sai / đang dở. Chỉ đọc từ store, không nạp ngân hàng câu hỏi. */
+function todayTasks(s: LearningState) {
+  const tasks: { key: string; href: string; icon: ReactNode; title: string; sub: string; cta: string }[] = [];
+  const due = dueCounts(s);
+  if (due.cards > 0)
+    tasks.push({ key: 'cards', href: '/flashcards', icon: <Layers className="size-5" />, title: `Flashcards: ${due.cards} thẻ đến hạn`, sub: 'Ôn đúng hạn để không quên', cta: 'Ôn ngay' });
+  for (const [book, n] of Object.entries(due.review).sort((a, b) => b[1] - a[1]))
+    tasks.push({
+      key: `review:${book}`,
+      href: `/english?book=${book}&cat=due`,
+      icon: <Languages className="size-5" />,
+      title: `Ôn tập: ${n} thẻ đến hạn`,
+      sub: REVIEW_BOOKS[book] ?? 'Tự nhớ câu trả lời rồi mở đáp án',
+      cta: 'Ôn ngay',
+    });
+  const wrong = Object.entries(s.practice ?? {})
+    .filter(([, a]) => a.wrong && !a.done)
+    .sort((a, b) => b[1].at - a[1].at);
+  if (wrong.length)
+    tasks.push({ key: 'wrong', href: `/practice?ex=${wrong[0][0]}`, icon: <RotateCcw className="size-5" />, title: `Practice: ${wrong.length} bài làm sai`, sub: 'Mở bài sai gần nhất để làm lại', cta: 'Làm lại' });
+  const ctx = s.resume?.practiceCtx as { label?: string; href?: string } | undefined;
+  const ex = ctx?.href?.split('ex=')[1];
+  const attempt = ex ? s.practice?.[ex] : undefined;
+  if (ctx?.href && ctx.label && attempt?.sql.trim() && !attempt.done && !attempt.wrong && !attempt.skipped)
+    tasks.push({ key: 'draft', href: ctx.href, icon: <Terminal className="size-5" />, title: 'Practice: bài đang làm dở', sub: ctx.label.replace(/^Practice · /, ''), cta: 'Làm tiếp' });
+  return tasks;
 }
 
 export function Dashboard() {
@@ -22,8 +54,7 @@ export function Dashboard() {
   const recommended = nextInRoadmap(s, current?.doc.slug ?? null);
   // Không có bài đang học thì thẻ trái đã dùng `recommended` → thẻ phải gợi ý bước sau đó, tránh trùng.
   const upNext = current ? recommended : nextInRoadmap(s, recommended?.slug ?? null);
-  const now = Date.now();
-  const dueCards = Object.values(s.qa).filter((q) => q.due != null && q.due <= now).length;
+  const tasks = todayTasks(s);
 
   const completed = docs.filter((d) => statusOf(s, d.slug) === 'completed').length;
   const overallPct = docs.length ? Math.round((completed / docs.length) * 100) : 0;
@@ -115,19 +146,28 @@ export function Dashboard() {
         </div>
       </section>
 
-      {dueCards > 0 && (
-        <Link
-          href="/flashcards"
-          className={`flex items-center gap-3 rounded-xl border border-warn/40 bg-warn-soft px-5 py-3.5 ${cardHover}`}
-        >
-          <Layers className="size-5 shrink-0 text-warn" aria-hidden />
-          <span className="flex-1 text-sm">
-            <span className="tabular font-semibold">{dueCards} thẻ</span> đến hạn ôn — ôn đúng hạn để không quên.
-          </span>
-          <span className="inline-flex items-center gap-1 text-sm font-semibold text-warn">
-            Ôn ngay <ArrowRight className="size-4" />
-          </span>
-        </Link>
+      {tasks.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-lg font-semibold">Hôm nay nên ôn</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {tasks.map((t) => (
+              <li key={t.key}>
+                <Link href={t.href} className={`flex h-full items-center gap-3 rounded-xl border border-warn/40 bg-warn-soft px-4 py-3.5 ${cardHover}`}>
+                  <span className="shrink-0 text-warn" aria-hidden>
+                    {t.icon}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="tabular text-sm font-semibold">{t.title}</span>
+                    <span className="truncate text-xs text-ink-2">{t.sub}</span>
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-warn">
+                    {t.cta} <ArrowRight className="size-4" aria-hidden />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="Thống kê học tập">
@@ -203,7 +243,7 @@ export function Dashboard() {
                 if (!d) return null;
                 return (
                   <li key={b.id}>
-                    <Link href={`/learn/${d.slug}${b.sectionId ? `#${b.sectionId}` : ''}`} className="flex items-center gap-2 text-sm hover:text-accent">
+                    <Link href={`/learn/${d.slug}${b.sectionId ? `#${b.sectionId}` : ''}`} className="flex min-h-11 items-center gap-2 px-4 py-2.5 text-sm motion-safe:transition-colors hover:bg-sunk">
                       <KindIcon kind={d.kind} className="size-3.5 text-muted" />
                       <span className="truncate">
                         {b.sectionTitle ? `${b.sectionTitle} — ` : ''}
