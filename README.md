@@ -42,7 +42,7 @@ npm run dev        # http://localhost:3000
 
 ## Dữ liệu cá nhân
 
-Tiến độ, bookmark, ghi chú và lịch ôn flashcard lưu trong `localStorage` của trình duyệt (`src/lib/store.ts`). Dữ liệu không đồng bộ giữa các máy. Xoá dữ liệu trình duyệt là mất.
+Tiến độ, bookmark, ghi chú và lịch ôn flashcard lưu trong `localStorage` của trình duyệt (`src/lib/store.ts`). Dữ liệu không đồng bộ giữa các máy. Xoá dữ liệu trình duyệt là mất, nên hãy tải file sao lưu ở trang **Sao lưu** (`/backup`). Khôi phục có hai cách: **Gộp** (không xoá gì, mục trùng lấy bản mới hơn) và **Thay toàn bộ**; logic nằm trong `src/lib/backup.ts`.
 
 ## Deploy lên Cloudflare Pages (riêng tư)
 

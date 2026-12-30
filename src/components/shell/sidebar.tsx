@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { Bookmark, BrainCircuit, ChevronRight, GraduationCap, Home, Languages, Layers, Library, Lock, LogOut, Map, MessagesSquare, NotebookPen, Plus, Terminal } from 'lucide-react';
+import { Bookmark, BrainCircuit, ChevronRight, DatabaseBackup, GraduationCap, Home, Languages, Layers, Library, Lock, LogOut, Map, MessagesSquare, NotebookPen, Plus, Terminal } from 'lucide-react';
 import { getDoc } from '@/lib/content';
 import { refreshDynamic, useIsAdmin, useMergedContent } from '@/lib/dynamic';
 import { percentDone, saveResume, useLearning } from '@/lib/store';
@@ -15,6 +15,7 @@ export const navItems = [
   { href: '/roadmaps', label: 'Lộ trình', icon: Map },
   { href: '/bookmarks', label: 'Bookmark', icon: Bookmark },
   { href: '/notes', label: 'Ghi chú', icon: NotebookPen },
+  { href: '/backup', label: 'Sao lưu', icon: DatabaseBackup },
   { href: '/flashcards', label: 'Flashcards', icon: Layers },
   { href: '/quiz', label: 'Quiz', icon: GraduationCap },
   { href: '/interview', label: 'Luyện trả lời', icon: MessagesSquare },
@@ -26,7 +27,7 @@ export const navItems = [
 const navGroups: { title: string; hrefs: readonly string[] }[] = [
   { title: 'Khám phá', hrefs: ['/', '/library', '/roadmaps'] },
   { title: 'Học tập', hrefs: ['/flashcards', '/quiz', '/interview', '/practice', '/english'] },
-  { title: 'Cá nhân', hrefs: ['/bookmarks', '/notes'] },
+  { title: 'Cá nhân', hrefs: ['/bookmarks', '/notes', '/backup'] },
 ];
 
 const OPEN_KEY = 'so-tay-tree-open';

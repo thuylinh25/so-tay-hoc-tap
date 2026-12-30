@@ -11,6 +11,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/library': 'Thư viện',
   '/roadmaps': 'Lộ trình',
   '/bookmarks': 'Bookmark',
+  '/backup': 'Sao lưu',
   '/flashcards': 'Flashcards',
   '/quiz': 'Quiz',
   '/interview': 'Luyện trả lời',
