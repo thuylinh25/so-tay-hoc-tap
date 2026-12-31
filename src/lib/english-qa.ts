@@ -1213,28 +1213,28 @@ export const QA_ITEMS: QaItem[] = [
     category: 'deep',
     question: "How do you plan a performance test?",
     answer:
-      "I start with the question the test must answer, such as \"can checkout handle the expected peak with p95 response time under two seconds?\", and agree those targets with the team rather than inventing them. Then I build a workload model from production analytics or business forecasts: which journeys, in what mix, how many concurrent users, and the arrival rate. The environment should be as close to production as possible, with realistic data volumes, and I record a baseline before any change so results can be compared. Finally I decide the test types — load at expected peak, stress beyond it, soak over several hours — and which server metrics to monitor during the run.",
+      "I have not run a full load test on a project yet; I am learning this with JMeter, so here is how I would plan one. I would start with the question the test must answer, such as \"can checkout handle the expected peak with p95 response time under two seconds?\", and agree those targets with the team rather than inventing them. Then I would build a workload model from production analytics or business forecasts: which journeys, in what mix, how many concurrent users, and the arrival rate. The environment should be as close to production as possible, with realistic data volumes, and a baseline recorded before any change so results can be compared. Finally I would choose the test types — load at expected peak, stress beyond it, soak over several hours — and which server metrics to monitor during the run.",
   },
   {
     id: 'qa-t20',
     category: 'deep',
     question: "Which metrics do you look at in a load test report?",
     answer:
-      "From the client side: throughput in requests or transactions per second, response time percentiles such as p90, p95, and p99, and the error rate, always read together, because high throughput with rising errors is not a success. I do not rely on the average response time, since it hides the slow tail that real users feel. From the server side: CPU (Central Processing Unit), memory, garbage collection, thread and connection pool usage, database query time, and queue lengths, to see which resource saturates first. I also look at the trend over time: response time that keeps climbing at a constant load often points to a leak or a growing queue.",
+      "From what I have learned, the numbers must be read together. On the client side they are throughput in requests or transactions per second, response time percentiles such as p90, p95, and p99, and the error rate, because high throughput with rising errors is not a success. I would not rely on the average response time, since it hides the slow tail that real users feel. On the server side I would look at CPU (Central Processing Unit), memory, garbage collection, thread and connection pool usage, database query time, and queue lengths, to see which resource saturates first. I would also look at the trend over time: response time that keeps climbing at a constant load often points to a leak or a growing queue.",
   },
   {
     id: 'qa-t21',
     category: 'deep',
     question: "What makes a load test script realistic?",
     answer:
-      "Recording a journey once and replaying it with many users is not enough. The script needs correlation — capturing dynamic values such as session tokens or order IDs from one response and using them in the next request — and parameterization, so each virtual user logs in with a different account and searches different data instead of hitting the same cached record. I add think time between steps and a gradual ramp-up, because real users do not fire requests continuously or all arrive in the same second. Tools such as JMeter, k6, or Gatling all support this; I also add checks on response content, because a fast error page is not a successful transaction.",
+      "As I understand it from learning JMeter, recording a journey once and replaying it with many users is not enough. The script needs correlation — capturing dynamic values such as session tokens or order IDs from one response and using them in the next request — and parameterization, so each virtual user logs in with a different account and searches different data instead of hitting the same cached record. It also needs think time between steps and a gradual ramp-up, because real users do not fire requests continuously or all arrive in the same second. I would add checks on response content too, because a fast error page is not a successful transaction.",
   },
   {
     id: 'qa-t22',
     category: 'deep',
     question: "Response times degrade under load. How do you find the bottleneck?",
     answer:
-      "First I find the load level where the degradation starts and which requests are affected — all of them, which suggests a shared resource, or only some, which points to specific code or queries. Then I correlate that moment with server metrics: CPU or memory at the limit, connection pool or thread pool exhausted, slow database queries, lock waits, or a queue growing. APM (Application Performance Monitoring) traces help a lot here, because they show where the time is spent inside one slow request, across services and database calls. I change one thing at a time and rerun the same test, so the team knows which fix actually helped.",
+      "I have not done this on a full load test yet, but this is the approach I would take. First I would find the load level where the degradation starts and which requests are affected — all of them, which suggests a shared resource, or only some, which points to specific code or queries. Then I would work with developers and DevOps to compare that moment with server metrics: CPU or memory at the limit, connection pool or thread pool exhausted, slow database queries, lock waits, or a queue growing. APM (Application Performance Monitoring) traces help here, because they show where the time is spent inside one slow request, across services and database calls. The team should change one thing at a time and rerun the same test, so it is clear which fix actually helped.",
   },
   {
     id: 'qa-a13',

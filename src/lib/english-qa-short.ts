@@ -463,7 +463,7 @@ export const QA_FOLLOW_UPS: Record<string, { question: string; answer: string }[
     {
       question: 'Which numbers do you report from a load test?',
       answer:
-        'Response time percentiles like p95 and p99, not just the average; throughput; error rate; and resource use on the servers. I compare them against the agreed targets and the previous baseline, because a trend is more useful than a single run.',
+        'Response time percentiles like p95 and p99, not just the average; throughput; error rate; and resource use on the servers. I would compare them against the agreed targets and the previous baseline, because a trend is more useful than a single run.',
     },
   ],
   'qa-t09': [

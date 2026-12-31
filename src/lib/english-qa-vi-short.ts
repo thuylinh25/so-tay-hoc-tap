@@ -403,7 +403,7 @@ export const QA_VI_SHORT: Record<string, { short: string; followUps?: { question
       {
         question: 'Bạn báo cáo những con số nào từ một đợt load test?',
         answer:
-          'Phân vị thời gian phản hồi như p95 và p99, không chỉ trung bình; thông lượng; tỉ lệ lỗi; và mức dùng tài nguyên của server. Tôi so với mục tiêu đã thống nhất và với lần đo trước, vì xu hướng có ích hơn một lần chạy riêng lẻ.',
+          'Phân vị thời gian phản hồi như p95 và p99, không chỉ trung bình; thông lượng; tỉ lệ lỗi; và mức dùng tài nguyên của server. Tôi sẽ so với mục tiêu đã thống nhất và với lần đo trước, vì xu hướng có ích hơn một lần chạy riêng lẻ.',
       },
     ],
   },
