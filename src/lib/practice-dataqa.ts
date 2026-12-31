@@ -147,8 +147,8 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Email sai định dạng',
     prompt:
-      'Tìm khách có email (không NULL, không rỗng hay toàn khoảng trắng) nhưng sai định dạng tối thiểu: phải có ít nhất 1 ký tự trước `@`, ít nhất 1 ký tự sau `@`, rồi một dấu chấm và ít nhất 1 ký tự nữa — tức không khớp mẫu LIKE `\'%_@_%._%\'`. Kết quả 3 cột theo thứ tự: `customer_id`, `full_name`, `email`.',
-    hint: "Lọc bỏ NULL và chuỗi rỗng trước, rồi dùng NOT LIKE '%_@_%._%'.",
+      'Tìm khách có email (không NULL, không rỗng hay toàn khoảng trắng) nhưng sai định dạng tối thiểu: phải có ít nhất 1 ký tự trước `@`, ít nhất 1 ký tự sau `@`, rồi một dấu chấm và ít nhất 1 ký tự nữa. Kết quả 3 cột theo thứ tự: `customer_id`, `full_name`, `email`.',
+    hint: 'Loại NULL và chuỗi rỗng trước. Mô tả định dạng đúng bằng một mẫu LIKE rồi lấy phần không khớp: dấu gạch dưới là đúng một ký tự, dấu phần trăm là bao nhiêu ký tự cũng được.',
     starter: "SELECT customer_id, full_name, email\nFROM customers\nWHERE email IS NOT NULL\n  AND LTRIM(RTRIM(email)) <> ''\n  AND ",
     solution:
       "SELECT customer_id, full_name, email FROM customers WHERE email IS NOT NULL AND LTRIM(RTRIM(email)) <> '' AND email NOT LIKE '%_@_%._%'",
@@ -182,8 +182,8 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Trùng sau khi chuẩn hoá',
     prompt:
-      'Hệ thống coi email không phân biệt hoa thường và bỏ khoảng trắng hai đầu. Chuẩn hoá email bằng LOWER(LTRIM(RTRIM(email))), bỏ qua NULL và chuỗi rỗng, rồi tìm email chuẩn hoá bị trùng. Kết quả 2 cột theo thứ tự: `normalized_email` (email đã chuẩn hoá) và `dup_count` (số khách). So với bài trước để thấy so khớp y nguyên bỏ sót bao nhiêu.',
-    hint: 'GROUP BY đúng biểu thức chuẩn hoá; lọc NULL và rỗng ở WHERE trước khi gom nhóm.',
+      'Hệ thống coi email không phân biệt hoa thường và bỏ khoảng trắng hai đầu. Chuẩn hoá email theo đúng quy tắc đó, bỏ qua NULL và chuỗi rỗng, rồi tìm email chuẩn hoá bị trùng. Kết quả 2 cột theo thứ tự: `normalized_email` (email đã chuẩn hoá) và `dup_count` (số khách). So với bài trước để thấy so khớp y nguyên bỏ sót bao nhiêu.',
+    hint: 'Lồng hàm cắt khoảng trắng và hàm đổi chữ thường. Gom nhóm theo email đã chuẩn hoá chứ không theo cột gốc; lọc NULL và rỗng trước khi gom.',
     starter:
       "SELECT LOWER(LTRIM(RTRIM(email))) AS normalized_email, COUNT(*) AS dup_count\nFROM customers\nWHERE email IS NOT NULL AND LTRIM(RTRIM(email)) <> ''\nGROUP BY ",
     solution:
@@ -360,11 +360,11 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Khó',
     title: 'Bảng điểm sức khoẻ dữ liệu',
     prompt:
-      'Tóm tắt chất lượng dữ liệu giao dịch trong đúng 1 dòng, mỗi cột là một subquery. Kết quả 4 cột theo thứ tự: `duplicate_refs` (số mã `txn_ref` bị trùng), `orphan_txns` (số giao dịch trỏ vào tài khoản không tồn tại), `invalid_amounts` (số giao dịch có `amount` NULL hoặc ≤ 0) và `stuck_pending` (số giao dịch `PENDING` có `created_at` trước ngày 2026-03-01).',
-    hint: 'SELECT (SELECT COUNT(*) FROM (... GROUP BY txn_ref HAVING COUNT(*) > 1) x) AS duplicate_refs, (SELECT COUNT(*) FROM ...) AS ..., ...',
+      'Tóm tắt chất lượng dữ liệu giao dịch trong đúng 1 dòng, mỗi cột là một subquery. Kết quả 4 cột theo thứ tự: `duplicate_refs` (số mã `txn_ref` bị trùng), `orphan_txns` (số giao dịch trỏ vào tài khoản không tồn tại), `invalid_amounts` (số giao dịch có `amount` NULL hoặc ≤ 0) và `stuck_pending` (số giao dịch `PENDING` từ 2 ngày trở lên, tính theo ngày lịch tới 2026-03-03 như bài Giao dịch kẹt PENDING).',
+    hint: 'Viết và chạy thử từng con số như một câu riêng, rồi đặt cả bốn câu đếm vào danh sách cột của một SELECT. Đếm số mã trùng cần hai tầng: tìm các mã bị trùng trước, đếm sau.',
     starter:
       "SELECT\n  (SELECT COUNT(*) FROM (SELECT txn_ref FROM transactions GROUP BY txn_ref HAVING COUNT(*) > 1) d) AS duplicate_refs,\n  (SELECT COUNT(*) FROM transactions t WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.account_id = t.account_id)) AS orphan_txns,\n  ",
     solution:
-      "SELECT (SELECT COUNT(*) FROM (SELECT txn_ref FROM transactions GROUP BY txn_ref HAVING COUNT(*) > 1) d) AS duplicate_refs, (SELECT COUNT(*) FROM transactions t WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.account_id = t.account_id)) AS orphan_txns, (SELECT COUNT(*) FROM transactions WHERE amount IS NULL OR amount <= 0) AS invalid_amounts, (SELECT COUNT(*) FROM transactions WHERE status = 'PENDING' AND created_at < '2026-03-01') AS stuck_pending",
+      "SELECT (SELECT COUNT(*) FROM (SELECT txn_ref FROM transactions GROUP BY txn_ref HAVING COUNT(*) > 1) d) AS duplicate_refs, (SELECT COUNT(*) FROM transactions t WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.account_id = t.account_id)) AS orphan_txns, (SELECT COUNT(*) FROM transactions WHERE amount IS NULL OR amount <= 0) AS invalid_amounts, (SELECT COUNT(*) FROM transactions WHERE status = 'PENDING' AND DATEDIFF('2026-03-03', created_at) >= 2) AS stuck_pending",
   },
 ];

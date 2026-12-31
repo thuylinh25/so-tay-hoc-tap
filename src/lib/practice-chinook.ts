@@ -5,7 +5,7 @@
 import type { SqlExercise } from './practice';
 
 /** Các bảng Chinook hiển thị ở mục dữ liệu mẫu. */
-export const CHINOOK_TABLES = ['Artist', 'Album', 'Track', 'Genre', 'Customer', 'Employee', 'Invoice', 'InvoiceLine'] as const;
+export const CHINOOK_TABLES = ['Artist', 'Album', 'Track', 'Genre', 'Customer', 'Employee', 'Invoice', 'InvoiceLine', 'Playlist', 'PlaylistTrack', 'MediaType'] as const;
 
 export const CHINOOK_EXERCISES: SqlExercise[] = [
   {
@@ -158,11 +158,11 @@ export const CHINOOK_EXERCISES: SqlExercise[] = [
     id: 'ch-metal-price-band',
     topic: 'CASE',
     level: 'Trung bình',
-    title: 'Phân hạng giá nhạc Metal',
-    prompt: 'Liệt kê các bài hát thuộc thể loại `Metal` kèm mức giá: giá từ 1.99 trở lên là `Cao`, còn lại là `Thường`. Kết quả 3 cột theo thứ tự: `Name`, `UnitPrice`, `price_band` (chữ `Cao` / `Thường`).',
-    hint: "JOIN Genre để lọc 'Metal', phân hạng bằng CASE WHEN UnitPrice >= 1.99 THEN 'Cao' ELSE 'Thường' END.",
-    starter: 'SELECT t.Name, t.UnitPrice,\n  CASE\n  END AS price_band\nFROM Track t\nJOIN Genre g ON g.GenreId = t.GenreId\nWHERE ',
-    solution: "SELECT t.Name, t.UnitPrice, CASE WHEN t.UnitPrice >= 1.99 THEN 'Cao' ELSE 'Thường' END AS price_band FROM Track t JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = 'Metal'",
+    title: 'Phân nhóm độ dài nhạc Metal',
+    prompt: 'Liệt kê các bài hát thuộc thể loại `Metal` kèm nhóm độ dài: dưới 4 phút (240000 ms) là `Ngắn`, từ 4 phút đến dưới 6 phút (360000 ms) là `Vừa`, từ 6 phút trở lên là `Dài`. Kết quả 3 cột theo thứ tự: `Name`, `Milliseconds`, `length_band` (chữ `Ngắn` / `Vừa` / `Dài`).',
+    hint: 'Tên thể loại nằm ở bảng Genre nên cần JOIN để lọc. CASE dừng ở nhánh đúng đầu tiên: xét ngưỡng ngắn nhất trước thì nhánh sau không cần viết lại cận dưới.',
+    starter: 'SELECT t.Name, t.Milliseconds,\n  CASE\n  END AS length_band\nFROM Track t\nJOIN Genre g ON g.GenreId = t.GenreId\nWHERE ',
+    solution: 'SELECT t.Name, t.Milliseconds, CASE WHEN t.Milliseconds < 240000 THEN \'Ngắn\' WHEN t.Milliseconds < 360000 THEN \'Vừa\' ELSE \'Dài\' END AS length_band FROM Track t JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = \'Metal\'',
   },
   {
     id: 'ch-rank-album1',
@@ -273,11 +273,11 @@ export const CHINOOK_EXERCISES: SqlExercise[] = [
     id: 'ch-top3-tracks-per-genre',
     topic: 'Window function',
     level: 'Khó',
-    title: 'Top 3 bài bán chạy mỗi thể loại',
-    prompt: 'Với từng thể loại, lấy 3 bài hát bán chạy nhất theo tổng số lượng đã bán (tổng `Quantity` ở `InvoiceLine`; chỉ tính bài đã bán ít nhất một lần). Khi trùng số lượng, bài có `TrackId` nhỏ hơn được ưu tiên. Kết quả 3 cột theo thứ tự: `GenreName` (tên thể loại), `Name` (tên bài hát) và `total_sold`; sắp xếp theo `GenreName` tăng dần, rồi `total_sold` giảm dần, rồi `TrackId` tăng dần.',
-    hint: 'CTE track_sales tính SUM(Quantity) cho từng Track; CTE thứ hai gắn ROW_NUMBER() OVER (PARTITION BY GenreId ORDER BY total_sold DESC, TrackId ASC); giữ các dòng có số thứ tự <= 3.',
-    starter: 'WITH track_sales AS (\n  SELECT t.TrackId, t.Name, t.GenreId, g.Name AS GenreName, SUM(il.Quantity) AS total_sold\n  FROM Track t\n  JOIN Genre g ON g.GenreId = t.GenreId\n  JOIN InvoiceLine il ON il.TrackId = t.TrackId\n  GROUP BY t.TrackId\n),\nranked AS (\n  SELECT TrackId, Name, GenreName, total_sold,\n    ROW_NUMBER() OVER () AS rn\n  FROM track_sales\n)\nSELECT GenreName, Name, total_sold\nFROM ranked\nWHERE \nORDER BY ',
-    solution: 'WITH track_sales AS (SELECT t.TrackId, t.Name, t.GenreId, g.Name AS GenreName, SUM(il.Quantity) AS total_sold FROM Track t JOIN Genre g ON g.GenreId = t.GenreId JOIN InvoiceLine il ON il.TrackId = t.TrackId GROUP BY t.TrackId), ranked AS (SELECT TrackId, Name, GenreName, total_sold, ROW_NUMBER() OVER (PARTITION BY GenreId ORDER BY total_sold DESC, TrackId ASC) AS rn FROM track_sales) SELECT GenreName, Name, total_sold FROM ranked WHERE rn <= 3 ORDER BY GenreName ASC, total_sold DESC, TrackId ASC',
+    title: 'Top 3 nghệ sĩ bán chạy mỗi thể loại',
+    prompt: 'Với từng thể loại, tìm 3 nghệ sĩ bán được nhiều bài hát nhất, tính bằng tổng `Quantity` ở `InvoiceLine` của các bài thuộc thể loại đó (nghệ sĩ của bài hát lần theo Track → Album → Artist). Trùng số lượng thì nghệ sĩ có tên đứng trước theo bảng chữ cái được chọn. Thể loại có ít hơn 3 nghệ sĩ bán được bài thì lấy hết. Kết quả 3 cột theo thứ tự: `GenreName` (tên thể loại), `ArtistName` (tên nghệ sĩ) và `total_sold`; sắp xếp theo `GenreName` tăng dần, rồi `total_sold` giảm dần, rồi `ArtistName` tăng dần.',
+    hint: 'Làm từng bước bằng CTE: tính tổng số bán cho mỗi cặp thể loại và nghệ sĩ, đánh số thứ tự trong từng thể loại, rồi giữ ba số đầu. Không lọc số thứ tự ngay trong WHERE cùng tầng với window function được.',
+    starter: 'WITH artist_sales AS (\n  SELECT \n),\nranked AS (\n  SELECT GenreName, ArtistName, total_sold,\n    ROW_NUMBER() OVER () AS rn\n  FROM artist_sales\n)\nSELECT GenreName, ArtistName, total_sold\nFROM ranked\nWHERE \nORDER BY ',
+    solution: 'WITH artist_sales AS (SELECT g.Name AS GenreName, ar.Name AS ArtistName, SUM(il.Quantity) AS total_sold FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId JOIN Album a ON a.AlbumId = t.AlbumId JOIN Artist ar ON ar.ArtistId = a.ArtistId GROUP BY g.GenreId, g.Name, ar.ArtistId, ar.Name), ranked AS (SELECT GenreName, ArtistName, total_sold, ROW_NUMBER() OVER (PARTITION BY GenreName ORDER BY total_sold DESC, ArtistName ASC) AS rn FROM artist_sales) SELECT GenreName, ArtistName, total_sold FROM ranked WHERE rn <= 3 ORDER BY GenreName ASC, total_sold DESC, ArtistName ASC',
     ordered: true,
   },
   {
@@ -285,7 +285,7 @@ export const CHINOOK_EXERCISES: SqlExercise[] = [
     topic: 'GROUP BY',
     level: 'Trung bình',
     title: '5 playlist nhiều bài nhất',
-    prompt: 'Tìm 5 playlist chứa nhiều bài hát nhất. Kết quả 2 cột theo thứ tự: `PlaylistName` (tên playlist) và `track_count` (số bài trong playlist, đếm ở bảng `PlaylistTrack`); sắp xếp `track_count` giảm dần, trùng thì theo tên playlist tăng dần.',
+    prompt: 'Tìm 5 playlist chứa nhiều bài hát nhất. Có những playlist khác nhau nhưng trùng tên (vd hai playlist `Music`), nên phải tính riêng theo `PlaylistId`. Kết quả 2 cột theo thứ tự: `PlaylistName` (tên playlist) và `track_count` (số bài trong playlist, đếm ở bảng `PlaylistTrack`); sắp xếp `track_count` giảm dần, trùng thì theo tên playlist tăng dần.',
     hint: 'JOIN Playlist với PlaylistTrack rồi GROUP BY playlist, COUNT(*), ORDER BY ... DESC, lấy 5 dòng đầu bằng LIMIT 5.',
     starter: 'SELECT p.Name AS PlaylistName, COUNT(*) AS track_count\nFROM Playlist p\nJOIN PlaylistTrack pt ON pt.PlaylistId = p.PlaylistId\nGROUP BY \nORDER BY \nLIMIT 5',
     solution: 'SELECT p.Name AS PlaylistName, COUNT(*) AS track_count FROM Playlist p JOIN PlaylistTrack pt ON pt.PlaylistId = p.PlaylistId GROUP BY p.PlaylistId ORDER BY track_count DESC, PlaylistName ASC LIMIT 5',
@@ -339,7 +339,7 @@ export const CHINOOK_EXERCISES: SqlExercise[] = [
     topic: 'GROUP BY',
     level: 'Trung bình',
     title: '5 nhạc sĩ nhiều bài nhất',
-    prompt: 'Tìm 5 nhạc sĩ (cột `Composer` của `Track`) sáng tác nhiều bài hát nhất; bỏ qua các bài không ghi tên nhạc sĩ. Kết quả 2 cột theo thứ tự: `Composer` và `track_count` (số bài); sắp xếp `track_count` giảm dần, trùng thì theo tên nhạc sĩ tăng dần.',
+    prompt: 'Tìm 5 nhạc sĩ (cột `Composer` của `Track`) sáng tác nhiều bài hát nhất; bỏ qua các bài không ghi tên nhạc sĩ. Mỗi giá trị của cột tính là một nhạc sĩ, kể cả khi ghi nhiều người (vd `Jagger/Richards`). Kết quả 2 cột theo thứ tự: `Composer` và `track_count` (số bài); sắp xếp `track_count` giảm dần, trùng thì theo tên nhạc sĩ tăng dần.',
     hint: 'Lọc WHERE Composer IS NOT NULL rồi GROUP BY Composer, COUNT(*), ORDER BY ... DESC, lấy 5 dòng đầu bằng LIMIT 5.',
     starter: 'SELECT Composer, COUNT(*) AS track_count\nFROM Track\nWHERE \nGROUP BY \nORDER BY \nLIMIT 5',
     solution: 'SELECT Composer, COUNT(*) AS track_count FROM Track WHERE Composer IS NOT NULL GROUP BY Composer ORDER BY track_count DESC, Composer ASC LIMIT 5',
@@ -473,7 +473,7 @@ export const CHINOOK_EXERCISES: SqlExercise[] = [
     id: 'ch-long-genres',
     topic: 'GROUP BY · HAVING',
     level: 'Trung bình',
-    title: 'Thể loại có bài dài trên 10 phút',
+    title: 'Thể loại có độ dài trung bình trên 10 phút',
     prompt: 'Thể loại nào có độ dài trung bình mỗi bài trên 10 phút? Kết quả 2 cột theo thứ tự: `GenreName` (tên thể loại) và `avg_minutes` (độ dài trung bình tính bằng phút, làm tròn 2 chữ số thập phân).',
     hint: 'JOIN Track với Genre, GROUP BY g.Name; 10 phút = 600 000 ms nên lọc HAVING AVG(t.Milliseconds) > 600000.',
     starter: 'SELECT g.Name AS GenreName, ROUND(AVG(t.Milliseconds) / 60000.0, 2) AS avg_minutes\nFROM Track t\nJOIN Genre g ON g.GenreId = t.GenreId\nGROUP BY g.Name\nHAVING ',

@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, Copy, Eye, EyeOff, Lightbulb, Loader2, Play, SkipForward, Terminal, Trash2, Undo2, X } from 'lucide-react';
-import { EXERCISES, PRACTICE_TABLES, type SqlExercise } from '@/lib/practice';
-import { CHINOOK_EXERCISES, CHINOOK_TABLES } from '@/lib/practice-chinook';
+import { EXERCISES, type SqlExercise } from '@/lib/practice';
+import { CHINOOK_EXERCISES } from '@/lib/practice-chinook';
 import { SAKILA_EXERCISES } from '@/lib/practice-sakila';
 import { EMPLOYEES_EXERCISES } from '@/lib/practice-employees';
 import { MYSTERY_STEPS } from '@/lib/practice-mystery';
@@ -50,8 +50,9 @@ function DataTable({ columns, rows }: { columns: string[]; rows: (string | numbe
 }
 
 /** Các bảng một bài tập thực sự dùng tới, suy ra từ câu đáp án (FROM/JOIN) để chỉ hiển thị những bảng đó. */
-function tablesForExercise(exercise: SqlExercise, dbId: PracticeDbId): string[] {
-  const known: readonly string[] = dbId === 'chinook' ? CHINOOK_TABLES : PRACTICE_TABLES;
+function tablesForExercise(exercise: SqlExercise, dbId: PracticeDbId, known: string[]): string[] {
+  // Vụ án: luôn hiện mọi bảng, vì tự tìm ra bảng cần tra là một phần của bài.
+  if (dbId === 'mystery') return known;
   const used = new Set<string>();
   for (const m of exercise.solution.matchAll(/\b(?:from|join)\s+([A-Za-z_][A-Za-z0-9_]*)/gi)) {
     const hit = known.find((t) => t.toLowerCase() === m[1].toLowerCase());
@@ -154,7 +155,7 @@ function ExerciseView({
     saveResume('practiceCtx', { label: noteLabel, href: `/practice?ex=${exercise.id}` });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise.id, dbId, index]);
-  const relevantTables = tablesForExercise(exercise, dbId);
+  const relevantTables = tablesForExercise(exercise, dbId, previews?.map((t) => t.name) ?? []);
   const filteredPreviews = previews?.filter((t) => relevantTables.includes(t.name));
   const tablesToShow = filteredPreviews && filteredPreviews.length > 0 ? filteredPreviews : previews;
 
