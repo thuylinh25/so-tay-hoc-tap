@@ -6,7 +6,7 @@ An instruction is a command given to the CPU to perform a specific operation, co
 
 # Trang 6 — Addressing Modes
 
-## What is an Addressing Mode and how is the effective address (EA) understood?
+## What is an Addressing Mode, and what is the effective address (EA)?
 
 An Addressing Mode is the method an instruction uses to specify the location of its operand; it tells the CPU how to find the actual data or the effective address needed for the operation. The EA is the actual memory location where the operand is found: with Direct, the EA equals the address written in the instruction itself; with Register Indirect, the EA is the contents of the register; and with Indexed, the EA equals the base address plus the contents of the index register. Different addressing modes provide flexibility, help reduce instruction size, and choosing the right mode can improve code performance.
 
@@ -20,13 +20,13 @@ If memory has 2^n locations, it needs n address lines. For example, memory with 
 
 ## How do Cache Hit and Cache Miss differ, and how is AMAT calculated?
 
-When the CPU requests data, if the data is already in the cache, that is a Cache Hit and the access is fast. If the data is not in the cache, that is a Cache Miss: the required block is loaded from main memory into the cache (replacing another block if necessary) and only then is the data sent to the CPU. The average memory access time is calculated with the formula AMAT = (h × Hit Time) + (m × Miss Penalty), where h is the Hit Ratio (number of Hits over total accesses), m is the Miss Ratio, equal to 1 − h, Hit Time is the time to access the cache, and Miss Penalty is the time to load data from main memory.
+When the CPU requests data, if the data is already in the cache, that is a Cache Hit and the access is fast. If the data is not in the cache, that is a Cache Miss: the required block is loaded from main memory into the cache (replacing another block if necessary) and only then is the data sent to the CPU. The average memory access time is calculated with the formula AMAT = Hit Time + (m × Miss Penalty), where m is the Miss Ratio, equal to 1 − h (h is the Hit Ratio, the number of Hits over total accesses), Hit Time is the time to access the cache, and Miss Penalty is the extra time to load data from main memory.
 
 # Trang 9 — Input/Output Organization
 
 ## How do the three I/O data transfer methods differ?
 
-Programmed I/O: the CPU issues an I/O command and then waits (polls) until the operation completes — simple and easy to implement, but the CPU sits idle during I/O. Interrupt Driven I/O: the CPU starts the I/O and then continues executing other tasks, and the I/O device interrupts the CPU when it finishes — better CPU utilization, but with interrupt handling overhead. DMA (Direct Memory Access): data is transferred directly between the I/O device and memory without CPU intervention — high speed and minimal CPU involvement, but more complex hardware.
+Programmed I/O: the CPU issues an I/O command and then waits (polls) until the operation completes — simple and easy to implement, but the CPU is tied up waiting and cannot do other work during I/O. Interrupt Driven I/O: the CPU starts the I/O and then continues executing other tasks, and the I/O device interrupts the CPU when it finishes — better CPU utilization, but with interrupt handling overhead. DMA (Direct Memory Access): data is transferred directly between the I/O device and memory without CPU intervention — high speed and minimal CPU involvement, but more complex hardware.
 
 # Trang 10 — System Bus and Bus Architecture
 
@@ -38,7 +38,7 @@ The width of the Address Bus (m bits) determines the maximum number of memory ad
 
 ## What is Pipelining and how is its speedup calculated?
 
-Pipelining is a technique that increases the CPU's instruction throughput by dividing instruction execution into a sequence of stages, like an assembly line, so that multiple instructions overlap in different stages at the same time; for example, a 5-stage pipeline consists of IF, ID, EX, MEM, and WB. With k stages, each stage taking time t, and n instructions: the time without pipelining is n × k × t, the time with pipelining is (k − 1 + n) × t, so Speedup = (n × k)/(k + n − 1) ≈ k when n is large. Note that pipelining increases throughput, not the latency of an individual instruction.
+Pipelining is a technique that increases the CPU's instruction throughput by dividing instruction execution into a sequence of stages, like an assembly line, so that multiple instructions overlap in different stages at the same time; for example, a 5-stage pipeline consists of IF, ID, EX, MEM, and WB. With k stages, each stage taking time t, and n instructions: the time without pipelining is n × k × t, the time with pipelining is (k − 1 + n) × t, so Speedup = (n × k)/(k + n − 1) ≈ k when n is large. Note that pipelining increases throughput but does not reduce the latency of an individual instruction.
 
 ## What types of Pipeline Hazards are there and how are they handled?
 
@@ -60,10 +60,10 @@ Flynn's classification includes four parallel processing architectures. SISD (Si
 
 ## What does Amdahl's Law state? Give a speedup calculation example.
 
-Amdahl's Law gives the speedup when improving part of a program: S = 1 / [(1 − P) + P/N], where P is the portion of the program that can be improved (parallelized), N is the number of processors, and (1 − P) is the portion that still runs sequentially. The example in the document: 80% of the program can be parallelized (P = 0,8) with 4 processors (N = 4), giving S = 1 / [0,2 + 0,8/4] = 1 / 0,4 = 2,5. The same page also has the formulas CPU Time = Instruction Count × CPI × Clock Cycle Time and MIPS = Instruction Count / (CPU Time × 10^6).
+Amdahl's Law gives the speedup when improving part of a program: S = 1 / [(1 − P) + P/N], where P is the portion of the program that can be improved (parallelized), N is the number of processors, and (1 − P) is the portion that still runs sequentially. For example, 80% of the program can be parallelized (P = 0.8) with 4 processors (N = 4), giving S = 1 / [0.2 + 0.8/4] = 1 / 0.4 = 2.5. Two related performance formulas are CPU Time = Instruction Count × CPI × Clock Cycle Time and MIPS = Instruction Count / (CPU Time × 10^6).
 
 # Trang 15 — Interview Questions and Cheat Sheet
 
 ## How do SRAM and DRAM differ?
 
-SRAM is faster, does not need refresh, and is more expensive, so it is used for cache. DRAM is slower, needs periodic refresh, and is cheaper, so it is used for main memory. This is one of the important interview questions listed on the last page of the handbook.
+SRAM is faster, does not need refresh, and is more expensive, so it is used for cache. DRAM is slower, needs periodic refresh, and is cheaper, so it is used for main memory.

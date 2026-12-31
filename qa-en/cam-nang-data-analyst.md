@@ -12,7 +12,7 @@ There are four types of Analytics arranged in increasing levels. Descriptive (wh
 
 ## How do the COUNT and COUNTA functions in Excel differ?
 
-Both functions are used to count cells in a data range, but what they count differs. `COUNT(range)` only counts cells containing numbers, for example `=COUNT(A2:A10)`. Whereas `COUNTA(range)` counts every non-empty cell, including cells containing text, for example `=COUNTA(A2:A10)`. In addition, there is COUNTIFS, used to count based on one or more conditions.
+Both functions are used to count cells in a data range, but what they count differs. `COUNT(range)` only counts cells containing numbers, for example `=COUNT(A2:A10)`. `COUNTA(range)`, on the other hand, counts every non-empty cell, including cells containing text, for example `=COUNTA(A2:A10)`. In addition, there is COUNTIFS, used to count based on one or more conditions.
 
 # Trang 3 — Excel for Data Analysis
 
@@ -52,13 +52,13 @@ Both are window functions used for ranking, and both give the same rank to equal
 
 ## What is IQR and how does Tukey's rule use IQR to detect outliers?
 
-IQR (Interquartile Range) is the interquartile range, calculated with the formula `IQR = Q3 - Q1`, where Q1 is the 25th percentile and Q3 is the 75th percentile of the data. Under Tukey's rule, the lower bound is Q1 − 1.5×IQR and the upper bound is Q3 + 1.5×IQR. Any value outside these two bounds — that is, smaller than the lower bound or larger than the upper bound — is considered an outlier, a value lying far from the other data points.
+IQR (Interquartile Range) is the spread of the middle 50% of the data, calculated with the formula `IQR = Q3 - Q1`, where Q1 is the 25th percentile and Q3 is the 75th percentile of the data. Under Tukey's rule, the lower bound is Q1 − 1.5×IQR and the upper bound is Q3 + 1.5×IQR. Any value outside these two bounds — that is, smaller than the lower bound or larger than the upper bound — is considered an outlier, a value lying far from the other data points.
 
 # Trang 9 — Python for Data Analysis
 
 ## In pandas, how do loc and iloc differ?
 
-Both loc and iloc are used to select data in a DataFrame, but the selection criteria differ. `loc` selects based on labels, for example `df.loc[0]` gets the row with label 0. Whereas `iloc` selects based on integer positions, for example `df.iloc[0,1]` gets the element at row 0, column 1. This is one of the most common pandas interview questions.
+Both loc and iloc are used to select data in a DataFrame, but the selection criteria differ. `loc` selects based on labels, for example `df.loc[0]` gets the row with label 0. `iloc`, on the other hand, selects based on integer positions, for example `df.iloc[0,1]` gets the element at row 0, column 1. This is one of the most common pandas interview questions.
 
 # Trang 10 — Data Cleaning + EDA
 

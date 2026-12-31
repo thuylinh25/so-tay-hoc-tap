@@ -44,7 +44,7 @@ Both IDS and IPS monitor network traffic, but their level of intervention differ
 
 ## What is SQL Injection, and how do you prevent it?
 
-SQL Injection is an attack in which the attacker inserts malicious SQL commands into a web application's input, for example the string `' OR 1=1 --`, to access or manipulate data in the database. If the application's validation is weak, the malicious request passes through the application and compromises the database, leading to a data breach. The main prevention is to use parameterized queries and input validation. SQL Injection belongs to the Injection category, ranked 3rd in the OWASP Top 10 (2021), after Broken Access Control and Cryptographic Failures.
+SQL Injection is an attack in which the attacker inserts malicious SQL commands into a web application's input, for example the string `' OR 1=1 --`, to access or manipulate data in the database. If the application's validation is weak, the malicious request passes through the application and compromises the database, leading to a data breach. The main prevention is to use parameterized queries and input validation. SQL Injection belongs to the Injection category, ranked 5th in the 2025 edition of the OWASP Top 10 (it was 3rd in the 2021 edition).
 
 # Trang 10 — Cloud Security
 

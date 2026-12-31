@@ -4,7 +4,7 @@
 
 Every variable must declare its type before use, and that type cannot change over the variable's lifetime: once you declare `int soCase = 177;`, assigning `soCase = "180";` is a compile error. The price is more typing, but the compiler catches type errors at build time instead of letting them surface while a test is running on a real device.
 
-## Which four data types cover about 90% of automation code, and why is String capitalized while the others are lowercase?
+## Which four data types cover about 90% of automation code in Java, and why is String capitalized while the others are lowercase?
 
 The four most commonly used types are `int` (integer), `double` (floating-point number), `boolean` (only `true`/`false`), and `String` (character string). Java has 8 primitive types — byte, short, int, long, float, double, char, boolean — but in real automation work you only occasionally need `long` and `char` on top of those. String is capitalized because it is not a primitive type but a class, whereas int, double, and boolean are primitives, so they are lowercase.
 
@@ -39,7 +39,7 @@ This bug raises no error at all; the program simply does not do what you expecte
 
 Because `==` compares addresses — whether two variables point to the same object — while `.equals()` compares content. Two identical literals are reused by Java as a single object in the string pool, so `==` happens to return `true`, but text taken from the screen with `getText()` or created with `new String(...)` is a different object, so `==` returns `false` even though the content is identical. The safe rule is to always use `.equals()` for Strings, along with useful variants such as `equalsIgnoreCase()` and `trim().equals(...)` to strip whitespace before comparing.
 
-## What do you need to watch out for with special characters when using split() to cut a string, and what is the risk with parseInt()?
+## In Java, what do you need to watch out for with special characters when using split() on a string, and what is the risk with Integer.parseInt()?
 
 The argument to `split()` is a regular expression, not a plain string, so characters with special meaning in regex must be escaped: `"a.b.c".split(".")` is wrong because the dot means "any character"; you must write `"a.b.c".split("\\.")`. And `Integer.parseInt(s)` throws a `NumberFormatException` at runtime if the string is not a number — for example when data read from Excel/JSON is empty or has stray whitespace — so you need to `.trim()` before converting.
 
@@ -75,7 +75,7 @@ Use `while` when you do not know the number of iterations in advance — the cla
 
 An array has a fixed size: once created with 3 elements, you cannot add a fourth; if you need a resizable list, you must use an ArrayList. When created with `new`, the elements carry default values by type: integers and floating-point numbers are `0`, `boolean` is `false`, and `String` and every other object type are `null` — so `new String[3]` creates 3 null slots, not 3 empty strings, and calling a method on those slots throws a NullPointerException.
 
-## What is the classic off-by-one error when looping over an array, and why does printing an array directly produce meaningless characters?
+## What is the classic off-by-one error when looping over an array in Java, and why does printing an array directly produce meaningless characters?
 
 The valid positions of a 3-element array are 0, 1, 2, and the last element is always at position `length - 1`. Writing the loop condition as `i <= devices.length` crashes on the final iteration with an `ArrayIndexOutOfBoundsException`; the correct form is `i < devices.length`. And `System.out.println(devices)` prints something like `[Ljava.lang.String;@1b6d3586` because that is the default display form of an array object; to print the contents you must use `Arrays.toString(devices)`. One more note: an array's `length` is a property with no parentheses, while a String's `length()` is a method with parentheses.
 
@@ -83,7 +83,7 @@ The valid positions of a 3-element array are 0, 1, 2, and the last element is al
 
 ## What components make up a method declaration in Java, and how do you declare a method that returns nothing?
 
-Take the example `public static double tinhTiLePass(int soPass, int tongCase)`: `public` is the access scope, `static` means it belongs to the class and needs no object, `double` is the return type, then comes the method name in camelCase, which should be a verb, and then the parameter list, where each parameter must declare its own type. The `return` statement both returns the value and ends the method immediately. A method that returns nothing uses the `void` type in place of a return type. The principles of writing good methods are DRY — code repeated three times is a sign to extract a method — and each method should do one thing, usually in under 20 lines.
+Take the example `public static double tinhTiLePass(int soPass, int tongCase)`: `public` is the access modifier, `static` means it belongs to the class and needs no object, `double` is the return type, then comes the method name in camelCase, which should be a verb, and then the parameter list, where each parameter must declare its own type. The `return` statement both returns the value and ends the method immediately. A method that returns nothing uses the `void` type in place of a return type. The principles of writing good methods are DRY — code repeated three times is a sign to extract a method — and each method should do one thing, usually in under 20 lines.
 
 ## What is overloading, and how does Java distinguish methods with the same name?
 

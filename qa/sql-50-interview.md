@@ -57,7 +57,7 @@ FROM Employees;
 |---|---|---|---|
 | Chức năng | Xóa các dòng khỏi bảng | Xóa toàn bộ dòng khỏi bảng | Xóa hoàn toàn cấu trúc bảng |
 | Mệnh đề WHERE | Có thể dùng WHERE | Không thể dùng WHERE | Không áp dụng |
-| Rollback | Có thể rollback | Thường không thể rollback (tùy DBMS) | Không thể rollback |
+| Rollback | Có thể rollback | Thường không thể rollback (tùy DBMS) | Thường không thể rollback (tùy DBMS) |
 | Ảnh hưởng cấu trúc | Không | Không | Có |
 | Identity / Auto Increment | Không reset | Reset lại identity | Không áp dụng |
 | Tốc độ | Chậm hơn | Nhanh hơn | Rất nhanh |
@@ -198,7 +198,7 @@ Câu lệnh CASE dùng để thực hiện logic điều kiện và trả về c
 SELECT name, salary,
 CASE
   WHEN salary >= 100000 THEN 'High'
-  WHEN salary BETWEEN 50000 AND 99999 THEN 'Medium'
+  WHEN salary >= 50000 THEN 'Medium'
   ELSE 'Low'
 END AS Salary_Level
 FROM Employees;

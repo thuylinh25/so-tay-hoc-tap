@@ -260,7 +260,13 @@ function parseQa(md) {
       items.push(cur);
     } else {
       const pin = !inFence && /^<!--\s*id:\s*(\S+)\s*-->$/.exec(line.trim());
+      // "<!-- hidden: lý do -->" ngay dưới câu hỏi: giữ nội dung trong file nhưng không đưa lên trang.
+      const hidden = !inFence && /^<!--\s*hidden\b.*-->$/.test(line.trim());
+      // "<!-- same: <id> ... -->": câu này trùng ý với câu ở tài liệu khác, quiz không dùng câu nọ làm phương án sai cho câu kia.
+      const same = !inFence && /^<!--\s*same:\s*(.+?)\s*-->$/.exec(line.trim());
       if (pin && cur) cur.pinnedId = pin[1];
+      else if (same && cur) cur.sameAs = same[1].split(/\s+/);
+      else if (hidden && cur) cur.hidden = true;
       else cur?.lines.push(line);
     }
   }
@@ -347,10 +353,12 @@ function buildQa(docsBySlug, searchDocs, warnings) {
       if (!it.md) warnings.push(`qa/${f}: câu "${it.q}" chưa có đáp án`);
       // id tính từ câu gốc để tiến độ ôn tập không đổi khi thêm/đổi ngữ cảnh.
       const idText = it.q;
+      const localId = it.pinnedId ?? slugger(idText).slice(0, 80);
+      if (it.hidden) return; // vẫn tính id ở trên để hậu tố -2, -3 của câu trùng tên không đổi
       it.q = withContext(it.q, ctx);
       const anchor = doc.kind === 'gallery' && it.page ? `trang-${slugify(it.page)}` : null;
       const item = {
-        id: `${slug}:${it.pinnedId ?? slugger(idText).slice(0, 80)}`,
+        id: `${slug}:${localId}`,
         doc: slug,
         topic: doc.topic,
         domain: doc.domain,
@@ -361,6 +369,7 @@ function buildQa(docsBySlug, searchDocs, warnings) {
         qHtml: inlineHtml(it.q),
         aHtml: renderMarkdown(it.md).html,
         short: shortAnswer(it.md),
+        ...(it.sameAs && { sameAs: it.sameAs }),
       };
       const en = enItems?.[idx];
       if (en) {
@@ -380,6 +389,8 @@ function buildQa(docsBySlug, searchDocs, warnings) {
       }
     });
   }
+  const known = new Set(items.map((i) => i.id));
+  for (const i of items) for (const s of i.sameAs ?? []) if (!known.has(s)) warnings.push(`qa: ${i.id} ghi trùng với "${s}" nhưng không có câu đó`);
   return items;
 }
 

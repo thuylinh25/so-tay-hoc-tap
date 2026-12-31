@@ -2,7 +2,7 @@
 
 ## What is an LLM?
 
-LLM stands for Large Language Model. It is a type of AI model trained on a huge amount of text data to understand and generate human-like text. These models learn patterns in language and can perform tasks such as answering questions, summarizing, translating, writing code, etc. GPT-4 is a leading LLM developed by OpenAI.
+LLM stands for Large Language Model. It is a type of AI model trained on a huge amount of text data to understand and generate human-like text. These models learn patterns in language and can perform tasks such as answering questions, summarizing, translating, writing code, etc. Familiar examples are OpenAI's GPT, Anthropic's Claude, and Google's Gemini families.
 
 ## What is an embedding?
 
@@ -16,7 +16,7 @@ The Transformer is a deep learning model architecture introduced in the paper "A
 
 ## Why has the Transformer almost completely replaced RNN/LSTM for LLMs?
 
-The Transformer replaced RNN/LSTM because: they use self-attention, which captures long-range dependencies better; they are parallelizable (can be processed in parallel), making training much faster on large datasets; they handle long sequences more efficiently; and they have better scalability and performance at large scale. The Transformer enabled training much larger models such as BERT, GPT, T5, and PaLM — the models powering modern LLMs.
+The Transformer replaced RNN/LSTM because: it uses self-attention, which captures long-range dependencies better; it processes tokens in parallel, making training much faster on large datasets; it handles long sequences more efficiently; and it has better scalability and performance at large scale. The Transformer enabled training much larger models such as BERT, GPT, T5, and PaLM — the models powering modern LLMs.
 
 ## What is self-attention?
 
@@ -48,7 +48,7 @@ The context window is the maximum number of tokens an LLM can consider at one ti
 
 ## What happens when the input exceeds the context window?
 
-If the input is longer than the model's context window: the model truncates part of the input; important information at the beginning may be lost; and this can lead to misunderstanding or inaccurate answers. Most models do not report an error, they simply ignore the tokens beyond the context window. The solution is to use techniques such as chunking, summarization, or Retrieval-Augmented Generation (RAG) to handle long inputs.
+If the input is longer than the model's context window: the model cannot process the excess, and what happens depends on the system. Many LLM APIs reject the request and return an error. Some applications or model runtimes silently truncate the input, usually the oldest part; important information may then be lost, leading to misunderstanding or inaccurate answers. The solution is to use techniques such as chunking, summarization, or Retrieval-Augmented Generation (RAG) to handle long inputs.
 
 # Trang 5 — Residual Connections and Softmax
 
@@ -64,11 +64,11 @@ Softmax converts a vector of real numbers (logits) into a probability distributi
 
 ## How does an LLM generate the next token?
 
-LLMs generate text one token at a time in an autoregressive manner — they predict the next token based only on the previous tokens. The steps: (1) take the input prompt and tokenize it; (2) the model processes the tokens and produces logits for the next token; (3) apply softmax to get probabilities over the entire vocabulary; (4) select the next token (for example using greedy, top-k, or top-p sampling); (5) append the selected token to the sequence; (6) repeat steps 2–5 until a stopping condition is reached (for example the <eos> token or the maximum length).
+LLMs generate text one token at a time in an autoregressive manner — they predict the next token based only on the previous tokens. The steps: (1) take the input prompt and tokenize it; (2) the model processes the tokens and produces logits for the next token; (3) apply softmax to get probabilities over the entire vocabulary; (4) select the next token (for example using greedy, top-k, or top-p sampling); (5) append the selected token to the sequence; (6) repeat steps 2–5 until a stopping condition is reached (for example the `<eos>` token or the maximum length).
 
 ## What is pretraining?
 
-Pretraining is the initial phase in which the model is trained on a large amount of unlabeled text data to learn general language patterns and representations. The objective is usually to predict the next token (causal language modeling) or to fill in missing tokens (masked language modeling): the GPT family uses causal language modeling, while BERT uses masked language modeling. The goal is to learn a broad understanding of language, facts, syntax, semantics, and world knowledge — for instance, OpenAI's GPT-3 was pretrained on about 45 TB of text data from books, websites, and other sources.
+Pretraining is the initial phase in which the model is trained on a large amount of unlabeled text data to learn general language patterns and representations. The objective is usually to predict the next token (causal language modeling) or to fill in missing tokens (masked language modeling): the GPT family uses causal language modeling, while BERT uses masked language modeling. The goal is to learn a broad understanding of language, facts, syntax, semantics, and world knowledge — for instance, OpenAI's GPT-3 was pretrained on data from websites, books, and Wikipedia, with Common Crawl alone filtered from about 45 TB of raw text down to about 570 GB.
 
 # Trang 7 — Dropout
 

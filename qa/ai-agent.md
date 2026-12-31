@@ -6,7 +6,7 @@ Agent phản xạ đơn giản chỉ hành động dựa trên nhận thức hi�
 
 ## Simple Reflex Agent có những hạn chế gì về bộ nhớ và mô hình?
 
-Loại agent này không ghi nhớ trạng thái trước đó hay thông tin đã lưu trữ, và không duy trì bất kỳ mô hình nội bộ nào về môi trường. Vì vậy nó hoạt động tốt nhất trong môi trường có thể quan sát đầy đủ và dễ dự đoán, ví dụ hệ thống đèn giao thông chuyển tín hiệu theo chu kỳ thời gian cố định.
+Loại agent này không ghi nhớ trạng thái trước đó hay thông tin đã lưu trữ, và không duy trì bất kỳ mô hình nội bộ nào về môi trường. Vì vậy nó hoạt động tốt nhất trong môi trường có thể quan sát đầy đủ và dễ dự đoán, ví dụ cửa tự động mở khi cảm biến phát hiện có người.
 
 # Trang 2 — Model-Based Reflex Agents (agent phản xạ dựa trên mô hình)
 

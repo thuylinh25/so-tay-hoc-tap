@@ -57,7 +57,7 @@ FROM Employees;
 |---|---|---|---|
 | Function | Deletes rows from the table | Deletes all rows from the table | Completely deletes the table structure |
 | WHERE clause | Can use WHERE | Cannot use WHERE | Not applicable |
-| Rollback | Can be rolled back | Usually cannot be rolled back (depending on the DBMS) | Cannot be rolled back |
+| Rollback | Can be rolled back | Usually cannot be rolled back (depending on the DBMS) | Usually cannot be rolled back (depending on the DBMS) |
 | Effect on structure | No | No | Yes |
 | Identity / Auto Increment | Does not reset | Resets the identity | Not applicable |
 | Speed | Slower | Faster | Very fast |
@@ -198,7 +198,7 @@ The CASE statement is used to perform conditional logic and return different val
 SELECT name, salary,
 CASE
   WHEN salary >= 100000 THEN 'High'
-  WHEN salary BETWEEN 50000 AND 99999 THEN 'Medium'
+  WHEN salary >= 50000 THEN 'Medium'
   ELSE 'Low'
 END AS Salary_Level
 FROM Employees;

@@ -51,7 +51,7 @@ Viết liền, không có khoảng trắng giữa các phần, nghĩa là mọi 
 - `[data-testid$='-TC001']` khớp giá trị kết thúc bằng chuỗi đó.
 - `[class*='btn']` khớp giá trị chứa chuỗi "btn" ở bất kỳ đâu.
 
-Hai ký hiệu `^` và `$` rất hữu ích khi giá trị thuộc tính có phần cố định và phần thay đổi, như id sinh tự động. Nhưng phải cẩn thận với `*=`: nó khớp chuỗi con chứ không khớp cả class, nên `[class*='btn']` cũng khớp cả `class="btn danger outline"` lẫn `class="submit button"`.
+Hai ký hiệu `^` và `$` rất hữu ích khi giá trị thuộc tính có phần cố định và phần thay đổi, như id sinh tự động. Nhưng phải cẩn thận với `*=`: nó khớp chuỗi con chứ không khớp cả class, nên `[class*='btn']` khớp cả `class="btn danger outline"` lẫn `class="submit-btn-wrapper"`, dù phần tử sau không hề có class tên là `btn`.
 
 # Bài 4 — Quan hệ trên cây
 
@@ -64,7 +64,8 @@ Hai ký hiệu `^` và `$` rất hữu ích khi giá trị thuộc tính có ph�
 
 Chỗ cần cẩn thận nhất là `>`: nó chỉ đi đúng một tầng, ví dụ `.bug-list > .badge` ra 0 vì badge là cháu của ul chứ không phải con. Nếu không chắc cấu trúc, dùng khoảng trắng sẽ an toàn hơn.
 
-## Kỹ thuật thu hẹp phạm vi bằng tổ tiên là gì, và vì sao không nên thêm quá nhiều tầng?
+## Khi viết CSS selector, kỹ thuật thu hẹp phạm vi bằng phần tử tổ tiên là gì, và vì sao không nên thêm quá nhiều tầng?
+<!-- id: ky-thuat-thu-hep-pham-vi-bang-to-tien-la-gi-va-vi-sao-khong-nen-them-qua-nhieu-t -->
 
 Đây là kỹ thuật dùng nhiều nhất trong thực tế: thêm một tổ tiên có id ổn định ở đầu selector, ví dụ chọn email trong form login thay vì email ở bất kỳ đâu trên trang. Nó giúp locator vừa rõ ràng vừa tránh trùng với phần tử tương tự ở nơi khác. Nhưng đừng thêm quá nhiều tầng, vì mỗi tầng là một điểm có thể hỏng khi dev sửa layout.
 

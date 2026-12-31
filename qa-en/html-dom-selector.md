@@ -32,16 +32,16 @@ Because a hidden element still lives in the DOM and still matches the selector. 
 
 ## What are the four core CSS selector patterns?
 
-- `#giaTri` selects by id, for example `#login-box` is the element whose id is login-box.
-- `.giaTri` selects by class, for example `.btn-primary` is every element with the btn-primary class.
+- `#value` selects by id, for example `#login-box` is the element whose id is login-box.
+- `.value` selects by class, for example `.btn-primary` is every element with the btn-primary class.
 - `tag` selects by tag name, for example `input` is every input tag.
-- `[attr='giaTri']` selects by any attribute, for example `[type='email']` is every element whose type is email.
+- `[attr='value']` selects by any attribute, for example `[type='email']` is every element whose type is email.
 
 Remember: `#` is id, `.` is class — two symbols you will encounter thousands of times in automation work.
 
-## What does writing conditions together in a CSS selector mean, and how dangerous is a space?
+## In a CSS selector, what does writing conditions with no space between them mean, and why is an accidental space dangerous?
 
-Writing them together, with no space between the parts, means all the conditions apply to the same element: `input.field` is an input tag that has the field class, `.field.required` is an element with both classes, and you can combine as many conditions as you like. In contrast, `.field required` with a space is interpreted as "a tag named required inside an element with the field class" — there is no HTML tag named required, so it returns 0 results. A space in a CSS selector is never meaningless; it is always a relationship operator.
+Writing them together, with no space between the parts, means all the conditions apply to the same element: `input.field` is an input tag that has the field class, `.field.required` is an element with both classes, and you can combine as many conditions as you like. In contrast, `.field required` with a space is interpreted as "a tag named required inside an element with the field class" — there is no HTML tag named required, so it returns 0 results. A space in a CSS selector is never meaningless; it is always a combinator.
 
 ## When do you use the attribute match variants `^=`, `$=`, `*=`, and what must you be careful about with `*=`?
 
@@ -51,11 +51,11 @@ Writing them together, with no space between the parts, means all the conditions
 - `[data-testid$='-TC001']` matches values ending with that string.
 - `[class*='btn']` matches values containing the string "btn" anywhere.
 
-The `^` and `$` symbols are very useful when an attribute value has a fixed part and a changing part, like an auto-generated id. But be careful with `*=`: it matches a substring, not a whole class, so `[class*='btn']` also matches both `class="btn danger outline"` and `class="submit button"`.
+The `^` and `$` symbols are very useful when an attribute value has a fixed part and a changing part, like an auto-generated id. But be careful with `*=`: it matches a substring, not a whole class, so `[class*='btn']` matches both `class="btn danger outline"` and `class="submit-btn-wrapper"`, even though the latter has no class named `btn`.
 
 # Lesson 4 — Relationships in the tree
 
-## What are the four relationship operators in CSS selectors?
+## What are the four combinators in CSS selectors?
 
 - Space (descendant): the element is inside, at any number of levels.
 - `>` (child): a direct child, exactly one level.
@@ -64,7 +64,7 @@ The `^` and `$` symbols are very useful when an attribute value has a fixed part
 
 The one to be most careful with is `>`: it goes exactly one level, for example `.bug-list > .badge` returns 0 because the badge is a grandchild of the ul, not a child. If you are not sure about the structure, using a space is safer.
 
-## What is the technique of narrowing scope with an ancestor, and why shouldn't you add too many levels?
+## When writing a CSS selector, what is the technique of narrowing scope with an ancestor element, and why shouldn't you add too many levels?
 
 This is the most-used technique in practice: put an ancestor with a stable id at the start of the selector, for example selecting the email field inside the login form instead of an email field anywhere on the page. It makes the locator both clear and safe from colliding with similar elements elsewhere. But don't add too many levels, because each level is a point that can break when a developer changes the layout.
 
@@ -82,7 +82,7 @@ This is the most-used technique in practice: put an ancestor with a stable id at
 
 - It cannot select by text: standard CSS has no `:contains()`.
 - It cannot go up to the parent, except for `:has()`.
-- It cannot go back to a preceding sibling: only `+` and `~` go forward.
+- It cannot go back to a preceding sibling: there are only `+` and `~`, and both go forward.
 
 These three limitations are the entire reason Lesson 6 on XPath exists.
 
@@ -98,7 +98,7 @@ Because `text()` only takes the element's direct text node, while the dot `.` ta
 
 ## How do `//input[2]` and `(//input)[2]` differ?
 
-`//input[2]` is not "the 2nd input on the page" — it means "any input that is the 2nd input-type child of its parent", so it can return many elements or none at all. `(//input)[2]` is "the 2nd input in the entire result set", thanks to the parentheses wrapping the whole expression before numbering. XPath also counts from 1, like `nth-child`.
+`//input[2]` is not "the 2nd input on the page" — it means "any input that is the 2nd `input` among its parent's children", so it can return many elements or none at all. `(//input)[2]` is "the 2nd input in the entire result set", thanks to the parentheses wrapping the whole expression before numbering. XPath also counts from 1, like `nth-child`.
 
 ## Why should you never use absolute XPath?
 

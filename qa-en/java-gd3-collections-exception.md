@@ -9,7 +9,7 @@ An array has a fixed size, so it is not suitable when retrieving the rows of a t
 The two methods behave in opposite ways when nothing is found. `findElement` (singular) throws `NoSuchElementException`, while `findElements` (plural) never throws an exception and instead returns an empty list with `size() == 0`. Thanks to that, checking whether an element exists can be written concisely without try/catch:
 
 ```java
-public boolean isDisplayed(By locator) {
+public boolean isPresent(By locator) {
     return !driver.findElements(locator).isEmpty();
 }
 ```
@@ -26,7 +26,7 @@ Removing an element from a list right inside an enhanced for loop throws `Concur
 
 The angle brackets in a declaration like `List<String>` or `Map<String, Integer>` tell the compiler what type of element the collection holds. Thanks to that, adding the wrong type — for example adding an integer to a `List<String>` — is a compile error right away, and retrieving elements requires no casting. If you use a raw type without generics, the compiler allows mixing different types in the same list, and the error only surfaces at runtime as a `ClassCastException` when casting. In other words, generics move errors from runtime to compile time — in automation, that is the difference between the compiler reporting it immediately and a test failing on CI at midnight. The principle is to always write the type in the angle brackets.
 
-## Why can't you write List<int>, and what NullPointerException trap does autoboxing hide?
+## Why can't you write `List<int>`, and what NullPointerException trap does autoboxing hide?
 
 Generics only accept reference types, not primitives, so you have to use the corresponding wrapper class: `int` becomes `Integer`, `double` becomes `Double`, `boolean` becomes `Boolean`, `char` becomes `Character`, and `long` becomes `Long`. Java automatically converts back and forth between a primitive and its wrapper, which is called autoboxing, so adding the number 5 to a `List<Integer>` still works. The trap is that a wrapper is a reference, so it can be null: `Map.get(...)` with a non-existent key returns null, and assigning that null to an `int` variable throws a NullPointerException even though the line of code looks like an ordinary numeric assignment. Also, because they are references, comparing two Integers must use `.equals()` rather than `==`.
 
@@ -46,11 +46,11 @@ With a list of test results, this snippet produces a map like `{PASS=3, FAIL=2, 
 
 ## How do HashMap, LinkedHashMap, and TreeMap differ, and which one should you choose for reporting?
 
-All three are Maps, but they differ in element ordering. `HashMap` guarantees no order at all; the printed order depends on internals and should not be relied on even if it looks stable. `LinkedHashMap` preserves the exact insertion order, while `TreeMap` sorts by key. For a report that needs a stable order between runs, you should use LinkedHashMap or TreeMap instead of HashMap; otherwise the report will print in a jumbled order that differs on every run, making it hard to read and hard to compare.
+All three are Maps, but they differ in element ordering. `HashMap` guarantees no order at all; the printed order depends on internals and should not be relied on even if it looks stable. `LinkedHashMap` preserves the exact insertion order, while `TreeMap` sorts by key. For a report that needs a stable order between runs, you should use LinkedHashMap or TreeMap instead of HashMap; otherwise the report prints in a jumbled order that can change when the data changes, making it hard to read and compare.
 
 # Lesson 4 — Set and equals/hashCode
 
-## How does Set differ from List, and how is the return value of add() put to use?
+## In Java, how does Set differ from List, and how is the return value of add() put to use?
 
 A Set is a collection that contains no duplicate elements: adding `"TC001"` twice means `size()` still counts that value only once. The `add()` method returns a boolean — `true` if the element is new, `false` if it is already there — so the duplicate-check pattern is very concise: `if (!daXuLy.add(caseId))` means this case has already run. A Set has no positional order, so there is no `get(index)`. The three common types are HashSet (fastest, no order), LinkedHashSet (preserves insertion order), and TreeSet (sorted). A practical application is deduplicating a list of case ids or finding duplicated ids in a test case file.
 

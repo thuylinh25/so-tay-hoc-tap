@@ -8,11 +8,11 @@ JavaScript is a lightweight, interpreted or just-in-time compiled programming la
 
 ## What data types does JavaScript have? How do undefined and null differ?
 
-The document page lists 6 data types: String (textual data), Number (numeric values such as 42, 3.14), Boolean (true or false), Undefined, Null, and Object (complex key-value data, arrays, etc.). Undefined is a variable that has been declared but not yet assigned a value, for example `let x;` gives undefined, while Null is the intentional absence of a value, assigned directly with `null`. Variables are declared with let, const, or var (var is outdated), and types are checked with the typeof operator — note that `typeof null` returns "object", a quirk of JavaScript.
+JavaScript has 8 data types: 7 primitives, namely String (textual data), Number (numeric values such as 42, 3.14), Boolean (true or false), Undefined, Null, BigInt (very large integers), and Symbol (unique identifiers), plus Object (complex key-value data, arrays, etc.). Undefined is a variable that has been declared but not yet assigned a value, for example `let x;` gives undefined, while Null is the intentional absence of a value, assigned directly with `null`. Variables are declared with let, const, or var (var is outdated), and types are checked with the typeof operator — note that `typeof null` returns "object", a quirk of JavaScript.
 
 ## What is type coercion (implicit type conversion) in JavaScript? Give examples.
 
-Type coercion is JavaScript automatically converting data types in certain cases. For example, `"5" + 2` gives `"52"` of type string because the + operator concatenates strings, while `"5" - 2` gives 3 of type number, and `true + 1` gives 2 of type number. The document warns to be careful because implicit coercion can cause unexpected results; when explicit conversion is needed, use String()/toString() to convert to string, Number()/parseInt()/parseFloat() to number, and Boolean() to boolean.
+Type coercion is JavaScript automatically converting data types in certain cases. For example, `"5" + 2` gives `"52"` of type string because the + operator concatenates strings, while `"5" - 2` gives 3 of type number, and `true + 1` gives 2 of type number. Be careful, because implicit coercion can cause unexpected results; when explicit conversion is needed, use String()/toString() to convert to string, Number()/parseInt()/parseFloat() to number, and Boolean() to boolean.
 
 # Trang 3 — Comparison Operators
 
@@ -22,7 +22,7 @@ The `==` operator is loose equality, while `===` is strict equality. For example
 
 # Trang 5 — Loops
 
-## Distinguish the for, while, do...while, and for...in, for...of loops in JavaScript?
+## How do the for, while, do...while, for...in, and for...of loops in JavaScript differ?
 
 The `for` loop is best when you know in advance how many iterations are needed, with syntax consisting of initialization, condition, and update. The `while` loop is used when you don't know how many times the loop will run, and you must remember to update the counter variable, otherwise the loop will run forever. The `do...while` loop runs the code at least once and then checks the condition. Meanwhile, `for...in` is used to iterate over the keys of an object, while `for...of` is used to iterate over the values of iterable objects such as arrays, strings, maps, and sets.
 

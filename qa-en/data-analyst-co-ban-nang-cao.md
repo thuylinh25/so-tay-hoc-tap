@@ -8,19 +8,19 @@ The three roles all work with data but with different focuses. A Data Analyst an
 
 ## How do the three types of cell references in Excel differ?
 
-A relative reference, for example A1, changes when the formula is copied to another cell — copying B2 downward becomes B3, B4. An absolute reference, for example $A$1 or $B$2, is completely fixed when copied, still pointing to the original cell. A mixed reference, for example $A1 or A$1, locks only one part: either the column or the row. Choosing the right reference type determines whether the formula works correctly when copied in bulk.
+A relative reference, for example A1, changes when the formula is copied to another cell — if you copy a formula containing B2 downward, the reference becomes B3, then B4. An absolute reference, for example $A$1 or $B$2, is completely fixed when copied, still pointing to the original cell. A mixed reference, for example $A1 or A$1, locks only one part: either the column or the row. Choosing the right reference type determines whether the formula works correctly when copied in bulk.
 
 # Trang 4 — Excel for Data Analysts
 
 ## How do VLOOKUP, XLOOKUP, and INDEX + MATCH differ?
 
-VLOOKUP looks up a value in the first column of the lookup range and returns the value in the nth column, for example `=VLOOKUP(101, A2:D100, 3, FALSE)` finds 101 in column A and returns the value in the 3rd column. XLOOKUP is a more modern lookup function that can look up to the left or right. INDEX + MATCH is a flexible two-way lookup approach: MATCH finds the row position of the value being searched for, and INDEX returns the value at that position, for example `=INDEX(C2:C100, MATCH(101, A2:A100, 0))`. This is also a common Excel question in Data Analyst interviews.
+VLOOKUP looks up a value in the first column of the lookup range and returns the value in the nth column, for example `=VLOOKUP(101, A2:D100, 3, FALSE)` finds 101 in column A and returns the value in the 3rd column. XLOOKUP is a more modern lookup function that can look up to the left or right. INDEX + MATCH is a flexible lookup approach that can return a column to the left or right of the search column: MATCH finds the row position of the value being searched for, and INDEX returns the value at that position, for example `=INDEX(C2:C100, MATCH(101, A2:A100, 0))`. This is also a common Excel question in Data Analyst interviews.
 
 # Trang 5 — SQL Fundamentals
 
 ## Why must checking for NULL values in SQL use IS NULL instead of the equals sign?
 
-NULL represents a missing or empty value in the database, and it is not an ordinary value that can be compared with the equals sign. That is why SQL provides dedicated syntax: use `IS NULL` to find rows with NULL values and `IS NOT NULL` to find rows that have a value. For example, the statement `SELECT * FROM Employees WHERE Email IS NULL;` lists employees who don't have an email yet.
+NULL represents a missing or unknown value in the database, which is different from an empty string or 0. Any comparison with NULL using the equals sign, even `NULL = NULL`, gives UNKNOWN rather than TRUE, so `WHERE Email = NULL` returns no rows. That is why SQL provides dedicated syntax: use `IS NULL` to find rows with NULL values and `IS NOT NULL` to find rows that have a value. For example, the statement `SELECT * FROM Employees WHERE Email IS NULL;` lists employees who don't have an email yet.
 
 # Trang 6 — SQL Aggregation and Group By
 
@@ -32,7 +32,7 @@ GROUP BY is used to group rows with the same value into a single summary row, so
 
 ## How do you find records that don't match between two tables, for example customers with no orders?
 
-The common approach is to use a LEFT JOIN combined with an IS NULL condition on a column of the right table. A LEFT JOIN returns all rows from the left table together with the matching rows from the right table; non-matching rows will have NULL values on the right side. So adding the condition `WHERE o.OrderId IS NULL` after LEFT JOINing Customers with Orders filters out exactly the customers who have no orders. This is a common JOIN interview question pattern.
+The common approach is to use a LEFT JOIN combined with an IS NULL condition on a column of the right table. A LEFT JOIN returns all rows from the left table together with the matching rows from the right table; non-matching rows will have NULL values on the right side. So adding the condition `WHERE o.OrderId IS NULL` after LEFT JOINing Customers with Orders keeps exactly the customers who have no orders. This is a common JOIN interview question pattern.
 
 # Trang 8 — Introduction to Advanced SQL
 
@@ -44,7 +44,7 @@ Both UNION and UNION ALL are used to combine results from multiple queries; the 
 
 ## What is a p-value and when do you reject the null hypothesis (H0)?
 
-In hypothesis testing, the null hypothesis (H0) states that there is no effect or no difference, while the alternative hypothesis (H1) states that there is an effect. The p-value is the probability that the observed data would occur if H0 were true. When the p-value is low, specifically p-value ≤ 0.05, we reject H0 because the result is unlikely to be due to chance. For example, in A/B testing, if version B gives a 7% conversion rate compared to A's 5% and p-value = 0.03, the result is statistically significant and B should be chosen.
+In hypothesis testing, the null hypothesis (H0) states that there is no effect or no difference, while the alternative hypothesis (H1) states that there is an effect. The p-value is the probability of getting a result at least as extreme as the one observed, if H0 were true. When the p-value is low, specifically p-value ≤ 0.05, we reject H0 because the result is unlikely to be due to chance. For example, in A/B testing, if version B gives a 7% conversion rate compared to A's 5% and p-value = 0.03, the result is statistically significant and B should be chosen.
 
 # Trang 11 — Data Cleaning and EDA
 

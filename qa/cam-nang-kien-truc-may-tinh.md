@@ -20,13 +20,13 @@ Nếu bộ nhớ có 2^n vị trí thì nó cần n đường địa chỉ. Ví 
 
 ## Cache Hit và Cache Miss khác nhau thế nào, và AMAT được tính ra sao?
 
-Khi CPU yêu cầu dữ liệu, nếu dữ liệu đã có trong cache thì đó là Cache Hit và việc truy cập diễn ra nhanh. Nếu dữ liệu không có trong cache thì đó là Cache Miss: block cần thiết được nạp từ bộ nhớ chính vào cache (thay thế một block khác nếu cần) rồi mới gửi dữ liệu đến CPU. Thời gian truy cập bộ nhớ trung bình được tính bằng công thức AMAT = (h × Hit Time) + (m × Miss Penalty), trong đó h là Hit Ratio (số lần Hit trên tổng số lần truy cập), m là Miss Ratio bằng 1 − h, Hit Time là thời gian truy cập cache và Miss Penalty là thời gian nạp dữ liệu từ bộ nhớ chính.
+Khi CPU yêu cầu dữ liệu, nếu dữ liệu đã có trong cache thì đó là Cache Hit và việc truy cập diễn ra nhanh. Nếu dữ liệu không có trong cache thì đó là Cache Miss: block cần thiết được nạp từ bộ nhớ chính vào cache (thay thế một block khác nếu cần) rồi mới gửi dữ liệu đến CPU. Thời gian truy cập bộ nhớ trung bình được tính bằng công thức AMAT = Hit Time + (m × Miss Penalty), trong đó m là Miss Ratio bằng 1 − h (h là Hit Ratio, tức số lần Hit trên tổng số lần truy cập), Hit Time là thời gian truy cập cache và Miss Penalty là thời gian phải chờ thêm để nạp dữ liệu từ bộ nhớ chính.
 
 # Trang 9 — Tổ chức Input/Output
 
 ## Ba phương thức truyền dữ liệu I/O khác nhau thế nào?
 
-Programmed I/O: CPU phát lệnh I/O rồi chờ (poll) cho đến khi thao tác hoàn tất — đơn giản, dễ triển khai nhưng CPU rảnh rỗi trong lúc I/O. Interrupt Driven I/O: CPU khởi động I/O rồi tiếp tục thực thi các tác vụ khác, thiết bị I/O sẽ ngắt CPU khi hoàn tất — tận dụng CPU tốt hơn nhưng có chi phí xử lý ngắt (overhead). DMA (Direct Memory Access): dữ liệu được truyền trực tiếp giữa thiết bị I/O và bộ nhớ mà không cần CPU can thiệp — tốc độ cao, CPU can thiệp tối thiểu, nhưng phần cứng phức tạp hơn.
+Programmed I/O: CPU phát lệnh I/O rồi chờ (poll) cho đến khi thao tác hoàn tất — đơn giản, dễ triển khai nhưng CPU bị giữ lại để chờ, không làm được việc khác trong lúc I/O. Interrupt Driven I/O: CPU khởi động I/O rồi tiếp tục thực thi các tác vụ khác, thiết bị I/O sẽ ngắt CPU khi hoàn tất — tận dụng CPU tốt hơn nhưng có chi phí xử lý ngắt (overhead). DMA (Direct Memory Access): dữ liệu được truyền trực tiếp giữa thiết bị I/O và bộ nhớ mà không cần CPU can thiệp — tốc độ cao, CPU can thiệp tối thiểu, nhưng phần cứng phức tạp hơn.
 
 # Trang 10 — System Bus và kiến trúc Bus
 
@@ -60,10 +60,10 @@ Phân loại Flynn gồm bốn kiến trúc xử lý song song. SISD (Single Ins
 
 ## Định luật Amdahl phát biểu thế nào? Cho ví dụ tính speedup.
 
-Định luật Amdahl cho speedup khi cải thiện một phần của chương trình: S = 1 / [(1 − P) + P/N], trong đó P là phần chương trình có thể được cải thiện (song song hóa), N là số bộ xử lý và (1 − P) là phần vẫn chạy tuần tự. Ví dụ trong tài liệu: 80% chương trình có thể song song hóa (P = 0,8) với 4 bộ xử lý (N = 4) cho S = 1 / [0,2 + 0,8/4] = 1 / 0,4 = 2,5. Cùng trang còn có công thức CPU Time = Instruction Count × CPI × Clock Cycle Time và MIPS = Instruction Count / (CPU Time × 10^6).
+Định luật Amdahl cho speedup khi cải thiện một phần của chương trình: S = 1 / [(1 − P) + P/N], trong đó P là phần chương trình có thể được cải thiện (song song hóa), N là số bộ xử lý và (1 − P) là phần vẫn chạy tuần tự. Ví dụ: 80% chương trình có thể song song hóa (P = 0,8) với 4 bộ xử lý (N = 4) cho S = 1 / [0,2 + 0,8/4] = 1 / 0,4 = 2,5. Hai công thức hiệu năng liên quan là CPU Time = Instruction Count × CPI × Clock Cycle Time và MIPS = Instruction Count / (CPU Time × 10^6).
 
 # Trang 15 — Câu hỏi phỏng vấn và cheat sheet
 
 ## SRAM khác DRAM ở điểm nào?
 
-SRAM nhanh hơn, không cần làm tươi (refresh) và đắt hơn, nên được dùng cho cache. DRAM chậm hơn, cần làm tươi định kỳ và rẻ hơn, nên được dùng cho bộ nhớ chính. Đây là một trong các câu hỏi phỏng vấn quan trọng được liệt kê ở trang cuối của cẩm nang.
+SRAM nhanh hơn, không cần làm tươi (refresh) và đắt hơn, nên được dùng cho cache. DRAM chậm hơn, cần làm tươi định kỳ và rẻ hơn, nên được dùng cho bộ nhớ chính.

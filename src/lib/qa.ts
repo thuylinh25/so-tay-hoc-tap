@@ -18,6 +18,8 @@ export interface QaItem {
   aHtml: string;
   /** Đáp án rút gọn không có code; rỗng nếu không dùng làm phương án trắc nghiệm được. */
   short: string;
+  /** Id các câu trùng ý ở tài liệu khác (xem marker "same" trong qa/*.md). */
+  sameAs?: string[];
   /** Bản tiếng Anh (qa-en/<slug>.md ghép cặp theo thứ tự câu); thiếu nếu tài liệu chưa dịch. */
   groupEn?: string | null;
   qEn?: string;
@@ -122,7 +124,9 @@ export function shuffle<T>(arr: T[]): T[] {
  * để phương án nhiễu cùng chủ đề (không tự bịa phương án).
  */
 export function choicesFor(item: QaItem, pool: QaItem[]): string[] {
-  const usable = pool.filter((p) => p.id !== item.id && p.short && p.short !== item.short);
+  // Câu trùng ý ở tài liệu khác có đáp án cũng đúng, không dùng làm phương án sai.
+  const twin = (p: QaItem) => p.sameAs?.includes(item.id) || item.sameAs?.includes(p.id) || p.sameAs?.some((s) => item.sameAs?.includes(s));
+  const usable = pool.filter((p) => p.id !== item.id && p.short && p.short !== item.short && !twin(p));
   const tiers = [
     usable.filter((p) => p.doc === item.doc && p.group === item.group),
     usable.filter((p) => p.doc === item.doc && p.group !== item.group),

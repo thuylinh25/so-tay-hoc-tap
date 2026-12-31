@@ -10,7 +10,7 @@ Gửi request tới API và kiểm tra response, không cần UI. Nhanh, ổn đ
 
 ## Payload khác request sample data thế nào?
 
-Payload là cấu trúc (schema) của dữ liệu đầu vào; request sample data là dữ liệu thực tế điền vào cấu trúc đó.
+Payload là dữ liệu thực sự được gửi đi, thường nằm trong body của request; request sample data là dữ liệu mẫu (thường có trong tài liệu API) để minh hoạ payload cần trông thế nào. Cấu trúc và kiểu dữ liệu của payload thì gọi là schema.
 
 ## Path variable trong API là gì?
 
@@ -106,7 +106,7 @@ Endpoint, method, request param/body, status code kỳ vọng và response body 
 
 ## Làm sao nối nhiều request thành luồng end-to-end trong Postman?
 
-Ở tab Tests lưu giá trị từ response vào biến, request sau dùng `{{biến}}`; chạy cả collection bằng Collection Runner.
+Ở tab Scripts > Post-response (bản cũ là tab Tests), lưu giá trị từ response vào biến, request sau dùng `{{biến}}`; chạy cả collection bằng Collection Runner.
 
 ## Pre-request script trong Postman dùng khi nào?
 
@@ -137,7 +137,7 @@ Injection (vd SQL Injection), XSS, broken authentication/authorization và lộ 
 
 ## Test lỗi broken authorization của API thế nào?
 
-Gọi API khi không có token, token hết hạn, user không đủ quyền, hoặc đổi ID sang tài nguyên của người khác.
+Đăng nhập bằng user không đủ quyền rồi gọi API dành cho quyền cao hơn, hoặc đổi ID sang tài nguyên của người khác; API phải từ chối, thường trả 403 hoặc 404. Còn gọi khi không có token hoặc token hết hạn là test xác thực (authentication), phải trả 401.
 
 ## API Gateway là gì?
 

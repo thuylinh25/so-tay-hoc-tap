@@ -8,7 +8,7 @@ JavaScript là ngôn ngữ lập trình nhẹ, được thông dịch (interpret
 
 ## JavaScript có những kiểu dữ liệu nào? undefined và null khác nhau ra sao?
 
-Trang tài liệu liệt kê 6 kiểu dữ liệu: String (dữ liệu văn bản), Number (giá trị số như 42, 3.14), Boolean (đúng hoặc sai), Undefined, Null và Object (dữ liệu phức tạp dạng key-value, arrays...). Undefined là biến đã khai báo nhưng chưa được gán giá trị, ví dụ `let x;` cho undefined, còn Null là sự vắng mặt giá trị có chủ đích, gán trực tiếp bằng `null`. Biến được khai báo bằng let, const hoặc var (var đã cũ), và kiểm tra kiểu bằng toán tử typeof — lưu ý `typeof null` trả về "object", một quirk của JavaScript.
+JavaScript có 8 kiểu dữ liệu, gồm 7 kiểu nguyên thủy là String (dữ liệu văn bản), Number (giá trị số như 42, 3.14), Boolean (đúng hoặc sai), Undefined, Null, BigInt (số nguyên rất lớn), Symbol (giá trị định danh duy nhất), và Object (dữ liệu phức tạp dạng key-value, arrays...). Undefined là biến đã khai báo nhưng chưa được gán giá trị, ví dụ `let x;` cho undefined, còn Null là sự vắng mặt giá trị có chủ đích, gán trực tiếp bằng `null`. Biến được khai báo bằng let, const hoặc var (var đã cũ), và kiểm tra kiểu bằng toán tử typeof — lưu ý `typeof null` trả về "object", một quirk của JavaScript.
 
 ## Type coercion (ép kiểu ngầm định) trong JavaScript là gì? Cho ví dụ.
 

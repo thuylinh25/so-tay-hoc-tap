@@ -6,7 +6,7 @@ A simple reflex agent acts only on its current perception of the environment, ap
 
 ## What limitations does a Simple Reflex Agent have regarding memory and models?
 
-This type of agent does not remember previous states or stored information, and it maintains no internal model of the environment. It therefore works best in fully observable, predictable environments — for example, a traffic-light system that cycles through its signals at fixed time intervals.
+This type of agent does not remember previous states or stored information, and it maintains no internal model of the environment. It therefore works best in fully observable, predictable environments — for example, an automatic door that opens when its sensor detects a person.
 
 # Trang 2 — Model-Based Reflex Agents
 

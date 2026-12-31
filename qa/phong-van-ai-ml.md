@@ -2,7 +2,7 @@
 
 ## LLM là gì?
 
-LLM là viết tắt của Large Language Model. Đây là một loại mô hình AI được huấn luyện trên lượng dữ liệu văn bản khổng lồ để hiểu và tạo ra văn bản giống con người. Các mô hình này học các pattern trong ngôn ngữ và có thể thực hiện các tác vụ như trả lời câu hỏi, tóm tắt, dịch thuật, viết code, v.v. GPT-4 là một LLM hàng đầu được phát triển bởi OpenAI.
+LLM là viết tắt của Large Language Model. Đây là một loại mô hình AI được huấn luyện trên lượng dữ liệu văn bản khổng lồ để hiểu và tạo ra văn bản giống con người. Các mô hình này học các pattern trong ngôn ngữ và có thể thực hiện các tác vụ như trả lời câu hỏi, tóm tắt, dịch thuật, viết code, v.v. Ví dụ quen thuộc là các dòng GPT của OpenAI, Claude của Anthropic và Gemini của Google.
 
 ## Embedding là gì?
 
@@ -48,7 +48,7 @@ Context window là số lượng token tối đa mà một LLM có thể xem xé
 
 ## Điều gì xảy ra khi input vượt quá context window?
 
-Nếu input dài hơn context window của mô hình: mô hình sẽ cắt bớt (truncate) một phần của input; thông tin quan trọng ở đầu có thể bị mất; và điều này có thể dẫn đến hiểu sai hoặc trả lời không chính xác. Hầu hết các mô hình không báo lỗi, chúng chỉ đơn giản bỏ qua các token vượt quá context window. Giải pháp là sử dụng các kỹ thuật như chunking, summarization, hoặc Retrieval-Augmented Generation (RAG) để xử lý input dài.
+Nếu input dài hơn context window của mô hình: mô hình không xử lý được phần vượt quá, và kết quả tùy hệ thống. Nhiều API LLM từ chối request và trả về lỗi. Một số ứng dụng hoặc công cụ chạy model thì tự cắt bớt (truncate) input, thường là phần cũ nhất, mà không báo; khi đó thông tin quan trọng có thể bị mất, dẫn đến hiểu sai hoặc trả lời không chính xác. Giải pháp là sử dụng các kỹ thuật như chunking, summarization, hoặc Retrieval-Augmented Generation (RAG) để xử lý input dài.
 
 # Trang 5 — Residual Connections và Softmax
 
@@ -64,11 +64,11 @@ Softmax chuyển đổi một vector số thực (logits) thành một phân ph�
 
 ## LLM sinh ra token tiếp theo như thế nào?
 
-LLM sinh văn bản từng token một theo cách autoregressive — chúng dự đoán token tiếp theo chỉ dựa trên các token trước đó. Các bước: (1) lấy input prompt và tokenize nó; (2) mô hình xử lý các token và tạo ra logits cho token tiếp theo; (3) áp dụng softmax để có xác suất trên toàn bộ vocabulary; (4) chọn token tiếp theo (ví dụ dùng greedy, top-k, hoặc top-p sampling); (5) nối (append) token đã chọn vào chuỗi; (6) lặp lại bước 2–5 cho đến khi đạt điều kiện dừng (ví dụ token <eos> hoặc đạt độ dài tối đa).
+LLM sinh văn bản từng token một theo cách autoregressive — chúng dự đoán token tiếp theo chỉ dựa trên các token trước đó. Các bước: (1) lấy input prompt và tokenize nó; (2) mô hình xử lý các token và tạo ra logits cho token tiếp theo; (3) áp dụng softmax để có xác suất trên toàn bộ vocabulary; (4) chọn token tiếp theo (ví dụ dùng greedy, top-k, hoặc top-p sampling); (5) nối (append) token đã chọn vào chuỗi; (6) lặp lại bước 2–5 cho đến khi đạt điều kiện dừng (ví dụ token `<eos>` hoặc đạt độ dài tối đa).
 
 ## Pretraining là gì?
 
-Pretraining là giai đoạn ban đầu, nơi mô hình được huấn luyện trên một lượng lớn dữ liệu văn bản chưa gán nhãn để học các pattern và biểu diễn ngôn ngữ tổng quát. Mục tiêu thường là dự đoán token tiếp theo (causal language modeling) hoặc điền vào các token bị thiếu (masked language modeling): dòng GPT sử dụng causal language modeling, còn BERT sử dụng masked language modeling. Mục tiêu là học một sự hiểu biết rộng về ngôn ngữ, sự kiện, cú pháp (syntax), ngữ nghĩa (semantics) và kiến thức thế giới — chẳng hạn OpenAI GPT-3 được pretrain trên khoảng 45 TB dữ liệu văn bản từ sách, website và các nguồn khác.
+Pretraining là giai đoạn ban đầu, nơi mô hình được huấn luyện trên một lượng lớn dữ liệu văn bản chưa gán nhãn để học các pattern và biểu diễn ngôn ngữ tổng quát. Mục tiêu thường là dự đoán token tiếp theo (causal language modeling) hoặc điền vào các token bị thiếu (masked language modeling): dòng GPT sử dụng causal language modeling, còn BERT sử dụng masked language modeling. Mục tiêu là học một sự hiểu biết rộng về ngôn ngữ, sự kiện, cú pháp (syntax), ngữ nghĩa (semantics) và kiến thức thế giới — chẳng hạn OpenAI GPT-3 được pretrain trên dữ liệu từ website, sách và Wikipedia, trong đó riêng Common Crawl được lọc từ khoảng 45 TB dữ liệu thô xuống còn khoảng 570 GB.
 
 # Trang 7 — Dropout
 

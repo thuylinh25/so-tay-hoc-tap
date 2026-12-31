@@ -24,17 +24,17 @@ An identifier is a user-defined name used to identify a variable, function, arra
 
 ## What input functions are there in C? Why should fgets() be used instead of gets()?
 
-The input functions include: `scanf()` reads formatted data in the form `scanf("format", &var);`, `getchar()` reads a single character, `getch()` reads a single character without needing to press Enter, `gets()` reads a line (string), and `fgets()` reads a line safely in the form `fgets(str, n, stdin);`. The gets() function is unsafe and should be avoided in modern C; instead, use fgets() to read a line safely. Note that when using scanf() you must always use the & sign before the variable name, and scanf() stops reading when it encounters whitespace (space, tab, newline).
+The input functions include: `scanf()` reads formatted data in the form `scanf("format", &var);`, `getchar()` reads a single character, `getch()` reads a single character without needing to press Enter, `gets()` reads a line (string), and `fgets()` reads a line safely in the form `fgets(str, n, stdin);`. The gets() function is unsafe because it puts no limit on how many characters it reads, so input longer than the array overflows the buffer; it was removed in C11. Use fgets() instead, because its `n` parameter limits the length. Note that when using scanf() you must put & before an ordinary variable (int, float, char, etc.), but not before a character array read with `%s`; with `%s`, scanf() stops reading when it encounters whitespace (space, tab, newline).
 
 # Trang 5 — Operators and Expressions
 
-## What types of operators are there in C? How is operator precedence considered?
+## What types of operators are there in C? What is their order of precedence?
 
 Operators are special symbols used to perform operations on operands (variables, constants, expressions, etc.). The types include: arithmetic operators (+, −, *, /, %), relational (==, !=, >, <, >=, <=), logical (&&, ||, !), assignment (=, +=, −=, *=, /=, %=), increment/decrement (++, −−), bitwise (&, |, ^, ~, <<, >>), conditional/ternary (?:), and special operators (sizeof, &, *). Regarding precedence, the highest is `() [] -> .`, followed by unary operators, then `* / %` higher than `+ -`, while the assignment and comma operators are at the lowest level; parentheses can be used to change the order of evaluation.
 
 ## How do the prefix increment (++a) and postfix increment (a++) operators differ?
 
-Both are increment-by-one operators but differ in when the value is used. With a++ (postfix), the value used is the old value and then the variable increments, for example if a = 7, then a++ gives a used value of 7 and a becomes 8. With ++a (prefix), the variable increments first and then the new value is used, for example a becomes 9 and the used value is 9. The document also notes a common mistake is using the = sign instead of == in conditions.
+Both are increment-by-one operators but differ in when the value is used. With a++ (postfix), the value used is the old value and then the variable increments, for example, if a = 7, then the expression a++ evaluates to 7 and a becomes 8. With ++a (prefix), the variable increments first and then the new value is used, for example, if a = 8, then ++a makes a become 9 and evaluates to 9. A common mistake is using the = sign instead of == in conditions.
 
 # Trang 6 — Conditional Statements
 
@@ -44,7 +44,7 @@ A condition in C is evaluated as 0 (false) or non-zero (true). The types of cond
 
 # Trang 7 — Loops and Loop Control
 
-## Distinguish the for, while, and do-while loops in C? What are the break, continue, goto, and return statements used for?
+## How do the for, while, and do-while loops differ in C? What are the break, continue, goto, and return statements used for?
 
 The `for` loop is used when the number of iterations is known in advance, with syntax `for (initialization; condition; update)`. The `while` loop is used when the number of iterations is not known in advance and the number of iterations can be 0 because the condition is checked first. The `do-while` loop is used when the block of statements must run at least once, because the statements run first and the condition is checked at the end. Regarding loop control: `break` stops the loop immediately, `continue` skips the current iteration and continues with the next, `goto` jumps to a label in the program (use with care), and `return` exits the current function.
 

@@ -17,8 +17,9 @@ JDK (Java Development Kit) cung cấp công cụ để phát triển ứng dụn
 Biến (variable) là một vị trí được đặt tên trong bộ nhớ, dùng để lưu trữ dữ liệu có thể thay đổi trong quá trình chương trình chạy, khai báo theo cú pháp `data_type variable_name = value;`. Các kiểu primitive gồm: byte (1 byte, −128 đến 127), short (2 bytes), int (4 bytes), long (8 bytes), float (4 bytes), double (8 bytes), char (2 bytes) và boolean (1 bit, chỉ nhận true/false). Ngoài ra còn kiểu non-primitive (reference) như String, Arrays, Classes, Objects, Interfaces.
 
 ## Ép kiểu widening và narrowing trong Java khác nhau thế nào?
+<!-- same: java-co-ban-nang-cao:ep-kieu-mo-rong-widening-va-ep-kieu-thu-hep-narrowing-khac-nhau-ra-sao -->
 
-Widening là chuyển đổi ngầm định, được compiler tự động thực hiện, ví dụ gán `int i = 10;` sang `double d = i;`. Narrowing là chuyển đổi tường minh do lập trình viên thực hiện thủ công, ví dụ `int i = (int) d;` khi chuyển từ double về int. Chiều widening đi theo thứ tự byte → short → int → long → float → double và an toàn, không mất dữ liệu, còn narrowing có rủi ro mất dữ liệu.
+Widening là chuyển đổi ngầm định, được compiler tự động thực hiện, ví dụ gán `int i = 10;` sang `double d = i;`. Narrowing là chuyển đổi tường minh do lập trình viên thực hiện thủ công, ví dụ `int i = (int) d;` khi chuyển từ double về int. Chiều widening đi theo thứ tự byte → short → int → long → float → double và không làm tràn giá trị, nhưng từ int/long sang float hoặc long sang double có thể mất độ chính xác (ví dụ int 16777217 sang float thành 16777216). Còn narrowing có rủi ro mất dữ liệu.
 
 # Trang 5 — Vòng lặp và mảng
 
@@ -38,7 +39,7 @@ Bốn trụ cột của OOP gồm: Encapsulation — đóng gói dữ liệu và
 
 ## Constructor trong Java là gì? Có những loại constructor nào?
 
-Constructor là một method đặc biệt dùng để khởi tạo object, có tên trùng với tên class và không có kiểu trả về. Có hai loại: Default Constructor không có tham số, ví dụ `Student() { id = 0; name = "Unknown"; }`, và Parameterized Constructor có tham số, ví dụ `Student(int id, String name)` dùng `this.id = id;` để gán giá trị cho biến instance.
+Constructor là một method đặc biệt dùng để khởi tạo object, có tên trùng với tên class và không có kiểu trả về. Có hai loại: No-arg Constructor không có tham số, ví dụ `Student() { id = 0; name = "Unknown"; }`, và Parameterized Constructor có tham số, ví dụ `Student(int id, String name)` dùng `this.id = id;` để gán giá trị cho biến instance. Nếu class không khai báo constructor nào, compiler tự tạo một constructor không tham số, gọi là Default Constructor.
 
 # Trang 7 — Kế thừa và đa hình
 
@@ -54,12 +55,14 @@ Exception là sự kiện ngoài ý muốn làm gián đoạn luồng chạy bì
 
 # Trang 9 — StringBuilder, StringBuffer và ArrayList
 
-## StringBuilder và StringBuffer khác nhau ở điểm nào? ArrayList có đặc điểm gì?
+## ArrayList trong Java có đặc điểm gì?
+<!-- id: stringbuilder-va-stringbuffer-khac-nhau-o-diem-nao-arraylist-co-dac-diem-gi -->
 
-Cả StringBuilder và StringBuffer đều dùng để tạo chuỗi có thể thay đổi (mutable), với các method chung như append() thêm vào cuối, insert() chèn tại vị trí, reverse() đảo ngược chuỗi. Khác biệt: StringBuilder không đồng bộ (non-sync) nên nhanh hơn nhưng không thread-safe, dùng trong môi trường single-thread; StringBuffer đồng bộ (sync) nên chậm hơn nhưng thread-safe, dùng trong môi trường multi-thread. Còn ArrayList là mảng có kích thước tự thay đổi được (resizable), implement interface List, giữ thứ tự thêm vào, cho phép phần tử trùng lặp và truy cập theo index.
+ArrayList là mảng có kích thước tự thay đổi được (resizable), implement interface List, giữ thứ tự thêm vào, cho phép phần tử trùng lặp và truy cập theo index.
 
 # Trang 13 — String Pool
 
-## String Pool trong Java là gì? Vì sao s1 == s2 cho true nhưng s1 == s3 cho false khi cùng nội dung “Hello”?
+## String Pool trong Java là gì? Với `String s1 = "Hello"; String s2 = "Hello"; String s3 = new String("Hello");`, vì sao s1 == s2 cho true nhưng s1 == s3 cho false?
+<!-- id: string-pool-trong-java-la-gi-vi-sao-s1-s2-cho-true-nhung-s1-s3-cho-false-khi-cun -->
 
 String Pool là vùng nhớ đặc biệt nằm trong heap, nơi lưu các string literal. Nếu một literal đã tồn tại trong pool, Java trả về cùng tham chiếu thay vì tạo mới, còn từ khóa `new` luôn tạo object mới trong heap. Vì vậy với `String s1 = "Hello"; String s2 = "Hello"; String s3 = new String("Hello");` thì s1 == s2 cho true (cùng tham chiếu trong pool), còn s1 == s3 cho false (s3 là object mới). Lưu ý String là immutable — sau khi tạo thì không thể thay đổi.

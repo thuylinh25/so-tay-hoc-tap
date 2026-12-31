@@ -1,6 +1,7 @@
 # Trang 1 — Lương cao nhất & bản ghi trùng
 
-## Làm sao để lấy mức lương cao thứ hai của một nhân viên?
+## Làm sao để lấy mức lương cao thứ hai trong bảng nhân viên?
+<!-- id: lam-sao-de-lay-muc-luong-cao-thu-hai-cua-mot-nhan-vien -->
 
 Lấy giá trị lương lớn nhất trong số các mức lương nhỏ hơn mức lương cao nhất toàn bảng, bằng MAX lồng với một subquery MAX.
 
@@ -35,7 +36,7 @@ HAVING COUNT(*) > 1;
 
 ## Làm sao để xoá các dòng bị trùng lặp?
 
-Dùng CTE với ROW_NUMBER để đánh số các dòng trong từng nhóm trùng, rồi xóa các dòng có số thứ tự lớn hơn 1.
+Dùng CTE với ROW_NUMBER để đánh số các dòng trong từng nhóm trùng, rồi xóa các dòng có số thứ tự lớn hơn 1. Xóa thẳng từ CTE như dưới đây chỉ chạy trên SQL Server:
 
 ```sql
 WITH CTE AS (
@@ -44,6 +45,16 @@ WITH CTE AS (
   FROM table_name
 )
 DELETE FROM CTE WHERE row_num > 1;
+```
+
+Với MySQL, tự JOIN bảng với chính nó và giữ lại dòng có id nhỏ nhất:
+
+```sql
+DELETE t1
+FROM table_name t1
+JOIN table_name t2
+  ON t1.column_name = t2.column_name
+ AND t1.id > t2.id;
 ```
 
 ## Làm sao để lấy các bản ghi chung giữa hai bảng?
@@ -133,12 +144,12 @@ LIMIT 1;
 
 ## Làm sao để hiển thị tất cả nhân viên đã làm việc trong công ty hơn 5 năm?
 
-Lọc nhân viên có số ngày từ ngày gia nhập đến hiện tại lớn hơn 1825 ngày (5 năm).
+Lọc nhân viên có ngày gia nhập trước mốc "hôm nay lùi lại 5 năm". Không nên so với 1825 ngày vì còn có năm nhuận.
 
 ```sql
 SELECT *
 FROM employees
-WHERE DATEDIFF(CURDATE(), join_date) > 1825;
+WHERE join_date < DATE_SUB(CURDATE(), INTERVAL 5 YEAR);
 ```
 
 ## Làm sao để viết truy vấn xoá hết dữ liệu trong một bảng nhưng vẫn giữ nguyên cấu trúc bảng?
@@ -170,20 +181,20 @@ Xếp hạng lương trong từng phòng ban bằng DENSE_RANK rồi lấy mức
 ```sql
 SELECT department_id, salary
 FROM (SELECT department_id, salary,
-DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rank
+DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS salary_rank
 FROM employees) AS ranked_salaries
-WHERE rank = 2;
+WHERE salary_rank = 2;
 ```
 
 # Trang 8 — Nhân viên ở cả hai phòng ban
 
 ## Làm sao để tìm nhân viên làm việc ở cả hai phòng ban 101 và 102?
 
-Lọc nhân viên thuộc hai phòng ban 101 và 102, nhóm theo nhân viên và giữ người có đủ 2 phòng ban khác nhau.
+Một nhân viên làm ở nhiều phòng ban thì dữ liệu phải nằm ở bảng trung gian, ví dụ employee_departments (mỗi dòng là một cặp nhân viên – phòng ban). Lọc nhân viên thuộc hai phòng ban 101 và 102, nhóm theo nhân viên và giữ người có đủ 2 phòng ban khác nhau.
 
 ```sql
 SELECT employee_id
-FROM employees
+FROM employee_departments
 WHERE department_id IN (101, 102)
 GROUP BY employee_id
 HAVING COUNT(DISTINCT department_id) = 2;
@@ -220,9 +231,10 @@ AND YEAR(e.join_date) = YEAR(m.join_date);
 
 # Trang 11 — Lương cao hơn quản lý
 
-## How to find employees whose salary is higher than their manager's salary?
+## Làm sao để tìm nhân viên có lương cao hơn lương của quản lý?
+<!-- id: how-to-find-employees-whose-salary-is-higher-than-their-manager-s-salary -->
 
-Join the employees table with itself to pair each employee with their manager, then keep employees whose salary is greater than their manager's salary.
+Tự JOIN bảng employees với chính nó để ghép nhân viên với quản lý, rồi giữ những người có lương lớn hơn lương của quản lý.
 
 ```sql
 SELECT e.employee_id, e.name
@@ -235,14 +247,14 @@ WHERE e.salary > m.salary;
 
 ## Làm sao để tìm 3 nhân viên có lương cao nhất trong mỗi phòng ban?
 
-Xếp hạng nhân viên theo lương trong từng phòng ban bằng DENSE_RANK rồi lấy những người thuộc 3 hạng đầu (rank <= 3).
+Xếp hạng nhân viên theo lương trong từng phòng ban bằng DENSE_RANK rồi lấy những người thuộc 3 hạng đầu (salary_rank <= 3).
 
 ```sql
 SELECT *
 FROM (
   SELECT *,
-  DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rank
+  DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS salary_rank
   FROM employees
 ) AS ranked_employees
-WHERE rank <= 3;
+WHERE salary_rank <= 3;
 ```

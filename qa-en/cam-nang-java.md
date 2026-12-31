@@ -6,7 +6,7 @@ Java is a high-level, class-based, object-oriented programming language, develop
 
 # Trang 2 — JDK, JRE and JVM
 
-## Distinguish JDK, JRE, and JVM in Java?
+## What is the difference between the JDK, the JRE, and the JVM in Java?
 
 The JDK (Java Development Kit) provides the tools to develop Java applications, including the JRE plus the compiler (javac), the debugger, and other tools. The JRE (Java Runtime Environment) provides the libraries and files needed to run a Java program, including the JVM and the core classes. The JVM (Java Virtual Machine) is the engine that runs Java bytecode and creates platform independence; each platform has its own JVM.
 
@@ -18,7 +18,7 @@ A variable is a named location in memory used to store data that can change whil
 
 ## How do widening and narrowing type casting in Java differ?
 
-Widening is implicit conversion, performed automatically by the compiler, for example assigning `int i = 10;` to `double d = i;`. Narrowing is explicit conversion performed manually by the programmer, for example `int i = (int) d;` when converting from double back to int. The widening direction follows the order byte → short → int → long → float → double and is safe, with no data loss, while narrowing carries a risk of data loss.
+Widening is implicit conversion, performed automatically by the compiler, for example assigning `int i = 10;` to `double d = i;`. Narrowing is explicit conversion performed manually by the programmer, for example `int i = (int) d;` when converting from double back to int. The widening direction follows the order byte → short → int → long → float → double and never overflows, but int/long to float or long to double can lose precision (for example, int 16777217 becomes 16777216 as a float). Narrowing carries a risk of data loss.
 
 # Trang 5 — Loops and arrays
 
@@ -34,11 +34,11 @@ An array is a collection of elements of the same type, stored at contiguous memo
 
 ## What are the four pillars of OOP in Java?
 
-The four pillars of OOP are: Encapsulation — bundling data and code into a single unit; Abstraction — hiding internal details and showing only the necessary features; Inheritance — inheriting the properties of one class into another class; and Polymorphism — the ability to exist in many different forms. OOP makes code more reliable, flexible, and easier to maintain, where a class is the blueprint and an object is an instance of the class.
+The four pillars of OOP are: Encapsulation — bundling data and code into a single unit; Abstraction — hiding internal details and showing only the necessary features; Inheritance — one class inheriting fields and methods from another; and Polymorphism — the ability to exist in many different forms. OOP makes code more reliable, flexible, and easier to maintain, where a class is the blueprint and an object is an instance of the class.
 
 ## What is a constructor in Java? What types of constructors are there?
 
-A constructor is a special method used to initialize an object; it has the same name as the class and no return type. There are two types: the Default Constructor, which has no parameters, for example `Student() { id = 0; name = "Unknown"; }`, and the Parameterized Constructor, which has parameters, for example `Student(int id, String name)` using `this.id = id;` to assign values to the instance variables.
+A constructor is a special method used to initialize an object; it has the same name as the class and no return type. There are two types: the No-arg Constructor, which has no parameters, for example `Student() { id = 0; name = "Unknown"; }`, and the Parameterized Constructor, which has parameters, for example `Student(int id, String name)` using `this.id = id;` to assign values to the instance variables. If a class declares no constructor at all, the compiler generates one with no parameters, called the Default Constructor.
 
 # Trang 7 — Inheritance and polymorphism
 
@@ -54,12 +54,12 @@ An exception is an unwanted event that disrupts the normal flow of a program. Th
 
 # Trang 9 — StringBuilder, StringBuffer and ArrayList
 
-## How do StringBuilder and StringBuffer differ? What are the characteristics of ArrayList?
+## What are the characteristics of ArrayList in Java?
 
-Both StringBuilder and StringBuffer are used to create mutable strings, with common methods such as append() to add to the end, insert() to insert at a position, and reverse() to reverse the string. The difference: StringBuilder is non-synchronized (non-sync), so it is faster but not thread-safe, and is used in single-threaded environments; StringBuffer is synchronized (sync), so it is slower but thread-safe, and is used in multi-threaded environments. ArrayList, meanwhile, is a resizable array that implements the List interface, preserves insertion order, allows duplicate elements, and supports access by index.
+ArrayList is a resizable array that implements the List interface, preserves insertion order, allows duplicate elements, and supports access by index.
 
 # Trang 13 — String Pool
 
-## What is the String Pool in Java? Why does s1 == s2 give true but s1 == s3 give false when they have the same content "Hello"?
+## What is the String Pool in Java? Given `String s1 = "Hello"; String s2 = "Hello"; String s3 = new String("Hello");`, why is s1 == s2 true but s1 == s3 false?
 
 The String Pool is a special memory area in the heap where string literals are stored. If a literal already exists in the pool, Java returns the same reference instead of creating a new one, while the `new` keyword always creates a new object in the heap. Therefore, with `String s1 = "Hello"; String s2 = "Hello"; String s3 = new String("Hello");`, s1 == s2 gives true (the same reference in the pool), while s1 == s3 gives false (s3 is a new object). Note that String is immutable — once created, it cannot be changed.

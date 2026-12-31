@@ -38,6 +38,7 @@ Ví dụ luồng đăng nhập: login thành công, sai password, sai username, 
 Tôi đã test Web và API. Với API tôi dùng Postman để gửi request và verify response code, response body và dữ liệu DB. Với Web tôi test UI, functional flow, validation và compatibility.
 
 ## Cấu trúc của một test case API gồm những gì?
+<!-- same: api-testing:cau-truc-mot-test-case-api-gom-gi -->
 
 Một test case API thường gồm: API endpoint, method (GET/POST...), request parameter, request body, expected status code, expected response body và validation rule.
 

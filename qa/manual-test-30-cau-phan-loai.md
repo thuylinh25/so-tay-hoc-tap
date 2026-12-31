@@ -8,7 +8,8 @@ Tôi có X năm kinh nghiệm trong kiểm thử phần mềm, chủ yếu test 
 
 Dự án gần nhất tôi tham gia là hệ thống web banking/fintech. Tôi phụ trách viết test case, thực hiện functional test, integration test và regression test.
 
-## Luồng nghiệp vụ chính của dự án đó là gì?
+## Luồng nghiệp vụ chính của dự án gần nhất bạn tham gia là gì?
+<!-- id: luong-nghiep-vu-chinh-cua-du-an-do-la-gi -->
 
 Ví dụ luồng chuyển tiền: đăng nhập → nhập thông tin người nhận → xác thực OTP → hệ thống xử lý giao dịch → hiển thị kết quả.
 
@@ -19,10 +20,12 @@ Tôi chịu trách nhiệm phân tích requirement, viết test case, thực hi�
 # Trang 1 — Test case & Test design
 
 ## Khi test một chức năng, bạn thiết kế test case như thế nào?
+<!-- same: manual-test-13-cau-thuong-gap:khi-test-mot-chuc-nang-function-ban-thuong-thiet-ke-nhung-test-case-nao -->
 
 Tôi phân tích requirement, xác định business rule và thiết kế test case cho happy path, validation input, boundary value, negative case và exception case.
 
 ## Làm thế nào để đảm bảo test case có độ bao phủ tốt?
+<!-- same: manual-test-13-cau-thuong-gap:lam-the-nao-de-dam-bao-test-case-co-do-bao-phu-tot -->
 
 Áp dụng test design technique, kiểm tra positive và negative case, trace test case với requirement để tránh thiếu case.
 
@@ -31,6 +34,7 @@ Tôi phân tích requirement, xác định business rule và thiết kế test c
 Test case ID, title, pre-condition, test steps, test data, expected result, actual result, status.
 
 ## Các kỹ thuật test bạn thường sử dụng
+<!-- same: manual-test-13-cau-thuong-gap:ban-su-dung-nhung-ky-thuat-test-nao-khi-viet-test-case -->
 
 Equivalence Partitioning, Boundary Value Analysis, Decision Table, State Transition, Error Guessing.
 
@@ -39,6 +43,7 @@ Equivalence Partitioning, Boundary Value Analysis, Decision Table, State Transit
 Là kỹ thuật chia dữ liệu đầu vào thành các nhóm hợp lệ và không hợp lệ để giảm số lượng test case nhưng vẫn đảm bảo coverage.
 
 ## Ví dụ về Equivalence Partitioning
+<!-- same: manual-test-13-cau-thuong-gap:hay-lay-vi-du-test-case-su-dung-equivalence-partitioning -->
 
 Trường age từ 18–60: <18 invalid, 18–60 valid, >60 invalid.
 
@@ -75,10 +80,12 @@ Happy case là luồng hoạt động đúng theo expected flow. Unhappy case l�
 Là kiểm thử sự tương tác giữa các module hoặc service trong hệ thống.
 
 ## Bạn đã từng làm integration testing chưa?
+<!-- same: manual-test-13-cau-thuong-gap:ban-da-thuc-hien-integration-testing-chua-hay-mo-ta-cac-test-case-tich-hop-happy -->
 
 Tôi đã test tích hợp giữa UI – API – Database.
 
 ## Ví dụ test tích hợp
+<!-- same: manual-test-13-cau-thuong-gap:ban-da-thuc-hien-integration-testing-chua-hay-mo-ta-cac-test-case-tich-hop-happy -->
 
 UI gửi request → API xử lý → DB lưu dữ liệu → API trả response → UI hiển thị kết quả.
 
@@ -89,16 +96,19 @@ UI gửi request → API xử lý → DB lưu dữ liệu → API trả response
 Tôi dùng Postman để test API.
 
 ## Cấu trúc test case API
+<!-- same: api-testing:cau-truc-mot-test-case-api-gom-gi -->
 
 Endpoint, method, request param/body, expected status code, expected response body.
 
 ## Khi test API bạn kiểm tra những gì?
+<!-- same: api-testing:khi-test-mot-api-can-kiem-tra-nhung-gi -->
 
 Status code, response body, schema, dữ liệu DB và thời gian response.
 
 # Trang 3 — Bug management
 
 ## Vòng đời của bug
+<!-- same: manual-test-13-cau-thuong-gap:vong-doi-cua-bug-gom-nhung-trang-thai-nao -->
 
 New → Assigned → Open → Fixed → Retest → Closed.
 
@@ -113,10 +123,12 @@ Severity là mức độ ảnh hưởng của bug, Priority là mức độ ưu 
 # Trang 4 — Issue & kinh nghiệm làm việc
 
 ## Bạn gặp khó khăn gì trong dự án?
+<!-- same: manual-test-13-cau-thuong-gap:trong-du-an-ban-thuong-gap-nhung-issue-gi-ban-xu-ly-nhu-the-nao -->
 
 Requirement không rõ ràng hoặc môi trường test lỗi.
 
 ## Bạn xử lý issue như thế nào?
+<!-- same: manual-test-13-cau-thuong-gap:trong-du-an-ban-thuong-gap-nhung-issue-gi-ban-xu-ly-nhu-the-nao -->
 
 Trao đổi với BA/Dev để clarify requirement hoặc báo team phụ trách môi trường.
 
@@ -127,6 +139,7 @@ Tôi sẽ review requirement, cung cấp evidence và trao đổi lại với te
 # Trang 4 — Test report & quy trình QA
 
 ## Test report gồm những gì?
+<!-- same: manual-test-13-cau-thuong-gap:test-report-thuong-bao-gom-nhung-thong-tin-gi -->
 
 Scope test, số test case pass/fail, bug list, risk và conclusion.
 

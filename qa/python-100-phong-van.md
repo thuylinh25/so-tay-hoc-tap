@@ -96,7 +96,7 @@ print(type(s))      # <class 'set'>
 
 ## Dictionary trong Python là gì?
 
-Dictionary là một tập hợp không có thứ tự (unordered), có thể thay đổi (mutable), lưu trữ các cặp key-value. Key phải là duy nhất và immutable.
+Dictionary là một tập hợp có thể thay đổi (mutable), lưu trữ các cặp key-value. Từ Python 3.7, dictionary giữ đúng thứ tự thêm vào (insertion order); các bản cũ hơn không đảm bảo thứ tự. Key phải là duy nhất và immutable.
 
 ```python
 d = {'name': 'Alice', 'age': 25, 'city': 'Delhi'}
@@ -198,9 +198,10 @@ print(c.show())   # This is parent
 - **else**: Chạy nếu không có exception
 - **finally**: Luôn chạy (dọn dẹp - cleanup)
 
-## __name__ trong Python là gì?
+## `__name__` trong Python là gì?
+<!-- id: name-trong-python-la-gi -->
 
-Là một biến đặc biệt có giá trị "__main__" khi script được chạy trực tiếp.
+Là một biến đặc biệt có giá trị `"__main__"` khi script được chạy trực tiếp.
 
 ```python
 if __name__ == "__main__":
@@ -211,7 +212,7 @@ if __name__ == "__main__":
 
 ## Two Sum: Cho một list số và một target, trả về chỉ số của hai số có tổng bằng target.
 
-Bài toán: cho một list số và một target, trả về chỉ số của hai số có tổng bằng target. Input: nums=[2,7,11,15], target=9 → Output: [0, 1]. Cách làm trong tài liệu dùng một dictionary `seen` để lưu các số đã duyệt: với mỗi số, nếu phần bù (target - num) đã có trong `seen` thì trả về cặp chỉ số.
+Cách làm: dùng một dictionary `seen` để lưu các số đã duyệt: với mỗi số, nếu phần bù (target - num) đã có trong `seen` thì trả về cặp chỉ số. Ví dụ nums=[2,7,11,15], target=9 → [0, 1].
 
 ```python
 def two_sum(nums, target):
@@ -224,7 +225,7 @@ def two_sum(nums, target):
 
 ## FizzBuzz: In các số từ 1 đến n, in "Fizz" nếu chia hết cho 3, "Buzz" nếu chia hết cho 5, "FizzBuzz" nếu chia hết cho cả hai.
 
-Bài toán: in các số từ 1 đến n, in "Fizz" nếu số chia hết cho 3, "Buzz" nếu chia hết cho 5, "FizzBuzz" nếu chia hết cho cả hai. Input: n=15 → Output: 1 2 Fizz 4 Buzz...
+Input: n=15 → Output: 1 2 Fizz 4 Buzz...
 
 ```python
 def fizz_buzz(n):

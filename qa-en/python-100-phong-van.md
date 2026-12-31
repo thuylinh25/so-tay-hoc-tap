@@ -96,7 +96,7 @@ print(type(s))      # <class 'set'>
 
 ## What is a dictionary in Python?
 
-A dictionary is an unordered, mutable collection that stores key-value pairs. Keys must be unique and immutable.
+A dictionary is a mutable collection that stores key-value pairs. Since Python 3.7, dictionaries keep insertion order; older versions did not guarantee any order. Keys must be unique and immutable.
 
 ```python
 d = {'name': 'Alice', 'age': 25, 'city': 'Delhi'}
@@ -198,9 +198,9 @@ print(c.show())   # This is parent
 - **else**: Runs if there is no exception
 - **finally**: Always runs (cleanup)
 
-## What is __name__ in Python?
+## What is `__name__` in Python?
 
-It is a special variable whose value is "__main__" when the script is run directly.
+It is a special variable whose value is `"__main__"` when the script is run directly.
 
 ```python
 if __name__ == "__main__":
@@ -211,7 +211,7 @@ if __name__ == "__main__":
 
 ## Two Sum: Given a list of numbers and a target, return the indices of the two numbers that add up to the target.
 
-The problem: given a list of numbers and a target, return the indices of the two numbers that add up to the target. Input: nums=[2,7,11,15], target=9 → Output: [0, 1]. The approach in the document uses a dictionary `seen` to store the numbers already visited: for each number, if the complement (target - num) is already in `seen`, return the pair of indices.
+The approach uses a dictionary `seen` to store the numbers already visited: for each number, if the complement (target - num) is already in `seen`, return the pair of indices. For example, nums=[2,7,11,15], target=9 → [0, 1].
 
 ```python
 def two_sum(nums, target):
@@ -224,7 +224,7 @@ def two_sum(nums, target):
 
 ## FizzBuzz: Print the numbers from 1 to n, printing "Fizz" if divisible by 3, "Buzz" if divisible by 5, and "FizzBuzz" if divisible by both.
 
-The problem: print the numbers from 1 to n, printing "Fizz" if the number is divisible by 3, "Buzz" if divisible by 5, and "FizzBuzz" if divisible by both. Input: n=15 → Output: 1 2 Fizz 4 Buzz...
+Input: n=15 → Output: 1 2 Fizz 4 Buzz...
 
 ```python
 def fizz_buzz(n):

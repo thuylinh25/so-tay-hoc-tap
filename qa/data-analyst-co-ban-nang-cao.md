@@ -14,17 +14,18 @@ Tham chiếu tương đối (Relative), ví dụ A1, sẽ thay đổi khi copy c
 
 ## VLOOKUP, XLOOKUP và INDEX + MATCH khác nhau như thế nào?
 
-VLOOKUP tìm giá trị ở cột đầu tiên của vùng tra cứu rồi trả về giá trị ở cột thứ n, ví dụ `=VLOOKUP(101, A2:D100, 3, FALSE)` tìm 101 ở cột A và trả giá trị cột thứ 3. XLOOKUP là hàm lookup hiện đại hơn, tra cứu trái hay phải đều được. INDEX + MATCH là cách tra cứu hai chiều linh hoạt: MATCH tìm vị trí hàng của giá trị cần tìm, INDEX trả về giá trị tại vị trí đó, ví dụ `=INDEX(C2:C100, MATCH(101, A2:A100, 0))`. Đây cũng là câu hỏi Excel thường gặp khi phỏng vấn Data Analyst.
+VLOOKUP tìm giá trị ở cột đầu tiên của vùng tra cứu rồi trả về giá trị ở cột thứ n, ví dụ `=VLOOKUP(101, A2:D100, 3, FALSE)` tìm 101 ở cột A và trả giá trị cột thứ 3. XLOOKUP là hàm lookup hiện đại hơn, tra cứu trái hay phải đều được. INDEX + MATCH là cách tra cứu linh hoạt, lấy được cả cột bên trái lẫn bên phải cột tìm kiếm: MATCH tìm vị trí hàng của giá trị cần tìm, INDEX trả về giá trị tại vị trí đó, ví dụ `=INDEX(C2:C100, MATCH(101, A2:A100, 0))`. Đây cũng là câu hỏi Excel thường gặp khi phỏng vấn Data Analyst.
 
 # Trang 5 — Nền tảng SQL
 
 ## Vì sao kiểm tra giá trị NULL trong SQL phải dùng IS NULL thay vì dấu bằng?
 
-NULL biểu thị giá trị thiếu hoặc rỗng trong database, và nó không phải một giá trị thông thường để so sánh bằng dấu bằng. Vì vậy SQL cung cấp cú pháp riêng: dùng `IS NULL` để tìm các hàng có giá trị NULL và `IS NOT NULL` để tìm các hàng có giá trị. Ví dụ, câu lệnh `SELECT * FROM Employees WHERE Email IS NULL;` liệt kê những nhân viên chưa có email.
+NULL biểu thị giá trị thiếu hoặc chưa biết trong database, khác với chuỗi rỗng hay số 0. Mọi phép so sánh với NULL bằng dấu bằng, kể cả `NULL = NULL`, đều cho kết quả UNKNOWN chứ không phải TRUE, nên `WHERE Email = NULL` không trả về dòng nào. Vì vậy SQL cung cấp cú pháp riêng: dùng `IS NULL` để tìm các hàng có giá trị NULL và `IS NOT NULL` để tìm các hàng có giá trị. Ví dụ, câu lệnh `SELECT * FROM Employees WHERE Email IS NULL;` liệt kê những nhân viên chưa có email.
 
 # Trang 6 — SQL Aggregation và Group By
 
 ## GROUP BY trong SQL dùng để làm gì?
+<!-- same: sql-50-interview:group-by-la-gi -->
 
 GROUP BY dùng để gộp các hàng có cùng giá trị thành một hàng tổng hợp, để áp dụng các hàm tổng hợp (aggregate) lên từng nhóm. Các hàm thường dùng kèm là COUNT để đếm số hàng, SUM để cộng các giá trị số, AVG để tính trung bình, MIN để lấy giá trị nhỏ nhất và MAX để lấy giá trị lớn nhất. Ví dụ, `SELECT Department, COUNT(*) AS employee_count FROM Employees GROUP BY Department;` cho ra số nhân viên trong mỗi phòng ban. Sau khi gộp nhóm, có thể dùng ORDER BY để sắp xếp kết quả đã tổng hợp.
 
@@ -44,7 +45,7 @@ Cả UNION và UNION ALL đều dùng để kết hợp kết quả từ nhiều
 
 ## p-value là gì và khi nào thì bác bỏ giả thuyết không (H0)?
 
-Trong kiểm định giả thuyết, giả thuyết không (H0) phát biểu rằng không có tác động hoặc không có khác biệt, còn giả thuyết đối (H1) phát biểu rằng có tác động. p-value là xác suất dữ liệu quan sát được xảy ra nếu H0 đúng. Khi p-value thấp, cụ thể p-value ≤ 0,05, ta bác bỏ H0 vì kết quả khó có thể do ngẫu nhiên. Ví dụ trong A/B testing, phiên bản B cho tỷ lệ chuyển đổi 7% so với 5% của A và p-value = 0,03 thì kết quả có ý nghĩa thống kê và nên chọn B.
+Trong kiểm định giả thuyết, giả thuyết không (H0) phát biểu rằng không có tác động hoặc không có khác biệt, còn giả thuyết đối (H1) phát biểu rằng có tác động. p-value là xác suất thu được kết quả như đã quan sát hoặc cực đoan hơn, nếu H0 đúng. Khi p-value thấp, cụ thể p-value ≤ 0,05, ta bác bỏ H0 vì kết quả khó có thể do ngẫu nhiên. Ví dụ trong A/B testing, phiên bản B cho tỷ lệ chuyển đổi 7% so với 5% của A và p-value = 0,03 thì kết quả có ý nghĩa thống kê và nên chọn B.
 
 # Trang 11 — Làm sạch dữ liệu và EDA
 

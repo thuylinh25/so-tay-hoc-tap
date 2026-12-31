@@ -9,7 +9,7 @@ Array có kích thước cố định nên không phù hợp khi lấy các hàn
 Hai method xử lý trái ngược nhau khi không tìm thấy gì. `findElement` (số ít) ném `NoSuchElementException`, còn `findElements` (số nhiều) không bao giờ ném exception mà trả về list rỗng với `size() == 0`. Nhờ vậy cách kiểm tra phần tử có tồn tại hay không được viết gọn và không cần try/catch:
 
 ```java
-public boolean isDisplayed(By locator) {
+public boolean isPresent(By locator) {
     return !driver.findElements(locator).isEmpty();
 }
 ```
@@ -18,7 +18,7 @@ Thiết kế này có lý do: findElement dùng khi tin chắc phần tử phả
 
 ## Vì sao xóa phần tử trong lúc đang lặp bằng enhanced for lại crash, và có những cách sửa nào?
 
-Xóa phần tử khỏi list ngay trong vòng enhanced for sẽ ném `ConcurrentModificationException` lúc chạy, vì cấu trúc của list bị thay đổi trong lúc đang duyệt. Có ba cách làm đúng được tài liệu nêu: dùng `removeIf(...)` là gọn nhất, dùng `Iterator` và gọi `it.remove()` theo cách kinh điển, hoặc lặp ngược theo chỉ số từ cuối về đầu — cách này đúng vì xóa ở vị trí `i` chỉ làm dịch các phần tử phía sau, mà những phần tử đó đã được đi qua rồi. Một bẫy liên quan là với `List<Integer>`: `remove(1)` xóa theo vị trí còn `remove(Integer.valueOf(20))` mới xóa theo giá trị, hai overload này rất dễ gọi nhầm.
+Xóa phần tử khỏi list ngay trong vòng enhanced for sẽ ném `ConcurrentModificationException` lúc chạy, vì cấu trúc của list bị thay đổi trong lúc đang duyệt. Có ba cách làm đúng: dùng `removeIf(...)` là gọn nhất, dùng `Iterator` và gọi `it.remove()` theo cách kinh điển, hoặc lặp ngược theo chỉ số từ cuối về đầu — cách này đúng vì xóa ở vị trí `i` chỉ làm dịch các phần tử phía sau, mà những phần tử đó đã được đi qua rồi. Một bẫy liên quan là với `List<Integer>`: `remove(1)` xóa theo vị trí còn `remove(Integer.valueOf(20))` mới xóa theo giá trị, hai overload này rất dễ gọi nhầm.
 
 # Bài 2 — Generics ở mức đọc hiểu
 
@@ -26,7 +26,8 @@ Xóa phần tử khỏi list ngay trong vòng enhanced for sẽ ném `Concurrent
 
 Cặp ngoặc nhọn trong khai báo như `List<String>` hay `Map<String, Integer>` cho compiler biết collection chứa loại phần tử nào. Nhờ vậy thêm sai kiểu, ví dụ thêm số nguyên vào `List<String>`, sẽ bị lỗi biên dịch ngay; còn lấy phần tử ra không cần ép kiểu. Nếu dùng raw type không có generics, compiler cho phép trộn lẫn các kiểu vào cùng một list, và lỗi chỉ lộ ra lúc chạy bằng `ClassCastException` khi ép kiểu. Nói cách khác generics chuyển lỗi từ lúc chạy sang lúc biên dịch — với automation là khác biệt giữa việc compiler báo ngay và việc test fail trên CI lúc nửa đêm. Nguyên tắc là luôn viết kiểu trong ngoặc nhọn.
 
-## Vì sao không viết được List<int>, và autoboxing che giấu một bẫy NullPointerException nào?
+## Vì sao không viết được `List<int>`, và autoboxing che giấu một bẫy NullPointerException nào?
+<!-- id: vi-sao-khong-viet-duoc-list-int-va-autoboxing-che-giau-mot-bay-nullpointerexcept -->
 
 Generics chỉ nhận kiểu reference, không nhận primitive, nên phải dùng wrapper class tương ứng: `int` thành `Integer`, `double` thành `Double`, `boolean` thành `Boolean`, `char` thành `Character`, `long` thành `Long`. Java tự chuyển qua lại giữa primitive và wrapper gọi là autoboxing, nên thêm số 5 vào `List<Integer>` vẫn chạy. Bẫy nằm ở chỗ wrapper là reference nên có thể null: `Map.get(...)` với khóa không tồn tại trả về null, và gán null đó vào biến `int` sẽ ném NullPointerException dù dòng code trông như một phép gán số bình thường. Cũng vì là reference nên so sánh hai Integer phải dùng `.equals()` chứ không dùng `==`.
 
@@ -46,11 +47,12 @@ Với danh sách kết quả test, đoạn này cho ra map kiểu `{PASS=3, FAIL
 
 ## HashMap, LinkedHashMap và TreeMap khác nhau ở điểm nào, và khi làm báo cáo nên chọn loại nào?
 
-Cả ba cùng là Map nhưng khác nhau về thứ tự phần tử. `HashMap` không đảm bảo thứ tự nào cả, thứ tự in ra tùy thuộc nội bộ và không nên dựa vào dù trông có vẻ ổn định. `LinkedHashMap` giữ đúng thứ tự thêm vào, còn `TreeMap` sắp xếp theo khóa. Với báo cáo cần thứ tự ổn định giữa các lần chạy thì nên dùng LinkedHashMap hoặc TreeMap thay cho HashMap, nếu không báo cáo sẽ in ra thứ tự lộn xộn khác nhau mỗi lần chạy gây khó đọc và khó so sánh.
+Cả ba cùng là Map nhưng khác nhau về thứ tự phần tử. `HashMap` không đảm bảo thứ tự nào cả, thứ tự in ra tùy thuộc nội bộ và không nên dựa vào dù trông có vẻ ổn định. `LinkedHashMap` giữ đúng thứ tự thêm vào, còn `TreeMap` sắp xếp theo khóa. Với báo cáo cần thứ tự ổn định giữa các lần chạy thì nên dùng LinkedHashMap hoặc TreeMap thay cho HashMap, nếu không báo cáo sẽ in ra thứ tự lộn xộn và có thể thay đổi khi dữ liệu khác đi, gây khó đọc và khó so sánh.
 
 # Bài 4 — Set và equals/hashCode
 
-## Set khác List ở những điểm nào và giá trị trả về của add() được tận dụng ra sao?
+## Set trong Java khác List ở những điểm nào và giá trị trả về của add() được tận dụng ra sao?
+<!-- id: set-khac-list-o-nhung-diem-nao-va-gia-tri-tra-ve-cua-add-duoc-tan-dung-ra-sao -->
 
 Set là tập hợp không chứa phần tử trùng lặp: thêm `"TC001"` hai lần thì `size()` vẫn chỉ đếm một lần cho giá trị đó. Method `add()` trả về boolean — `true` nếu phần tử là mới, `false` nếu đã có — nên mẫu kiểm tra trùng viết rất gọn: `if (!daXuLy.add(caseId))` nghĩa là case này đã chạy rồi. Set không có thứ tự vị trí nên không có `get(index)`. Ba loại thường gặp là HashSet (nhanh nhất, không thứ tự), LinkedHashSet (giữ thứ tự thêm vào) và TreeSet (sắp xếp). Một ứng dụng thực tế là lọc trùng danh sách case id hoặc tìm các id bị trùng trong file test case.
 

@@ -5,6 +5,7 @@
 Trả lời theo case cụ thể: Equivalence Partitioning (phân vùng tương đương) cho trường input, Boundary Value Analysis (phân tích giá trị biên) cho số tiền/ngày tháng, Decision Table (bảng quyết định) cho logic phức tạp, State Transition (chuyển đổi trạng thái) cho các trạng thái giao dịch. Nêu ví dụ cụ thể từ dự án.
 
 ## Giới thiệu qua 1 luồng ở dự án
+<!-- hidden: trùng câu khác trong bộ này -->
 
 Mô tả chi tiết: Luồng thanh toán hóa đơn — Maker nhập thông tin → Validate → Lưu nháp → Submit → Checker duyệt → Gọi API bên thứ 3 → Cập nhật trạng thái → Trừ tiền tài khoản → Ghi log. Nêu rõ role, điều kiện, validation từng bước.
 
@@ -30,8 +31,8 @@ Trả lời thực tế số năm kinh nghiệm. Ví dụ: "Em có 2 năm kinh n
 
 **Cấu trúc:**
 
-- src/test/java: features (Gherkin), step definitions, page objects, runners
-- src/test/resources: config files, test data
+- src/test/java: step definitions, page objects, runners
+- src/test/resources: features (Gherkin), config files, test data
 - pom.xml: dependencies
 - serenity.properties: config
 
@@ -60,6 +61,7 @@ Patterns sử dụng:
 - Strategy: switch giữa browser types
 
 ## POM là gì? Lợi ích của POM?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 **POM:** Page Object Model — pattern tổ chức code theo từng page/screen.
 
@@ -86,7 +88,7 @@ Là tool automation web application, cung cấp API để tương tác với bro
 
 **findElements:**
 
-- Trả về List<WebElement>
+- Trả về `List<WebElement>`
 - Trả về empty list nếu không tìm thấy
 
 ## Xử lý dynamic element như thế nào?
@@ -106,14 +108,16 @@ Là tool automation web application, cung cấp API để tương tác với bro
 
 **Best practice:** Dùng Explicit Wait
 
-## Handle iframe như thế nào?
+## Handle iframe trong Selenium như thế nào?
+<!-- id: handle-iframe-nhu-the-nao -->
 
 - `driver.switchTo().frame(index/name/WebElement)`
 - Thao tác trong iframe
 - `driver.switchTo().defaultContent()` để về main page
 - `driver.switchTo().parentFrame()` về frame cha
 
-## Handle alert/popup?
+## Handle alert/popup của trình duyệt trong Selenium như thế nào?
+<!-- id: handle-alert-popup -->
 
 ```java
 Alert alert = driver.switchTo().alert();
@@ -123,7 +127,8 @@ alert.getText();       // Get text
 alert.sendKeys("text"); // Input
 ```
 
-## Handle multiple windows/tabs?
+## Handle multiple windows/tabs trong Selenium như thế nào?
+<!-- id: handle-multiple-windows-tabs -->
 
 - Lấy handles: `Set<String> handles = driver.getWindowHandles()`
 - Switch: `driver.switchTo().window(handle)`
@@ -227,9 +232,9 @@ Key-value pairs config cho Appium session. Ví dụ: platformName, deviceName, a
 
 **Android:**
 
-- ID: `MobileBy.id("com.app:id/button")`
+- ID: `AppiumBy.id("com.app:id/button")`
 - XPath, Accessibility ID
-- UiAutomator: `new UiSelector()`
+- UiAutomator: `AppiumBy.androidUIAutomator("new UiSelector().text(\"Login\")")`
 
 **iOS:**
 
@@ -239,13 +244,16 @@ Key-value pairs config cho Appium session. Ví dụ: platformName, deviceName, a
 
 ## Gesture trong Appium?
 
-- Swipe: `TouchAction.swipe()`
-- Scroll: `driver.findElementByAndroidUIAutomator("new UiScrollable...")`
-- Tap: `TouchAction.tap()`
-- Long press: `TouchAction.longPress()`
-- Drag and drop
+Appium hiện nay dùng W3C Actions hoặc lệnh `mobile:` (class `TouchAction` cũ đã bị bỏ):
 
-## Handle notification/permission popup?
+- Swipe: `PointerInput` + `Sequence`, hoặc `mobile: swipeGesture` (Android) / `mobile: swipe` (iOS)
+- Scroll: `driver.findElement(AppiumBy.androidUIAutomator("new UiScrollable(...).scrollIntoView(...)"))`
+- Tap: `element.click()` hoặc `mobile: clickGesture`
+- Long press: `mobile: longClickGesture` (Android) / `mobile: touchAndHold` (iOS)
+- Drag and drop: `mobile: dragGesture` (Android)
+
+## Handle notification/permission popup trong Appium như thế nào?
+<!-- id: handle-notification-permission-popup -->
 
 **Android:**
 
@@ -291,6 +299,7 @@ Key-value pairs config cho Appium session. Ví dụ: platformName, deviceName, a
 4. Archive report artifacts
 
 ## Quy trình automation test khi bắt đầu trong dự án?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 1. Review requirement, test case
 2. Setup framework, environment
@@ -346,7 +355,7 @@ Key-value pairs config cho Appium session. Ví dụ: platformName, deviceName, a
 **Giải pháp:**
 
 - Mỗi thread dùng data riêng
-- Implement thread-safe
+- Implement thread-safe (ThreadLocal cho WebDriver)
 - Setup data isolation
 - Retry mechanism
 - Proper cleanup @AfterMethod
@@ -375,11 +384,12 @@ Key-value pairs config cho Appium session. Ví dụ: platformName, deviceName, a
 - Query balance after
 - Verify: balance_after = balance_before - amount - fee
 
-**Cách 2:** Call API get transaction detail, lấy amount từ response
+**Cách 2:** Call API get balance trước và sau khi duyệt, rồi so sánh như trên (lấy amount, fee từ API transaction detail)
 
-**Cách 3:** Parse từ UI transaction history
+**Cách 3:** So sánh số dư hiển thị trên UI trước và sau, đối chiếu với transaction history
 
-## Kỹ thuật test như thế nào. Define 1 test case full luồng
+## Viết 1 test case full luồng tạo và duyệt giao dịch (Maker/Checker) theo format Gherkin
+<!-- id: ky-thuat-test-nhu-the-nao-define-1-test-case-full-luong -->
 
 **Gherkin format:**
 
@@ -425,7 +435,7 @@ Không chạy hết.
 
 **Strategy:**
 
-1. Chọn critical path (happy flow) — khoảng 5-10%
+1. Chọn critical path (happy flow) — khoảng 1-2%, tức 300-500 case, chạy xong trong 1-2 giờ
 2. Cover tất cả modules chính
 3. Prioritize theo business impact
 4. Tạo smoke test suite riêng
@@ -456,6 +466,7 @@ Kiểm tra:
 - **Tech:** Java, Serenity BDD, Appium, Rest Assured
 
 ## Mô tả quy trình từ đầu dự án (từ bước review test case đến viết script,...)
+<!-- hidden: trùng câu khác trong bộ này -->
 
 1. Kickoff meeting
 2. Nhận requirement, test case
@@ -502,6 +513,7 @@ Thanh toán hóa đơn:
 - Improve framework
 
 ## Cách xác định locator cho web, mobile nên bắt như thế nào để khi hệ thống có thay đổi về UI thì locator không bị chết?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 Best practice:
 
@@ -516,6 +528,7 @@ Best practice:
 # Trang 7 — Automation (phần 3): Framework và Công nghệ
 
 ## Framework automation em đang sử dụng là gì? Mô tả cấu trúc
+<!-- hidden: trùng câu khác trong bộ này -->
 
 **Framework:** Serenity BDD + Cucumber + TestNG
 
@@ -527,7 +540,8 @@ Best practice:
 - Design pattern: Page Object Model + Screenplay
 - Report: Serenity HTML report
 
-## Tại sao chọn framework đó?
+## Tại sao dự án chọn Serenity BDD + Cucumber làm framework automation?
+<!-- id: tai-sao-chon-framework-do -->
 
 Lý do:
 
@@ -593,11 +607,11 @@ Có. Quy trình:
 - **Cách 2:** Jenkins Pipeline với parallel stages
 - **Cách 3:** Maven Surefire plugin config
 
-Example:
+Example (Maven Surefire, trong `<configuration>`):
 
 ```xml
 <parallel>methods</parallel>
-<thread-count>5</thread-count>
+<threadCount>5</threadCount>
 ```
 
 ## Khi test fail trên Jenkins em xử lý như thế nào?
@@ -658,7 +672,7 @@ public Object[][] loginData() {
 **Best practice:**
 
 ```java
-WebDriverWait wait = new WebDriverWait(driver, 10);
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 wait.until(ExpectedConditions.elementToBeClickable(element));
 ```
 
@@ -672,7 +686,7 @@ Solutions:
 - Custom wait method
 - Try-catch cho optional elements
 
-Example: `wait.until(ExpectedConditions.invisibilityOfElementLocated(loading…` (bản gốc bị cắt)
+Example: `wait.until(ExpectedConditions.invisibilityOfElementLocated(loadingLocator));`
 
 ## Làm gì khi element không clickable (bị che bởi element khác)?
 
@@ -813,7 +827,7 @@ Approach:
 
 - @AfterMethod trong TestNG
 - Serenity auto capture
-- EventFiringWebDriver listener
+- `ITestListener` của TestNG (`onTestFailure`), hoặc `WebDriverListener` của Selenium 4
 
 Example:
 
@@ -853,7 +867,8 @@ Quy trình:
 6. Follow up việc fix
 7. Retest thoroughly sau khi fix
 
-## Em conflict với dev về bug như thế nào?
+## Khi conflict với dev về bug thì em xử lý như thế nào?
+<!-- id: em-conflict-voi-dev-ve-bug-nhu-the-nao -->
 
 Approach:
 
@@ -939,7 +954,8 @@ Risk-based testing:
 
 **Optimize:** Leverage automation cho regression suite.
 
-## Test API không, làm sao để biết thông tin hiển thị với 1 giao dịch là chính xác?
+## Làm sao để biết thông tin hiển thị của 1 giao dịch là chính xác? Em có kiểm tra qua API không?
+<!-- id: test-api-khong-lam-sao-de-biet-thong-tin-hien-thi-voi-1-giao-dich-la-chinh-xac -->
 
 **Verification layers:**
 
@@ -955,9 +971,10 @@ Risk-based testing:
 
 **Verification points:** Status của từng giao dịch trong lô SUCCESS/FAILED, số lượng giao dịch Sent vs Processed vs Success, số dư account trước/sau cho từng transaction, transaction log/history đầy đủ, notification/email gửi đúng, report summary chính xác, database records cho từng GD, audit trail.
 
-## Trong bộ test case thì em thực hiện những case unexpected và case normalize kiểu gì?
+## Trong bộ test case thì em thực hiện những case normal (thường) và case unexpected (bất thường) như thế nào?
+<!-- id: trong-bo-test-case-thi-em-thuc-hien-nhung-case-unexpected-va-case-normalize-kieu -->
 
-**Normalize cases (Positive):** Happy path với valid data, standard business flows, expected user behavior.
+**Normal cases (Positive):** Happy path với valid data, standard business flows, expected user behavior.
 
 **Unexpected cases (Negative):** Invalid input (wrong format, out of range), boundary values, special characters / SQL injection, missing required fields, unauthorized access, network issues / timeout, concurrent actions.
 
@@ -1007,7 +1024,7 @@ Risk-based testing:
 2. Timestamp — filter by creation time
 3. User/Session ID — query by current user session
 4. Test data isolation — mỗi user/thread dùng data riêng
-5. Order by — query latest transaction DESC LIMIT 1
+5. Order by — query latest transaction DESC LIMIT 1, chỉ dùng khi đã lọc theo reference/user ở trên, nếu không sẽ lấy nhầm giao dịch của người khác
 6. Custom marker — add unique note/description field
 
 **Best practice:** Parallel test data management
@@ -1049,7 +1066,8 @@ assertEquals(balanceAfter, balanceBefore - amount - fee);
 
 **Tools:** ETL testing tools, SQL scripts
 
-## Ngoài test map data 1:1 thì nói về logic map phức tạp hơn?
+## Khi test data migration, ngoài map dữ liệu 1:1 thì còn những kiểu logic map phức tạp nào?
+<!-- id: ngoai-test-map-data-1-1-thi-noi-ve-logic-map-phuc-tap-hon -->
 
 **Complex mapping scenarios:** Many-to-One (multiple source → 1 target record), One-to-Many (1 source → multiple target records), conditional mapping (based on business rules), data transformation (format/type conversion), lookup tables (reference data mapping), derived fields (calculate from multiple sources), default values (when source is NULL).
 
@@ -1088,6 +1106,7 @@ POST không idempotent, PATCH thường không idempotent.
 8. Edge Cases — boundary values, null/empty values, special characters
 
 ## Làm sao biết 1 API trả ra có đúng không? Làm sao biết DB có lưu đúng không?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 **API Response validation:** Status code (assert 200/201), response body (JsonPath extraction), field validation (data type check), schema (JSON schema validation), business logic (calculate expected value), compare with input (request vs response).
 
@@ -1097,31 +1116,53 @@ POST không idempotent, PATCH thường không idempotent.
 
 # Trang 13 — Bổ sung: Automation Testing chuyên sâu
 
-## Xử lý điền 1 list textbox như thế nào?
+## Trong Selenium, điền 1 list textbox như thế nào?
+<!-- id: xu-ly-dien-1-list-textbox-nhu-the-nao -->
 
-*(Bản gốc bị cắt mép phải — chỉ chép phần đọc được.)*
+- **Approach 1 — Loop through list:**
 
-- **Approach 1 — Loop through list:** `List<WebElement> textboxes = driver.findElements(By.xpath("//input[@typ…` … `textboxes.get(i).sendKeys(testData.get(i));`
-- **Approach 2 — Data-driven:** Read from Excel/JSON array …
-- … wait before input.
+```java
+List<WebElement> textboxes = driver.findElements(By.xpath("//input[@type='text']"));
+for (int i = 0; i < textboxes.size(); i++) {
+  textboxes.get(i).clear();
+  textboxes.get(i).sendKeys(testData.get(i));
+}
+```
 
-**Best practice:** Reusable method với List<String> parameter
+- **Approach 2 — Data-driven:** Read từ Excel/JSON vào một list rồi điền theo thứ tự
+- **Lưu ý:** wait cho textbox hiển thị trước khi input, kiểm tra số textbox khớp với số data
+
+**Best practice:** Reusable method với `List<String>` parameter
 
 ## Verify 1 màn đẩy duyệt thành công gồm gì?
 
-*(Bản gốc bị cắt mép phải.)*
+**Verification points:**
 
-**Verification points:** Success message displayed, status badge/icon Approved, transaction list updated, … name displayed, history/audit trail logged, enable/disable buttons correctly, balance updated if applicab… … correct value.
+- Success message hiển thị đúng
+- Status badge/icon là Approved
+- Transaction list được cập nhật
+- History/audit trail có ghi lại
+- Các button enable/disable đúng
+- Balance được cập nhật (nếu có)
 
-## 1 dòng ví dụ: "Giao dịch thành công với mã ABC", lấy mỗi mã kiểu gì?
+## Có dòng text "Giao dịch thành công với mã ABC", trong script Java làm sao chỉ lấy ra mã ABC?
+<!-- id: 1-dong-vi-du-giao-dich-thanh-cong-voi-ma-abc-lay-moi-ma-kieu-gi -->
 
-*(Bản gốc bị cắt mép phải.)*
+- **Solution 1 — Regex:**
 
-- **Solution 1 — Regex:** `String text = element.getText(); Pattern pattern = Pattern.compile("mã\\s+(\\w+)");` … `code = matcher.group(1);`
+```java
+String text = element.getText();
+Matcher matcher = Pattern.compile("mã\\s+(\\w+)").matcher(text);
+if (matcher.find()) {
+  String code = matcher.group(1); // ABC
+}
+```
+
 - **Solution 2 — Split:** `String code = text.split("mã ")[1].trim();`
-- **Solution 3:** Substring …
+- **Solution 3 — Substring:** `String code = text.substring(text.indexOf("mã ") + 3).trim();`
 
 ## Cấu trúc source code như thế nào?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 **Framework structure:**
 
@@ -1132,15 +1173,21 @@ POST không idempotent, PATCH thường không idempotent.
 
 **Pattern:** Page Object Model + BDD
 
-## Em có viết hàm mới không?
+## Khi làm automation em có tự viết thêm hàm dùng chung (custom method) không? Cho ví dụ
+<!-- id: em-co-viet-ham-moi-khong -->
 
-*(Bản gốc bị cắt mép phải.)*
+**Examples của custom methods:**
 
-**Examples của custom methods:** 1. Wait utility — custom wait với retry logic, 2. Data generator — generate ran…, … helper — reusable API calls, 5. Screenshot — capture on failure, 6. File handler — read/write Excel, JSON, 7. Da… logic validation.
+1. Wait utility — custom wait với retry logic
+2. Data generator — generate random data
+3. API helper — reusable API calls
+4. Screenshot — capture on failure
+5. File handler — read/write Excel, JSON
 
 **Reusability:** Create base class với common methods
 
 ## Trong bộ test case do ngân hàng cung cấp, khi review bộ TC đó làm sao đánh giá được bộ TC đó đã bao phủ hết các case?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 
@@ -1151,6 +1198,7 @@ POST không idempotent, PATCH thường không idempotent.
 **Feedback:** Highlight missing scenarios
 
 ## Quy trình từ đầu dự án - từ review test case đến viết script auto?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 
@@ -1158,42 +1206,54 @@ POST không idempotent, PATCH thường không idempotent.
 
 ## Cách tìm xPath (cả web và mobile)?
 
-*(Bản gốc bị cắt mép phải.)*
+- **Web:** Browser DevTools (F12) → Elements → Right-click → Copy XPath; extension SelectorsHub; tự viết `//tagname[@attribute='value']`
+- **Android:** Appium Inspector, UIAutomatorViewer. Ngoài XPath có thể dùng UIAutomator `new UiSelector().text("Login")`
+- **iOS:** Appium Inspector, Xcode Accessibility Inspector. Ưu tiên AccessibilityId hơn XPath
 
-- **Web:** Browser DevTools (F12) → Elements → Right-click → Copy XPath, ChroPath extension, manual `//tagname[@…`
-- **Android:** Appium Inspector, UIAutomatorViewer
-- **iOS:** Appium Inspector, Xcode Inspector, AccessibilityId (p…
-- … UIAutomator `new UiSelector().text("Login")`
+**Tips:** Avoid absolute path, use relative XPath với stable attributes
 
-**Tips:** Avoid absolute path, use relative stable attributes
-
-## Khi code cho iOS ngoài bắt xPath ra thì còn có thể bắt theo cách nào?
-
-*(Bản gốc bị cắt mép phải.)*
+## Khi viết automation cho iOS (Appium), ngoài XPath thì còn có thể bắt element theo cách nào?
+<!-- id: khi-code-cho-ios-ngoai-bat-xpath-ra-thi-con-co-the-bat-theo-cach-nao -->
 
 **iOS locator strategies:**
 
-1. AccessibilityId — most stable: `driver.findElement(MobileBy.AccessibilityId("loginB…`
-2. … `MobileBy.iOSClassChain("**/XCUIElementTypeButton[`label == 'Login'`]")`
-3. iOSNsPredicate — `MobileBy…`
-4. … `driver.findElement(By.name("loginButton"))`
-5. XPath — last resort
+1. AccessibilityId — most stable
+2. iOSClassChain — nhanh hơn XPath
+3. iOSNsPredicate — lọc theo thuộc tính
+4. Name / Class name
 
-**Priority:** AccessibilityId → iOSClassCh…
+```java
+driver.findElement(AppiumBy.accessibilityId("loginButton"));
+driver.findElement(AppiumBy.iOSClassChain("**/XCUIElementTypeButton[`label == 'Login'`]"));
+driver.findElement(AppiumBy.iOSNsPredicateString("label == 'Login'"));
+driver.findElement(AppiumBy.className("XCUIElementTypeButton"));
+```
 
-## Switch web sang mobile cần khai báo như thế nào?
+**Priority:** AccessibilityId → iOSClassChain / iOSNsPredicate → XPath (last resort)
 
-*(Bản gốc bị cắt mép phải.)*
+## Chuyển script automation từ web sang mobile (Appium) thì cần khai báo những gì?
+<!-- id: switch-web-sang-mobile-can-khai-bao-nhu-the-nao -->
 
 **Configuration changes:**
 
-1. Desired Capabilities: `DesiredCapabilities caps = new DesiredCapabilities();` … `caps.setCapability("deviceName", "emulator-5554"); caps.setCapability("app", "/path/to/app.apk");` … `AndroidDriver driver = new AndroidDriver(new URL("http://localhost:4723/wd/hub"), caps);`
-2. Driver typ…
-3. … mobile-specific locators
-4. Actions — TouchAction cho gestures
-5. Context Switch — NATIVE_APP / WEBVIEW
+1. Capabilities của thiết bị và app:
+
+```java
+UiAutomator2Options options = new UiAutomator2Options();
+options.setDeviceName("emulator-5554");
+options.setApp("/path/to/app.apk");
+AndroidDriver driver = new AndroidDriver(new URL("http://localhost:4723"), options);
+```
+
+2. Driver type — AndroidDriver / IOSDriver thay cho ChromeDriver
+3. Locator — dùng mobile-specific locators (AccessibilityId, resource-id)
+4. Actions — W3C Actions hoặc lệnh `mobile:` cho gestures
+5. Context switch — NATIVE_APP / WEBVIEW với app hybrid
+
+**Lưu ý:** Appium 1 dùng `DesiredCapabilities` và URL có thêm `/wd/hub`.
 
 ## Làm thế nào để biết số tiền đã bị trừ khi duyệt thành công 1 giao dịch?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 
@@ -1202,6 +1262,7 @@ POST không idempotent, PATCH thường không idempotent.
 **Methods:** Query từ database, call API get balance, P…
 
 ## Chạy auto song song mấy thread?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 
@@ -1214,6 +1275,7 @@ POST không idempotent, PATCH thường không idempotent.
 # Trang 14 — Bổ sung: Automation Testing chuyên sâu
 
 ## Khi chạy song song có bất cập gì, giải pháp là gì?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 
@@ -1228,6 +1290,7 @@ POST không idempotent, PATCH thường không idempotent.
 **Implementation:** ThreadLocal for WebDriver, unique test data generator, …
 
 ## Khi nhận bộ test case làm sao để đánh giá các case có thể auto và không auto?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 
@@ -1238,6 +1301,7 @@ POST không idempotent, PATCH thường không idempotent.
 **Assessment:** ROI = (Benefit / Cost) × Reusability
 
 ## Nhận bộ test case thì test strategy là gì?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 
@@ -1246,6 +1310,7 @@ POST không idempotent, PATCH thường không idempotent.
 **Deliverable:** Test strategy document
 
 ## Smoke bộ 30k TC thì cứ thế thực hiện hay như thế nào?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 
@@ -1255,19 +1320,27 @@ POST không idempotent, PATCH thường không idempotent.
 
 **Goal:** Fast feedback, not compre…
 
-## Framework đang làm là gì, công ty chọn hay khách hàng chọn. Bạn có đóng góp gì cho framework của khách hàng?
+## Framework automation đang làm là gì, do công ty hay khách hàng chọn? Bạn có đóng góp gì cho framework đó?
+<!-- id: framework-dang-lam-la-gi-cong-ty-chon-hay-khach-hang-chon-ban-co-dong-gop-gi-cho -->
 
-*(Bản gốc bị cắt mép phải.)*
+**Framework:** Serenity BDD + Selenium + Appium + RestAssured.
 
-**Answer:** Framework hiện tại Serenity BDD + Selenium + Appium + RestAssured.
+**Ai chọn:** Nêu đúng thực tế dự án (công ty hoặc khách hàng) và lý do chọn.
 
-**Ai chọn:** Company/Client …
+**Đóng góp (chọn những việc mình thực sự đã làm):**
 
-**Đóng góp:** … Enhance reporting — custom report templates, 2. Utility classes — Date, String, File handlers, 3. Test data man…, … explicit waits, 5. Error handling — try-catch wrappers, 6. Logging mechanism — Log4j integration, 7. CI/CD int…, … enforcement, 9. Documentation — framework guide, 10. Training — onboard new members.
-
-**Impact:** Improve s…
+1. Enhance reporting — custom report templates
+2. Utility classes — Date, String, File handlers
+3. Test data management
+4. Wait — thay bằng explicit waits
+5. Error handling — try-catch wrappers
+6. Logging mechanism — Log4j integration
+7. CI/CD integration
+8. Documentation — framework guide
+9. Training — onboard new members
 
 ## Khi expected result trong file test case và actual result khác nhau thì làm gì? (phân tích chi tiết)
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 
@@ -1275,51 +1348,84 @@ POST không idempotent, PATCH thường không idempotent.
 
 **Key:** Don't assume → Investigate → Clarify → Act
 
-## Cấu trúc của API, gồm những thuộc tính gì, define các case API cho 1 feature?
+## Một API gồm những thành phần gì? Liệt kê các test case API cho 1 feature
+<!-- id: cau-truc-cua-api-gom-nhung-thuoc-tinh-gi-define-cac-case-api-cho-1-feature -->
 
-*(Bản gốc bị cắt mép phải.)*
+**API structure:**
 
-**API structure:** 1. Endpoint — URL path, 2. Method — GET, POST, PUT, DELETE, PATCH, 3. Headers — Authorization … Parameters `?param=value`, 6. Response — status code, body, headers.
+1. Endpoint — URL path
+2. Method — GET, POST, PUT, DELETE, PATCH
+3. Headers — Authorization, Content-Type
+4. Request body — JSON/XML
+5. Parameters — `?param=value`
+6. Response — status code, body, headers
 
-**Test cases cho 1 feature:** 1. Positive V… … Authentication — missing/invalid token 401, 4. Authorization — no permission 403, 5. Not found — invalid ID 404 … values, 8. Performance — response time threshold, 9. Data integrity — DB verification, 10. Schema validation.
+**Test cases cho 1 feature:**
+
+1. Positive — valid request, trả về 200/201
+2. Invalid input — thiếu field, sai format: 400
+3. Authentication — missing/invalid token: 401
+4. Authorization — no permission: 403
+5. Not found — invalid ID: 404
+6. Boundary values
+7. Performance — response time threshold
+8. Data integrity — DB verification
+9. Schema validation
 
 ## Các hàm API trong Serenity lấy từ thư viện nào?
-
-*(Bản gốc bị cắt mép phải.)*
 
 **Libraries:**
 
 1. Serenity Rest — built on Rest Assured: `import net.serenitybdd.rest.SerenityRest;`
-2. Rest Assur… `import io.restassured.response.Response;`
+2. Rest Assured: `import io.restassured.response.Response;`
 3. Hamcrest — matchers for assertions: `import static org.hamcrest.Matchers.*;`
 
-**Usage:** `SerenityRest.given().contentType(ContentType.JSON).body(request).w…` … `equalTo("SUCCESS"));`
+**Usage:**
+
+```java
+SerenityRest.given()
+  .contentType(ContentType.JSON)
+  .body(request)
+.when()
+  .post("/api/payment")
+.then()
+  .statusCode(200)
+  .body("status", equalTo("SUCCESS"));
+```
 
 **Advantage:** Serenity auto-generates API test reports
 
 ## API là gì?
+<!-- same: api-testing:api-la-gi -->
 
-*(Bản gốc bị cắt mép phải.)*
-
-**Definition:** API (Application Programming Interface) là tập hợp các quy tắc cho phép các ứng dụng giao t… … implementation details, reusability.
+**Definition:** API (Application Programming Interface) là tập hợp các quy tắc cho phép các ứng dụng giao tiếp với nhau. Bên gọi chỉ cần biết request và response, không cần biết implementation details bên trong.
 
 **Types:** REST API (phổ biến nhất), SOAP API, GraphQL.
 
-**Components:** R… … Endpoint URL path.
+**Components:** Endpoint (URL path), Request (method, headers, body), Response (status code, headers, body).
 
 **Testing focus:** Functionality, Performance, Security, Reliability
 
-## Run test ở Serenity dùng câu lệnh gì, sao phải dùng Maven để run?
+## Run test ở Serenity dùng câu lệnh gì, vì sao dùng Maven để run?
+<!-- id: run-test-o-serenity-dung-cau-lenh-gi-sao-phai-dung-maven-de-run -->
 
-*(Bản gốc bị cắt mép phải.)*
+**Commands:**
 
-**Commands:** 1. Maven: `mvn clean verify`, `mvn test -Dcucumber.options="--tags @smoke"`. 2. Direct TestN…
+- Chạy tất cả và tạo report: `mvn clean verify`
+- Chạy theo tag: `mvn clean verify -Dcucumber.filter.tags="@smoke"`
 
-**Maven:** 1. Dependency management — auto download libs, 2. Build lifecycle — clean, compile, test, verify, repor… … Configuration — serenity.properties, pom.xml, 5. CI/CD integration — standard build tool, 6. Plugins — Serenity M… … environments.
+**Vì sao dùng Maven:**
 
-**Alternative:** Gradle (`gradle clean test aggregate`)
+1. Dependency management — auto download libs
+2. Build lifecycle — clean, compile, test, verify
+3. Configuration tập trung — pom.xml, serenity.properties
+4. CI/CD integration — standard build tool
+5. Plugins — Serenity Maven plugin tạo report
+
+Không bắt buộc phải là Maven, có thể dùng Gradle: `gradle clean test aggregate`
 
 ## Setup và run test qua CI/CD như nào?
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 
@@ -1327,39 +1433,57 @@ POST không idempotent, PATCH thường không idempotent.
 
 **Pipeline script:** pipeline stages Checkout, Test (`sh mvn clean verif…`
 
-## Config mobile cần những thông tin gì, những tool, platform nào cần có?
+## Config để chạy automation mobile (Appium) cần những thông tin gì, cần những tool, platform nào?
+<!-- id: config-mobile-can-nhung-thong-tin-gi-nhung-tool-platform-nao-can-co -->
 
-*(Bản gốc bị cắt mép phải.)*
+**Configuration info:**
 
-**Configuration info:** platformName (Android/iOS), platformVersion (11.0, 12.0), deviceName (Emulator/Device n…), … com.example.app, appActivity (Android) MainActivity, bundleId (iOS) com.example.app, automationNam…, noReset true/false.
+- platformName (Android/iOS), platformVersion, deviceName (Emulator/Device name), udid (device thật)
+- app (path tới file .apk/.ipa)
+- appPackage, appActivity (Android)
+- bundleId (iOS)
+- automationName (UiAutomator2 / XCUITest)
+- noReset true/false
 
-**Tools needed:** Appium Server — core automation server, Appium Desktop/Inspector — elem…, … Simulator (Mac only), Java JDK — runtime, Node.js — for Appium.
+**Tools needed:** Appium Server, Appium Inspector (tìm element), Android Studio/Emulator, Xcode/Simulator (Mac only), Java JDK, Node.js (để cài Appium).
 
-**Platform requirements:** Android SDK, Platfo…
+**Platform requirements:** Android SDK, Platform Tools (adb); iOS cần máy Mac có Xcode.
 
 # Trang 15 — Bổ sung: Automation Testing chuyên sâu
 
-## Define test case cho 1 case số dư tối thiểu?
+## Viết các test case cho rule số dư tối thiểu của tài khoản khi giao dịch
+<!-- id: define-test-case-cho-1-case-so-du-toi-thieu -->
 
-*(Bản gốc bị cắt mép phải.)*
+**Rule:** Số dư sau giao dịch phải ≥ số dư tối thiểu (Min).
 
-**Feature:** Maintain minimum balance requirement.
+**Test cases:**
 
-**Test cases:** 1. Valid — above minimum: Balance = Min + 100 … Transaction SUCCESS, 3. Invalid — below minimum: Balance = Min - 1, Transaction FAIL, Error: Insufficient ba… … SUCCESS, Transaction amount = Balance - Min + 1 → FAIL, 5. Multiple transactions — T1 OK, T2 causes below … rule changes, 7. Different account types — Savings, Current có minimum khác nhau.
+1. Valid — số dư còn lại = Min + 100 → SUCCESS
+2. Boundary — số dư còn lại = Min (số tiền GD = Balance - Min) → SUCCESS
+3. Invalid — số dư còn lại = Min - 1 (số tiền GD = Balance - Min + 1) → FAIL, báo lỗi Insufficient balance
+4. Multiple transactions — T1 OK, T2 làm số dư xuống dưới Min → T2 FAIL
+5. Different account types — Savings, Current có minimum khác nhau
 
-**Technique:** Boundary Value …
+**Technique:** Boundary Value Analysis
 
-## Kỹ thuật test như thế nào. Define 1 test case full luồng (Bill Payment)?
+## Viết 1 test case full luồng thanh toán hóa đơn (Maker/Checker). Em áp dụng kỹ thuật test nào?
+<!-- id: ky-thuat-test-nhu-the-nao-define-1-test-case-full-luong-bill-payment -->
 
-*(Bản gốc bị cắt mép phải.)*
-
-**Kỹ thuật áp dụng:** Equivalence Partitioning cho input groups, Boundary Value Analysis cho min/max valu… … workflow.
+**Kỹ thuật áp dụng:** Equivalence Partitioning cho input groups, Boundary Value Analysis cho min/max số tiền, State Transition cho trạng thái giao dịch trong workflow.
 
 **Full flow test case — Bill Payment:**
 
 - **Precondition:** Maker logged in, sufficient balance.
-- **Steps:** 1. Nav… … customer code valid, 4. Input amount within limit, 5. Validate info displayed, 6. Submit for approval, 7. Log… … details, 10. Approve transaction, 11. Check status updated SUCCESS.
-- **Expected:** Balance deducted correc… … sent. Verify UI, DB, API balance.
+- **Steps:**
+  1. Vào menu thanh toán hóa đơn
+  2. Nhập customer code hợp lệ
+  3. Nhập số tiền trong hạn mức
+  4. Kiểm tra thông tin hiển thị
+  5. Submit để chờ duyệt
+  6. Login Checker, tìm giao dịch
+  7. Xem chi tiết và Approve
+  8. Kiểm tra status là SUCCESS
+- **Expected:** Trừ tiền đúng số, notification được gửi. Verify khớp giữa UI, DB và API balance.
 
 # Trang 15 — Bổ sung: Java & OOP Fundamentals
 
@@ -1396,16 +1520,16 @@ method.invoke(objectInstance);
 
 ## TestNG và JUnit thì giống và khác nhau thế nào?
 
-**Giống nhau:** Both are testing frameworks, annotations @Test @Before @After, assertions, test execution.
+**Giống nhau:** Both are testing frameworks, dùng annotation (@Test, setup/teardown), assertions, test execution.
 
 **Khác nhau:**
 
 - TestNG có dependency test (dependsOnMethods), JUnit không
 - TestNG có parallel execution built-in, JUnit limited
-- TestNG có grouping @Test(groups), JUnit có @Category
-- TestNG có parametrization @DataProvider, JUnit có @ParameterizedTest
+- TestNG có grouping @Test(groups), JUnit 5 có @Tag (JUnit 4 là @Category)
+- TestNG có parametrization @DataProvider, JUnit 5 có @ParameterizedTest
 - TestNG có rich HTML report, JUnit basic
-- TestNG dùng @BeforeMethod, JUnit dùng @BeforeEach
+- TestNG dùng @BeforeMethod, JUnit 5 dùng @BeforeEach (JUnit 4 là @Before)
 
 **Preference:** TestNG cho automation testing vì features phong phú hơn.
 
@@ -1452,7 +1576,8 @@ method.invoke(objectInstance);
 
 # Trang 16 — Bổ sung: Platform & Tools
 
-## Cách xác định locator cho web, mobile nên bắt như thế nào để khi hệ thống có thay đổi về UI thì locator không bị chết? (chi tiết)
+## Cách xác định locator cho web, mobile nên bắt như thế nào để khi hệ thống có thay đổi về UI thì locator không bị chết?
+<!-- id: cach-xac-dinh-locator-cho-web-mobile-nen-bat-nhu-the-nao-de-khi-he-thong-co-thay -->
 
 **Best practices:**
 
@@ -1464,7 +1589,8 @@ method.invoke(objectInstance);
 
 **Example:** `By loginButton = By.cssSelector("button[data-testid='login-btn']");`
 
-## Dự án dùng platform gì, em có biết gì về nó không?
+## Dự án dùng framework automation gì, em có biết gì về nó không?
+<!-- id: du-an-dung-platform-gi-em-co-biet-gi-ve-no-khong -->
 
 **Example answer:** Dự án sử dụng Serenity BDD framework.
 
@@ -1516,7 +1642,8 @@ assertEquals(dbBalance, response.jsonPath().getDouble("balance"));
 
 **Decision factors:** Client requirement, team skill, project needs.
 
-## Quy trình automation test khi bắt đầu trong dự án (chi tiết)
+## Quy trình automation test khi bắt đầu trong dự án?
+<!-- id: quy-trinh-automation-test-khi-bat-dau-trong-du-an-chi-tiet -->
 
 **Process:**
 
@@ -1535,7 +1662,8 @@ assertEquals(dbBalance, response.jsonPath().getDouble("balance"));
 13. Maintenance — update scripts, fix failures
 14. Handover — documentation, knowledge transfer
 
-## Làm sao biết 1 API trả ra có đúng không? Làm sao biết DB có lưu đúng không? (kèm code)
+## Làm sao biết 1 API trả ra có đúng không? Làm sao biết DB có lưu đúng không?
+<!-- id: lam-sao-biet-1-api-tra-ra-co-dung-khong-lam-sao-biet-db-co-luu-dung-khong-kem-co -->
 
 **API Response validation:**
 
@@ -1558,6 +1686,7 @@ ResultSet rs = executeQuery(query);
 3. Assertions:
 
 ```java
+assertTrue(rs.next()); // phải có bản ghi
 assertEquals(apiResponse.getString("status"), rs.getString("status"));
 assertEquals(apiResponse.getDouble("amount"), rs.getDouble("amount"));
 ```
@@ -1568,21 +1697,20 @@ assertEquals(apiResponse.getDouble("amount"), rs.getDouble("amount"));
 
 ## Miêu tả dự án gần nhất của bạn, làm về cái gì, làm auto hay cả manual, làm những platform nào?
 
-*(Bản gốc bị cắt mép phải.)*
-
-**Example structure:** Dự án Internet Banking cho một ngân hàng.
+**Ví dụ:** Dự án Internet Banking cho một ngân hàng.
 
 - **Domain:** Banking, Core Banking System
 - **Vai trò:** Tester
-- **Scope:** Manual Testing (design test cases, execute, log bugs), Automation Testing (script developme…)
+- **Scope:** Manual Testing (design test cases, execute, log bugs) và Automation Testing (viết script)
 - **Platform:** Web (Chrome, Firefox), Mobile (Android, iOS), API
 - **Module phụ trách:** Payment, Fund Transfer, Bill Payment
-- **Responsibilities:** Review requirements và test cases từ ngân hàng, design additional test scenarios, D… scripts (Serenity BDD), execute test rounds (Smoke, Sanity, Regression), API testing với RestAssured, Mobi…, bug tracking, reporting, test data management
-- **Achievements:** Automated X% of test cases, reduced reg… days to Z hours, detected N critical bugs before production
+- **Responsibilities:** Review requirements và test cases từ ngân hàng, design additional test scenarios, viết automation scripts (Serenity BDD), execute test rounds (Smoke, Sanity, Regression), API testing với RestAssured, bug tracking, reporting, test data management
+- **Achievements:** Nêu số liệu thật của mình (tỷ lệ case đã auto, thời gian regression giảm được, bug critical tìm ra trước khi lên production)
 
 # Trang 17 — Bổ sung: Dự án & Nghiệp vụ
 
 ## Miêu tả 1 luồng chính trong module của bạn
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 
@@ -1592,132 +1720,168 @@ assertEquals(apiResponse.getDouble("amount"), rs.getDouble("amount"));
 
 **Test focus:** Validation, API integration, balance, … transitions.
 
-## Ví dụ verify tại tk maker xong qua verify tk checker là xong, có cần phải verify ở đâu nữa không?
+## Với giao dịch Maker/Checker, verify trên tài khoản Maker rồi tài khoản Checker là đủ chưa, có cần verify ở đâu nữa không?
+<!-- id: vi-du-verify-tai-tk-maker-xong-qua-verify-tk-checker-la-xong-co-can-phai-verify- -->
 
-*(Bản gốc bị cắt mép phải.)*
+Chưa đủ, không chỉ verify ở Maker/Checker UI!
 
-Không chỉ verify ở Maker/Checker UI!
+**Additional verification points:**
 
-**Additional verification points:** 1. Database — transaction record cre… correctly, timestamp recorded, 2. Account Balance — query balance table, verify deduction correct, 3. Core… check transaction in core system, balance synchronized, 4. Audit Trail — all actions logged, user info record… … payment confirmation from provider, reconciliation report, 6. Notification — Email/SMS sent, content correc… … appears in reports, summary statistics updated.
+1. Database — transaction record được tạo đúng, timestamp recorded
+2. Account Balance — query balance table, verify deduction correct
+3. Core banking — check transaction in core system, balance synchronized
+4. Audit Trail — all actions logged, có thông tin user
+5. Bên thứ 3 — payment confirmation from provider, reconciliation report
+6. Notification — Email/SMS sent, content correct
+7. Report — giao dịch xuất hiện trong báo cáo, số tổng hợp được cập nhật
 
 **Why important:** UI có thể hiển thị sai, phải verify ở source system.
 
-## Các framework là bạn tự học ah, nếu phải học framework mới thì bạn có oke không?
+## Các framework automation là bạn tự học à? Nếu phải học framework mới thì bạn có ok không?
+<!-- id: cac-framework-la-ban-tu-hoc-ah-neu-phai-hoc-framework-moi-thi-ban-co-oke-khong -->
 
-*(Bản gốc bị cắt mép phải.)*
+Có, em tự học các framework, ví dụ Serenity, Appium, RestAssured.
 
-**Answer:** Có, em tự học các framework.
+**Learning approach:**
 
-**Learning approach:** 1. Official documentation — đọc docs, 2. Online c… Pluralsight, 3. Practice projects — hands-on coding, 4. Community — forums, Stack Overflow, 5. Code review … and error — experiment and learn.
+1. Official documentation — đọc docs
+2. Online courses — ví dụ Pluralsight
+3. Practice projects — hands-on coding
+4. Community — forums, Stack Overflow
+5. Code review
+6. Trial and error — experiment and learn
 
-**Nếu học framework mới:** Hoàn toàn OK! Em sẵn sàng học framework mớ… core concepts, compare with known frameworks, hands-on practice, build sample project, apply to rea… when needed.
+**Nếu học framework mới:** Hoàn toàn OK! Em sẵn sàng học: nắm core concepts, compare with known frameworks, hands-on practice, build sample project rồi apply vào dự án thật.
 
-**Examples:** Đã tự học Serenity, Appium, RestAssured.
-
-**Attitude:** Technology changes fast, con… essential.
+**Attitude:** Technology changes fast, continuous learning is essential.
 
 ## Dự án chỉ auto trên UI ah, bạn có kinh nghiệm test auto API không?
 
-*(Bản gốc bị cắt mép phải.)*
+Không chỉ UI, có cả API automation.
 
-**Answer:** Không chỉ UI, có cả API automation.
+**API Automation experience:**
 
-**API Automation experience:** Framework RestAssured với Se…, functional, performance, security; coverage CRUD operations, authentication, error handling; validation S… body, schema validation, performance thresholds; integration DB validation, UI–API correlation; reporting S… reports.
+- Framework: RestAssured với Serenity
+- Test types: functional, performance, security
+- Coverage: CRUD operations, authentication, error handling
+- Validation: status code, response body, schema, performance thresholds
+- Integration: DB validation, đối chiếu dữ liệu UI và API
 
-**Example:** `given().header("Authorization", token).contentType(ContentType.JSON).body(requestBody).when().post("/api/payment").then().statusC…` … `equalTo("SUCCESS")).time(lessThan(2000L));`
+**Example:**
 
-**Benefits:** Faster than UI tests, more stable, better coverage …
+```java
+given()
+  .header("Authorization", token)
+  .contentType(ContentType.JSON)
+  .body(requestBody)
+.when()
+  .post("/api/payment")
+.then()
+  .statusCode(200)
+  .body("status", equalTo("SUCCESS"))
+  .time(lessThan(2000L));
+```
+
+**Benefits:** Faster than UI tests, more stable
 
 ## Dự án auto Mobile đang làm cần sử dụng những tool, framework nào?
 
-*(Bản gốc bị cắt mép phải.)*
-
 **Tools & Framework:**
 
-- **Core:** Appium — cross-platform automation, Serenity BDD — test framework và reporting, … language, TestNG — test runner
-- **Mobile specific:** Android Studio, Android SDK, Emulator, Xcode, iOS Simulat… … Desktop Inspector for locators, UIAutomatorViewer (Android), Node.js — Appium dependency
-- **Additional:** M… version control, Jenkins CI/CD, BrowserStack/Sauce Labs — cloud devices
-- **Configuration:** Desired Capabil… … Object Model for structure, test data Excel/JSON files
-- **Execution:** Local devices, real devices/emulators, … device coverage
+- **Core:** Appium — cross-platform automation, Serenity BDD — test framework và reporting, Java — programming language, TestNG — test runner
+- **Mobile specific:** Android Studio, Android SDK, Emulator; Xcode, iOS Simulator; Appium Inspector và UIAutomatorViewer (Android) để lấy locator; Node.js — Appium dependency
+- **Additional:** Maven — build, Git — version control, Jenkins — CI/CD, BrowserStack/Sauce Labs — cloud devices
+- **Configuration:** Desired Capabilities, Page Object Model for structure, test data Excel/JSON files
+- **Execution:** Chạy trên real devices/emulators ở local, hoặc cloud để tăng device coverage
 
-## Dự án đang làm build theo mô hình nào, miêu tả về cách tổ chức source code?
-
-*(Bản gốc bị cắt mép phải.)*
+## Dự án automation đang làm build theo mô hình nào? Miêu tả cách tổ chức source code
+<!-- id: du-an-dang-lam-build-theo-mo-hinh-nao-mieu-ta-ve-cach-to-chuc-source-code -->
 
 **Build model:** Maven project với Page Object Model + BDD pattern.
 
 **Source code organization:**
 
-- src/main/jav… Objects cho UI elements and actions), models (Data models, POJOs), utils (Helper classes DB, API, File ha…), … (Configuration readers), constants (Static values)
-- src/test/java chứa tests (Test classes), steps (BDD ste…), … (TestNG/Cucumber runners)
-- src/test/resources chứa features (Gherkin feature files), testdata (Excel, JSO…), … (properties)
+- src/main/java: pages (Page Objects cho UI elements and actions), models (Data models, POJOs), utils (Helper classes DB, API, File handler), config (Configuration readers), constants (Static values)
+- src/test/java: tests (Test classes), steps (BDD step definitions), runners (TestNG/Cucumber runners)
+- src/test/resources: features (Gherkin feature files), testdata (Excel, JSON), config (properties)
 - Root: pom.xml (dependencies, plugins), serenity.properties (Serenity config)
 
-**Advantages:** Cl… concerns, reusability, easy maintenance, scalability
+**Advantages:** Clear separation of concerns, reusability, easy maintenance, scalability
 
-## Kinh nghiệm sử dụng core banking không?
+## Bạn có kinh nghiệm test core banking không?
+<!-- id: kinh-nghiem-su-dung-core-banking-khong -->
 
-*(Bản gốc bị cắt mép phải.)*
+Có, em có kinh nghiệm test core banking system.
 
-**Answer:** Có, có kinh nghiệm test core banking system.
+**Understanding:** Core banking là hệ thống xử lý tập trung của ngân hàng: account management, transaction processing, real-time processing, tích hợp với các kênh như Internet Banking, ATM.
 
-**Understanding:** Core banking — centralized system, … core, real-time processing, account management, transaction processing, integration with channels (In… ATM).
+**Testing focus:**
 
-**Testing focus:** Account operations (create, update, close), transaction processing (debit, credit, trans…), … management, real-time updates, integration testing (channel to core), data consistency across systems, … volume, concurrent users, security (access control, encryption).
+- Account operations (create, update, close)
+- Transaction processing (debit, credit, transfer), real-time updates
+- Integration testing (channel to core), data consistency across systems
+- Performance (volume, concurrent users)
+- Security (access control, encryption)
 
-**Challenges:** Complex business rules, multi… … sensitivity, high availability requirement.
+**Challenges:** Complex business rules, data sensitivity, high availability requirement.
 
-**Domain knowledge:** Banking operations, regulatory compliance …
+**Domain knowledge:** Banking operations, regulatory compliance.
 
-## Sao không làm cả 3 platform mà chỉ làm 2 web và android?
-
-*(Bản gốc bị cắt mép phải.)*
+## Sao dự án automation không làm cả 3 platform (web, Android, iOS) mà chỉ làm web và Android?
+<!-- id: sao-khong-lam-ca-3-platform-ma-chi-lam-2-web-va-android -->
 
 **Reasons:**
 
 1. Project scope — client requirement chỉ cần Web và Android, iOS không trong scope hiện tại
-2. … required cho iOS testing, team không có Mac
-3. Priority — Web và Android cover majority users, iOS lower p…
-4. … focus on critical platforms first, iOS planned for next phase
-5. Complexity — iOS automation phức tạp hơn …
+2. Resource — cần máy Mac cho iOS testing, team không có Mac
+3. Priority — Web và Android cover majority users, iOS lower priority
+4. Phạm vi từng giai đoạn — focus on critical platforms first, iOS planned for next phase
+5. Complexity — iOS automation phức tạp hơn
 6. Business decision — cost-benefit analysis
 
-**Capability:** Em có kiến thức về iOS automation (Appium, XCUIT…) … nếu project cần, framework đã support iOS chỉ cần config.
+**Capability:** Em có kiến thức về iOS automation (Appium, XCUITest), nếu project cần thì framework đã support iOS, chỉ cần config.
 
-**Future:** Plan to add iOS automation in upcomin…
+**Future:** Plan to add iOS automation in upcoming phase.
 
-## Về việc lead team
-
-*(Bản gốc bị cắt mép phải.)*
+## Khi lead team test, em phụ trách những việc gì và gặp khó khăn gì?
+<!-- id: ve-viec-lead-team -->
 
 **Team Lead responsibilities:**
 
 - **Planning:** Sprint planning, task allocation, estimate effort, timeline, risk assessment
-- **Technical:** Framework setup và maintenance, code review, resolve technical issues, mentor … best practices enforcement
-- **Coordination:** Daily standup, communication với Dev, BA, PM, test strategy d… … reporting
-- **Quality:** Review test cases, monitor automation coverage, defect analysis, process improveme… … execution status, metrics (pass rate, coverage), risk và issues, recommendations
+- **Technical:** Framework setup và maintenance, code review, resolve technical issues, mentor member, best practices enforcement
+- **Coordination:** Daily standup, communication với Dev, BA, PM
+- **Quality:** Review test cases, monitor automation coverage, defect analysis, process improvement
+- **Reporting:** Execution status, metrics (pass rate, coverage), risk và issues, recommendations
 
-**Challenges faced:** Time … prioritization, skill gap (training, pair programming), tool issues (research workarounds).
+**Challenges faced:** Time management (prioritization), skill gap (training, pair programming), tool issues (research workarounds).
 
-**Leadership style:** C… supportive, hands-on
+**Leadership style:** Supportive, hands-on
 
 # Trang 18 — Bổ sung: Dự án & Nghiệp vụ
 
-## Về các round test, phase test, kỹ thuật test, môi trường test
+## Kể các round test, phase test, kỹ thuật test và môi trường test thường có trong dự án
+<!-- id: ve-cac-round-test-phase-test-ky-thuat-test-moi-truong-test -->
 
-*(Bản gốc bị cắt mép phải.)*
+**Test Rounds:**
 
-**Test Rounds:** 1. Smoke Test — critical paths, build stability, 2. Sanity Test — specific fix verification, 3. Functio… testing, 4. Integration Test — module interactions, 5. Regression Test — ensure no side effects, 6. UAT — user ac…
+1. Smoke Test — critical paths, build stability
+2. Sanity Test — specific fix verification
+3. Functional Test — kiểm tra từng chức năng
+4. Integration Test — module interactions
+5. Regression Test — ensure no side effects
+6. UAT — user acceptance
 
-**Phases:** Phase 1 Unit testing (Dev), Phase 2 System testing (QA), Phase 3 Integration testing, Phase 4 UA… … Production verification.
+**Phases:** Unit testing (Dev) → Integration testing → System testing (QA) → UAT → Production verification.
 
-**Test Techniques:** Equivalence Partitioning, Boundary Value Analysis, Decision Tab… … Use Case Testing.
+**Test Techniques:** Equivalence Partitioning, Boundary Value Analysis, Decision Table, State Transition, Use Case Testing.
 
-**Test Environments:** DEV — development testing, SIT — System Integration Test, UAT — User A…, STAGING — pre-production, PRODUCTION — live (limited test).
+**Test Environments:** DEV — development testing, SIT — System Integration Test, UAT — User Acceptance Test, STAGING — pre-production, PRODUCTION — live (limited test).
 
-**Environment config:** DB, API endpoints, test ac… … mỗi environment.
+**Environment config:** DB, API endpoints, test accounts khác nhau cho mỗi environment.
 
 ## Mô tả chi tiết 1 luồng giao dịch theo lô mà bạn làm auto (chi tiết)
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 
@@ -1730,6 +1894,7 @@ Không chỉ verify ở Maker/Checker UI!
 - **Framework:** Data-driven from Excel, dynamic verification based on count.
 
 ## Trong dự án ngoài việc viết script thì em còn làm gì không? (chi tiết)
+<!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
 

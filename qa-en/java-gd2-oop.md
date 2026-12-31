@@ -22,7 +22,7 @@ A constructor has three characteristics: its name matches the class name exactly
 
 ## What problem does encapsulation with `private` plus getters/setters solve, and how does a setter differ from a getter in terms of protecting data?
 
-When fields are left open, any piece of code can assign meaningless values — for example, a negative runtime or `ketQua = "abcxyz"`. Making a field `private` means only code inside the class can access it; outside code is forced to go through methods, and methods can validate: the setter for the runtime throws an `IllegalArgumentException` as soon as it receives a negative value, instead of letting bad data flow on and cause errors elsewhere. The naming convention is `getTenField()` / `setTenField()`, and booleans usually use `isDaFix()`. A field with only a getter and no setter is read-only after initialization.
+When fields are left open, any piece of code can assign meaningless values — for example, a negative runtime or `ketQua = "abcxyz"`. Making a field `private` means only code inside the class can access it; outside code is forced to go through methods, and methods can validate: the setter for the runtime throws an `IllegalArgumentException` as soon as it receives a negative value, instead of letting bad data flow on and cause errors elsewhere. The naming convention is `getFieldName()` / `setFieldName()`, and booleans usually use `isFixed()`. A field with only a getter and no setter is read-only after initialization.
 
 ## Why is generating getters/setters for every field the wrong approach, and how does a Page Object apply encapsulation?
 
@@ -38,7 +38,7 @@ Pages like LoginPage and SearchPage all need the common operations `click`, `typ
 
 Constructors are not inherited, so the subclass must have its own constructor and call `super(...)` inside it so the superclass part gets initialized — for example, `super(driver)` in LoginPage calls the BasePage constructor. `super(...)` must be the first statement in the constructor. If you don't write it, Java automatically inserts a no-argument `super()`, and if the superclass has no empty constructor, you get a compile error — a very common mistake when first writing BasePage. Beyond constructors, `super` is also used to call a superclass method, for example `super.waitForLoad()` when you want to do the parent's part first and then add your own.
 
-## How do override and overload differ — this is a classic interview question that needs a clear distinction?
+## How do overriding and overloading differ in Java?
 
 The two concepts are completely different despite their similar names. Overriding is when a subclass rewrites a superclass method with an identical signature (same name, same parameters) to change its behavior, and which version runs is decided at runtime based on the actual object; you should always add the `@Override` annotation so the compiler catches a mistyped name or wrong parameters. Overloading is having multiple methods with the same name in the same class (or across parent and child) but different parameters — for example, `click(By locator)` and `click(By locator, int timeout)` — to provide convenient calling options, and which version is chosen is decided at compile time based on the arguments passed.
 
@@ -48,7 +48,7 @@ The two concepts are completely different despite their similar names. Overridin
 
 When a variable of the parent type holds an object of the child type, two types exist at once: the declared type is `BasePage`, which decides which methods you are allowed to call; the actual type is `LoginPage`, which decides which version of the method actually runs. So `page.click(locator)` is valid because BasePage has `click`, but `page.enterEmail(...)` is a compile error because BasePage has no such method, even though the actual object does. For an overridden method, the compiler allows the call because the declared type has that method, while at runtime the actual object's version runs — this mechanism is called dynamic dispatch. Remember: the compiler decides what you can call, the runtime decides what runs.
 
-## Why is polymorphism useful in an automation framework — take the example of a method that creates a driver by browser name?
+## Why is polymorphism useful in an automation framework, for example in a method that creates a driver by browser name?
 
 Thanks to polymorphism, a method can return a single parent type while the actual object changes based on conditions: the `createDriver(String browser)` method returns `WebDriver`, but inside it can `return new ChromeDriver()` or `return new FirefoxDriver()` depending on configuration. All the test code afterwards is written against `WebDriver` without needing to know the specific browser, so switching browsers means changing one line of configuration, not the tests. By the same principle, a `BasePage[]` array containing a mix of LoginPage, SearchPage, and DashboardPage can be looped over calling `waitForLoad()` — each page runs its own overridden version with no if statements needed.
 
@@ -60,7 +60,7 @@ A class declared `abstract` cannot be instantiated directly — for example, `ne
 
 ## How does an interface differ in nature from an abstract class, and how can a class combine `extends` with `implements`?
 
-An interface is a pure contract: it only says which methods exist, not how they work. Methods in an interface are automatically `public abstract` and fields are automatically `public static final`, so an interface is not used to hold an object's data. Thanks to that, two classes with no parent-child relationship, like Bug and TestCase, can both `implements Reportable` and be handled uniformly through a method that takes `Reportable[]`. The biggest difference from inheritance is that you can `extends` only one class but `implements` many interfaces, and you can do both at once — for example, `public class LoginPage extends BasePage implements Loadable`.
+An interface is a contract: it mainly says which methods exist, not how they work. Methods without a body are automatically `public abstract`; since Java 8, an interface can also have `default` and `static` methods with bodies. Fields are automatically `public static final`, so an interface is not used to hold an object's data. Thanks to that, two classes with no parent-child relationship, like Bug and TestCase, can both `implements Reportable` and be handled uniformly through a method that takes `Reportable[]`. The biggest difference from inheritance is that you can `extends` only one class but `implements` many interfaces, and you can do both at once — for example, `public class LoginPage extends BasePage implements Loadable`.
 
 ## When do you choose an abstract class and when an interface — what are the decision criteria?
 

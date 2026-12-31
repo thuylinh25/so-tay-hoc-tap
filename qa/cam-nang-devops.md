@@ -13,6 +13,7 @@ Một thay đổi trong Git đi qua ba khu vực. **Working Directory** là nơi
 # Trang 4 — Git: remote, branch và rebase
 
 ## `git fetch` khác `git pull` ở điểm nào?
+<!-- same: cam-nang-git:git-fetch-khac-git-pull-o-diem-nao-va-origin-la-gi -->
 
 Cả hai đều lấy dữ liệu từ remote repository về máy local, nhưng mức độ tác động khác nhau. `git fetch origin` chỉ tải các thay đổi về mà không gộp vào branch đang làm việc, nên bạn có thể xem xét trước khi quyết định. `git pull origin <branch>` thực chất là Fetch + Merge: vừa tải thay đổi về vừa gộp ngay vào branch hiện tại. Để đẩy code lên remote, dùng `git push -u origin <branch>`; các thao tác quản lý remote gồm `git remote -v` để liệt kê và `git remote add origin <url>` để thêm remote mới.
 
@@ -26,9 +27,10 @@ Branch trong Git là một con trỏ (pointer) nhẹ, có thể di chuyển, tr�
 
 Continuous Integration là thực hành DevOps trong đó developer tích hợp code vào một shared repository thường xuyên. Mỗi lần tích hợp sẽ tự động kích hoạt build và test để phát hiện lỗi càng sớm càng tốt, theo luồng: Code Commit → Build → Automated Tests → Feedback. Lợi ích chính của CI là phát hiện lỗi sớm, cải thiện chất lượng code và giảm thời gian, công sức cho việc tích hợp thủ công. Nhờ phản hồi nhanh sau mỗi lần commit, team tăng được năng suất và có thể release thường xuyên với độ tin cậy cao hơn.
 
-## Kiến trúc master-agent của Jenkins gồm những thành phần nào?
+## Kiến trúc controller-agent (trước đây gọi là master-agent) của Jenkins gồm những thành phần nào?
+<!-- id: kien-truc-master-agent-cua-jenkins-gom-nhung-thanh-phan-nao -->
 
-Jenkins là automation server mã nguồn mở, viết bằng Java, hoạt động theo kiến trúc master-agent. **Master** kiểm soát toàn bộ hoạt động: nó chứa Web UI, phần Core, Job Scheduling và Plugins Manager, đồng thời quản lý cấu hình và phân việc. **Agent (Node)** là nơi thực thi các job/build được master giao, giúp phân tải công việc build ra nhiều máy. **Plugin** mở rộng chức năng cho Jenkins như tích hợp SCM, build tools hay notification, còn **Job** là tập hợp các task được định nghĩa để đạt một mục tiêu cụ thể. Toàn bộ cấu hình, dữ liệu job và log của Jenkins được lưu trong thư mục `$JENKINS_HOME`.
+Jenkins là automation server mã nguồn mở, viết bằng Java, hoạt động theo kiến trúc controller-agent (tên cũ là master-agent). **Controller** (trước đây gọi là Master) kiểm soát toàn bộ hoạt động: nó chứa Web UI, phần Core, Job Scheduling và Plugins Manager, đồng thời quản lý cấu hình và phân việc. **Agent (Node)** là nơi thực thi các job/build được controller giao, giúp phân tải công việc build ra nhiều máy. **Plugin** mở rộng chức năng cho Jenkins như tích hợp SCM, build tools hay notification, còn **Job** là tập hợp các task được định nghĩa để đạt một mục tiêu cụ thể. Toàn bộ cấu hình, dữ liệu job và log của Jenkins được lưu trong thư mục `$JENKINS_HOME`.
 
 # Trang 6 — Maven: build lifecycle
 

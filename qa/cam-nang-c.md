@@ -24,7 +24,7 @@ Biến là một vùng nhớ được đặt tên, dùng để lưu trữ dữ l
 
 ## Các hàm nhập dữ liệu trong C gồm những hàm nào? Vì sao nên dùng fgets() thay cho gets()?
 
-Các hàm nhập gồm: `scanf()` đọc dữ liệu có định dạng theo dạng `scanf("format", &var);`, `getchar()` đọc một ký tự, `getch()` đọc một ký tự mà không cần nhấn Enter, `gets()` đọc một dòng (chuỗi) và `fgets()` đọc một dòng an toàn theo dạng `fgets(str, n, stdin);`. Hàm gets() không an toàn nên cần tránh dùng trong C hiện đại, thay vào đó dùng fgets() để đọc một dòng an toàn. Lưu ý khi dùng scanf() phải luôn dùng dấu & trước tên biến, và scanf() dừng đọc khi gặp khoảng trắng (space, tab, xuống dòng).
+Các hàm nhập gồm: `scanf()` đọc dữ liệu có định dạng theo dạng `scanf("format", &var);`, `getchar()` đọc một ký tự, `getch()` đọc một ký tự mà không cần nhấn Enter, `gets()` đọc một dòng (chuỗi) và `fgets()` đọc một dòng an toàn theo dạng `fgets(str, n, stdin);`. Hàm gets() không an toàn vì không giới hạn số ký tự đọc vào, nhập dài hơn mảng là tràn bộ đệm; nó đã bị loại khỏi chuẩn C11, nên thay bằng fgets() vì có tham số `n` giới hạn độ dài. Lưu ý khi dùng scanf() phải dùng dấu & trước tên biến thường (int, float, char...), riêng mảng ký tự đọc bằng `%s` thì không cần &; với `%s`, scanf() dừng đọc khi gặp khoảng trắng (space, tab, xuống dòng).
 
 # Trang 5 — Toán tử và biểu thức
 
@@ -34,7 +34,7 @@ Toán tử là các ký hiệu đặc biệt dùng để thực hiện phép to�
 
 ## Toán tử tăng tiền tố (++a) và hậu tố (a++) khác nhau thế nào?
 
-Cả hai đều là toán tử tăng một đơn vị nhưng khác thời điểm dùng giá trị. Với a++ (hậu tố), giá trị được dùng là giá trị cũ rồi biến mới tăng, ví dụ a = 7 thì a++ cho giá trị dùng là 7 và a thành 8. Với ++a (tiền tố), biến tăng trước rồi mới dùng giá trị mới, ví dụ a thành 9 và giá trị dùng là 9. Tài liệu cũng lưu ý lỗi thường gặp là dùng dấu = thay vì == trong điều kiện.
+Cả hai đều là toán tử tăng một đơn vị nhưng khác thời điểm dùng giá trị. Với a++ (hậu tố), giá trị được dùng là giá trị cũ rồi biến mới tăng, ví dụ a = 7 thì a++ cho giá trị dùng là 7 và a thành 8. Với ++a (tiền tố), biến tăng trước rồi mới dùng giá trị mới, ví dụ a thành 9 và giá trị dùng là 9. Lỗi thường gặp là dùng dấu = thay vì == trong điều kiện.
 
 # Trang 6 — Câu lệnh điều kiện
 

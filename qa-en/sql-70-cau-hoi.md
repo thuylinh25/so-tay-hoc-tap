@@ -1,6 +1,6 @@
 # Trang 1 — Highest salary & duplicate records
 
-## How do you get the second-highest salary of an employee?
+## How do you get the second-highest salary in the employees table?
 
 Take the largest salary among those smaller than the highest salary in the whole table, using a nested MAX with a MAX subquery.
 
@@ -35,7 +35,7 @@ HAVING COUNT(*) > 1;
 
 ## How do you delete duplicate rows?
 
-Use a CTE with ROW_NUMBER to number the rows within each duplicate group, then delete the rows numbered greater than 1.
+Use a CTE with ROW_NUMBER to number the rows within each duplicate group, then delete the rows numbered greater than 1. Deleting directly from the CTE, as below, only works in SQL Server:
 
 ```sql
 WITH CTE AS (
@@ -44,6 +44,16 @@ WITH CTE AS (
   FROM table_name
 )
 DELETE FROM CTE WHERE row_num > 1;
+```
+
+In MySQL, self-join the table and keep the row with the smallest id:
+
+```sql
+DELETE t1
+FROM table_name t1
+JOIN table_name t2
+  ON t1.column_name = t2.column_name
+ AND t1.id > t2.id;
 ```
 
 ## How do you get the records common to two tables?
@@ -133,12 +143,12 @@ LIMIT 1;
 
 ## How do you display all employees who have worked at the company for more than 5 years?
 
-Filter employees whose number of days from their joining date to today is greater than 1825 days (5 years).
+Filter employees whose joining date is earlier than "today minus 5 years". Avoid comparing with 1825 days, because that ignores leap years.
 
 ```sql
 SELECT *
 FROM employees
-WHERE DATEDIFF(CURDATE(), join_date) > 1825;
+WHERE join_date < DATE_SUB(CURDATE(), INTERVAL 5 YEAR);
 ```
 
 ## How do you write a query to delete all data in a table while keeping the table structure intact?
@@ -170,20 +180,20 @@ Rank salaries within each department using DENSE_RANK, then take the salary with
 ```sql
 SELECT department_id, salary
 FROM (SELECT department_id, salary,
-DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rank
+DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS salary_rank
 FROM employees) AS ranked_salaries
-WHERE rank = 2;
+WHERE salary_rank = 2;
 ```
 
 # Trang 8 — Employees in both departments
 
 ## How do you find employees who work in both departments 101 and 102?
 
-Filter employees belonging to departments 101 and 102, group by employee, and keep those with a full 2 distinct departments.
+When an employee can work in several departments, the data must sit in a junction table, for example employee_departments (each row is one employee–department pair). Filter employees belonging to departments 101 and 102, group by employee, and keep those who appear in both departments.
 
 ```sql
 SELECT employee_id
-FROM employees
+FROM employee_departments
 WHERE department_id IN (101, 102)
 GROUP BY employee_id
 HAVING COUNT(DISTINCT department_id) = 2;
@@ -220,7 +230,7 @@ AND YEAR(e.join_date) = YEAR(m.join_date);
 
 # Trang 11 — Salary higher than the manager's
 
-## How to find employees whose salary is higher than their manager's salary?
+## How do you find employees whose salary is higher than their manager's salary?
 
 Join the employees table with itself to pair each employee with their manager, then keep employees whose salary is greater than their manager's salary.
 
@@ -235,14 +245,14 @@ WHERE e.salary > m.salary;
 
 ## How do you find the 3 highest-paid employees in each department?
 
-Rank employees by salary within each department using DENSE_RANK, then take those in the top 3 ranks (rank <= 3).
+Rank employees by salary within each department using DENSE_RANK, then take those in the top 3 ranks (salary_rank <= 3).
 
 ```sql
 SELECT *
 FROM (
   SELECT *,
-  DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rank
+  DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS salary_rank
   FROM employees
 ) AS ranked_employees
-WHERE rank <= 3;
+WHERE salary_rank <= 3;
 ```

@@ -4,7 +4,8 @@
 
 Mỗi biến phải khai báo kiểu trước khi dùng, và kiểu đó không đổi được suốt đời biến: đã khai `int soCase = 177;` thì gán `soCase = "180";` sẽ lỗi biên dịch. Cái giá là phải gõ nhiều hơn, nhưng compiler bắt được lỗi sai kiểu ngay lúc build, thay vì để test đang chạy trên máy thật mới phát hiện.
 
-## Bốn kiểu dữ liệu nào phủ khoảng 90% code automation, và vì sao String viết hoa còn các kiểu kia viết thường?
+## Bốn kiểu dữ liệu nào phủ khoảng 90% code automation bằng Java, và vì sao String viết hoa còn các kiểu kia viết thường?
+<!-- id: bon-kieu-du-lieu-nao-phu-khoang-90-code-automation-va-vi-sao-string-viet-hoa-con -->
 
 Bốn kiểu hay dùng nhất là `int` (số nguyên), `double` (số thực), `boolean` (chỉ `true`/`false`) và `String` (chuỗi ký tự). Java có 8 kiểu nguyên thủy gồm byte, short, int, long, float, double, char, boolean, nhưng trong automation thực tế chỉ cần thêm đôi khi `long` và `char`. String viết hoa vì nó không phải kiểu nguyên thủy mà là một class, còn int, double, boolean là primitive nên viết thường.
 
@@ -39,7 +40,8 @@ Lỗi này không báo lỗi gì cả, chương trình chỉ đơn giản là kh
 
 Vì `==` so sánh địa chỉ — hai biến có trỏ vào cùng một object không — còn `.equals()` so sánh nội dung. Hai literal giống nhau được Java tái sử dụng chung một object trong string pool nên `==` tình cờ ra `true`, nhưng text lấy từ màn hình bằng `getText()` hay tạo bằng `new String(...)` là object khác nên `==` ra `false` dù nội dung giống hệt. Quy tắc an toàn là luôn dùng `.equals()` cho String, kèm các biến thể hữu ích như `equalsIgnoreCase()` và `trim().equals(...)` để bỏ khoảng trắng trước khi so.
 
-## Khi dùng split() để cắt chuỗi cần lưu ý gì về ký tự đặc biệt, và parseInt() có rủi ro gì?
+## Khi dùng split() để cắt chuỗi trong Java cần lưu ý gì về ký tự đặc biệt, và Integer.parseInt() có rủi ro gì?
+<!-- id: khi-dung-split-de-cat-chuoi-can-luu-y-gi-ve-ky-tu-dac-biet-va-parseint-co-rui-ro -->
 
 Tham số của `split()` là regular expression chứ không phải chuỗi thường, nên các ký tự có ý nghĩa đặc biệt trong regex phải escape: `"a.b.c".split(".")` là sai vì dấu chấm nghĩa là "ký tự bất kỳ", phải viết `"a.b.c".split("\\.")`. Còn `Integer.parseInt(s)` sẽ ném `NumberFormatException` lúc chạy nếu chuỗi không phải số, ví dụ dữ liệu đọc từ Excel/JSON bị trống hoặc dính khoảng trắng, nên cần `.trim()` trước khi chuyển đổi.
 
@@ -75,7 +77,8 @@ Dùng `while` khi không biết trước số lần lặp, điển hình là mô
 
 Array có kích thước cố định: đã tạo 3 phần tử thì không thêm được phần tử thứ tư, cần danh sách thay đổi được thì phải dùng ArrayList. Khi tạo bằng `new`, các phần tử mang giá trị mặc định theo kiểu: số nguyên và số thực là `0`, `boolean` là `false`, còn `String` và mọi object là `null` — vì vậy `new String[3]` tạo ra 3 ô null chứ không phải 3 chuỗi rỗng, và gọi method trên các ô đó sẽ ném NullPointerException.
 
-## Lỗi off-by-one kinh điển khi lặp array là gì, và vì sao in array trực tiếp lại ra ký tự vô nghĩa?
+## Lỗi off-by-one kinh điển khi lặp array trong Java là gì, và vì sao in array trực tiếp lại ra ký tự vô nghĩa?
+<!-- id: loi-off-by-one-kinh-dien-khi-lap-array-la-gi-va-vi-sao-in-array-truc-tiep-lai-ra -->
 
 Vị trí hợp lệ của array 3 phần tử là 0, 1, 2, và phần tử cuối luôn ở vị trí `length - 1`. Viết điều kiện vòng lặp là `i <= devices.length` sẽ crash ở lần lặp cuối bằng `ArrayIndexOutOfBoundsException`; đúng phải là `i < devices.length`. Còn `System.out.println(devices)` in ra dạng `[Ljava.lang.String;@1b6d3586` vì đó là cách hiển thị mặc định của object array; muốn in nội dung phải dùng `Arrays.toString(devices)`. Lưu ý thêm: `length` của array là thuộc tính không có ngoặc, còn `length()` của String là method có ngoặc.
 

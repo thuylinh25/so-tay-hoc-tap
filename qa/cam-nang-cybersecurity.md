@@ -13,6 +13,7 @@ CIA Triad là nền tảng của Information Security, đảm bảo hệ thống
 # Trang 3 — Nền tảng Networking cho Security
 
 ## TCP và UDP khác nhau như thế nào?
+<!-- same: cam-nang-mang-may-tinh:tcp-khac-udp-o-nhung-diem-nao-va-khi-nao-nen-chon-udp -->
 
 TCP là giao thức có kết nối (connection-oriented) và đáng tin cậy: nó có cơ chế ACK và truyền lại (retransmission) nên dữ liệu đến nơi đầy đủ, nhưng vì vậy chậm hơn, với header 20–60 bytes; TCP dùng cho Web, Email, File Transfer, SSH, HTTPS. UDP thì không kết nối (connectionless) và không đảm bảo độ tin cậy, nhưng nhanh hơn với header chỉ 8 bytes; UDP dùng cho DNS, VoIP, Streaming, Gaming. Cách ghi nhớ nhanh: TCP = Reliable, UDP = Fast.
 
@@ -44,7 +45,7 @@ Cả IDS và IPS đều giám sát traffic mạng nhưng mức độ can thiệp
 
 ## SQL Injection là gì và phòng ngừa bằng cách nào?
 
-SQL Injection là kiểu tấn công trong đó attacker chèn các lệnh SQL độc hại vào input của ứng dụng web, ví dụ chuỗi `' OR 1=1 --`, để truy cập hoặc thao túng dữ liệu trong database. Nếu ứng dụng validation yếu, request độc hại đi qua application và khiến database bị xâm phạm, dẫn đến rò rỉ dữ liệu (data breach). Cách phòng ngừa chính là dùng parameterized queries và input validation. SQL Injection thuộc nhóm Injection, đứng thứ 3 trong OWASP Top 10 (2021), sau Broken Access Control và Cryptographic Failures.
+SQL Injection là kiểu tấn công trong đó attacker chèn các lệnh SQL độc hại vào input của ứng dụng web, ví dụ chuỗi `' OR 1=1 --`, để truy cập hoặc thao túng dữ liệu trong database. Nếu ứng dụng validation yếu, request độc hại đi qua application và khiến database bị xâm phạm, dẫn đến rò rỉ dữ liệu (data breach). Cách phòng ngừa chính là dùng parameterized queries và input validation. SQL Injection thuộc nhóm Injection, đứng thứ 5 trong OWASP Top 10 bản 2025 (ở bản 2021 nhóm này đứng thứ 3).
 
 # Trang 10 — Cloud Security
 

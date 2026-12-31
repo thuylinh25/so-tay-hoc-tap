@@ -2,7 +2,7 @@
 
 ## What is HTML, and is HTML a programming language?
 
-HTML (HyperText Markup Language) is the standard markup language used to create the structure of web pages and tell the browser what content to display. The page states clearly that HTML is not a programming language. HTML works together with CSS and JavaScript to build websites, and HTML5 is the latest version.
+HTML (HyperText Markup Language) is the standard markup language used to create the structure of web pages and tell the browser what content to display. HTML is not a programming language. HTML works together with CSS and JavaScript to build websites, and HTML5 is the latest version.
 
 ## In the basic HTML document structure, what role does each part — `<!DOCTYPE html>`, `<head>`, and `<body>` — play?
 
@@ -16,7 +16,7 @@ Block elements take up the full width and start on a new line, for example `<div
 
 # Trang 3 — HTML Attributes
 
-## How are HTML attributes written? Distinguish `id` and `class`, and what is a boolean attribute?
+## How are HTML attributes written? How do `id` and `class` differ, and what is a boolean attribute?
 
 Attributes provide additional information about an element and are written in the opening tag as `name="value"` pairs, for example `<a href="https://example.com" target="_blank">`. The `id` attribute is a unique identifier for one element, while `class` defines a shared class name used for styling or JavaScript processing. A boolean attribute has no value — its mere presence already represents "true", for example `checked` in `<input type="checkbox" checked>`; others include `disabled`, `required`, and `readonly`.
 
@@ -24,7 +24,7 @@ Attributes provide additional information about an element and are written in th
 
 ## How many heading levels are there in HTML, and how does the `<b>` tag differ from the `<strong>` tag?
 
-HTML has 6 heading levels, from `<h1>` as the largest heading to `<h6>` as the smallest, and the page advises using headings in the correct hierarchical order. The `<b>` tag only makes text bold visually, while `<strong>` indicates text that is important semantically. Similarly, `<i>` only makes text italic visually, while `<em>` is emphasized text with semantic meaning.
+HTML has 6 heading levels, from `<h1>` as the largest heading to `<h6>` as the smallest, and you should use headings in the correct hierarchical order. The `<b>` tag only makes text bold visually, while `<strong>` indicates text that is important semantically. Similarly, `<i>` only makes text italic visually, while `<em>` is emphasized text with semantic meaning.
 
 # Trang 5 — HTML Links & Navigation
 
@@ -36,7 +36,7 @@ The `<a>` tag defines a hyperlink for linking from one page to another, with the
 
 ## Which attributes does the `<img>` tag need, and what does `loading="lazy"` do?
 
-The `<img>` tag is an empty (self-closing) tag used to embed an image, where `src` specifies the path to the image and `alt` provides alternative text for the image — both are required according to the table on the page; `width` and `height` set the dimensions but are not required. The `loading="lazy"` attribute improves page load speed because the browser only loads the image when it is about to appear in the viewport. When you need to group an image with a caption, the page uses `<figure>` with `<figcaption>` to write the caption for the image.
+The `<img>` tag is an empty (self-closing) tag used to embed an image, where `src` specifies the path to the image and `alt` provides alternative text for the image — both are required; `width` and `height` set the dimensions but are not required. The `loading="lazy"` attribute improves page load speed because the browser only loads the image when it is about to appear in the viewport. When you need to group an image with a caption, use `<figure>` with `<figcaption>` to write the caption for the image.
 
 # Trang 7 — HTML Lists
 
@@ -60,7 +60,7 @@ The `radio` input type lets you choose one out of many options (a single choice)
 
 ## How do `localStorage` and `sessionStorage` differ?
 
-Both are browser-side data storage APIs with operations such as `setItem`, `getItem`, `removeItem`, and `clear`. The difference is that `localStorage` stores data with no expiry (stored permanently), suitable for storing user preferences, theme, and language. By contrast, `sessionStorage` is like `localStorage`, but the data is deleted when the tab closes, so it suits data that only lives for the current session, such as a shopping cart. The page also notes that some APIs need HTTPS to work correctly.
+Both are browser-side data storage APIs with operations such as `setItem`, `getItem`, `removeItem`, and `clear`. The difference is that `localStorage` stores data with no expiry (stored permanently), suitable for storing user preferences, theme, and language. By contrast, `sessionStorage` is like `localStorage`, but the data is deleted when the tab closes, so it suits data that only lives for the current session, such as a shopping cart. Note that some browser APIs need HTTPS to work correctly.
 
 # Trang 11 — Semantic HTML Elements
 

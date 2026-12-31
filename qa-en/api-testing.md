@@ -10,7 +10,7 @@ Sending requests to an API and verifying the responses, without needing the UI. 
 
 ## How does a payload differ from request sample data?
 
-The payload is the structure (schema) of the input data; request sample data is the actual data filled into that structure.
+The payload is the actual data being sent, usually in the request body; request sample data is example data (often in the API docs) that illustrates what the payload should look like. The structure and data types of the payload are called the schema.
 
 ## What is a path variable in an API?
 
@@ -106,7 +106,7 @@ The endpoint, the method, the request params/body, the expected status code, and
 
 ## How do you chain multiple requests into an end-to-end flow in Postman?
 
-In the Tests tab, save a value from the response into a variable, then use `{{variable}}` in the next request; run the whole collection with the Collection Runner.
+In Scripts > Post-response (the Tests tab in older versions), save a value from the response into a variable, then use `{{variable}}` in the next request; run the whole collection with the Collection Runner.
 
 ## When do you use a pre-request script in Postman?
 
@@ -137,7 +137,7 @@ Injection (e.g. SQL Injection), XSS, broken authentication/authorization, and se
 
 ## How do you test an API for broken authorization?
 
-Call the API with no token, with an expired token, with a user who lacks permissions, or change the ID to another user's resource.
+Log in as a user who lacks permissions and call an API meant for a higher role, or change the ID to another user's resource; the API must refuse, usually with 403 or 404. Calling with no token or an expired token tests authentication instead, and must return 401.
 
 ## What is an API Gateway?
 

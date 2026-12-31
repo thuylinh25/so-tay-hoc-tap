@@ -32,7 +32,7 @@ Theo RFC 1918, có ba dải IP private: 10.0.0.0/8 (10.0.0.0 – 10.255.255.255)
 
 ## Công thức tính số host khả dụng và số subnet khi chia mạng con là gì?
 
-Nếu h là số bit host còn lại thì số host khả dụng xấp xỉ 2^h − 2, vì phải trừ địa chỉ network và địa chỉ broadcast (hai địa chỉ này không gán được cho host). Nếu b là số bit subnet đã mượn thì số subnet bằng 2^b. Ví dụ với IP 192.168.10.45 và mask /26 (255.255.255.192): network là 192.168.10.0, broadcast là 192.168.10.63, dải khả dụng từ 192.168.10.1 đến 192.168.10.62, tức 62 host khả dụng. Subnet mask/CIDR đánh dấu ranh giới giữa bit network và bit host, ví dụ 255.255.255.0 tương đương /24.
+Nếu h là số bit host còn lại thì số host khả dụng bằng 2^h − 2, vì phải trừ địa chỉ network và địa chỉ broadcast (hai địa chỉ này không gán được cho host). Nếu b là số bit subnet đã mượn thì số subnet bằng 2^b. Ví dụ với IP 192.168.10.45 và mask /26 (255.255.255.192): network là 192.168.10.0, broadcast là 192.168.10.63, dải khả dụng từ 192.168.10.1 đến 192.168.10.62, tức 62 host khả dụng. Subnet mask/CIDR đánh dấu ranh giới giữa bit network và bit host, ví dụ 255.255.255.0 tương đương /24.
 
 # Trang 8 — ARP và Switching
 

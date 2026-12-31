@@ -32,7 +32,7 @@ Under RFC 1918, there are three private IP ranges: 10.0.0.0/8 (10.0.0.0 – 10.2
 
 ## What are the formulas for the number of usable hosts and the number of subnets when subnetting a network?
 
-If h is the number of remaining host bits, the number of usable hosts is approximately 2^h − 2, because you must subtract the network address and the broadcast address (these two addresses cannot be assigned to hosts). If b is the number of borrowed subnet bits, the number of subnets is 2^b. For example, with IP 192.168.10.45 and mask /26 (255.255.255.192): the network is 192.168.10.0, the broadcast is 192.168.10.63, and the usable range runs from 192.168.10.1 to 192.168.10.62, i.e. 62 usable hosts. The subnet mask/CIDR marks the boundary between network bits and host bits; for example, 255.255.255.0 is equivalent to /24.
+If h is the number of remaining host bits, the number of usable hosts is 2^h − 2, because you must subtract the network address and the broadcast address (these two addresses cannot be assigned to hosts). If b is the number of borrowed subnet bits, the number of subnets is 2^b. For example, with IP 192.168.10.45 and mask /26 (255.255.255.192): the network is 192.168.10.0, the broadcast is 192.168.10.63, and the usable range runs from 192.168.10.1 to 192.168.10.62, i.e. 62 usable hosts. The subnet mask/CIDR marks the boundary between network bits and host bits; for example, 255.255.255.0 is equivalent to /24.
 
 # Trang 8 — ARP and Switching
 
@@ -56,13 +56,13 @@ The three-way handshake that establishes a TCP connection consists of: the clien
 
 ## How does DNS resolution of a domain name work, and what record types are there?
 
-DNS is likened to the phone book of the Internet, turning domain names into IP addresses. During resolution, the stub resolver on the device sends a query to a recursive resolver (for example 8.8.8.8); the recursive resolver then asks the root servers, then the TLD servers (such as .com, .org, .net), then the domain's authoritative nameserver; the answer comes back with caching, and finally the result is returned to the stub. DNS normally uses UDP on port 53, while TCP is used for large responses or zone transfers. Common record types: A (IPv4), AAAA (IPv6), CNAME (an alias pointing to another domain), MX (email routing), NS (the nameserver managing the zone), and TXT (text information such as SPF and verification).
+DNS is likened to the phone book of the Internet, turning domain names into IP addresses. During resolution, the stub resolver on the device sends a query to a recursive resolver (for example 8.8.8.8); the recursive resolver then asks the root servers, then the TLD servers (such as .com, .org, .net), then the domain's authoritative nameserver; the recursive resolver caches the answer and finally returns it to the stub resolver. DNS normally uses UDP on port 53, while TCP is used for large responses or zone transfers. Common record types: A (IPv4), AAAA (IPv6), CNAME (an alias pointing to another domain), MX (email routing), NS (the nameserver managing the zone), and TXT (text information such as SPF and verification).
 
 # Trang 13 — HTTP and HTTPS
 
 ## What guarantees does HTTPS provide, and how does HTTP/2 differ from HTTP/1.1?
 
-HTTPS is HTTP running over TLS, providing encryption, integrity (data wholeness), and server authenticity (verifying the server's identity with a digital certificate). In the TLS handshake, the client sends a ClientHello (version, ciphers, random number), the server replies with a ServerHello plus its Certificate, the two sides exchange keys and create session keys, after which the channel is locked down and HTTP is encrypted from then on; however, HTTPS only guarantees that the channel is encrypted and the server's identity is verified — it does not guarantee that the website's content is safe. As for versions, HTTP/1.1 handles one request at a time on a connection (or a few parallel connections), while HTTP/2 supports multiplexing — many requests/responses at once over a single TCP connection — reducing head-of-line blocking.
+HTTPS is HTTP running over TLS, providing encryption, integrity (data is not altered in transit), and server authenticity (verifying the server's identity with a digital certificate). In the TLS handshake, the client sends a ClientHello (version, ciphers, random number), the server replies with a ServerHello plus its Certificate, the two sides exchange keys and create session keys, after which the channel is secured and HTTP is encrypted from then on; however, HTTPS only guarantees that the channel is encrypted and the server's identity is verified — it does not guarantee that the website's content is safe. As for versions, HTTP/1.1 handles one request at a time on a connection (or a few parallel connections), while HTTP/2 supports multiplexing — many requests/responses at once over a single TCP connection — reducing head-of-line blocking.
 
 # Trang 14 — NAT, Firewall, and Proxy
 

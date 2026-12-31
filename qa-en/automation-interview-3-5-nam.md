@@ -4,7 +4,7 @@
 
 Object-Oriented Programming (OOPs) relies on four fundamental principles: **Encapsulation** (wrapping data and methods together inside a class, using private modifiers and public getters/setters), **Inheritance** (acquiring parent properties using extends), **Polymorphism** (performing a single action in different forms via overloading/overriding), and **Abstraction** (hiding internal implementation details using abstract classes or interfaces).
 
-Real-time examples from the guide: encapsulation in POM (keeping locator variables private inside page classes and exposing them via public methods like enterUsername(String user)); inheritance in test frameworks (inheriting a common BaseTest class across all functional test classes to reuse browser setup logic); polymorphism in wrappers (polymorphic action methods that handle both standard WebElements and mobile elements).
+Real-world examples: encapsulation in POM (keeping locator variables private inside page classes and exposing them via public methods like enterUsername(String user)); inheritance in test frameworks (inheriting a common BaseTest class across all functional test classes to reuse browser setup logic); polymorphism in wrappers (polymorphic action methods that handle both standard WebElements and mobile elements); abstraction in Selenium itself (tests call the WebDriver interface without knowing how ChromeDriver or FirefoxDriver implements it).
 
 ## What is Selenium WebDriver, and why do we use it?
 
@@ -13,7 +13,7 @@ Selenium WebDriver is an open-source, robust automation framework designed to va
 ## What is the difference between findElement() and findElements()?
 
 - findElement() returns a single WebElement matching the locator. If the element is absent, it immediately throws a NoSuchElementException.
-- findElements() returns a List<WebElement> matching the locator. If no elements match, it returns an empty list (size 0) without throwing any exception.
+- findElements() returns a `List<WebElement>` matching the locator. If no elements match, it returns an empty list (size 0) without throwing any exception.
 
 ## What is the difference between Implicit Wait and Explicit Wait?
 
@@ -23,7 +23,7 @@ Selenium WebDriver is an open-source, robust automation framework designed to va
 ## What is the difference between GET and POST requests in API testing?
 
 - **GET:** Retrieves resource data from the server. It is safe, idempotent, and appends parameters in the URL query string.
-- **POST:** Submits new data to create a resource on the server. It is non-idempotent and transmits payload data securely inside the HTTP request body.
+- **POST:** Submits new data to create a resource on the server. It is non-idempotent and transmits payload data inside the HTTP request body. The body keeps data out of the URL, but it is only encrypted in transit when HTTPS is used.
 
 # Medium Level Questions (Frameworks & Logic)
 
@@ -70,15 +70,15 @@ Isolation requires a systematic divide-and-conquer approach: 1) Inspect network 
 
 ## Your automation suite contains 500 test cases and takes several hours to execute. How would you reduce the execution time?
 
-Execution time is optimized by: 1) Implementing parallel test execution using TestNG XML thread pools or Maven Surefire plugin, 2) Leveraging Selenium Grid or cloud testing platforms (BrowserStack/SauceLabs), 3) Eliminating unnecessary static sleeps and replacing them with dynamic explicit waits, and 4) Restructuring the suite to run smoke tests on every build and full regression nightly. The guide's example: configuring TestNG XML parallel="tests" thread-count="6" cut execution time from 3 hours to 30 minutes.
+Execution time is optimized by: 1) Implementing parallel test execution using TestNG XML thread pools or Maven Surefire plugin, 2) Leveraging Selenium Grid or cloud testing platforms (BrowserStack/SauceLabs), 3) Eliminating unnecessary static sleeps and replacing them with dynamic explicit waits, and 4) Restructuring the suite to run smoke tests on every build and full regression nightly. For example, configuring TestNG XML parallel="tests" thread-count="6" can cut execution time from 3 hours to 30 minutes.
 
 ## A developer rejects your critical defect and says, "It is working as expected." How would you handle this situation?
 
-Handling developer pushback professionally involves: 1) Re-verifying the ticket requirements against official user stories, acceptance criteria, and Figma design specs, 2) Reproducing the bug consistently and capturing detailed logs, screenshots, and video recordings, and 3) Scheduling a collaborative walkthrough or involving the QA Lead/Product Owner for final clarification. For example, the developer may have referenced an outdated acceptance criteria — sharing the latest signed-off sprint story proves non-compliance.
+Handling developer pushback professionally involves: 1) Re-verifying the ticket requirements against official user stories, acceptance criteria, and Figma design specs, 2) Reproducing the bug consistently and capturing detailed logs, screenshots, and video recordings, and 3) Scheduling a collaborative walkthrough or involving the QA Lead/Product Owner for final clarification. For example, the developer may have referenced an outdated acceptance criterion — sharing the latest signed-off sprint story proves non-compliance.
 
 ## A critical production defect was found that your automation suite failed to catch. As a Senior Automation Test Engineer, what steps would you take for RCA and prevention?
 
-Addressing a production leakage involves: 1) Conducting a thorough Root Cause Analysis (RCA) to understand why the test scenario was missed (e.g., missing test data, boundary condition gap, environment difference), 2) Immediately writing a regression automation script covering the scenario, 3) Updating test coverage matrices, and 4) Presenting learnings in sprint retrospective meetings. The guide's example: production payment gateway timeout edge cases were never simulated in staging, so automated mock stub tests for payment gateway failure states were added into the core regression pack within 24 hours.
+Addressing a production leakage involves: 1) Conducting a thorough Root Cause Analysis (RCA) to understand why the test scenario was missed (e.g., missing test data, boundary condition gap, environment difference), 2) Immediately writing a regression automation script covering the scenario, 3) Updating test coverage matrices, and 4) Presenting learnings in sprint retrospective meetings. For example, if production payment gateway timeout edge cases were never simulated in staging, automated mock stub tests for payment gateway failure states should be added into the core regression pack within 24 hours.
 
 # Managerial Round (Behavioral & Situational)
 
@@ -92,7 +92,7 @@ Guidance: Frame your transition positively around seeking new technical challeng
 
 ## Tell me about a challenging situation you faced in your project and how you handled it.
 
-Guidance (use STAR Method — Situation, Task, Action, Result): Describe a major roadblock — such as a last-minute requirement change before a critical release. Explain how you prioritized critical test scenarios, automated smoke tests overnight, and collaborated with developers to sign off successfully. The guide's scenario: managing a major API schema refactoring 48 hours before production deployment by rapidly updating test assertions, achieving zero production defects upon release through proactive risk assessment and team collaboration.
+Guidance (use STAR Method — Situation, Task, Action, Result): Describe a major roadblock — such as a last-minute requirement change before a critical release. Explain how you prioritized critical test scenarios, automated smoke tests overnight, and collaborated with developers to sign off successfully. For example, managing a major API schema refactoring 48 hours before production deployment by rapidly updating test assertions, achieving zero production defects upon release through proactive risk assessment and team collaboration.
 
 ## How do you handle pressure when there is a tight release deadline?
 

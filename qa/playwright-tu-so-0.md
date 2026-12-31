@@ -33,13 +33,15 @@ Trước hết cài Node.js bản LTS từ nodejs.org, mở PowerShell kiểm tr
 
 # Đủ code để bắt đầu
 
-## Khi nào dùng `const`, khi nào dùng `let`?
+## Trong JavaScript/TypeScript, khi nào dùng `const`, khi nào dùng `let`?
+<!-- id: khi-nao-dung-const-khi-nao-dung-let -->
 
 `const` là biến không đổi giá trị nữa, và là lựa chọn mặc định trong khoảng 95% trường hợp. `let` dùng khi giá trị sẽ được gán lại sau này. Quy tắc thực hành: cứ dùng `const`, chỉ đổi sang `let` khi VS Code báo lỗi vì bạn gán lại giá trị cho biến.
 
-## async/await hoạt động thế nào, và vì sao quên `await` là lỗi số 1 của người mới?
+## Khi viết test Playwright, async/await hoạt động thế nào, và vì sao quên `await` là lỗi số 1 của người mới?
+<!-- id: async-await-hoat-dong-the-nao-va-vi-sao-quen-await-la-loi-so-1-cua-nguoi-moi -->
 
-Mọi thao tác trên trình duyệt đều tốn thời gian (mở trang, chờ trang load lại), nhưng máy tính mặc định ra lệnh xong là chạy tiếp dòng dưới ngay, không chờ. `await` nghĩa là "đứng chờ việc này xong đã rồi mới đi tiếp", và hàm nào chứa `await` thì phải được đánh dấu `async`. Quên `await` khiến test điền dữ liệu khi trang chưa mở xong, dẫn tới test lúc xanh lúc đỏ không rõ lý do. Quy tắc hiệu quả: hễ dòng nào có chữ `page` hoặc `expect` thì phải có `await` đứng đầu.
+Mọi thao tác trên trình duyệt đều tốn thời gian (mở trang, chờ trang load lại), nhưng máy tính mặc định ra lệnh xong là chạy tiếp dòng dưới ngay, không chờ. `await` nghĩa là "đứng chờ việc này xong đã rồi mới đi tiếp", và hàm nào chứa `await` thì phải được đánh dấu `async`. Quên `await` khiến test điền dữ liệu khi trang chưa mở xong, dẫn tới test lúc xanh lúc đỏ không rõ lý do. Quy tắc hiệu quả: hễ dòng nào thao tác trên trang (`page.goto`, `.click()`, `.fill()`) hoặc `expect` một locator thì phải có `await`; riêng dòng chỉ khai báo locator như `const btn = page.getByRole(...)` thì không cần.
 
 # Mổ xẻ một bài test
 
@@ -87,7 +89,7 @@ Locator bền bám vào ý nghĩa và chức năng của element, ví dụ `getB
 
 ## Auto-waiting là gì, và vì sao không nên dùng `waitForTimeout(3000)`?
 
-Trước mỗi hành động, Playwright tự kiểm tra element đã sẵn sàng chưa: đã xuất hiện trong DOM, đang hiển thị, không bị element khác che, đã ngừng chuyển động và không bị disabled; nếu chưa, nó chờ và thử lại, mặc định tới 15–30 giây tuỳ cấu hình. Ngược lại, `waitForTimeout(3000)` là chờ mù theo thời gian cứng: máy nhanh thì phí 3 giây mỗi lần, máy chậm thì 3 giây vẫn không đủ và test vẫn đỏ — vừa chậm hơn vừa không hết flaky. Cách đúng là chờ theo điều kiện, ví dụ chờ thông báo "Lưu thành công" hiện ra bằng một assertion có retry.
+Trước mỗi hành động, Playwright tự kiểm tra element đã sẵn sàng chưa: đã xuất hiện trong DOM, đang hiển thị, không bị element khác che, đã ngừng chuyển động và không bị disabled; nếu chưa, nó chờ và thử lại, mặc định cho đến khi test hết giờ (30 giây), có thể đặt riêng bằng `actionTimeout`. Ngược lại, `waitForTimeout(3000)` là chờ mù theo thời gian cứng: máy nhanh thì phí 3 giây mỗi lần, máy chậm thì 3 giây vẫn không đủ và test vẫn đỏ — vừa chậm hơn vừa không hết flaky. Cách đúng là chờ theo điều kiện, ví dụ chờ thông báo "Lưu thành công" hiện ra bằng một assertion có retry.
 
 ## Cái bẫy lớn nhất khi viết web-first assertion là gì?
 
@@ -95,7 +97,8 @@ Bẫy là lấy giá trị ra trước rồi mới expect: gọi `isVisible()` �
 
 # Debug khi test đỏ
 
-## Khi test đỏ, bạn có những công cụ debug nào và nên dùng theo thứ tự nào?
+## Khi một test Playwright bị đỏ, bạn có những công cụ debug nào và nên dùng theo thứ tự nào?
+<!-- id: khi-test-do-ban-co-nhung-cong-cu-debug-nao-va-nen-dung-theo-thu-tu-nao -->
 
 - UI Mode (`npx playwright test --ui`): công cụ mặc định, cho xem danh sách test, tua lại từng bước và dùng Pick locator; người mới nên dành 90% thời gian ở đây.
 - Chạy bằng mắt thường: `--headed` mở trình duyệt thật để nhìn, `--debug` chạy từng bước một.

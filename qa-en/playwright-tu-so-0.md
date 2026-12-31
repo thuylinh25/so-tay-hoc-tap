@@ -33,13 +33,13 @@ First, install the LTS version of Node.js from nodejs.org, open PowerShell, and 
 
 # Enough Code to Get Started
 
-## When do you use `const`, and when do you use `let`?
+## In JavaScript/TypeScript, when do you use `const`, and when do you use `let`?
 
 `const` is a variable whose value never changes again, and it is the default choice in about 95% of cases. `let` is used when the value will be reassigned later. The practical rule: just use `const`, and only switch to `let` when VS Code reports an error because you reassign the variable's value.
 
-## How does async/await work, and why is forgetting `await` the number one beginner mistake?
+## In a Playwright test, how does async/await work, and why is forgetting `await` the number one beginner mistake?
 
-Every operation on the browser takes time (opening a page, waiting for the page to reload), but by default the computer issues a command and immediately runs the next line without waiting. `await` means "wait for this to finish before moving on," and any function containing `await` must be marked `async`. Forgetting `await` makes the test fill in data before the page has finished opening, leading to tests that pass one run and fail the next for no clear reason. An effective rule: any line containing the word `page` or `expect` must start with `await`.
+Every operation on the browser takes time (opening a page, waiting for the page to reload), but by default the computer issues a command and immediately runs the next line without waiting. `await` means "wait for this to finish before moving on," and any function containing `await` must be marked `async`. Forgetting `await` makes the test fill in data before the page has finished opening, leading to tests that pass one run and fail the next for no clear reason. An effective rule: any line that acts on the page (`page.goto`, `.click()`, `.fill()`) or uses `expect` on a locator needs `await`; a line that only declares a locator, such as `const btn = page.getByRole(...)`, does not.
 
 # Dissecting a Test
 
@@ -87,7 +87,7 @@ A durable locator is anchored to the meaning and function of the element, for ex
 
 ## What is auto-waiting, and why shouldn't you use `waitForTimeout(3000)`?
 
-Before each action, Playwright automatically checks whether the element is ready: present in the DOM, visible, not covered by another element, no longer moving, and not disabled; if not, it waits and retries, by default up to 15–30 seconds depending on configuration. In contrast, `waitForTimeout(3000)` is blind waiting for a fixed duration: on a fast machine it wastes 3 seconds every time, and on a slow machine 3 seconds is still not enough and the test still fails — both slower and no less flaky. The correct way is to wait on a condition, for example waiting for the "Lưu thành công" notification to appear using an assertion with retry.
+Before each action, Playwright automatically checks whether the element is ready: present in the DOM, visible, not covered by another element, no longer moving, and not disabled; if not, it waits and retries, by default until the test times out (30 seconds), or up to a separate limit if you set `actionTimeout`. In contrast, `waitForTimeout(3000)` is blind waiting for a fixed duration: on a fast machine it wastes 3 seconds every time, and on a slow machine 3 seconds is still not enough and the test still fails — both slower and no less flaky. The correct way is to wait on a condition, for example waiting for the "Lưu thành công" notification to appear using an assertion with retry.
 
 ## What is the biggest trap when writing web-first assertions?
 
@@ -95,7 +95,7 @@ The trap is extracting the value first and only then asserting: calling `isVisib
 
 # Debugging When a Test Fails
 
-## When a test fails, what debugging tools do you have, and in what order should you use them?
+## When a Playwright test fails, what debugging tools do you have, and in what order should you use them?
 
 - UI Mode (`npx playwright test --ui`): the default tool, showing the test list, replaying each step, and offering Pick locator; beginners should spend 90% of their time here.
 - Watching with your own eyes: `--headed` opens a real browser so you can look, `--debug` runs one step at a time.
@@ -116,4 +116,4 @@ Without fixtures, every test has to write `const loginPage = new LoginPage(page)
 
 ## Why must you never hardcode URLs, emails, passwords, and real data into test code?
 
-Because the same test suite must run on multiple environments (TEST, STAGING) and must not leak information. The correct approach is to keep URLs and accounts in a `.env.test` file, read them in code via `process.env.*`, and add `.env.*` to `.gitignore` so they are not committed to git. In addition, test data must always be fake data — never copy real customer data into tests, not even names, phone numbers, or CCCD numbers.
+Because the same test suite must run on multiple environments (TEST, STAGING) and must not leak information. The correct approach is to keep URLs and accounts in a `.env.test` file, read them in code via `process.env.*`, and add `.env.*` to `.gitignore` so they are not committed to git. In addition, test data must always be fake data — never copy real customer data into tests, not even names, phone numbers, or national ID numbers.

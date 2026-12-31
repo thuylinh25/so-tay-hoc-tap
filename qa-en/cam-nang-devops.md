@@ -1,6 +1,6 @@
 # Trang 1 — Linux foundations: file permissions
 
-## How does Linux file permissions work, and what does `chmod 755` mean?
+## How do Linux file permissions work, and what does `chmod 755` mean?
 
 Linux assigns permissions to three categories of subjects: user (the owner), group, and other, with three basic permission types: read (r = 4), write (w = 2), and execute (x = 1). Each numeric permission level is the sum of its component permissions, for example rwx = 7, rw- = 6, r-x = 5. The command `chmod 755 file.sh` sets the permissions rwxr-xr-x: the owner can read, write, and execute, while group and other can only read and execute. Similarly, `chmod 644 file.txt` gives rw-r--r--, meaning only the owner can write. Besides `chmod`, the command `chown user:group file.txt` is used to change a file's owner and group.
 
@@ -26,9 +26,9 @@ A branch in Git is a lightweight, movable pointer to a commit; thanks to it, you
 
 Continuous Integration is a DevOps practice in which developers integrate code into a shared repository frequently. Each integration automatically triggers build and test to detect errors as early as possible, following the flow: Code Commit → Build → Automated Tests → Feedback. The main benefits of CI are early error detection, improved code quality, and reduced time and effort for manual integration. Thanks to fast feedback after every commit, the team increases productivity and can release frequently with higher reliability.
 
-## What components make up Jenkins' master-agent architecture?
+## What components make up Jenkins' controller-agent (formerly master-agent) architecture?
 
-Jenkins is an open-source automation server, written in Java, operating on a master-agent architecture. The **Master** controls all activity: it contains the Web UI, the Core, Job Scheduling, and the Plugins Manager, and manages configuration and work assignment. An **Agent (Node)** is where the jobs/builds assigned by the master are executed, distributing build workload across many machines. A **Plugin** extends Jenkins' functionality, such as SCM integration, build tools, or notifications, while a **Job** is a set of defined tasks to achieve a specific goal. All of Jenkins' configuration, job data, and logs are stored in the `$JENKINS_HOME` directory.
+Jenkins is an open-source automation server, written in Java, operating on a controller-agent architecture (formerly called master-agent). The **Controller** (formerly the Master) controls all activity: it contains the Web UI, the Core, Job Scheduling, and the Plugins Manager, and manages configuration and work assignment. An **Agent (Node)** is where the jobs/builds assigned by the controller are executed, distributing build workload across many machines. A **Plugin** extends Jenkins' functionality, such as SCM integration, build tools, or notifications, while a **Job** is a set of defined tasks to achieve a specific goal. All of Jenkins' configuration, job data, and logs are stored in the `$JENKINS_HOME` directory.
 
 # Trang 6 — Maven: build lifecycle
 
@@ -58,7 +58,7 @@ Ansible is an open-source automation tool for configuration management, deployme
 
 ## By what mechanism does Prometheus collect metrics, and what components does the ELK Stack consist of?
 
-Prometheus is an open-source monitoring and alerting toolkit operating on a pull-based model: the Prometheus Server actively scrapes (pulls) metrics from targets/exporters (for example `node_exporter`) on a cycle, stores them in a time-series database, and queries them with the PromQL language. When an alert rule is violated, Prometheus sends the alert to Alertmanager to route notifications to Email, Slack, or PagerDuty; Grafana is often used to query and visualize the data into dashboards. The ELK Stack serves the log side, consisting of three components: **Logstash** collects logs from many sources, parses and filters them; **Elasticsearch** stores and indexes them so logs are searchable; **Kibana** visualizes logs through dashboards and charts. This is the centralized logging model used for tracking application errors, analyzing security events, and auditing systems.
+Prometheus is an open-source monitoring and alerting toolkit operating on a pull-based model: the Prometheus Server actively scrapes (pulls) metrics from targets/exporters (for example `node_exporter`) at regular intervals, stores them in a time-series database, and queries them with the PromQL language. When an alert rule fires, Prometheus sends the alert to Alertmanager to route notifications to Email, Slack, or PagerDuty; Grafana is often used to query and visualize the data into dashboards. The ELK Stack serves the log side, consisting of three components: **Logstash** collects logs from many sources, parses and filters them; **Elasticsearch** stores and indexes them so logs are searchable; **Kibana** visualizes logs through dashboards and charts. This is the centralized logging model used for tracking application errors, analyzing security events, and auditing systems.
 
 # Trang 13 — DevSecOps and shift-left security
 

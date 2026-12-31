@@ -12,7 +12,7 @@ Vì method không static luôn thuộc về một object cụ thể, nên nó bi
 
 ## Constructor có những đặc điểm nhận dạng nào, và điều gì xảy ra với constructor mặc định khi bạn tự viết một constructor có tham số?
 
-Constructor có ba đặc điểm: tên trùng chính xác với tên class, không có kiểu trả về (không phải `void` mà là không có gì cả), và được gọi tự động khi dùng `new`. Nó giải quyết việc object tồn tại ở trạng thái không hoàn chỉnh vì quên gán field khi tạo bằng constructor rỗng rồi gán tay từng field. Nếu class không khai báo constructor nào, Java tự tạo một constructor rỗng không tham số; nhưng ngay khi bạn khai báo một constructor có tham số thì constructor rỗng đó mất đi, nên `new TestCase()` sẽ lỗi biên dịch nếu muốn dùng cả hai dạng thì phải viết cả hai.
+Constructor có ba đặc điểm: tên trùng chính xác với tên class, không có kiểu trả về (không phải `void` mà là không có gì cả), và được gọi tự động khi dùng `new`. Nó giải quyết việc object tồn tại ở trạng thái không hoàn chỉnh vì quên gán field khi tạo bằng constructor rỗng rồi gán tay từng field. Nếu class không khai báo constructor nào, Java tự tạo một constructor rỗng không tham số; nhưng ngay khi bạn khai báo một constructor có tham số thì constructor rỗng đó mất đi, nên `new TestCase()` sẽ lỗi biên dịch; nếu muốn dùng cả hai dạng thì phải viết cả hai.
 
 ## Từ khóa this dùng để làm gì trong constructor, và lỗi thiếu this biểu hiện ra sao?
 
@@ -38,7 +38,8 @@ Các page như LoginPage, SearchPage đều cần các thao tác chung `click`, 
 
 Constructor không được thừa hưởng, nên class con phải có constructor riêng và trong đó gọi `super(...)` để phần của class cha được khởi tạo, ví dụ `super(driver)` trong LoginPage gọi constructor của BasePage. `super(...)` bắt buộc phải là câu lệnh đầu tiên trong constructor. Nếu không viết, Java tự chèn `super()` không tham số, và nếu class cha không có constructor rỗng thì sẽ lỗi biên dịch — đây là lỗi rất hay gặp khi mới viết BasePage. Ngoài constructor, `super` còn dùng để gọi method của cha, ví dụ `super.waitForLoad()` khi muốn làm phần của cha trước rồi thêm phần của mình.
 
-## Override và overload khác nhau thế nào — đây là câu hỏi phỏng vấn kinh điển cần phân biệt rõ?
+## Override và overload trong Java khác nhau thế nào?
+<!-- id: override-va-overload-khac-nhau-the-nao-day-la-cau-hoi-phong-van-kinh-dien-can-ph -->
 
 Hai khái niệm khác hẳn nhau dù tên gần giống. Override là class con viết lại method của class cha với chữ ký giống hệt (cùng tên, cùng tham số) để đổi hành vi, và bản nào chạy được quyết định lúc chạy theo object thật; nên luôn ghi annotation `@Override` để compiler bắt lỗi nếu gõ sai tên hoặc sai tham số. Overload là nhiều method cùng tên trong cùng một class (hoặc cả cha con) nhưng khác tham số, ví dụ `click(By locator)` và `click(By locator, int timeout)`, nhằm có nhiều cách gọi tiện lợi, và việc chọn bản nào được quyết định lúc biên dịch theo tham số truyền vào.
 
@@ -60,7 +61,7 @@ Class khai báo `abstract` thì không tạo được object trực tiếp, ví 
 
 ## Interface khác abstract class ở bản chất nào, và một class có thể kết hợp extends với implements ra sao?
 
-Interface là bản hợp đồng thuần: chỉ nói có những method gì chứ không nói làm thế nào, method trong interface tự động là `public abstract` và field tự động là `public static final` nên interface không dùng để chứa dữ liệu của object. Nhờ vậy hai class không có quan hệ cha con như Bug và TestCase vẫn cùng `implements Reportable` và được xử lý chung qua một method nhận `Reportable[]`. Khác biệt lớn nhất với kế thừa là `extends` chỉ được một class, còn `implements` được nhiều interface, và làm được cả hai cùng lúc, ví dụ `public class LoginPage extends BasePage implements Loadable`.
+Interface là bản hợp đồng: chủ yếu nói có những method gì chứ không nói làm thế nào. Method không có thân trong interface tự động là `public abstract`; từ Java 8, interface có thêm `default` và `static` method có thân. Field tự động là `public static final` nên interface không dùng để chứa dữ liệu của object. Nhờ vậy hai class không có quan hệ cha con như Bug và TestCase vẫn cùng `implements Reportable` và được xử lý chung qua một method nhận `Reportable[]`. Khác biệt lớn nhất với kế thừa là `extends` chỉ được một class, còn `implements` được nhiều interface, và làm được cả hai cùng lúc, ví dụ `public class LoginPage extends BasePage implements Loadable`.
 
 ## Khi nào chọn abstract class, khi nào chọn interface — nêu các tiêu chí quyết định?
 
