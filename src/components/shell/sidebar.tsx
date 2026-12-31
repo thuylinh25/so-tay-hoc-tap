@@ -96,7 +96,7 @@ export function Sidebar() {
     );
   }
 
-  function Row({ id, title, slugs, weight }: { id: string; title: string; slugs: string[]; weight: string }) {
+  function Row({ id, title, slugs }: { id: string; title: string; slugs: string[] }) {
     const expanded = isOpen(id);
     const pct = percentDone(learning, slugs);
     return (
@@ -107,7 +107,7 @@ export function Sidebar() {
         className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-ink-2 hover:bg-sunk hover:text-ink"
       >
         <ChevronRight className={`size-3.5 shrink-0 text-muted transition-transform ${expanded ? 'rotate-90' : ''}`} aria-hidden />
-        <span className={`flex-1 ${weight}`}>{title}</span>
+        <span className="flex-1">{title}</span>
         <span className="tabular text-xs text-muted">{pct > 0 ? `${pct}%` : slugs.length}</span>
       </button>
     );
@@ -203,7 +203,7 @@ export function Sidebar() {
             if (!catDocs.length) return null;
             return (
               <li key={cat.id}>
-                <Row id={cat.id} title={cat.title} slugs={catDocs.map((d) => d.slug)} weight="font-semibold" />
+                <Row id={cat.id} title={cat.title} slugs={catDocs.map((d) => d.slug)} />
                 {isOpen(cat.id) && (
                   <ul className={SUBLIST}>
                     {domainsInCategory(cat.id).map((dm) => {
@@ -211,7 +211,7 @@ export function Sidebar() {
                       if (!dmDocs.length) return null;
                       return (
                         <li key={dm.id}>
-                          <Row id={dm.id} title={dm.title} slugs={dmDocs.map((d) => d.slug)} weight="font-medium" />
+                          <Row id={dm.id} title={dm.title} slugs={dmDocs.map((d) => d.slug)} />
                           {isOpen(dm.id) && (
                             <ul className={SUBLIST}>
                               {topicsInDomain(dm.id).map((t) => {
