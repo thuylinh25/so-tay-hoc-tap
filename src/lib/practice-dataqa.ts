@@ -235,7 +235,7 @@ export const DATAQA_EXERCISES: SqlExercise[] = [
     level: 'Trung bình',
     title: 'Giao dịch trỏ vào tài khoản ma',
     prompt: 'Dùng NOT EXISTS để tìm giao dịch có `account_id` không tồn tại trong bảng `accounts`. Kết quả 3 cột theo thứ tự: `txn_id`, `txn_ref`, `account_id`.',
-    hint: 'WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.account_id = t.account_id).',
+    hint: 'Giao dịch mồ côi là giao dịch không tìm thấy tài khoản tương ứng. Với mỗi giao dịch, kiểm tra sự không tồn tại của dòng khớp trong bảng accounts.',
     starter: 'SELECT t.txn_id, t.txn_ref, t.account_id\nFROM transactions t\nWHERE NOT EXISTS (\n  \n)',
     solution:
       'SELECT t.txn_id, t.txn_ref, t.account_id FROM transactions t WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.account_id = t.account_id)',
