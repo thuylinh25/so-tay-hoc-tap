@@ -221,27 +221,33 @@ function RevealBox({ onReveal, hint }: { onReveal: () => void; hint: string }) {
   );
 }
 
-// Chọn mục dạng dropdown (thay hàng chip dài nhiều dòng), cùng kiểu với ô Phạm vi ở Quiz/Flashcards.
-function CategorySelect({ value, onChange, options, total, due }: { due?: number; value: string; onChange: (v: string) => void; options: { id: string; label: string; n: number }[]; total: number }) {
+// Chọn mục bằng hàng tag bấm một lần là lọc, thấy hết chủ đề kèm số thẻ.
+function CategoryTags({ value, onChange, options, total, due }: { due?: number; value: string; onChange: (v: string) => void; options: { id: string; label: string; n: number }[]; total: number }) {
+  const tag = (id: string, label: string, n: number) => (
+    <button
+      key={id}
+      type="button"
+      onClick={() => onChange(id)}
+      aria-pressed={value === id}
+      className={`inline-flex min-h-9 items-center gap-1 rounded-full border px-3.5 py-1.5 text-[13px] motion-safe:transition-colors ${
+        value === id ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-surface text-ink-2 hover:border-ink-2'
+      }`}
+    >
+      {label} <span className="tabular opacity-60">({n})</span>
+    </button>
+  );
   return (
-    <label className="flex max-w-md flex-col gap-1.5 text-sm">
-      <span className="eyebrow">Mục</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="h-11 rounded-lg border border-line bg-surface px-3 motion-safe:transition-colors hover:border-ink-2 focus:border-accent">
-        <option value="all">Tất cả ({total})</option>
-        {due != null && <option value={DUE}>Đến hạn ôn ({due})</option>}
-        {options.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.label} ({o.n})
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Mục">
+      {tag('all', 'Tất cả', total)}
+      {due != null && tag(DUE, 'Đến hạn ôn', due)}
+      {options.map((o) => tag(o.id, o.label, o.n))}
+    </div>
   );
 }
 
 function TopicChips({ value, onChange, due }: { due?: number; value: string; onChange: (v: string) => void }) {
   return (
-    <CategorySelect
+    <CategoryTags
       value={value}
       onChange={onChange}
       total={PHRASES.length}
@@ -349,7 +355,7 @@ function byCategory(items: QaItem[], cat: string): QaItem[] {
 
 function QaCategoryChips({ value, onChange, categories, items, due }: { due?: number; value: string; onChange: (v: string) => void; categories: QaCategory[]; items: QaItem[] }) {
   return (
-    <CategorySelect
+    <CategoryTags
       value={value}
       onChange={onChange}
       total={items.length}
