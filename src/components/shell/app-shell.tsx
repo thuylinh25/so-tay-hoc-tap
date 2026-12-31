@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { BookMarked, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
+import { Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
 import { Sidebar } from './sidebar';
 import { NoteFab } from '../note-fab';
 import { SearchDialog } from '../search-dialog';
 import { ThemeToggle } from '../theme-toggle';
+import logo from '@/app/icon.png';
 
 const COLLAPSE_KEY = 'so-tay-sidebar-collapsed';
 
@@ -78,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {collapsed ? <PanelLeftOpen className="size-[18px]" /> : <PanelLeftClose className="size-[18px]" />}
         </button>
         <Link href="/" className="flex items-center gap-2.5 font-display font-bold tracking-tight">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent" aria-hidden><BookMarked className="size-4.5" /></span>
+          <img src={logo.src} width={32} height={32} alt="" className="size-8 shrink-0" />
           <span>Sổ tay học tập</span>
         </Link>
         <div className="flex-1" />
