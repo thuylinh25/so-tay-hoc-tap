@@ -58,6 +58,8 @@ function tablesForExercise(exercise: SqlExercise, dbId: PracticeDbId, known: str
     const hit = known.find((t) => t.toLowerCase() === m[1].toLowerCase());
     if (hit) used.add(hit);
   }
+  // Đề nhắc dự án bằng cả tên lẫn mã: hiện kèm bảng projects để tra được mã đó.
+  if (used.has('employee_projects')) used.add('projects');
   return known.filter((t) => used.has(t));
 }
 

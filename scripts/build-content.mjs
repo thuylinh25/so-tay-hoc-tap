@@ -239,6 +239,8 @@ function pdfSections(text) {
 
 // qa/<slug>.md chép tay nguyên văn từ tài liệu <slug>: "# Trang N — Chủ đề" mở một nhóm,
 // mỗi "## …" là một câu hỏi, phần Markdown bên dưới là đáp án.
+// Sửa chữ của một câu đã đăng thì thêm dòng "<!-- id: <id cũ, phần sau dấu hai chấm> -->" ngay dưới câu hỏi:
+// id sinh từ chữ trong câu, đổi id là mất tiến độ ôn và note của câu đó.
 function parseQa(md) {
   const items = [];
   let group = null;
@@ -257,7 +259,9 @@ function parseQa(md) {
       cur = { q: m[2].trim(), group, page, lines: [] };
       items.push(cur);
     } else {
-      cur?.lines.push(line);
+      const pin = !inFence && /^<!--\s*id:\s*(\S+)\s*-->$/.exec(line.trim());
+      if (pin && cur) cur.pinnedId = pin[1];
+      else cur?.lines.push(line);
     }
   }
   return items.map(({ lines, ...it }) => ({ ...it, md: lines.join('\n').trim() }));
@@ -346,7 +350,7 @@ function buildQa(docsBySlug, searchDocs, warnings) {
       it.q = withContext(it.q, ctx);
       const anchor = doc.kind === 'gallery' && it.page ? `trang-${slugify(it.page)}` : null;
       const item = {
-        id: `${slug}:${slugger(idText).slice(0, 80)}`,
+        id: `${slug}:${it.pinnedId ?? slugger(idText).slice(0, 80)}`,
         doc: slug,
         topic: doc.topic,
         domain: doc.domain,

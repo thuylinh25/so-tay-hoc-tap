@@ -145,7 +145,10 @@ export async function locateErrorLine(sql: string, dbId: PracticeDbId, message: 
   return null;
 }
 
-/** Dữ liệu mẫu để hiển thị: vài dòng đầu + tổng số dòng của từng bảng. */
+/** Bảng có từng này dòng trở xuống thì hiện đủ, để đề bài không nhắc tới dữ liệu mà người học không thấy. */
+const FULL_PREVIEW_ROWS = 20;
+
+/** Dữ liệu mẫu để hiển thị: cả bảng nếu nhỏ, không thì vài dòng đầu; kèm tổng số dòng của từng bảng. */
 export async function getTablePreviews(dbId: PracticeDbId): Promise<TablePreview[]> {
   const db = await getDb(dbId);
   const tables: readonly string[] =
@@ -161,9 +164,10 @@ export async function getTablePreviews(dbId: PracticeDbId): Promise<TablePreview
               ? DATAQA_TABLES
               : PRACTICE_TABLES;
   return tables.map((name) => {
-    const head = execToResult(db, `SELECT * FROM ${name} LIMIT 6`);
     const count = execToResult(db, `SELECT COUNT(*) AS n FROM ${name}`);
-    return { name, columns: head.columns, rows: head.rows, total: Number(count.rows[0]?.[0] ?? head.rows.length) };
+    const total = Number(count.rows[0]?.[0] ?? 0);
+    const head = execToResult(db, `SELECT * FROM ${name} LIMIT ${total <= FULL_PREVIEW_ROWS ? FULL_PREVIEW_ROWS : 6}`);
+    return { name, columns: head.columns, rows: head.rows, total };
   });
 }
 
