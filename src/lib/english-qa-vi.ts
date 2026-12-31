@@ -222,7 +222,7 @@ export const QA_VI: Record<string, { q: string; a: string; short?: string; follo
   },
   'qa-t03': {
     q: 'Load test, stress test và performance test khác nhau ở điểm nào?',
-    a: 'Performance test là khái niệm bao trùm: hệ thống nhanh và ổn định đến đâu khi có tải. Load test kiểm tra hệ thống ở mức tải đỉnh dự kiến — ví dụ 1.000 người dùng cùng lúc — để xác nhận thời gian phản hồi vẫn trong giới hạn đã thống nhất. Stress test đẩy tải vượt mức đỉnh để tìm điểm gãy và xem hệ thống có hồi phục nhẹ nhàng không. Tôi đã dùng JMeter cho cả hai, và luôn test với khối lượng dữ liệu giống production, vì hệ thống chạy nhanh trên database trống thì chẳng chứng minh được gì.',
+    a: 'Performance test là khái niệm bao trùm: hệ thống nhanh và ổn định đến đâu khi có tải. Load test kiểm tra hệ thống ở mức tải đỉnh dự kiến — ví dụ 1.000 người dùng cùng lúc — để xác nhận thời gian phản hồi vẫn trong giới hạn đã thống nhất. Stress test đẩy tải vượt mức đỉnh để tìm điểm gãy và xem hệ thống có hồi phục nhẹ nhàng không. Tôi đang học JMeter, công cụ làm được cả hai loại này. Dù dùng công cụ nào cũng cần test với khối lượng dữ liệu giống production, vì hệ thống chạy nhanh trên database trống thì chẳng chứng minh được gì.',
   },
   'qa-t04': {
     q: 'Là QA (Quality Assurance — đảm bảo chất lượng), bạn làm những kiểm tra bảo mật nào?',

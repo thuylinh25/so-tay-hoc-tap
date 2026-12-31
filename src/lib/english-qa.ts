@@ -461,7 +461,7 @@ export const QA_ITEMS: QaItem[] = [
     category: 'deep',
     question: 'What is the difference between load, stress, and performance testing?',
     answer:
-      'Performance testing is the umbrella: how fast and stable the system is under load. Load testing checks the system at its expected peak — for example, 1,000 concurrent users — to confirm response times stay within the agreed limits. Stress testing pushes beyond the peak to find the breaking point and see whether the system recovers gracefully. I have used JMeter for both, and I always test with production-like data volumes, because a fast system on an empty database proves nothing.',
+      'Performance testing is the umbrella: how fast and stable the system is under load. Load testing checks the system at its expected peak — for example, 1,000 concurrent users — to confirm response times stay within the agreed limits. Stress testing pushes beyond the peak to find the breaking point and see whether the system recovers gracefully. I am currently learning JMeter, which supports both. Whatever the tool, the test needs production-like data volumes, because a fast system on an empty database proves nothing.',
   },
   {
     id: 'qa-t04',
