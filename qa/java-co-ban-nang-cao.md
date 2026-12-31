@@ -2,6 +2,7 @@
 
 ## Phân biệt JDK, JRE và JVM trong Java?
 <!-- same: cam-nang-java:phan-biet-jdk-jre-va-jvm-trong-java -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 JDK (Java Development Kit) là bộ công cụ đầy đủ để phát triển Java, bao gồm JRE, JVM và các Development Tools như `javac`, `java`, `javadoc`. JRE (Java Runtime Environment) gồm JVM cộng với Core Libraries và các thành phần runtime khác, dùng để chạy chương trình Java. JVM (Java Virtual Machine) gồm Class Loader, Bytecode Verifier, Execution Engine và Runtime Data Areas, là thành phần trực tiếp thực thi bytecode. Nói ngắn gọn: phát triển trong JDK, chạy trong JRE, thực thi diễn ra trong JVM.
 
 # Trang 3 — JDK, JRE & JVM
@@ -25,6 +26,7 @@ Primitive types lưu giá trị đơn (giá trị thực), gồm 8 kiểu: `byte
 
 ## Method Overloading là gì? Cho ví dụ.
 <!-- same: java-gd1-cu-phap:overloading-la-gi-va-java-phan-biet-cac-method-cung-ten-dua-vao-dau -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 Method Overloading là việc có nhiều method cùng tên nhưng khác parameter, trong đó sự khác biệt phụ thuộc vào số lượng, kiểu hoặc thứ tự của parameter. Ví dụ, method `add(int a, int b)` trả về `a + b`, còn `add(int a, int b, int c)` trả về `a + b + c` — cùng tên `add` nhưng khác số lượng tham số. Methods nói chung giúp code tái sử dụng, dễ bảo trì và lập trình theo module.
 
 # Trang 9 — Strings trong Java
@@ -36,6 +38,7 @@ String là immutable (không thể thay đổi sau khi tạo), thread-safe nhưn
 
 ## Class và Object khác nhau như thế nào?
 <!-- same: java-gd2-oop:class-va-object-khac-nhau-the-nao-va-hai-object-tao-tu-cung-mot-class-co-doc-lap -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 Class là một blueprint hoặc template, định nghĩa fields (thuộc tính) và methods (hành vi) của object, và class không chiếm bộ nhớ. Object là một thực thể ngoài đời thực (real-world entity), là một instance của Class, và chiếm bộ nhớ trong heap. Ví dụ với class `Student` có field `name`, `age` và method `display()`, ta tạo object bằng từ khóa `new` như `Student s1 = new Student();` — cả s1 ("Alice", 20) và s2 ("Bob", 22) đều là instance của class Student nhưng mỗi object có bản sao field riêng.
 
 # Trang 12 — Encapsulation & Inheritance
@@ -57,6 +60,7 @@ List là tập hợp có thứ tự, cho phép phần tử trùng lặp và truy
 
 ## Checked exception và Unchecked exception khác nhau như thế nào?
 <!-- same: java-gd3-collections-exception:checked-exception-va-unchecked-exception-khac-nhau-the-nao-ve-yeu-cau-cua-compil -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 Checked exception được kiểm tra ngay lúc compile time, nên bắt buộc phải xử lý hoặc khai báo; ví dụ `IOException` (lỗi thao tác I/O) và `ClassNotFoundException` (không tìm thấy class lúc runtime). Unchecked exception xảy ra lúc runtime và không được kiểm tra lúc compile, thuộc nhóm RuntimeException; ví dụ là `ArithmeticException` (chia cho 0), `NullPointerException` (truy cập object null), `ArrayIndexOutOfBoundsException` (index không hợp lệ trong array) và `NumberFormatException`. Phân cấp gốc của cả hai là Object → Throwable → Exception, tách riêng với Error là lỗi nghiêm trọng không cần code xử lý.
 
 # Trang 19 — Kiến thức nền tảng JDBC

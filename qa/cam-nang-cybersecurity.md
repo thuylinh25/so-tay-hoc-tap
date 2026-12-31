@@ -14,6 +14,7 @@ CIA Triad là nền tảng của Information Security, đảm bảo hệ thống
 
 ## TCP và UDP khác nhau như thế nào?
 <!-- same: cam-nang-mang-may-tinh:tcp-khac-udp-o-nhung-diem-nao-va-khi-nao-nen-chon-udp -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 TCP là giao thức có kết nối (connection-oriented) và đáng tin cậy: nó có cơ chế ACK và truyền lại (retransmission) nên dữ liệu đến nơi đầy đủ, nhưng vì vậy chậm hơn, với header 20–60 bytes; TCP dùng cho Web, Email, File Transfer, SSH, HTTPS. UDP thì không kết nối (connectionless) và không đảm bảo độ tin cậy, nhưng nhanh hơn với header chỉ 8 bytes; UDP dùng cho DNS, VoIP, Streaming, Gaming. Cách ghi nhớ nhanh: TCP = Reliable, UDP = Fast.
 

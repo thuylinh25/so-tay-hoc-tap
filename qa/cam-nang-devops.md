@@ -14,6 +14,7 @@ Một thay đổi trong Git đi qua ba khu vực. **Working Directory** là nơi
 
 ## `git fetch` khác `git pull` ở điểm nào?
 <!-- same: cam-nang-git:git-fetch-khac-git-pull-o-diem-nao-va-origin-la-gi -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Cả hai đều lấy dữ liệu từ remote repository về máy local, nhưng mức độ tác động khác nhau. `git fetch origin` chỉ tải các thay đổi về mà không gộp vào branch đang làm việc, nên bạn có thể xem xét trước khi quyết định. `git pull origin <branch>` thực chất là Fetch + Merge: vừa tải thay đổi về vừa gộp ngay vào branch hiện tại. Để đẩy code lên remote, dùng `git push -u origin <branch>`; các thao tác quản lý remote gồm `git remote -v` để liệt kê và `git remote add origin <url>` để thêm remote mới.
 

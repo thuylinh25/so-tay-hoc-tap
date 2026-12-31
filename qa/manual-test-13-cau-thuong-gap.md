@@ -39,6 +39,7 @@ Tôi đã test Web và API. Với API tôi dùng Postman để gửi request và
 
 ## Cấu trúc của một test case API gồm những gì?
 <!-- same: api-testing:cau-truc-mot-test-case-api-gom-gi -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Một test case API thường gồm: API endpoint, method (GET/POST...), request parameter, request body, expected status code, expected response body và validation rule.
 

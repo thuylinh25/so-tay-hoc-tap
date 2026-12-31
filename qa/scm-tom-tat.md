@@ -30,6 +30,7 @@ Khi SCM một bên co, cổ nghiêng sang cùng bên đó và mặt xoay sang ph
 
 ## Khi cả hai bên cơ ức–đòn–chũm (SCM) cùng co, cơ này có những tác dụng gì?
 <!-- same: scm-infographic:khi-ca-hai-co-scm-co-dong-thoi-chung-co-nhung-tac-dung-gi -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 <!-- id: khi-ca-hai-ben-co-scm-cung-co-co-nay-co-nhung-tac-dung-gi -->
 
 Khi hai bên cùng co, SCM hỗ trợ gấp cổ nhẹ và giữ ổn định đầu–cổ; tác dụng cụ thể còn đổi theo tư thế đầu (trung tính, ngửa hay gập). Ngoài ra, khi hít thở gắng sức, SCM phụ nâng xương ức–xương đòn nên được xếp là cơ hô hấp phụ, không phải cơ hô hấp chính. Nếu thấy SCM nổi căng ở người khó thở, đó là dấu hiệu cần tìm nguyên nhân hô hấp, không phải lý do để day ấn cơ. Tài liệu này là tài liệu giáo dục, không thay thế chẩn đoán hoặc điều trị y tế.
@@ -58,6 +59,7 @@ Chính vì vậy không được tự day ấn sâu, kéo, vặn hay giật cổ
 
 ## Cơ ức–đòn–chũm (SCM) chia cổ thành những vùng tam giác nào?
 <!-- same: scm-infographic:co-scm-chia-vung-co-thanh-nhung-tam-giac-giai-phau-nao -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 <!-- id: co-scm-chia-co-thanh-nhung-vung-tam-giac-nao -->
 
 SCM đóng vai trò như biển chỉ đường, chia cổ thành hai tam giác lớn: tam giác trước (phía trước cơ) và tam giác sau (phía sau cơ). Trong tam giác trước có tam giác cảnh và tam giác cơ; trong tam giác sau có tam giác chẩm và tam giác trên đòn. Cần nhớ: sờ thấy dải cơ không có nghĩa bên dưới chỉ toàn cơ — bên dưới là mạch máu, thần kinh và hạch ở nhiều độ sâu khác nhau.

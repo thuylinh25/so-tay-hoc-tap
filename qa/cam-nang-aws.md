@@ -8,6 +8,7 @@ AWS (Amazon Web Services) là nền tảng cloud cung cấp hơn 200 dịch vụ
 
 ## Có những loại cloud nào và IaaS, PaaS, SaaS khác nhau ra sao?
 <!-- same: cam-nang-cloud-computing:iaas-paas-va-saas-khac-nhau-nhu-the-nao-ve-quyen-kiem-soat-va-phan-nguoi-dung-ph cam-nang-cloud-computing:co-nhung-mo-hinh-trien-khai-cloud-nao-va-moi-mo-hinh-phu-hop-voi-ai -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Cloud computing là việc sử dụng tài nguyên điện toán qua internet thay vì tự sở hữu và duy trì hạ tầng vật lý — giống như thuê nhà thay vì mua nhà: trả tiền theo mức dùng và nhà cung cấp lo phần bảo trì. Về loại hình triển khai, **Public Cloud** cung cấp dịch vụ qua internet cho nhiều người dùng (AWS, Azure, GCP); **Private Cloud** dành riêng cho một tổ chức nên kiểm soát và bảo mật tốt hơn; **Hybrid Cloud** kết hợp cả hai, ví dụ on-premise dùng chung với AWS. Về mô hình dịch vụ, điểm khác nhau nằm ở phần bạn phải tự quản lý: **IaaS** (ví dụ EC2) bạn quản lý OS, storage, ứng dụng và dữ liệu; **PaaS** (ví dụ Elastic Beanstalk) bạn chỉ quản lý ứng dụng và dữ liệu; **SaaS** (ví dụ Gmail) bạn chỉ quản lý dữ liệu và cấu hình người dùng, phần còn lại nhà cung cấp lo hết.
 

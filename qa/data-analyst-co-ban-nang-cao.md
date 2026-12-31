@@ -26,6 +26,7 @@ NULL biểu thị giá trị thiếu hoặc chưa biết trong database, khác v
 
 ## GROUP BY trong SQL dùng để làm gì?
 <!-- same: sql-50-interview:group-by-la-gi -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 GROUP BY dùng để gộp các hàng có cùng giá trị thành một hàng tổng hợp, để áp dụng các hàm tổng hợp (aggregate) lên từng nhóm. Các hàm thường dùng kèm là COUNT để đếm số hàng, SUM để cộng các giá trị số, AVG để tính trung bình, MIN để lấy giá trị nhỏ nhất và MAX để lấy giá trị lớn nhất. Ví dụ, `SELECT Department, COUNT(*) AS employee_count FROM Employees GROUP BY Department;` cho ra số nhân viên trong mỗi phòng ban. Sau khi gộp nhóm, có thể dùng ORDER BY để sắp xếp kết quả đã tổng hợp.
 

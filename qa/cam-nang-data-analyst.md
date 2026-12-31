@@ -30,6 +30,7 @@ SQL (Structured Query Language) là ngôn ngữ dùng để giao tiếp với c�
 
 ## Mệnh đề WHERE và HAVING trong SQL khác nhau như thế nào?
 <!-- same: sql-50-interview:su-khac-nhau-giua-where-va-having-la-gi -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 WHERE dùng để lọc các dòng trước khi nhóm (group), còn HAVING dùng để lọc các nhóm sau khi đã GROUP BY. Vì thứ tự đó, WHERE không thể dùng cùng với điều kiện aggregate, trong khi HAVING có thể dùng aggregate function, ví dụ `HAVING SUM(sales) > 80000`. Nói ngắn gọn: WHERE lọc dòng trước khi group, HAVING lọc nhóm sau khi group dựa trên điều kiện tổng hợp.
 

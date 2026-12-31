@@ -2,6 +2,7 @@
 
 ## Cơ ức–đòn–chũm (SCM) nằm ở đâu và bám vào những điểm nào?
 <!-- same: scm-tom-tat:co-uc-don-chum-scm-la-co-gi-nam-o-dau-va-noi-nhung-diem-nao scm-tom-tat:co-scm-co-may-dau-o-phia-duoi-bam-vao-dau-va-diem-bam-tren-cua-no-la-gi -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Cơ ức–đòn–chũm là cơ lớn chạy chéo ở vùng cổ. Ở phía dưới, cơ bám vào cán xương ức và 1/3 trong của xương đòn; ở phía trên, cơ bám tận ở mỏm chũm và phần ngoài đường gáy trên. Có những cấu trúc quan trọng nằm sâu hoặc lân cận cơ này. Đây là tài liệu giáo dục, không thay thế chẩn đoán/điều trị.
 
@@ -9,6 +10,7 @@ Cơ ức–đòn–chũm là cơ lớn chạy chéo ở vùng cổ. Ở phía d�
 
 ## Vì sao nói cơ ức–đòn–chũm (SCM) có hai đầu nhưng vẫn là một cơ duy nhất?
 <!-- same: scm-tom-tat:co-scm-co-may-dau-o-phia-duoi-bam-vao-dau-va-diem-bam-tren-cua-no-la-gi -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 <!-- id: vi-sao-noi-scm-co-hai-dau-nhung-van-la-mot-co-duy-nhat -->
 
 SCM có hai phần nguyên ủy: đầu ức bám ở cán xương ức và đầu đòn bám ở 1/3 trong xương đòn. Hai đầu này khác nhau về vị trí và hình thái, nhưng cùng hội tụ tạo thành một cơ SCM duy nhất và cùng bám tận ở mỏm chũm xương thái dương. Vì vậy đây là hai phần nguyên ủy của cùng một cơ, không phải hai cơ độc lập.
@@ -17,12 +19,14 @@ SCM có hai phần nguyên ủy: đầu ức bám ở cán xương ức và đ�
 
 ## Khi cơ ức–đòn–chũm (SCM) bên phải co một mình, đầu và cổ vận động thế nào?
 <!-- same: scm-tom-tat:khi-chi-mot-ben-co-scm-co-co-va-dau-se-chuyen-dong-the-nao -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 <!-- id: khi-co-scm-ben-phai-co-mot-minh-dau-va-co-van-dong-the-nao -->
 
 Khi SCM phải co một bên, cổ nghiêng sang phải — tức nghiêng về cùng bên cơ co — đồng thời mặt xoay sang trái, tức phía đối bên. Cơ SCM bên trái khi đó giãn tương đối, và SCM phối hợp với các cơ khác để giữ thăng bằng đầu và cổ. Vận động thực tế còn phụ thuộc tư thế và sự phối hợp của các cơ khác. Đây là tài liệu giáo dục, không thay thế chẩn đoán/điều trị.
 
 ## Nhìn từ trước, quanh cơ ức–đòn–chũm (SCM) có những cấu trúc liên quan nào?
 <!-- same: scm-tom-tat:nhung-cau-truc-quan-trong-nao-nam-ngay-duoi-va-quanh-co-scm -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 <!-- id: nhung-cau-truc-lien-quan-nao-duoc-minh-hoa-quanh-co-scm-khi-nhin-tu-truoc -->
 
 Các cấu trúc liên quan gồm động mạch cảnh chung, tĩnh mạch cảnh trong và thần kinh (ví dụ thần kinh phụ, sọ XI), cùng các xương đòn, ức, sườn và cột sống cổ. Những cấu trúc này nằm sâu hoặc lân cận SCM, cho thấy vùng cổ là nơi tập trung nhiều thành phần quan trọng. Đây là tài liệu giáo dục, không thay thế chẩn đoán/điều trị.

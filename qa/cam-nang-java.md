@@ -18,6 +18,7 @@ Biến (variable) là một vị trí được đặt tên trong bộ nhớ, dù
 
 ## Ép kiểu widening và narrowing trong Java khác nhau thế nào?
 <!-- same: java-co-ban-nang-cao:ep-kieu-mo-rong-widening-va-ep-kieu-thu-hep-narrowing-khac-nhau-ra-sao -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Widening là chuyển đổi ngầm định, được compiler tự động thực hiện, ví dụ gán `int i = 10;` sang `double d = i;`. Narrowing là chuyển đổi tường minh do lập trình viên thực hiện thủ công, ví dụ `int i = (int) d;` khi chuyển từ double về int. Chiều widening đi theo thứ tự byte → short → int → long → float → double và không làm tràn giá trị, nhưng từ int/long sang float hoặc long sang double có thể mất độ chính xác (ví dụ int 16777217 sang float thành 16777216). Còn narrowing có rủi ro mất dữ liệu.
 

@@ -21,11 +21,13 @@ Tôi chịu trách nhiệm phân tích requirement, viết test case, thực hi�
 
 ## Khi test một chức năng, bạn thiết kế test case như thế nào?
 <!-- same: manual-test-13-cau-thuong-gap:khi-test-mot-chuc-nang-function-ban-thuong-thiet-ke-nhung-test-case-nao -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Tôi phân tích requirement, xác định business rule và thiết kế test case cho happy path, validation input, boundary value, negative case và exception case.
 
 ## Làm thế nào để đảm bảo test case có độ bao phủ tốt?
 <!-- same: manual-test-13-cau-thuong-gap:lam-the-nao-de-dam-bao-test-case-co-do-bao-phu-tot -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Áp dụng test design technique, kiểm tra positive và negative case, trace test case với requirement để tránh thiếu case.
 
@@ -35,6 +37,7 @@ Test case ID, title, pre-condition, test steps, test data, expected result, actu
 
 ## Các kỹ thuật test bạn thường sử dụng
 <!-- same: manual-test-13-cau-thuong-gap:ban-su-dung-nhung-ky-thuat-test-nao-khi-viet-test-case -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Equivalence Partitioning, Boundary Value Analysis, Decision Table, State Transition, Error Guessing.
 
@@ -44,6 +47,7 @@ Là kỹ thuật chia dữ liệu đầu vào thành các nhóm hợp lệ và k
 
 ## Ví dụ về Equivalence Partitioning
 <!-- same: manual-test-13-cau-thuong-gap:hay-lay-vi-du-test-case-su-dung-equivalence-partitioning -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Trường age từ 18–60: <18 invalid, 18–60 valid, >60 invalid.
 
@@ -81,11 +85,13 @@ Là kiểm thử sự tương tác giữa các module hoặc service trong hệ 
 
 ## Bạn đã từng làm integration testing chưa?
 <!-- same: manual-test-13-cau-thuong-gap:ban-da-thuc-hien-integration-testing-chua-hay-mo-ta-cac-test-case-tich-hop-happy -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Tôi đã test tích hợp giữa UI – API – Database.
 
 ## Ví dụ test tích hợp
 <!-- same: manual-test-13-cau-thuong-gap:ban-da-thuc-hien-integration-testing-chua-hay-mo-ta-cac-test-case-tich-hop-happy -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 UI gửi request → API xử lý → DB lưu dữ liệu → API trả response → UI hiển thị kết quả.
 
@@ -97,11 +103,13 @@ Tôi dùng Postman để test API.
 
 ## Cấu trúc test case API
 <!-- same: api-testing:cau-truc-mot-test-case-api-gom-gi -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Endpoint, method, request param/body, expected status code, expected response body.
 
 ## Khi test API bạn kiểm tra những gì?
 <!-- same: api-testing:khi-test-mot-api-can-kiem-tra-nhung-gi -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Status code, response body, schema, dữ liệu DB và thời gian response.
 
@@ -109,6 +117,7 @@ Status code, response body, schema, dữ liệu DB và thời gian response.
 
 ## Vòng đời của bug
 <!-- same: manual-test-13-cau-thuong-gap:vong-doi-cua-bug-gom-nhung-trang-thai-nao -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 New → Assigned → Open → Fixed → Retest → Closed.
 
@@ -124,11 +133,13 @@ Severity là mức độ ảnh hưởng của bug, Priority là mức độ ưu 
 
 ## Bạn gặp khó khăn gì trong dự án?
 <!-- same: manual-test-13-cau-thuong-gap:trong-du-an-ban-thuong-gap-nhung-issue-gi-ban-xu-ly-nhu-the-nao -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Requirement không rõ ràng hoặc môi trường test lỗi.
 
 ## Bạn xử lý issue như thế nào?
 <!-- same: manual-test-13-cau-thuong-gap:trong-du-an-ban-thuong-gap-nhung-issue-gi-ban-xu-ly-nhu-the-nao -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Trao đổi với BA/Dev để clarify requirement hoặc báo team phụ trách môi trường.
 
@@ -140,6 +151,7 @@ Tôi sẽ review requirement, cung cấp evidence và trao đổi lại với te
 
 ## Test report gồm những gì?
 <!-- same: manual-test-13-cau-thuong-gap:test-report-thuong-bao-gom-nhung-thong-tin-gi -->
+<!-- hidden: trùng câu ở tài liệu khác (xem "same") -->
 
 Scope test, số test case pass/fail, bug list, risk và conclusion.
 
