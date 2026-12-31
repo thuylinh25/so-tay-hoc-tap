@@ -95,7 +95,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <ThemeToggle />
       </header>
 
-      <div className="flex">
+      <div className="flex" data-sidebar={collapsed ? 'collapsed' : 'open'}>
         <aside
           className={`sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-68 shrink-0 overflow-y-auto border-r border-line bg-bg ${collapsed ? '' : 'lg:block'}`}
           aria-label="Thanh bên"

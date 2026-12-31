@@ -475,12 +475,12 @@ function QuestionTabs({
   });
 
   if (variant === 'strip') {
-    return <div className="flex flex-wrap gap-1.5 min-[1350px]:hidden">{buttons}</div>;
+    return <div className="flex flex-wrap gap-1.5 rail:hidden">{buttons}</div>;
   }
 
   const done = turns.filter(isAnswered).length;
   return (
-    <aside className="absolute left-full top-0 ml-8 hidden w-52 min-[1350px]:block">
+    <aside className="absolute left-full top-0 ml-8 hidden w-52 rail:block">
       <div className="flex flex-col gap-2.5 rounded-xl border border-line bg-surface p-3.5 shadow-pop">
         <span className="eyebrow">Danh sách câu hỏi</span>
         <div className="grid grid-cols-5 gap-1">{buttons}</div>

@@ -121,7 +121,7 @@ export function ExerciseTiles({
   const count = (st: PracticeStatus) => statuses.filter((x) => x === st).length;
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-6 gap-1.5 min-[1350px]:grid-cols-5">
+      <div className="grid grid-cols-6 gap-1.5 rail:grid-cols-5">
         {exercises.map((ex, i) => {
           const st = statuses[i];
           const cur = i === current;

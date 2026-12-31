@@ -258,7 +258,7 @@ function ExerciseView({
       </div>
 
       <div className="relative">
-        <div className="mb-4 min-[1350px]:hidden">
+        <div className="mb-4 rail:hidden">
           <span className="eyebrow mb-2 block">Danh sách bài tập</span>
           <ExerciseTiles exercises={exercises} current={index} doneIds={doneIds} onJump={onJump} />
         </div>
@@ -433,7 +433,7 @@ function ExerciseView({
           )}
         </article>
 
-        <aside className="absolute bottom-0 left-full top-0 ml-8 hidden w-[218px] min-[1350px]:block">
+        <aside className="absolute bottom-0 left-full top-0 ml-8 hidden w-[218px] rail:block">
           <div className="sticky top-24 rounded-xl border border-line bg-surface p-4 shadow-pop">
             <span className="eyebrow mb-3 block">Danh sách bài tập</span>
             <ExerciseTiles exercises={exercises} current={index} doneIds={doneIds} onJump={onJump} />

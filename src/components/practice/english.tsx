@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Volume2 } from 'lucide-react';
 import { PHRASES, PHRASE_TOPICS, topicLabel, type Phrase } from '@/lib/english';
 import { PHRASE_VI } from '@/lib/english-phrases-vi';
@@ -12,7 +12,7 @@ import { STAR_ITEMS, STAR_CATEGORIES } from '@/lib/english-star';
 import { STAR_VI } from '@/lib/english-star-vi';
 import { EXERCISE_ITEMS, EXERCISE_CATEGORIES } from '@/lib/english-exercise';
 import { EXERCISE_VI } from '@/lib/english-exercise-vi';
-import { deleteItemNote, moveItemNote, reviewCard, reviewKey, saveItemNote, saveResume, saveReviewPos, setReviewLang, setReviewMode, useLearning, readLearning, type LearningState, type Rating, type ReviewMode } from '@/lib/store';
+import { deleteItemNote, markReviewSeen, moveItemNote, reviewCard, reviewKey, saveItemNote, saveResume, saveReviewPos, setReviewLang, setReviewMode, useLearning, readLearning, type LearningState, type QaState, type Rating, type ReviewMode } from '@/lib/store';
 import { Breadcrumb } from '@/components/breadcrumb';
 
 type ReviewLang = 'en' | 'vi';
@@ -124,6 +124,12 @@ function useDeck<T extends { id: string }>({ all, inCat, category, book, mode, i
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current?.id]);
 
+  // Đáp án đang hiện thì tính là đã xem, để tô màu ở danh sách thẻ.
+  const open = !recall || revealed;
+  useEffect(() => {
+    if (current && open) markReviewSeen(reviewKey(book, current.id));
+  }, [current, open, book]);
+
   function go(i: number) {
     if (!deck.length) return;
     // Mục Đến hạn đi hết hàng đợi thì dừng; các mục khác quay vòng như cũ.
@@ -167,7 +173,7 @@ function useDeck<T extends { id: string }>({ all, inCat, category, book, mode, i
     setRevealed(false);
   };
 
-  return { restart, deck, index, current, finished, recall, open: !recall || revealed, reveal: () => setRevealed(true), go, rate, isDue };
+  return { restart, deck, index, current, finished, recall, open, reveal: () => setRevealed(true), go, rate, isDue };
 }
 
 function DeckProgress({ index, total }: { index: number; total: number }) {
@@ -180,6 +186,108 @@ function DeckProgress({ index, total }: { index: number; total: number }) {
       <span className="tabular text-sm text-muted">
         Thẻ {n}/{total}
       </span>
+    </div>
+  );
+}
+
+type CardStatus = 'good' | 'due' | 'again' | 'seen' | 'none';
+
+function cardStatus(q: QaState | undefined, now: number): CardStatus {
+  if (q?.due != null) {
+    if (!q.reps) return 'again';
+    return q.due <= now ? 'due' : 'good';
+  }
+  return q?.seen ? 'seen' : 'none';
+}
+
+const CARD_STATUS: { id: CardStatus; label: string; tile: string; dot: string }[] = [
+  { id: 'good', label: 'Đã nhớ', tile: 'border-success/50 bg-success/10 text-success', dot: 'bg-success' },
+  { id: 'again', label: 'Quên', tile: 'border-danger/50 bg-danger/10 text-danger', dot: 'bg-danger' },
+  { id: 'due', label: 'Đến hạn ôn', tile: 'border-warn/50 bg-warn/10 text-warn', dot: 'bg-warn' },
+  { id: 'seen', label: 'Đã xem', tile: 'border-accent/40 bg-accent-soft text-accent', dot: 'bg-accent' },
+  { id: 'none', label: 'Chưa xem', tile: 'border-line bg-surface text-muted', dot: 'bg-line' },
+];
+
+interface CardListProps {
+  book: Book;
+  /** `title` hiện khi rê chuột; ở chế độ Tự nhớ không được chứa đáp án. */
+  cards: { id: string; title: string }[];
+  current: number;
+  onJump: (i: number) => void;
+}
+
+/** Lưới số thẻ như danh sách bài tập ở Practice: tô màu theo trạng thái, bấm để nhảy tới thẻ. */
+function CardTiles({ book, cards, current, onJump }: CardListProps) {
+  const s = useLearning();
+  const box = useRef<HTMLDivElement>(null);
+  const now = Date.now();
+  const statuses = cards.map((c) => cardStatus(s.qa[reviewKey(book, c.id)], now));
+
+  // Giữ ô hiện tại trong khung cuộn. Không dùng scrollIntoView vì nó cuộn cả trang.
+  useEffect(() => {
+    const el = box.current;
+    const tile = el?.querySelector<HTMLElement>('[aria-current]');
+    if (!el || !tile) return;
+    if (tile.offsetTop < el.scrollTop || tile.offsetTop + tile.offsetHeight > el.scrollTop + el.clientHeight)
+      el.scrollTop = tile.offsetTop - (el.clientHeight - tile.offsetHeight) / 2;
+  }, [current, cards.length]);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div
+        ref={box}
+        className="relative -m-1 grid max-h-44 grid-cols-6 gap-1.5 overflow-y-auto p-1 [scrollbar-width:thin] sm:grid-cols-10 rail:max-h-[clamp(10rem,calc(100vh-21rem),24rem)] rail:grid-cols-5"
+      >
+        {cards.map((c, i) => {
+          const st = CARD_STATUS.find((x) => x.id === statuses[i])!;
+          const cur = i === current;
+          return (
+            <button
+              // Mục Đến hạn có thể chứa một thẻ hai lần (thẻ "Quên" quay lại cuối hàng đợi).
+              key={`${c.id}-${i}`}
+              type="button"
+              onClick={() => onJump(i)}
+              title={c.title}
+              aria-label={`Thẻ ${i + 1}: ${c.title} (${st.label.toLowerCase()})`}
+              aria-current={cur ? 'true' : undefined}
+              className={`flex h-9 items-center justify-center rounded-lg border text-[13px] motion-safe:transition-colors hover:brightness-95 ${st.tile} ${
+                cur ? 'font-bold ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''
+              }`}
+            >
+              {i + 1}
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted rail:flex-col">
+        {CARD_STATUS.map((x) => (
+          <span key={x.id} className="inline-flex items-center gap-2">
+            <span className={`size-2 rounded-full ${x.dot}`} aria-hidden /> {x.label} ({statuses.filter((st) => st === x.id).length})
+          </span>
+        ))}
+        <span className="inline-flex items-center gap-2">
+          <span className="size-2 rounded-full ring-2 ring-accent" aria-hidden /> Thẻ hiện tại
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Bố cục thẻ + danh sách thẻ: màn rộng danh sách nằm bên phải, màn hẹp nằm trên thẻ. */
+function WithCardList({ children, ...list }: CardListProps & { children: ReactNode }) {
+  return (
+    <div className="relative flex flex-col gap-5">
+      <div className="rail:hidden">
+        <span className="eyebrow mb-2 block">Danh sách thẻ</span>
+        <CardTiles {...list} />
+      </div>
+      {children}
+      <aside className="absolute bottom-0 left-full top-0 ml-8 hidden w-[218px] rail:block">
+        <div className="sticky top-24 rounded-xl border border-line bg-surface p-4 shadow-pop">
+          <span className="eyebrow mb-3 block">Danh sách thẻ</span>
+          <CardTiles {...list} />
+        </div>
+      </aside>
     </div>
   );
 }
@@ -277,70 +385,72 @@ function CardsView({ topic, lang, mode, initialId, onCard, onAll }: { topic: str
     <div className="flex flex-col gap-5">
       <DeckProgress index={index} total={deck.length} />
 
-      <article className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-pop sm:p-7">
-        <div className="flex items-start gap-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-            <span className="eyebrow">{topicLabel(current.topic)}</span>
-            <p className="text-[24px] font-bold leading-snug sm:text-[27px]">{prompt}</p>
-          </div>
-          <SpeakBtn text={prompt} lang={asVi ? 'vi' : lang} />
-        </div>
-        {lang === 'vi' && (
-          <div className="flex flex-col gap-2 border-t border-line pt-4">
-            <span className="eyebrow">Cụm tiếng Anh</span>
-            <div className="flex items-start gap-3">
-              <p className="min-w-0 flex-1 leading-relaxed text-ink-2">{current.phrase}</p>
-              <SpeakBtn text={current.phrase} className="-mr-1 -mt-1" />
+      <WithCardList book="phrases" cards={deck.map((p) => ({ id: p.id, title: recall ? (PHRASE_VI[p.id] ?? topicLabel(p.topic)) : p.phrase }))} current={index} onJump={go}>
+        <article className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-pop sm:p-7">
+          <div className="flex items-start gap-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+              <span className="eyebrow">{topicLabel(current.topic)}</span>
+              <p className="text-[24px] font-bold leading-snug sm:text-[27px]">{prompt}</p>
             </div>
+            <SpeakBtn text={prompt} lang={asVi ? 'vi' : lang} />
           </div>
-        )}
-        {recall && open && (
-          <div className="flex flex-col gap-2 border-t border-line pt-4">
-            <span className="eyebrow">Nghĩa tiếng Việt</span>
-            <p className="leading-relaxed text-ink-2">{PHRASE_VI[current.id]}</p>
-          </div>
-        )}
-        {open ? (
-          <div className="flex flex-col gap-2 border-t border-line pt-4">
-            <span className="eyebrow">Ngữ cảnh</span>
-            <p className="italic leading-relaxed text-ink-2">“{current.context}”</p>
-          </div>
-        ) : (
-          <RevealBox onReveal={reveal} hint="Nói thành tiếng cụm tiếng Anh tương ứng, rồi mở ra so." />
-        )}
-      </article>
+          {lang === 'vi' && (
+            <div className="flex flex-col gap-2 border-t border-line pt-4">
+              <span className="eyebrow">Cụm tiếng Anh</span>
+              <div className="flex items-start gap-3">
+                <p className="min-w-0 flex-1 leading-relaxed text-ink-2">{current.phrase}</p>
+                <SpeakBtn text={current.phrase} className="-mr-1 -mt-1" />
+              </div>
+            </div>
+          )}
+          {recall && open && (
+            <div className="flex flex-col gap-2 border-t border-line pt-4">
+              <span className="eyebrow">Nghĩa tiếng Việt</span>
+              <p className="leading-relaxed text-ink-2">{PHRASE_VI[current.id]}</p>
+            </div>
+          )}
+          {open ? (
+            <div className="flex flex-col gap-2 border-t border-line pt-4">
+              <span className="eyebrow">Ngữ cảnh</span>
+              <p className="italic leading-relaxed text-ink-2">“{current.context}”</p>
+            </div>
+          ) : (
+            <RevealBox onReveal={reveal} hint="Nói thành tiếng cụm tiếng Anh tương ứng, rồi mở ra so." />
+          )}
+        </article>
 
-      {recall && open && <RatingButtons state={s.qa[reviewKey('phrases', current.id)]} onRate={rate} />}
+        {recall && open && <RatingButtons state={s.qa[reviewKey('phrases', current.id)]} onRate={rate} />}
 
-      {/* Note có thể chứa đáp án: ở chế độ Tự nhớ chỉ hiện sau khi mở đáp án. */}
-      {open && (
-        <ItemNote
-          key={current.id}
-          note={s.itemNotes?.[`english:phrases:${current.id}`]}
-          onSave={(t) =>
-            saveItemNote(
-              `english:phrases:${current.id}`,
-              `Ôn tập · Cụm câu giao tiếp · ${topicLabel(current.topic)} — ${current.phrase}`,
-              t,
-              englishHref('phrases', current.topic, current.id),
-            )
-          }
-          onDelete={() => deleteItemNote(`english:phrases:${current.id}`)}
-          onMove={(x, y) => moveItemNote(`english:phrases:${current.id}`, x, y)}
-          createLabel="Tạo note cho cụm này"
-          title={current.phrase}
-          placeholder="Ghi lại cách dùng, lưu ý về cụm câu này…"
-        />
-      )}
+        {/* Note có thể chứa đáp án: ở chế độ Tự nhớ chỉ hiện sau khi mở đáp án. */}
+        {open && (
+          <ItemNote
+            key={current.id}
+            note={s.itemNotes?.[`english:phrases:${current.id}`]}
+            onSave={(t) =>
+              saveItemNote(
+                `english:phrases:${current.id}`,
+                `Ôn tập · Cụm câu giao tiếp · ${topicLabel(current.topic)} — ${current.phrase}`,
+                t,
+                englishHref('phrases', current.topic, current.id),
+              )
+            }
+            onDelete={() => deleteItemNote(`english:phrases:${current.id}`)}
+            onMove={(x, y) => moveItemNote(`english:phrases:${current.id}`, x, y)}
+            createLabel="Tạo note cho cụm này"
+            title={current.phrase}
+            placeholder="Ghi lại cách dùng, lưu ý về cụm câu này…"
+          />
+        )}
 
-      <div className="flex items-center justify-between gap-3">
-        <Btn onClick={() => go(index - 1)} disabled={isDue && index === 0}>
-          <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
-        </Btn>
-        <Btn onClick={() => go(index + 1)}>
-          Thẻ tiếp <ArrowRight className="size-4" aria-hidden />
-        </Btn>
-      </div>
+        <div className="flex items-center justify-between gap-3">
+          <Btn onClick={() => go(index - 1)} disabled={isDue && index === 0}>
+            <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
+          </Btn>
+          <Btn onClick={() => go(index + 1)}>
+            Thẻ tiếp <ArrowRight className="size-4" aria-hidden />
+          </Btn>
+        </div>
+      </WithCardList>
     </div>
   );
 }
@@ -456,59 +566,61 @@ function QaCardsView({ category, items, categories, book, lang, mode, initialId,
     <div className="flex flex-col gap-5">
       <DeckProgress index={index} total={deck.length} />
 
-      <article className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-pop sm:p-7">
-        <div className="flex items-start gap-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-            <span className="eyebrow">{catLabel(categories, current.category)} · Câu hỏi phỏng vấn</span>
-            <p className="text-[22px] font-bold leading-snug sm:text-[25px]">{shown.question}</p>
-          </div>
-          <SpeakBtn text={open ? `${shown.question} ${shown.answer}` : shown.question} lang={lang} />
-        </div>
-        {open ? (
-          <>
-            <ShortAnswer text={shown.shortAnswer} />
-            <div className="flex flex-col gap-2 border-t border-line pt-4">
-              <span className="eyebrow">Trả lời mẫu</span>
-              <AnswerText text={shown.answer} />
+      <WithCardList book={book} cards={deck.map((q) => ({ id: q.id, title: q.question }))} current={index} onJump={go}>
+        <article className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-pop sm:p-7">
+          <div className="flex items-start gap-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+              <span className="eyebrow">{catLabel(categories, current.category)} · Câu hỏi phỏng vấn</span>
+              <p className="text-[22px] font-bold leading-snug sm:text-[25px]">{shown.question}</p>
             </div>
-            <FollowUps items={shown.followUps} />
-          </>
-        ) : (
-          <RevealBox onReveal={reveal} hint="Tự trả lời thành tiếng trong khoảng 30 giây, rồi mở đáp án để so." />
+            <SpeakBtn text={open ? `${shown.question} ${shown.answer}` : shown.question} lang={lang} />
+          </div>
+          {open ? (
+            <>
+              <ShortAnswer text={shown.shortAnswer} />
+              <div className="flex flex-col gap-2 border-t border-line pt-4">
+                <span className="eyebrow">Trả lời mẫu</span>
+                <AnswerText text={shown.answer} />
+              </div>
+              <FollowUps items={shown.followUps} />
+            </>
+          ) : (
+            <RevealBox onReveal={reveal} hint="Tự trả lời thành tiếng trong khoảng 30 giây, rồi mở đáp án để so." />
+          )}
+        </article>
+
+        {recall && open && <RatingButtons state={s.qa[reviewKey(book, current.id)]} onRate={rate} />}
+
+        {/* Note có thể chứa đáp án: ở chế độ Tự nhớ chỉ hiện sau khi mở đáp án. */}
+        {open && (
+          <ItemNote
+            key={current.id}
+            note={s.itemNotes?.[`english:${book}:${current.id}`]}
+            onSave={(t) =>
+              saveItemNote(
+                `english:${book}:${current.id}`,
+                `Ôn tập · ${BOOK_LABELS[book]} · ${catLabel(categories, current.category)} — ${current.question}`,
+                t,
+                englishHref(book, current.category, current.id),
+              )
+            }
+            onDelete={() => deleteItemNote(`english:${book}:${current.id}`)}
+            onMove={(x, y) => moveItemNote(`english:${book}:${current.id}`, x, y)}
+            createLabel="Tạo note cho câu này"
+            title={current.question}
+            placeholder="Ghi lại ý chính, từ vựng hay cần nhớ cho câu này…"
+          />
         )}
-      </article>
 
-      {recall && open && <RatingButtons state={s.qa[reviewKey(book, current.id)]} onRate={rate} />}
-
-      {/* Note có thể chứa đáp án: ở chế độ Tự nhớ chỉ hiện sau khi mở đáp án. */}
-      {open && (
-        <ItemNote
-          key={current.id}
-          note={s.itemNotes?.[`english:${book}:${current.id}`]}
-          onSave={(t) =>
-            saveItemNote(
-              `english:${book}:${current.id}`,
-              `Ôn tập · ${BOOK_LABELS[book]} · ${catLabel(categories, current.category)} — ${current.question}`,
-              t,
-              englishHref(book, current.category, current.id),
-            )
-          }
-          onDelete={() => deleteItemNote(`english:${book}:${current.id}`)}
-          onMove={(x, y) => moveItemNote(`english:${book}:${current.id}`, x, y)}
-          createLabel="Tạo note cho câu này"
-          title={current.question}
-          placeholder="Ghi lại ý chính, từ vựng hay cần nhớ cho câu này…"
-        />
-      )}
-
-      <div className="flex items-center justify-between gap-3">
-        <Btn onClick={() => go(index - 1)} disabled={isDue && index === 0}>
-          <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
-        </Btn>
-        <Btn onClick={() => go(index + 1)}>
-          Thẻ tiếp <ArrowRight className="size-4" aria-hidden />
-        </Btn>
-      </div>
+        <div className="flex items-center justify-between gap-3">
+          <Btn onClick={() => go(index - 1)} disabled={isDue && index === 0}>
+            <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
+          </Btn>
+          <Btn onClick={() => go(index + 1)}>
+            Thẻ tiếp <ArrowRight className="size-4" aria-hidden />
+          </Btn>
+        </div>
+      </WithCardList>
     </div>
   );
 }

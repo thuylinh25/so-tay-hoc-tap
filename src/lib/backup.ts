@@ -130,7 +130,7 @@ export function summarize(s: LearningState) {
     { label: 'Bài đã mở', value: Object.keys(s.progress).length },
     { label: 'Ghi chú', value: s.notes.length + Object.keys(s.qaNotes ?? {}).length + Object.keys(s.itemNotes ?? {}).length },
     { label: 'Bookmark', value: s.bookmarks.length },
-    { label: 'Thẻ đã ôn', value: Object.keys(s.qa).length },
+    { label: 'Thẻ đã ôn', value: Object.entries(s.qa).filter(([id, q]) => q.due != null || !id.startsWith('english:')).length },
     { label: 'Bài Practice', value: Object.keys(s.practice ?? {}).length },
     { label: 'Ngày học', value: s.days.length },
   ];

@@ -1,5 +1,17 @@
 @import 'tailwindcss';
 
+/* Đủ chỗ cho cột danh sách bên phải nội dung 860px: thanh bên đang mở chiếm thêm 272px nên cần màn rộng hơn. */
+@custom-variant rail {
+  @media (width >= 1600px) {
+    @slot;
+  }
+  @media (width >= 1350px) {
+    [data-sidebar='collapsed'] & {
+      @slot;
+    }
+  }
+}
+
 /* ---------- Tokens: mực xanh trên giấy vở, hai theme ---------- */
 :root {
   --bg: #f4f6f5;

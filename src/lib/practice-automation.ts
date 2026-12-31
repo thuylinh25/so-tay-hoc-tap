@@ -1,10 +1,11 @@
 // Practice theo lộ trình chuyển sang Automation Tester (4–6 tháng, ~2 giờ/ngày).
-// Mỗi tháng là một đầu mục; bài chia ba loại:
+// Mỗi tháng là một đầu mục, thêm mục Coding JavaScript để luyện riêng (practice-javascript.ts); bài chia hai loại:
 //  - Tự chấm (js / ts / pm / dom / html / css): chạy code trong trình duyệt, chấm bằng test (xem code-runner.ts).
 //  - Tự đánh giá (self): Playwright, Git, CI/CD… không chạy được trong trình duyệt — viết rồi so với đáp án
 //    mẫu và danh sách tiêu chí, tự bấm "Tôi đã làm đúng".
 // Dữ liệu trong bài đều là dữ liệu giả.
 import type { RunKind } from './code-runner';
+import { JAVASCRIPT_EXERCISES } from './practice-javascript';
 
 export type AutoKind = RunKind | 'self';
 
@@ -2188,6 +2189,13 @@ export const AUTOMATION_TRACKS: AutoTrack[] = [
       { label: 'Phỏng vấn', href: '/interview', note: 'Luyện trả lời câu hỏi phỏng vấn QA/Automation.' },
       { label: 'English · Mock interview', href: '/english', note: 'Luyện phỏng vấn tiếng Anh.' },
     ],
+  },
+  {
+    id: 'js',
+    label: 'Coding JavaScript',
+    content: 'Chuỗi, mảng, object, closure, class, async, thuật toán',
+    goal: 'Tự viết được hàm JavaScript và làm được bài live coding cơ bản',
+    exercises: JAVASCRIPT_EXERCISES,
   },
 ];
 

@@ -384,6 +384,12 @@ export function nextInterval(q: QaState | undefined, r: Rating) {
   return r === 'good' ? good : Math.round(Math.max(good, 2) * 1.3);
 }
 
+/** Đánh dấu một thẻ Ôn tập đã xem đáp án. Không đặt `due` nên không đụng tới lịch ôn. */
+export function markReviewSeen(id: string) {
+  if (getSnapshot().qa[id]?.seen) return;
+  update((s) => ({ ...s, qa: { ...s.qa, [id]: { ...(s.qa[id] ?? { right: 0 }), seen: 1 } } }));
+}
+
 export function reviewCard(id: string, r: Rating) {
   update((s) => {
     const q = s.qa[id];
