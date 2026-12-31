@@ -114,7 +114,7 @@ export const MOCK_ITEMS: QaItem[] = [
     category: 'projects',
     question: 'You mentioned performance testing — what exactly did you do?',
     answer:
-      'On an automotive finance and insurance project, new dealers and products were integrated continuously, and each integration was a risk point. I performed API (Application Programming Interface) testing for the integrations and performance testing to check the system behaved well when new dealers and products were onboarded. I focused on the response behavior and stability of the key integration endpoints and reported bottlenecks to the development team. It taught me to think about quality beyond functional correctness — a feature that works for one dealer but degrades with fifty is not really working.',
+      'On an automotive finance and insurance project, new dealers and products were integrated continuously, and each integration was a risk point. My main work was API (Application Programming Interface) testing for the integrations. As part of it, I did basic performance checks: I watched the response time and stability of the key endpoints as new dealers and products were onboarded, and reported the slow ones to the development team. To be clear about the scope, it was not a full load test with many virtual users. That is the gap I am closing now by learning JMeter, so I can measure throughput and p95 under a planned load. The project taught me to think about quality beyond functional correctness — a feature that works for one dealer but degrades with fifty is not really working.',
   },
   {
     id: 'mi-07',
@@ -220,7 +220,7 @@ export const MOCK_ITEMS: QaItem[] = [
     category: 'technical',
     question: 'What types of testing have you performed?',
     answer:
-      "Across my projects I've performed functional and regression testing on every project; API (Application Programming Interface) and integration testing on the banking, insurance, and microservices projects; database testing with SQL (Structured Query Language) on the banking and ERP (Enterprise Resource Planning) projects; performance testing during integrations on the insurance platform; and user acceptance support — demos, manuals, and end-user support — on the government portal. I choose the mix by risk: money and data flows get deep API and database checks, while user-facing changes get broader functional and regression coverage.",
+      "Across my projects I've performed functional and regression testing on every project; API (Application Programming Interface) and integration testing on the banking, insurance, and microservices projects; database testing with SQL (Structured Query Language) on the banking and ERP (Enterprise Resource Planning) projects; basic performance checks during integrations on the insurance platform; and user acceptance support — demos, manuals, and end-user support — on the government portal. I choose the mix by risk: money and data flows get deep API and database checks, while user-facing changes get broader functional and regression coverage.",
   },
   {
     id: 'mi-30',
@@ -1382,7 +1382,7 @@ const MOCK_SHORT: Record<string, string> = {
   'mi-05':
     'On a core card banking system, I tested card issuance and transaction processing mainly at API (Application Programming Interface) and database layers — Postman and SoapUI for requests, SQL (Structured Query Language) to verify balances, records, and statuses. In card systems the UI (User Interface) can look fine while data is wrong, so verifying transaction records was critical.',
   'mi-06':
-    'On an automotive finance and insurance platform, new dealers and products integrated continuously. I tested the integration APIs (Application Programming Interfaces) and performance behavior as dealers onboarded, reporting bottlenecks. It taught me a feature that works for one dealer but degrades with fifty is not really working.',
+    'On an automotive finance and insurance platform, new dealers and products integrated continuously. I tested the integration APIs (Application Programming Interfaces) and did basic performance checks, watching response times as dealers onboarded and reporting slow endpoints. It was not a full load test; I am learning JMeter now to do that properly. It taught me that a feature that works for one dealer but degrades with fifty is not really working.',
   'mi-07':
     'For an ERP (Enterprise Resource Planning) wallet module handling company money, I designed SQL (Structured Query Language) reconciliation checks: balances must equal transaction sums, every debit needs its matching credit, no orphan records. Mismatches were investigated with developers and prioritized by financial impact.',
   'mi-08':
@@ -1412,7 +1412,7 @@ const MOCK_SHORT: Record<string, string> = {
   'mi-17':
     "I use Claude for test ideas, draft cases, data variations, and defect patterns — real speed gains. The risks are accuracy and complacency: AI sounds confident and can still be wrong, and it doesn't know our business rules. I review every artifact; AI never marks anything passed.",
   'mi-18':
-    'Functional and regression everywhere; API (Application Programming Interface) and integration on banking, insurance, microservices; database testing with SQL (Structured Query Language) on banking and ERP (Enterprise Resource Planning); performance during integrations; UAT (User Acceptance Testing) support on the government portal. I choose the mix by risk — money and data flows get the deepest checks.',
+    'Functional and regression everywhere; API (Application Programming Interface) and integration on banking, insurance, microservices; database testing with SQL (Structured Query Language) on banking and ERP (Enterprise Resource Planning); basic performance checks during integrations; UAT (User Acceptance Testing) support on the government portal. I choose the mix by risk — money and data flows get the deepest checks.',
   'mi-30':
     'I match technique to requirement shape: equivalence partitioning and boundaries for inputs and calculations, decision tables for combined business rules, state transition for lifecycles like card or booking statuses, use-case scenarios end to end, plus error guessing from domain experience.',
   'mi-31':
