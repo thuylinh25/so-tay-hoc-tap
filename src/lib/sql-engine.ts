@@ -112,35 +112,53 @@ export async function runUserQuery(sql: string, dbId: PracticeDbId): Promise<Que
 
 /**
  * Đoán dòng (đếm từ 1) gây ra lỗi `message` trong câu SQL của người học. sql.js không trả vị trí lỗi,
- * nên: lỗi "no such column/table/function: x" → dòng đầu tiên nhắc tới x; còn lại → biên dịch thử
+ * nên: lỗi "no such column/table/function: x" → dòng dùng sai x; còn lại → biên dịch thử
  * (prepare, không chạy) các đoạn đầu câu lệnh dài dần, đoạn ngắn nhất cho ra đúng lỗi đó kết thúc ở dòng lỗi.
  * Không đoán được thì trả null.
  */
 export async function locateErrorLine(sql: string, dbId: PracticeDbId, message: string): Promise<number | null> {
   const lines = sql.split('\n');
-  const missing = message.match(/no such (?:column|table|function): ([^\s]+)/i);
-  if (missing) {
-    const name = missing[1].toLowerCase();
-    const bare = name.split('.').pop()!;
-    const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp(`(^|[^\\w])(${esc(name)}|${esc(bare)})(?![\\w])`, 'i');
-    const i = lines.findIndex((l) => re.test(stripSqlComments(l)));
-    if (i >= 0) return i + 1;
-  }
   let db: Database;
   try {
     db = await getDb(dbId);
   } catch {
     return null;
   }
+  const errorOf = (text: string): string | null => {
+    try {
+      db.prepare(translateTsql(text)).free();
+      return null;
+    } catch (e) {
+      return e instanceof Error ? e.message : '';
+    }
+  };
+  const missing = message.match(/no such (column|table|function): ([^\s]+)/i);
+  if (missing) {
+    const code = lines.map((l) => stripSqlComments(l));
+    const name = missing[2].toLowerCase();
+    const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Tìm đúng tên trong thông báo trước ("e.employee_id" không khớp "ep.employee_id" hay "x.e.employee_id");
+    // không thấy (vd. viết `e`.`employee_id`) mới tìm theo phần tên sau dấu chấm.
+    const exact = new RegExp(`(^|[^\\w.])${esc(name)}(?!\\w)`, 'gi');
+    const bare = new RegExp(`(^|[^\\w])${esc(name.split('.').pop()!)}(?!\\w)`, 'gi');
+    for (const re of [exact, bare]) {
+      const hits = code.flatMap((l, i) => (l.search(re) >= 0 ? [i] : []));
+      if (!hits.length) continue;
+      if (hits.length > 1 && missing[1].toLowerCase() === 'column') {
+        // Cùng một tên có thể đúng ở vế trên, sai ở vế dưới của UNION: thay dần bằng NULL từ dưới lên,
+        // lỗi biến mất ở dòng nào thì đó là dòng sai đầu tiên.
+        const trial = [...code];
+        for (const i of [...hits].reverse()) {
+          trial[i] = trial[i].replace(re, '$1NULL');
+          if (errorOf(trial.join('\n')) !== message) return i + 1;
+        }
+      }
+      return hits[0] + 1;
+    }
+  }
   for (let k = 1; k <= lines.length; k++) {
     const part = lines.slice(0, k).join('\n');
-    if (!part.trim()) continue;
-    try {
-      db.prepare(translateTsql(part)).free();
-    } catch (e) {
-      if (e instanceof Error && e.message === message) return k;
-    }
+    if (part.trim() && errorOf(part) === message) return k;
   }
   return null;
 }
