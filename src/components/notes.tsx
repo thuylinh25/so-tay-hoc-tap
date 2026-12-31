@@ -1,13 +1,226 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import Markdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { ImagePlus, Pencil, Trash2, X } from 'lucide-react';
 import type { Heading } from '@/lib/content';
 import { compactNoteImages, compressNoteImage, expandNoteImages, insertNoteImage, NOTE_IMAGE_MD_RE, NOTE_IMAGE_TOKEN_RE, NOTE_QUOTA_MESSAGE } from '@/lib/note-image';
 import { deleteNote, saveNote, type Note } from '@/lib/store';
-import { timeAgo } from './ui';
+import { cardHover, formatDate, timeAgo } from './ui';
+
+/** Ô soạn tự giãn chiều cao theo nội dung (không thấp hơn min-height của ô). */
+function useAutoGrow(ref: React.RefObject<HTMLTextAreaElement | null>, deps: unknown[]) {
+  useLayoutEffect(() => {
+    const ta = ref.current;
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = `${ta.scrollHeight + ta.offsetHeight - ta.clientHeight}px`;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+}
+
+const GRID_ROW = 4;
+const GRID_GAP = 12;
+
+function NoteGridCell({ children, column }: { children: ReactNode; column: string }) {
+  const inner = useRef<HTMLDivElement>(null);
+  const [span, setSpan] = useState<number>();
+  useLayoutEffect(() => {
+    const el = inner.current;
+    if (!el) return;
+    const measure = () => setSpan(Math.ceil((el.offsetHeight + GRID_GAP) / GRID_ROW));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div className={`min-w-0 ${column}`} style={span ? { gridRowEnd: `span ${span}` } : undefined}>
+      <div ref={inner}>{children}</div>
+    </div>
+  );
+}
+
+/**
+ * Lưới ghi chú 2 cột: mỗi thẻ cao đúng bằng nội dung, thẻ dưới xếp khít thẻ trên cùng cột,
+ * thứ tự vẫn trái → phải. Mọi thẻ chung một cha nên lọc/xoá thẻ khác không làm mất nội dung đang sửa.
+ */
+export function NoteGrid({ children }: { children: ReactNode }) {
+  return (
+    <div className="-mb-3 grid grid-flow-row-dense gap-x-3 md:grid-cols-2" style={{ gridAutoRows: GRID_ROW }}>
+      {Children.toArray(children).map((child, i) => (
+        <NoteGridCell key={isValidElement(child) ? child.key : i} column={i % 2 ? 'md:col-start-2' : 'md:col-start-1'}>
+          {child}
+        </NoteGridCell>
+      ))}
+    </div>
+  );
+}
+
+/** Thẻ của note dạng text thuần (câu hỏi, Practice, Ôn tập, trang) ở trang Ghi chú: xem, sửa tại chỗ, xoá. */
+export function TextNoteCard({
+  label,
+  text,
+  at,
+  meta,
+  link,
+  onSave,
+  onDelete,
+}: {
+  label: string;
+  text: string;
+  at: number;
+  /** Dòng nguồn đứng trước ngày, vd "Câu hỏi · Tên tài liệu". */
+  meta?: string;
+  link: ReactNode;
+  /** Trả về false khi hết dung lượng lưu trữ. */
+  onSave: (text: string) => boolean;
+  onDelete: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  const saved = useRef(false);
+  const store = useNoteImageStore();
+  const img = useNoteImageInsert(() => draft, setDraft, taRef, store);
+  useAutoGrow(taRef, [draft, editing]);
+
+  useEffect(() => {
+    const ta = taRef.current;
+    if (!editing || !ta) return;
+    ta.focus({ preventScroll: true });
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  }, [editing]);
+
+  // Lưu xong note lên đầu danh sách (mới sửa nhất): cuộn theo để không bị lạc.
+  useEffect(() => {
+    if (!saved.current) return;
+    saved.current = false;
+    const t = setTimeout(() => cardRef.current?.scrollIntoView({ block: 'center' }), 50);
+    return () => clearTimeout(t);
+  }, [at]);
+
+  function open() {
+    setDraft(store.compact(text));
+    setSaveError(null);
+    img.setError(null);
+    setEditing(true);
+  }
+
+  function save() {
+    const v = store.expand(draft).trim();
+    if (!v || img.busy) return;
+    if (v !== text) {
+      if (!onSave(v)) {
+        setSaveError(NOTE_QUOTA_MESSAGE);
+        return;
+      }
+      saved.current = true;
+    }
+    setEditing(false);
+  }
+
+  return (
+    <article ref={cardRef} className={`flex flex-col gap-2 rounded-xl border bg-surface p-4 ${editing ? 'border-accent' : `border-line ${cardHover}`}`}>
+      <p className="break-words text-sm font-medium">{label}</p>
+      {editing ? (
+        <>
+          <textarea
+            ref={taRef}
+            value={draft}
+            aria-label={`Sửa ghi chú: ${label}`}
+            onChange={(e) => setDraft(e.target.value)}
+            onPaste={img.onPaste}
+            onCopy={img.onCopy}
+            onCut={img.onCut}
+            onDrop={img.onDrop}
+            onDragOver={img.onDragOver}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                save();
+              } else if (e.key === 'Escape') {
+                e.preventDefault();
+                setEditing(false);
+              }
+            }}
+            className="min-h-20 w-full resize-none overflow-hidden rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent"
+          />
+          <NoteImageStrip store={store} text={draft} className="text-muted" />
+          {(img.error || saveError) && (
+            <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
+              {saveError ?? img.error}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={img.pick}
+              disabled={img.busy}
+              className="mr-auto inline-flex min-h-10 items-center gap-1 rounded-lg border border-line px-3 py-1.5 text-sm text-ink-2 motion-safe:transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+            >
+              <ImagePlus className="size-4" aria-hidden /> {img.busy ? 'Đang nén ảnh…' : 'Chèn ảnh'}
+            </button>
+            <input
+              ref={img.fileRef}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              aria-label="Chọn ảnh để chèn vào ghi chú"
+              onChange={(e) => {
+                if (e.target.files?.length) void img.insertFiles(e.target.files);
+                e.target.value = '';
+              }}
+            />
+            <button type="button" onClick={() => setEditing(false)} title="Huỷ (Esc)" className="min-h-10 rounded-lg px-3 py-1.5 text-sm text-muted motion-safe:transition-colors hover:bg-sunk">
+              Huỷ
+            </button>
+            <button
+              type="button"
+              onClick={save}
+              disabled={!draft.trim() || img.busy}
+              title="Lưu (Ctrl+Enter)"
+              className="min-h-10 rounded-lg bg-accent px-3.5 py-1.5 text-sm font-semibold text-accent-ink motion-safe:transition hover:opacity-90 disabled:opacity-40"
+            >
+              Lưu
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <RichNoteText text={text} className="break-words text-sm" />
+          <div className="flex items-center gap-3 pt-1 text-xs text-muted">
+            <span>
+              {meta ? `${meta} · ` : ''}
+              {formatDate(at)}
+            </span>
+            {link}
+            <span className="ml-auto flex shrink-0 items-center gap-1">
+              <button type="button" aria-label="Sửa ghi chú này" title="Sửa ghi chú này" onClick={open} className="grid size-8 place-items-center rounded text-muted hover:bg-sunk hover:text-accent">
+                <Pencil className="size-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Xoá ghi chú này"
+                title="Xoá ghi chú này"
+                onClick={() => {
+                  if (window.confirm('Xoá ghi chú này?')) onDelete();
+                }}
+                className="grid size-8 place-items-center rounded text-muted hover:bg-sunk hover:text-danger"
+              >
+                <Trash2 className="size-4" />
+              </button>
+            </span>
+          </div>
+        </>
+      )}
+    </article>
+  );
+}
 
 export function NoteMarkdown({ body }: { body: string }) {
   return (
@@ -220,6 +433,8 @@ export function NoteEditor({ docSlug, headings, initial, defaultSection = null, 
   const taRef = useRef<HTMLTextAreaElement>(null);
   const img = useNoteImageInsert(() => body, (t) => { setBody(t); setTab('write'); }, taRef, store);
 
+  useAutoGrow(taRef, [body, tab]);
+
   useEffect(() => {
     if (!initial) setSection(defaultSection ?? '');
   }, [defaultSection, initial]);
@@ -308,7 +523,7 @@ export function NoteEditor({ docSlug, headings, initial, defaultSection = null, 
           rows={6}
           autoFocus={standalone && !initial}
           placeholder={standalone ? 'Ghi chú của bạn… (**đậm**, `code`, - danh sách, chèn ảnh bằng nút trên hoặc dán ảnh vào đây)' : 'Ghi chú của bạn… (**đậm**, `code`, - danh sách)'}
-          className="min-h-32 resize-y rounded-lg border border-line bg-bg px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+          className="min-h-32 resize-none overflow-hidden rounded-lg border border-line bg-bg px-3 py-2 font-mono text-sm outline-none focus:border-accent"
           onKeyDown={(e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') submit(e);
           }}
@@ -345,7 +560,7 @@ export function NoteCard({ note, headings, showDoc }: { note: Note; headings: He
       <header className="flex items-start gap-2 text-xs text-muted">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           {showDoc}
-          <span className="truncate">{note.docSlug === '' ? 'Ghi chú tự do' : (note.sectionTitle ?? 'Cả bài')}</span>
+          <span className="break-words">{note.docSlug === '' ? 'Ghi chú tự do' : (note.sectionTitle ?? 'Cả bài')}</span>
         </div>
         <span className="shrink-0">{timeAgo(note.updatedAt)}</span>
       </header>

@@ -7,10 +7,10 @@ import { domains, getDoc, tocHeadings } from '@/lib/content';
 import { loadBanks } from '@/lib/bank-index';
 import { useQa } from '@/lib/qa';
 import { fold } from '@/lib/text';
-import { deleteItemNote, deleteQaNote, removeBookmark, saveResume, useLearning, type ItemNote, readLearning } from '@/lib/store';
-import { NoteCard, NoteEditor, RichNoteText } from '../notes';
+import { deleteItemNote, deleteQaNote, removeBookmark, saveItemNote, saveQaNote, saveResume, useLearning, type ItemNote, readLearning } from '@/lib/store';
+import { NoteCard, NoteEditor, NoteGrid, TextNoteCard } from '../notes';
 import { stripNoteImages } from '@/lib/note-image';
-import { cardHover, EmptyState, KindIcon, PageHeader, formatDate } from '../ui';
+import { EmptyState, KindIcon, PageHeader, formatDate } from '../ui';
 
 export function BookmarksPage() {
   const s = useLearning();
@@ -72,31 +72,23 @@ function ItemNoteSection({
         {title}
         <span className="tabular text-sm font-normal text-muted">· {entries.length}</span>
       </h2>
-      <div className="grid gap-3 md:grid-cols-2">
+      <NoteGrid>
         {entries.map(({ key, note, label, href }) => (
-          <article key={key} className={`flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 ${cardHover}`}>
-            <p className="line-clamp-2 text-sm font-medium">{label}</p>
-            <RichNoteText text={note.text} className="text-sm" />
-            <div className="mt-auto flex items-center gap-3 pt-1 text-xs text-muted">
-              <span>{formatDate(note.at)}</span>
+          <TextNoteCard
+            key={key}
+            label={label}
+            text={note.text}
+            at={note.at}
+            link={
               <Link href={href} className="shrink-0 text-accent hover:underline">
                 {openLabel}
               </Link>
-              <button
-                type="button"
-                aria-label="Xoá ghi chú này"
-                title="Xoá ghi chú này"
-                onClick={() => {
-                  if (window.confirm('Xoá ghi chú này?')) deleteItemNote(key);
-                }}
-                className="ml-auto grid size-7 shrink-0 place-items-center rounded text-muted hover:bg-sunk hover:text-danger"
-              >
-                <Trash2 className="size-4" />
-              </button>
-            </div>
-          </article>
+            }
+            onSave={(t) => saveItemNote(key, note.label, t)}
+            onDelete={() => deleteItemNote(key)}
+          />
         ))}
-      </div>
+      </NoteGrid>
     </section>
   );
 }
@@ -225,11 +217,11 @@ export function NotesPage() {
             Ghi chú tự do
             <span className="tabular text-sm font-normal text-muted">· {standalone.length}</span>
           </h2>
-          <div className="grid gap-3 md:grid-cols-2">
+          <NoteGrid>
             {standalone.map((n) => (
               <NoteCard key={n.id} note={n} headings={[]} />
             ))}
-          </div>
+          </NoteGrid>
         </section>
       )}
       {filteredQa.length > 0 && (
@@ -239,34 +231,24 @@ export function NotesPage() {
             Ghi chú trên câu hỏi
             <span className="tabular text-sm font-normal text-muted">· {filteredQa.length}</span>
           </h2>
-          <div className="grid gap-3 md:grid-cols-2">
+          <NoteGrid>
             {filteredQa.map(({ item, note }) => (
-              <article key={item.id} className={`flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 ${cardHover}`}>
-                <p className="line-clamp-2 text-sm font-medium">{item.q}</p>
-                <RichNoteText text={note.text} className="text-sm" />
-                <div className="mt-auto flex items-center gap-3 pt-1 text-xs text-muted">
-                  <span>
-                    Câu hỏi · {getDoc(item.doc)?.title ?? item.doc}
-                    {item.group ? ` · ${item.group}` : ''} · {formatDate(note.at)}
-                  </span>
+              <TextNoteCard
+                key={item.id}
+                label={item.q}
+                text={note.text}
+                at={note.at}
+                meta={`Câu hỏi · ${getDoc(item.doc)?.title ?? item.doc}${item.group ? ` · ${item.group}` : ''}`}
+                link={
                   <Link href={`/learn/${item.doc}${item.anchor ? `#${item.anchor}` : ''}`} className="shrink-0 text-accent hover:underline">
                     Mở tài liệu →
                   </Link>
-                  <button
-                    type="button"
-                    aria-label="Xoá ghi chú này"
-                    title="Xoá ghi chú này"
-                    onClick={() => {
-                      if (window.confirm('Xoá ghi chú này?')) deleteQaNote(item.id);
-                    }}
-                    className="ml-auto grid size-7 shrink-0 place-items-center rounded text-muted hover:bg-sunk hover:text-danger"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </div>
-              </article>
+                }
+                onSave={(t) => saveQaNote(item.id, t)}
+                onDelete={() => deleteQaNote(item.id)}
+              />
             ))}
-          </div>
+          </NoteGrid>
         </section>
       )}
       <ItemNoteSection icon={<Terminal className="size-4 text-muted" aria-hidden />} title="Ghi chú trong Practice" entries={practiceEntries} openLabel="Mở bài →" />
@@ -283,7 +265,7 @@ export function NotesPage() {
               </Link>
               <span className="tabular text-sm font-normal text-muted">· {notes.length}</span>
             </h2>
-            <div className="grid gap-3 md:grid-cols-2">
+            <NoteGrid>
               {notes.map((n) => (
                 <NoteCard
                   key={n.id}
@@ -298,7 +280,7 @@ export function NotesPage() {
                   }
                 />
               ))}
-            </div>
+            </NoteGrid>
           </section>
         );
       })}
