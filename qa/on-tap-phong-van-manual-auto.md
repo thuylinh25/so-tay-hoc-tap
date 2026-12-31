@@ -5,6 +5,7 @@
 Trả lời theo case cụ thể: Equivalence Partitioning (phân vùng tương đương) cho trường input, Boundary Value Analysis (phân tích giá trị biên) cho số tiền/ngày tháng, Decision Table (bảng quyết định) cho logic phức tạp, State Transition (chuyển đổi trạng thái) cho các trạng thái giao dịch. Nêu ví dụ cụ thể từ dự án.
 
 ## Giới thiệu qua 1 luồng ở dự án
+<!-- same: on-tap-phong-van-manual-auto:mo-ta-1-luong-cua-module-minh-lam -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 Mô tả chi tiết: Luồng thanh toán hóa đơn — Maker nhập thông tin → Validate → Lưu nháp → Submit → Checker duyệt → Gọi API bên thứ 3 → Cập nhật trạng thái → Trừ tiền tài khoản → Ghi log. Nêu rõ role, điều kiện, validation từng bước.
@@ -61,6 +62,7 @@ Patterns sử dụng:
 - Strategy: switch giữa browser types
 
 ## POM là gì? Lợi ích của POM?
+<!-- same: on-tap-phong-van-manual-auto:giai-thich-ve-page-object-model -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 **POM:** Page Object Model — pattern tổ chức code theo từng page/screen.
@@ -299,6 +301,7 @@ Appium hiện nay dùng W3C Actions hoặc lệnh `mobile:` (class `TouchAction`
 4. Archive report artifacts
 
 ## Quy trình automation test khi bắt đầu trong dự án?
+<!-- same: on-tap-phong-van-manual-auto:quy-trinh-automation-test-khi-bat-dau-trong-du-an-chi-tiet -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 1. Review requirement, test case
@@ -466,6 +469,7 @@ Kiểm tra:
 - **Tech:** Java, Serenity BDD, Appium, Rest Assured
 
 ## Mô tả quy trình từ đầu dự án (từ bước review test case đến viết script,...)
+<!-- same: on-tap-phong-van-manual-auto:quy-trinh-automation-test-khi-bat-dau-trong-du-an-chi-tiet -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 1. Kickoff meeting
@@ -528,6 +532,7 @@ Best practice:
 # Trang 7 — Automation (phần 3): Framework và Công nghệ
 
 ## Framework automation em đang sử dụng là gì? Mô tả cấu trúc
+<!-- same: on-tap-phong-van-manual-auto:framework-automation-em-dung-la-gi-mo-ta-cau-truc-framework -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 **Framework:** Serenity BDD + Cucumber + TestNG
@@ -1106,6 +1111,7 @@ POST không idempotent, PATCH thường không idempotent.
 8. Edge Cases — boundary values, null/empty values, special characters
 
 ## Làm sao biết 1 API trả ra có đúng không? Làm sao biết DB có lưu đúng không?
+<!-- same: on-tap-phong-van-manual-auto:lam-sao-biet-1-api-tra-ra-co-dung-khong-lam-sao-biet-db-co-luu-dung-khong-kem-co -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 **API Response validation:** Status code (assert 200/201), response body (JsonPath extraction), field validation (data type check), schema (JSON schema validation), business logic (calculate expected value), compare with input (request vs response).
@@ -1162,6 +1168,7 @@ if (matcher.find()) {
 - **Solution 3 — Substring:** `String code = text.substring(text.indexOf("mã ") + 3).trim();`
 
 ## Cấu trúc source code như thế nào?
+<!-- same: on-tap-phong-van-manual-auto:du-an-dang-lam-build-theo-mo-hinh-nao-mieu-ta-ve-cach-to-chuc-source-code -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 **Framework structure:**
@@ -1187,6 +1194,7 @@ if (matcher.find()) {
 **Reusability:** Create base class với common methods
 
 ## Trong bộ test case do ngân hàng cung cấp, khi review bộ TC đó làm sao đánh giá được bộ TC đó đã bao phủ hết các case?
+<!-- same: on-tap-phong-van-manual-auto:trong-bo-test-case-do-ben-ngan-hang-cung-cap-khi-em-review-bo-tc-do-lam-sao-danh -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
@@ -1198,6 +1206,7 @@ if (matcher.find()) {
 **Feedback:** Highlight missing scenarios
 
 ## Quy trình từ đầu dự án - từ review test case đến viết script auto?
+<!-- same: on-tap-phong-van-manual-auto:quy-trinh-automation-test-khi-bat-dau-trong-du-an-chi-tiet -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
@@ -1253,6 +1262,7 @@ AndroidDriver driver = new AndroidDriver(new URL("http://localhost:4723"), optio
 **Lưu ý:** Appium 1 dùng `DesiredCapabilities` và URL có thêm `/wd/hub`.
 
 ## Làm thế nào để biết số tiền đã bị trừ khi duyệt thành công 1 giao dịch?
+<!-- same: on-tap-phong-van-manual-auto:lam-the-nao-de-biet-so-tien-da-bi-tru-khi-duyet-thanh-cong-1-giao-dich -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
@@ -1262,6 +1272,7 @@ AndroidDriver driver = new AndroidDriver(new URL("http://localhost:4723"), optio
 **Methods:** Query từ database, call API get balance, P…
 
 ## Chạy auto song song mấy thread?
+<!-- same: on-tap-phong-van-manual-auto:chay-auto-song-song-may-thread-khi-chay-song-song-co-bat-cap-gi-giai-phap-la-gi -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
@@ -1275,6 +1286,7 @@ AndroidDriver driver = new AndroidDriver(new URL("http://localhost:4723"), optio
 # Trang 14 — Bổ sung: Automation Testing chuyên sâu
 
 ## Khi chạy song song có bất cập gì, giải pháp là gì?
+<!-- same: on-tap-phong-van-manual-auto:chay-auto-song-song-may-thread-khi-chay-song-song-co-bat-cap-gi-giai-phap-la-gi -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
@@ -1290,6 +1302,7 @@ AndroidDriver driver = new AndroidDriver(new URL("http://localhost:4723"), optio
 **Implementation:** ThreadLocal for WebDriver, unique test data generator, …
 
 ## Khi nhận bộ test case làm sao để đánh giá các case có thể auto và không auto?
+<!-- same: on-tap-phong-van-manual-auto:khi-nhan-bo-test-case-lam-sao-de-danh-gia-cac-case-co-the-auto-va-khong-auto -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
@@ -1301,6 +1314,7 @@ AndroidDriver driver = new AndroidDriver(new URL("http://localhost:4723"), optio
 **Assessment:** ROI = (Benefit / Cost) × Reusability
 
 ## Nhận bộ test case thì test strategy là gì?
+<!-- same: on-tap-phong-van-manual-auto:nhan-bo-test-case-thi-test-strategy-la-gi -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
@@ -1310,6 +1324,7 @@ AndroidDriver driver = new AndroidDriver(new URL("http://localhost:4723"), optio
 **Deliverable:** Test strategy document
 
 ## Smoke bộ 30k TC thì cứ thế thực hiện hay như thế nào?
+<!-- same: on-tap-phong-van-manual-auto:smoke-bo-30k-tc-thi-cu-the-thuc-hien-hay-nhu-the-nao -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
@@ -1340,6 +1355,7 @@ AndroidDriver driver = new AndroidDriver(new URL("http://localhost:4723"), optio
 9. Training — onboard new members
 
 ## Khi expected result trong file test case và actual result khác nhau thì làm gì? (phân tích chi tiết)
+<!-- same: on-tap-phong-van-manual-auto:khi-expected-result-trong-file-test-case-va-actual-result-khac-nhau-thi-lam-gi -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
@@ -1425,6 +1441,7 @@ SerenityRest.given()
 Không bắt buộc phải là Maven, có thể dùng Gradle: `gradle clean test aggregate`
 
 ## Setup và run test qua CI/CD như nào?
+<!-- same: on-tap-phong-van-manual-auto:integrate-automation-test-voi-jenkins-gitlab-ci -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
@@ -1710,6 +1727,7 @@ assertEquals(apiResponse.getDouble("amount"), rs.getDouble("amount"));
 # Trang 17 — Bổ sung: Dự án & Nghiệp vụ
 
 ## Miêu tả 1 luồng chính trong module của bạn
+<!-- same: on-tap-phong-van-manual-auto:mo-ta-1-luong-cua-module-minh-lam -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
@@ -1881,6 +1899,7 @@ Có, em có kinh nghiệm test core banking system.
 **Environment config:** DB, API endpoints, test accounts khác nhau cho mỗi environment.
 
 ## Mô tả chi tiết 1 luồng giao dịch theo lô mà bạn làm auto (chi tiết)
+<!-- same: on-tap-phong-van-manual-auto:mo-ta-chi-tiet-1-luong-giao-dich-theo-lo-ma-ban-lam-auto -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*
@@ -1894,6 +1913,7 @@ Có, em có kinh nghiệm test core banking system.
 - **Framework:** Data-driven from Excel, dynamic verification based on count.
 
 ## Trong dự án ngoài việc viết script thì em còn làm gì không? (chi tiết)
+<!-- same: on-tap-phong-van-manual-auto:ngoai-viec-viet-script-thi-em-con-lam-gi-khong -->
 <!-- hidden: trùng câu khác trong bộ này -->
 
 *(Bản gốc bị cắt mép phải.)*

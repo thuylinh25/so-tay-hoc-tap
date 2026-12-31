@@ -328,6 +328,7 @@ function buildQa(docsBySlug, searchDocs, warnings) {
   const dir = path.join(ROOT, 'qa');
   const dirEn = path.join(ROOT, 'qa-en');
   const items = [];
+  const moved = []; // câu đã ẩn → câu tương đương còn hiện
   if (!fs.existsSync(dir)) return items;
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort()) {
     const slug = f.replace(/\.md$/, '');
@@ -354,7 +355,11 @@ function buildQa(docsBySlug, searchDocs, warnings) {
       // id tính từ câu gốc để tiến độ ôn tập không đổi khi thêm/đổi ngữ cảnh.
       const idText = it.q;
       const localId = it.pinnedId ?? slugger(idText).slice(0, 80);
-      if (it.hidden) return; // vẫn tính id ở trên để hậu tố -2, -3 của câu trùng tên không đổi
+      if (it.hidden) {
+        // vẫn tính id ở trên để hậu tố -2, -3 của câu trùng tên không đổi
+        if (it.sameAs) moved.push({ from: `${slug}:${localId}`, to: it.sameAs[0] });
+        return;
+      }
       it.q = withContext(it.q, ctx);
       const anchor = doc.kind === 'gallery' && it.page ? `trang-${slugify(it.page)}` : null;
       const item = {
@@ -389,7 +394,14 @@ function buildQa(docsBySlug, searchDocs, warnings) {
       }
     });
   }
-  const known = new Set(items.map((i) => i.id));
+  const known = new Map(items.map((i) => [i.id, i]));
+  // `was`: trang chuyển tiến độ và ghi chú của câu đã ẩn sang câu này.
+  for (const { from, to } of moved) {
+    if (known.has(from)) continue;
+    const target = known.get(to);
+    if (target) (target.was ??= []).push(from);
+    else warnings.push(`qa: câu ẩn ${from} trỏ tới "${to}" nhưng không có câu đó`);
+  }
   for (const i of items) for (const s of i.sameAs ?? []) if (!known.has(s)) warnings.push(`qa: ${i.id} ghi trùng với "${s}" nhưng không có câu đó`);
   return items;
 }

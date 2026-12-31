@@ -455,6 +455,37 @@ export function saveQaNote(itemId: string, text: string): boolean {
   });
 }
 
+/**
+ * Câu trùng đã ẩn (`was`) không còn mở được: chuyển lịch ôn và ghi chú sang câu tương đương còn hiện,
+ * để không còn "thẻ đến hạn" ôn mãi không hết hay ghi chú bị khuất. Cả hai câu đều có thì gộp lại.
+ */
+export function adoptHiddenQa(items: { id: string; was?: string[] }[]) {
+  const s = readLearning();
+  const moves = items.flatMap((i) => (i.was ?? []).filter((w) => s.qa[w] || s.qaNotes?.[w]).map((from) => ({ from, to: i.id })));
+  if (!moves.length) return;
+  update((cur) => {
+    const qa = { ...cur.qa };
+    const qaNotes = { ...(cur.qaNotes ?? {}) };
+    for (const { from, to } of moves) {
+      const a = qa[to];
+      const b = qa[from];
+      if (b) {
+        // Giữ lịch của câu đến hạn sớm hơn, cộng dồn số lần làm.
+        const base = a && (b.due == null || (a.due != null && a.due <= b.due)) ? a : b;
+        qa[to] = { ...base, seen: (a?.seen ?? 0) + b.seen, right: (a?.right ?? 0) + b.right };
+        delete qa[from];
+      }
+      const m = qaNotes[to];
+      const n = qaNotes[from];
+      if (n) {
+        qaNotes[to] = m ? { ...m, text: m.text === n.text ? m.text : `${m.text}\n\n${n.text}`, at: Math.max(m.at, n.at) } : n;
+        delete qaNotes[from];
+      }
+    }
+    return { ...cur, qa, qaNotes };
+  });
+}
+
 /** Ghi vị trí mới sau khi người dùng kéo note của một câu hỏi QA. */
 export function moveQaNote(itemId: string, x: number, y: number) {
   update((s) => {

@@ -4,6 +4,7 @@
 // File khá nặng nên chỉ tải khi mở trang ôn tập, rồi giữ trong bộ nhớ.
 import { useEffect, useState } from 'react';
 import { docs, getDoc, getDomain, getTopic } from './content';
+import { adoptHiddenQa } from './store';
 
 export interface QaItem {
   id: string;
@@ -20,6 +21,8 @@ export interface QaItem {
   short: string;
   /** Id các câu trùng ý ở tài liệu khác (xem marker "same" trong qa/*.md). */
   sameAs?: string[];
+  /** Id các câu trùng đã ẩn; tiến độ và ghi chú của chúng được chuyển sang câu này. */
+  was?: string[];
   /** Bản tiếng Anh (qa-en/<slug>.md ghép cặp theo thứ tự câu); thiếu nếu tài liệu chưa dịch. */
   groupEn?: string | null;
   qEn?: string;
@@ -56,7 +59,10 @@ export function useQa(): QaItem[] | null | 'error' {
     });
     let alive = true;
     cache.then(
-      (v) => alive && setItems(v),
+      (v) => {
+        adoptHiddenQa(v);
+        if (alive) setItems(v);
+      },
       () => {
         cache = null;
         if (alive) setItems('error');
