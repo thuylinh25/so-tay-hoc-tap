@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Volume2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, SkipForward, Undo2, Volume2 } from 'lucide-react';
 import { PHRASES, PHRASE_TOPICS, topicLabel, type Phrase } from '@/lib/english';
 import { PHRASE_VI } from '@/lib/english-phrases-vi';
 import { QA_ITEMS, QA_CATEGORIES, type QaItem, type QaCategory } from '@/lib/english-qa';
@@ -12,7 +12,7 @@ import { STAR_ITEMS, STAR_CATEGORIES } from '@/lib/english-star';
 import { STAR_VI } from '@/lib/english-star-vi';
 import { EXERCISE_ITEMS, EXERCISE_CATEGORIES } from '@/lib/english-exercise';
 import { EXERCISE_VI } from '@/lib/english-exercise-vi';
-import { deleteItemNote, markReviewSeen, moveItemNote, reviewCard, reviewKey, saveItemNote, saveResume, saveReviewPos, setReviewLang, setReviewMode, useLearning, readLearning, type LearningState, type QaState, type Rating, type ReviewMode } from '@/lib/store';
+import { deleteItemNote, markReviewSeen, moveItemNote, reviewCard, reviewKey, saveItemNote, saveResume, saveReviewPos, setReviewLang, setReviewMode, setReviewSkipped, useLearning, readLearning, type LearningState, type QaState, type Rating, type ReviewMode } from '@/lib/store';
 import { Breadcrumb } from '@/components/breadcrumb';
 
 type ReviewLang = 'en' | 'vi';
@@ -190,9 +190,10 @@ function DeckProgress({ index, total }: { index: number; total: number }) {
   );
 }
 
-type CardStatus = 'good' | 'due' | 'again' | 'seen' | 'none';
+type CardStatus = 'good' | 'due' | 'again' | 'skipped' | 'seen' | 'none';
 
 function cardStatus(q: QaState | undefined, now: number): CardStatus {
+  if (q?.skipped) return 'skipped';
   if (q?.due != null) {
     if (!q.reps) return 'again';
     return q.due <= now ? 'due' : 'good';
@@ -204,6 +205,7 @@ const CARD_STATUS: { id: CardStatus; label: string; tile: string; dot: string }[
   { id: 'good', label: 'Đã nhớ', tile: 'border-success/50 bg-success/10 text-success', dot: 'bg-success' },
   { id: 'again', label: 'Quên', tile: 'border-danger/50 bg-danger/10 text-danger', dot: 'bg-danger' },
   { id: 'due', label: 'Đến hạn ôn', tile: 'border-warn/50 bg-warn/10 text-warn', dot: 'bg-warn' },
+  { id: 'skipped', label: 'Đã bỏ qua', tile: 'border-dashed border-ink-2/60 bg-sunk text-ink-2', dot: 'border border-dashed border-ink-2' },
   { id: 'seen', label: 'Đã xem', tile: 'border-accent/40 bg-accent-soft text-accent', dot: 'bg-accent' },
   { id: 'none', label: 'Chưa xem', tile: 'border-line bg-surface text-muted', dot: 'bg-line' },
 ];
@@ -268,6 +270,38 @@ function CardTiles({ book, cards, current, onJump }: CardListProps) {
         <span className="inline-flex items-center gap-2">
           <span className="size-2 rounded-full ring-2 ring-accent" aria-hidden /> Thẻ hiện tại
         </span>
+      </div>
+    </div>
+  );
+}
+
+/** Thanh nút dưới thẻ: lùi, bỏ qua (đánh dấu để ôn sau rồi sang thẻ kế), tiến. */
+function CardNav({ id, onGo, prevDisabled }: { id: string; onGo: (step: 1 | -1) => void; prevDisabled: boolean }) {
+  const skipped = !!useLearning().qa[id]?.skipped;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <Btn onClick={() => onGo(-1)} disabled={prevDisabled}>
+        <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
+      </Btn>
+      <div className="flex flex-wrap gap-2">
+        {skipped ? (
+          <Btn onClick={() => setReviewSkipped(id, false)}>
+            <Undo2 className="size-4" aria-hidden /> Bỏ dấu bỏ qua
+          </Btn>
+        ) : (
+          <Btn
+            onClick={() => {
+              setReviewSkipped(id, true);
+              onGo(1);
+            }}
+            title="Đánh dấu để ôn sau và sang thẻ kế"
+          >
+            <SkipForward className="size-4" aria-hidden /> Bỏ qua
+          </Btn>
+        )}
+        <Btn onClick={() => onGo(1)}>
+          Thẻ tiếp <ArrowRight className="size-4" aria-hidden />
+        </Btn>
       </div>
     </div>
   );
@@ -442,14 +476,7 @@ function CardsView({ topic, lang, mode, initialId, onCard, onAll }: { topic: str
           />
         )}
 
-        <div className="flex items-center justify-between gap-3">
-          <Btn onClick={() => go(index - 1)} disabled={isDue && index === 0}>
-            <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
-          </Btn>
-          <Btn onClick={() => go(index + 1)}>
-            Thẻ tiếp <ArrowRight className="size-4" aria-hidden />
-          </Btn>
-        </div>
+        <CardNav id={reviewKey('phrases', current.id)} onGo={(step) => go(index + step)} prevDisabled={isDue && index === 0} />
       </WithCardList>
     </div>
   );
@@ -612,14 +639,7 @@ function QaCardsView({ category, items, categories, book, lang, mode, initialId,
           />
         )}
 
-        <div className="flex items-center justify-between gap-3">
-          <Btn onClick={() => go(index - 1)} disabled={isDue && index === 0}>
-            <ArrowLeft className="size-4" aria-hidden /> Thẻ trước
-          </Btn>
-          <Btn onClick={() => go(index + 1)}>
-            Thẻ tiếp <ArrowRight className="size-4" aria-hidden />
-          </Btn>
-        </div>
+        <CardNav id={reviewKey(book, current.id)} onGo={(step) => go(index + step)} prevDisabled={isDue && index === 0} />
       </WithCardList>
     </div>
   );
@@ -772,7 +792,7 @@ export function EnglishPhrases() {
   if (!restored) return <div className="mx-auto w-full max-w-[860px] px-4 py-8 sm:px-6" aria-hidden />;
   const bookLabel: Record<Book, string> = { phrases: 'Cụm câu giao tiếp', qa: 'Hỏi đáp kỹ thuật QA', mock: 'Mock interview', star: 'STAR stories', exercise: 'Live exercise' };
   return (
-    <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 pt-8 pb-24 sm:px-6">
       <Breadcrumb items={[{ label: 'Ôn tập' }, { label: bookLabel[effBook] }]} />
       <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-surface p-1" role="tablist" aria-label="Ngân hàng nội dung">
         {lang === 'en' && segBtn(effBook === 'phrases', () => pickBook('phrases'), 'Cụm câu giao tiếp')}

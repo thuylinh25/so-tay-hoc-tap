@@ -43,6 +43,8 @@ export interface QaState {
   reps?: number;
   seen: number;
   right: number;
+  /** Người học bấm "Bỏ qua" ở Ôn tập: để ôn sau. Tự chấm thẻ thì tự bỏ dấu này. */
+  skipped?: boolean;
 }
 
 export type Rating = 'again' | 'hard' | 'good' | 'easy';
@@ -388,6 +390,11 @@ export function nextInterval(q: QaState | undefined, r: Rating) {
 export function markReviewSeen(id: string) {
   if (getSnapshot().qa[id]?.seen) return;
   update((s) => ({ ...s, qa: { ...s.qa, [id]: { ...(s.qa[id] ?? { right: 0 }), seen: 1 } } }));
+}
+
+/** Đánh dấu / bỏ dấu "Bỏ qua" cho một thẻ Ôn tập; không đụng tới lịch ôn. */
+export function setReviewSkipped(id: string, skipped: boolean) {
+  update((s) => ({ ...s, qa: { ...s.qa, [id]: { ...(s.qa[id] ?? { seen: 0, right: 0 }), skipped: skipped || undefined } } }));
 }
 
 export function reviewCard(id: string, r: Rating) {
