@@ -2,6 +2,7 @@
 // câu hỏi phỏng vấn thường gặp kèm câu trả lời mẫu hoàn chỉnh bằng tiếng Anh.
 // Thêm mục mới = thêm vào QA_ITEMS; câu trả lời nên dài 3–5 câu, văn nói tự nhiên.
 // Bản 30 giây và câu hỏi đào sâu: english-qa-short.ts (gắn vào item ở cuối file).
+import { JMETER_ITEMS } from './english-qa-jmeter';
 import { QA_FOLLOW_UPS, QA_SHORT } from './english-qa-short';
 
 export interface QaCategory {
@@ -20,6 +21,7 @@ export const QA_CATEGORIES: QaCategory[] = [
   { id: 'deep', label: 'Kỹ thuật chuyên sâu' },
   { id: 'ai', label: 'AI trong kiểm thử' },
   { id: 'techniques', label: 'Kỹ thuật kiểm thử' },
+  { id: 'jmeter', label: 'JMeter' },
 ];
 
 export interface QaItem {
@@ -1290,6 +1292,8 @@ export const QA_ITEMS: QaItem[] = [
     answer:
       "That pattern is a mini-waterfall inside the sprint, and the fix is mostly about flow, not about testers working faster. I encourage splitting stories into smaller slices that can be finished and tested within a few days, and limiting how many stories are in progress at once, so items reach testing continuously. I start test design during development, test early builds or feature branches, and pair with developers on automation so tests are written together with the code. If the board still shows everything arriving on the last day, I bring that data to the retrospective, because it is a team problem rather than a QA problem.",
   },
+  // ——— JMeter ———
+  ...JMETER_ITEMS,
 ];
 
 for (const item of QA_ITEMS) {

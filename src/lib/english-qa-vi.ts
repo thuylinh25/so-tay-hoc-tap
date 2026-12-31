@@ -1,5 +1,6 @@
-// Bản tiếng Việt của 163 câu hỏi–đáp kỹ thuật QA (ghép theo id với QA_ITEMS trong english-qa.ts): câu hỏi và trả lời mẫu;
+// Bản tiếng Việt của 181 câu hỏi–đáp kỹ thuật QA (ghép theo id với QA_ITEMS trong english-qa.ts): câu hỏi và trả lời mẫu;
 // bản 30 giây và câu hỏi đào sâu nằm ở english-qa-vi-short.ts, gộp vào cuối file.
+import { JMETER_VI } from './english-qa-jmeter-vi';
 import { QA_VI_SHORT } from './english-qa-vi-short';
 
 export const QA_VI: Record<string, { q: string; a: string; short?: string; followUps?: { question: string; answer: string }[] }> = {
@@ -735,6 +736,7 @@ export const QA_VI: Record<string, { q: string; a: string; short?: string; follo
     q: "Làm sao để việc test không bị dồn hết vào mấy ngày cuối sprint?",
     a: "Tình trạng đó là một mini-waterfall bên trong sprint, và cách sửa chủ yếu nằm ở dòng chảy công việc, không phải ở việc tester làm nhanh hơn. Tôi khuyến khích chia story thành những lát nhỏ có thể làm xong và test trong vài ngày, và giới hạn số story làm dở cùng lúc, để các hạng mục tới tay test liên tục. Tôi bắt đầu thiết kế test ngay khi đang phát triển, test các build sớm hoặc nhánh tính năng, và làm cặp với developer về automation để test được viết cùng lúc với code. Nếu bảng công việc vẫn cho thấy mọi thứ đổ về vào ngày cuối, tôi mang số liệu đó ra retrospective, vì đây là vấn đề của cả team chứ không riêng QA.",
   },
+  ...JMETER_VI,
 };
 
 for (const [id, extra] of Object.entries(QA_VI_SHORT)) {
