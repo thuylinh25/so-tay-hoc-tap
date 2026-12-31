@@ -1,6 +1,6 @@
 'use client';
 
-import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Children, isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import Markdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { ImagePlus, Pencil, Trash2, X } from 'lucide-react';
@@ -23,18 +23,29 @@ function useAutoGrow(ref: React.RefObject<HTMLTextAreaElement | null>, deps: unk
 const GRID_ROW = 4;
 const GRID_GAP = 12;
 
-function NoteGridCell({ children, column }: { children: ReactNode; column: string }) {
+function NoteGridCell({
+  id,
+  span,
+  column,
+  onSpan,
+  children,
+}: {
+  id: string;
+  span?: number;
+  column: string;
+  onSpan: (id: string, span: number) => void;
+  children: ReactNode;
+}) {
   const inner = useRef<HTMLDivElement>(null);
-  const [span, setSpan] = useState<number>();
   useLayoutEffect(() => {
     const el = inner.current;
     if (!el) return;
-    const measure = () => setSpan(Math.ceil((el.offsetHeight + GRID_GAP) / GRID_ROW));
+    const measure = () => onSpan(id, Math.ceil((el.offsetHeight + GRID_GAP) / GRID_ROW));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [id, onSpan]);
   return (
     <div className={`min-w-0 ${column}`} style={span ? { gridRowEnd: `span ${span}` } : undefined}>
       <div ref={inner}>{children}</div>
@@ -43,17 +54,25 @@ function NoteGridCell({ children, column }: { children: ReactNode; column: strin
 }
 
 /**
- * Lưới ghi chú 2 cột: mỗi thẻ cao đúng bằng nội dung, thẻ dưới xếp khít thẻ trên cùng cột,
- * thứ tự vẫn trái → phải. Mọi thẻ chung một cha nên lọc/xoá thẻ khác không làm mất nội dung đang sửa.
+ * Lưới ghi chú 2 cột: mỗi thẻ cao đúng bằng nội dung và vào cột đang ngắn hơn (bằng nhau thì cột trái),
+ * nên không cột nào bị bỏ trống. Mọi thẻ chung một cha nên đổi cột hay lọc/xoá thẻ khác không làm mất nội dung đang sửa.
  */
 export function NoteGrid({ children }: { children: ReactNode }) {
+  const [spans, setSpans] = useState<Record<string, number>>({});
+  const onSpan = useCallback((id: string, span: number) => setSpans((prev) => (prev[id] === span ? prev : { ...prev, [id]: span })), []);
+  const heights = [0, 0];
   return (
     <div className="-mb-3 grid grid-flow-row-dense gap-x-3 md:grid-cols-2" style={{ gridAutoRows: GRID_ROW }}>
-      {Children.toArray(children).map((child, i) => (
-        <NoteGridCell key={isValidElement(child) ? child.key : i} column={i % 2 ? 'md:col-start-2' : 'md:col-start-1'}>
-          {child}
-        </NoteGridCell>
-      ))}
+      {Children.toArray(children).map((child, i) => {
+        const id = String((isValidElement(child) && child.key) || i);
+        const col = heights[1] < heights[0] ? 1 : 0;
+        heights[col] += spans[id] ?? 1;
+        return (
+          <NoteGridCell key={id} id={id} span={spans[id]} column={col ? 'md:col-start-2' : 'md:col-start-1'} onSpan={onSpan}>
+            {child}
+          </NoteGridCell>
+        );
+      })}
     </div>
   );
 }
