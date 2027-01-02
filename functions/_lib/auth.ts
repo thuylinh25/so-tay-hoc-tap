@@ -19,7 +19,7 @@ export interface Ctx<P extends string = string> {
 }
 
 export const COOKIE = 'sid';
-const TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 ngày
+const TTL_MS = 365 * 24 * 60 * 60 * 1000; // 1 năm (trình duyệt cho cookie tối đa 400 ngày)
 
 const enc = new TextEncoder();
 

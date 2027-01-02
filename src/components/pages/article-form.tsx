@@ -175,8 +175,8 @@ export function ArticleForm() {
   if (loaded && !admin)
     return (
       <div className="mx-auto flex max-w-md flex-col items-start gap-3 px-4 py-16 sm:px-8">
-        <h1 className="font-display text-2xl font-semibold">Cần quyền admin</h1>
-        <p className="text-sm text-muted">Đăng nhập admin để tạo bài viết.</p>
+        <h1 className="font-display text-2xl font-semibold">Cần đăng nhập</h1>
+        <p className="text-sm text-muted">Đăng nhập để tạo bài viết.</p>
         <Link href="/admin" className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-ink hover:opacity-90">
           Đăng nhập
         </Link>

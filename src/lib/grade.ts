@@ -103,7 +103,7 @@ export async function gradeAnswer(item: QaItem, answer: string, lang: 'vi' | 'en
       credentials: 'same-origin',
       body: JSON.stringify({ question: item.q, sample: htmlToText(item.aHtml).slice(0, 6000), answer, lang }),
     });
-    if (res.status === 401) return localGrade(item, answer, 'Chưa đăng nhập Admin nên chưa chấm bằng AI được — đây là điểm ước lượng trên máy. Đăng nhập ở mục Admin rồi nộp lại để AI chấm theo ý.');
+    if (res.status === 401) return localGrade(item, answer, 'Chưa đăng nhập nên chưa chấm bằng AI được — đây là điểm ước lượng trên máy. Bấm Đăng nhập rồi nộp lại để AI chấm theo ý.');
     if (!res.ok) {
       const d = (await res.json().catch(() => ({}))) as { error?: string };
       return localGrade(item, answer, `${d.error ?? 'AI chấm không thành công'} — đây là điểm ước lượng trên máy.`);

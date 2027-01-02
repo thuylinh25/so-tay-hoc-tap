@@ -250,7 +250,7 @@ export function Sidebar() {
             className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 ${pathname.startsWith('/admin') ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-sunk hover:text-ink'}`}
           >
             <Lock className="size-4 shrink-0" aria-hidden />
-            <span className="flex-1">Admin</span>
+            <span className="flex-1">Đăng nhập</span>
           </Link>
         )}
       </div>
