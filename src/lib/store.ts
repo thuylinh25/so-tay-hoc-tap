@@ -150,7 +150,7 @@ export interface PracticeAttempt {
   wrong?: boolean;
 }
 
-const KEY = 'so-tay-hoc-tap:v1';
+export const KEY = 'so-tay-hoc-tap:v1';
 const EMPTY: LearningState = { v: 1, progress: {}, bookmarks: [], notes: [], days: [], qa: {}, sessions: [], draft: null, sessionLog: [], qaNotes: {}, itemNotes: {}, practice: {}, qaLang: 'vi', reviewLang: 'vi' };
 
 let state: LearningState = EMPTY;
@@ -237,6 +237,16 @@ export function readLearning(): LearningState {
   load();
   return state;
 }
+
+/** Đọc lại từ localStorage trước khi đồng bộ, để tab này không dùng bản cũ hơn bản một tab khác vừa ghi. */
+export function reloadLearning(): LearningState {
+  loaded = false;
+  load();
+  return state;
+}
+
+/** Nghe mọi thay đổi dữ liệu học (kể cả từ tab khác), ngoài React. */
+export const onLearningChange = subscribe;
 
 export function useLearning(): LearningState {
   return useSyncExternalStore(subscribe, getSnapshot, () => EMPTY);
@@ -360,7 +370,8 @@ export function removeBookmark(id: string) {
 export function saveNote(input: { id?: string; docSlug: string; sectionId: string | null; sectionTitle: string | null; body: string }): boolean {
   const now = Date.now();
   return update((s) => {
-    if (input.id) {
+    // Ghi chú đang sửa có thể vừa bị xoá ở máy khác: khi đó lưu thành ghi chú mới, không để mất phần đang viết.
+    if (input.id && s.notes.some((n) => n.id === input.id)) {
       return { ...s, notes: s.notes.map((n) => (n.id === input.id ? { ...n, ...input, id: n.id, updatedAt: now } : n)) };
     }
     return { ...s, days: touchDay(s), notes: [{ ...input, id: uid(), createdAt: now, updatedAt: now }, ...s.notes] };

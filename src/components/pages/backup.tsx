@@ -1,8 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, DatabaseBackup, Download, FileUp, Undo2 } from 'lucide-react';
+import { CheckCircle2, DatabaseBackup, Download, FileUp, RefreshCw, Undo2 } from 'lucide-react';
 import { backupFileName, mergeStates, parseBackup, serializeBackup, summarize, type Backup } from '@/lib/backup';
+import { useDynamicState } from '@/lib/dynamic';
+import { syncNow, useSyncStatus } from '@/lib/sync';
+import { hashesOf, merge3, type Hashes } from '@/lib/sync-merge';
 import { readLearning, update, useLearning, type LearningState } from '@/lib/store';
 import { Btn } from '../practice/common';
 import { PageHeader, timeAgo } from '../ui';
@@ -10,14 +14,21 @@ import { PageHeader, timeAgo } from '../ui';
 const LAST_KEY = 'so-tay-last-backup';
 const MAX_BYTES = 30 * 1024 * 1024;
 
+/** Phần dữ liệu học, không gồm lựa chọn riêng của máy (ngôn ngữ, chỗ đang xem). */
+const learned = ({ progress, bookmarks, notes, days, qa, sessions, draft, sessionLog, qaNotes, itemNotes, practice }: LearningState) => ({
+  progress, bookmarks, notes, days, qa, sessions, draft, sessionLog, qaNotes, itemNotes, practice,
+});
+
 export function BackupPage() {
   const s = useLearning();
+  const { admin, loaded } = useDynamicState();
+  const sync = useSyncStatus();
   const [last, setLast] = useState<number | null>(null);
   const [picked, setPicked] = useState<{ name: string; backup: Backup } | null>(null);
   const [confirmReplace, setConfirmReplace] = useState(false);
   const [error, setError] = useState('');
   // Dữ liệu ngay trước khi khôi phục, giữ trong phiên để hoàn tác được.
-  const [before, setBefore] = useState<{ state: LearningState; message: string } | null>(null);
+  const [before, setBefore] = useState<{ state: LearningState; after: Hashes; message: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -60,7 +71,7 @@ export function BackupPage() {
       setError('Trình duyệt hết chỗ lưu nên chưa khôi phục được; dữ liệu hiện tại vẫn giữ nguyên. Thử xoá bớt ghi chú có ảnh rồi làm lại.');
       return;
     }
-    setBefore({ state: prev, message: mode === 'merge' ? 'Đã gộp bản sao lưu vào dữ liệu đang có.' : 'Đã thay toàn bộ dữ liệu bằng bản sao lưu.' });
+    setBefore({ state: prev, after: hashesOf(readLearning()), message: mode === 'merge' ? 'Đã gộp bản sao lưu vào dữ liệu đang có.' : 'Đã thay toàn bộ dữ liệu bằng bản sao lưu.' });
     setPicked(null);
     setConfirmReplace(false);
     setError('');
@@ -68,7 +79,9 @@ export function BackupPage() {
 
   function undo() {
     if (!before) return;
-    if (update(() => before.state)) setBefore(null);
+    // Chỉ đảo lại phần việc khôi phục đã đổi: dữ liệu vừa đồng bộ về từ máy khác trong lúc đó phải được giữ.
+    const { state, after } = before;
+    if (update((cur) => merge3(after, { ...state, ...learned(cur) }, state))) setBefore(null);
     else setError('Trình duyệt hết chỗ lưu nên chưa hoàn tác được.');
   }
 
@@ -79,7 +92,7 @@ export function BackupPage() {
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-4 py-8 sm:px-8">
       <PageHeader crumbs={[{ label: 'Sao lưu' }]} title="Sao lưu dữ liệu" icon={<DatabaseBackup className="size-6" />}>
-        Tiến độ, ghi chú và lịch ôn chỉ nằm trong trình duyệt này. Tải file sao lưu để không mất khi xoá dữ liệu trình duyệt, hoặc để chuyển sang máy khác.
+        Đăng nhập để tiến độ, ghi chú và lịch ôn tự khớp giữa các máy. Không đăng nhập thì dữ liệu chỉ nằm trong trình duyệt này; hãy tải file sao lưu để không bị mất.
       </PageHeader>
 
       {before && (
@@ -91,6 +104,37 @@ export function BackupPage() {
           </Btn>
         </div>
       )}
+
+      <section className={card}>
+        <h2 className="font-display text-lg font-semibold">Đồng bộ giữa các máy</h2>
+        {admin ? (
+          <>
+            <div className="flex flex-wrap items-center gap-3">
+              <Btn onClick={() => void syncNow()} disabled={sync.phase === 'syncing'}>
+                <RefreshCw className={`size-4 ${sync.phase === 'syncing' ? 'motion-safe:animate-spin' : ''}`} aria-hidden /> Đồng bộ ngay
+              </Btn>
+              <span role="status" className="text-sm text-muted">
+                {sync.phase === 'syncing' ? 'Đang đồng bộ…' : sync.at ? `Đồng bộ gần nhất: ${timeAgo(sync.at)}` : 'Chưa đồng bộ trong lần mở này.'}
+              </span>
+            </div>
+            {sync.phase === 'error' && (
+              <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
+                {sync.error}
+              </p>
+            )}
+            <p className="text-xs text-muted">Tự chạy khi mở trang, khi quay lại trang và ít giây sau mỗi thay đổi. Mục bạn xoá trên một máy cũng được xoá trên các máy khác.</p>
+          </>
+        ) : (
+          loaded && (
+            <p className="text-sm">
+              Máy này chưa đăng nhập nên chưa đồng bộ.{' '}
+              <Link href="/admin?next=sync" className="text-accent underline">
+                Đăng nhập để đồng bộ
+              </Link>
+            </p>
+          )
+        )}
+      </section>
 
       <section className={card}>
         <h2 className="font-display text-lg font-semibold">Tải bản sao lưu</h2>
@@ -159,7 +203,7 @@ export function BackupPage() {
             </table>
             {confirmReplace ? (
               <div className="flex flex-col gap-3 rounded-xl border border-danger/40 bg-danger-soft p-4 text-sm">
-                <p>Thay toàn bộ sẽ xoá dữ liệu đang có trên trình duyệt này và chỉ giữ dữ liệu trong file.</p>
+                <p>Thay toàn bộ sẽ xoá dữ liệu đang có trên trình duyệt này và chỉ giữ dữ liệu trong file.{admin && ' Vì đang đồng bộ, các máy khác cũng sẽ bị thay theo.'}</p>
                 <div className="flex flex-wrap gap-2">
                   <Btn onClick={() => restore('replace')} className="text-danger">
                     Xoá và thay toàn bộ

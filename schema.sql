@@ -22,3 +22,18 @@ CREATE TABLE IF NOT EXISTS rate_limit (
   count   INTEGER NOT NULL,
   resetAt INTEGER NOT NULL
 );
+
+-- Dữ liệu học cá nhân đồng bộ giữa các máy (/api/sync): một người dùng nên chỉ có dòng id = 1.
+-- Khối JSON cắt thành nhiều phần vì D1 giới hạn 2 MB mỗi ô.
+CREATE TABLE IF NOT EXISTS learning_state (
+  id        INTEGER PRIMARY KEY CHECK (id = 1),
+  version   INTEGER NOT NULL,
+  token     TEXT NOT NULL,             -- mã của lần ghi gần nhất, để phát hiện hai máy ghi cùng lúc
+  updatedAt INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS learning_chunks (
+  version INTEGER NOT NULL,
+  i       INTEGER NOT NULL,
+  data    TEXT NOT NULL,
+  PRIMARY KEY (version, i)
+);

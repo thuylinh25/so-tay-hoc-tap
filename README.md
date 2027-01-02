@@ -42,7 +42,7 @@ npm run dev        # http://localhost:3000
 
 ## Dữ liệu cá nhân
 
-Tiến độ, bookmark, ghi chú và lịch ôn flashcard lưu trong `localStorage` của trình duyệt (`src/lib/store.ts`). Dữ liệu không đồng bộ giữa các máy. Xoá dữ liệu trình duyệt là mất, nên hãy tải file sao lưu ở trang **Sao lưu** (`/backup`). Khôi phục có hai cách: **Gộp** (không xoá gì, mục trùng lấy bản mới hơn) và **Thay toàn bộ**; logic nằm trong `src/lib/backup.ts`.
+Tiến độ, bookmark, ghi chú và lịch ôn flashcard lưu trong `localStorage` của trình duyệt (`src/lib/store.ts`). Đăng nhập admin thì phần này tự đồng bộ giữa các máy qua `/api/sync` (D1, bảng `learning_state` + `learning_chunks`): mỗi máy gộp ba chiều theo từng mục (`src/lib/sync-merge.ts`, `src/lib/sync.ts`), việc xoá cũng được đồng bộ; ngôn ngữ, chỗ đang xem và vị trí tờ note để riêng từng máy. Lần đầu cần chạy `npm run db:migrate`. Không đăng nhập thì dữ liệu chỉ ở trình duyệt đó, xoá dữ liệu trình duyệt là mất, nên hãy tải file sao lưu ở trang **Sao lưu** (`/backup`). Khôi phục có hai cách: **Gộp** (không xoá gì, mục trùng lấy bản mới hơn) và **Thay toàn bộ**; logic nằm trong `src/lib/backup.ts`.
 
 ## Deploy lên Cloudflare Pages (riêng tư)
 

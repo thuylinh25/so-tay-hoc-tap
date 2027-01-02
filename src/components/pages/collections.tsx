@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Bookmark, Languages, MessagesSquare, NotebookPen, Plus, Search, StickyNote, Terminal, Trash2 } from 'lucide-react';
 import { domains, getDoc, tocHeadings } from '@/lib/content';
 import { loadBanks } from '@/lib/bank-index';
+import { useDynamicState } from '@/lib/dynamic';
 import { useQa } from '@/lib/qa';
 import { fold } from '@/lib/text';
 import { deleteItemNote, deleteQaNote, removeBookmark, saveItemNote, saveQaNote, saveResume, useLearning, type ItemNote, readLearning } from '@/lib/store';
@@ -133,6 +134,7 @@ export function NotesPage() {
   useEffect(() => {
     if (restored) saveResume('notes', { q });
   }, [restored, q]);
+  const { admin, loaded } = useDynamicState();
   const needle = fold(q.trim());
   const filtered = useMemo(() => {
     if (!needle) return s.notes;
@@ -206,7 +208,18 @@ export function NotesPage() {
         <Search className="size-4 text-muted" aria-hidden />
         <input id="notes-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm trong ghi chú…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </label>
-      {qa !== null && !hasAny && !creating && <EmptyState icon={<NotebookPen className="size-6" />} title="Chưa có ghi chú" />}
+      {qa !== null && !hasAny && !creating && (
+        <EmptyState icon={<NotebookPen className="size-6" />} title="Chưa có ghi chú">
+          {loaded && !admin && (
+            <>
+              Ghi chú đã viết ở máy khác?{' '}
+              <Link href="/admin?next=sync" className="text-accent underline">
+                Đăng nhập để đồng bộ
+              </Link>
+            </>
+          )}
+        </EmptyState>
+      )}
       {hasAny && !filtered.length && !filteredQa.length && !practiceEntries.length && !englishEntries.length && !pageEntries.length && (
         <p className="text-sm text-muted">Không có ghi chú nào khớp “{q}”.</p>
       )}

@@ -8,6 +8,8 @@ import { Sidebar } from './sidebar';
 import { NoteFab } from '../note-fab';
 import { SearchDialog } from '../search-dialog';
 import { ThemeToggle } from '../theme-toggle';
+import { useIsAdmin } from '@/lib/dynamic';
+import { startAutoSync } from '@/lib/sync';
 import logo from '@/app/icon.png';
 
 const COLLAPSE_KEY = 'so-tay-sidebar-collapsed';
@@ -25,6 +27,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       setCollapsed(localStorage.getItem(COLLAPSE_KEY) === '1');
     } catch {}
   }, []);
+
+  // Đăng nhập rồi thì dữ liệu học tự đồng bộ giữa các máy.
+  const admin = useIsAdmin();
+  useEffect(() => (admin ? startAutoSync() : undefined), [admin]);
 
   useEffect(() => setDrawer(false), [pathname]);
 

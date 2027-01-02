@@ -98,26 +98,38 @@ const newer = <T extends { at: number }>(x: T, y: T) => (y.at > x.at ? y : x);
 /** Lần ôn gần nhất, suy từ hạn ôn trừ khoảng cách ôn. */
 const reviewedAt = (q: QaState) => (q.due == null ? -Infinity : q.due - (q.ivl ?? 0) * DAY);
 
+/** Hai bên cùng có một mục nhưng khác nhau: cách chọn / gộp theo từng loại dữ liệu (dùng chung với đồng bộ). */
+export const pickItem = {
+  progress: (x: DocProgress, y: DocProgress): DocProgress => ({ ...(y.lastOpened > x.lastOpened ? y : x), readPct: Math.max(x.readPct, y.readPct) }),
+  notes: (x: Note, y: Note): Note => (y.updatedAt > x.updatedAt ? y : x),
+  qa: (x: QaState, y: QaState): QaState => ({ ...(reviewedAt(y) > reviewedAt(x) ? y : x), seen: Math.max(x.seen, y.seen), right: Math.max(x.right, y.right) }),
+  practice: (x: PracticeAttempt, y: PracticeAttempt): PracticeAttempt => {
+    const n = newer(x, y);
+    // Đã từng làm đúng ở một bên thì vẫn là làm đúng.
+    return !n.done && (x.done || y.done) ? { sql: n.sql, at: n.at, done: true } : n;
+  },
+  newer,
+};
+
+export const bookmarkKey = (b: Bookmark) => `${b.docSlug}#${b.sectionId ?? ''}`;
+export const sessionKey = (x: PracticeSession) => `${x.kind}:${x.at}`;
+
 /** Gộp bản sao lưu vào dữ liệu đang có: không xoá gì, mục trùng nhau thì lấy bản mới hơn. */
 export function mergeStates(cur: LearningState, inc: LearningState): LearningState {
   const drafts = [cur.draft, inc.draft].filter((d): d is DraftSession => !!d);
   return {
     ...cur,
-    progress: mergeRecord(cur.progress, inc.progress, (x, y) => ({ ...(y.lastOpened > x.lastOpened ? y : x), readPct: Math.max(x.readPct, y.readPct) })),
-    bookmarks: mergeList(cur.bookmarks, inc.bookmarks, (b) => `${b.docSlug}#${b.sectionId ?? ''}`, (x) => x).sort((x, y) => y.createdAt - x.createdAt),
-    notes: mergeList(cur.notes, inc.notes, (n) => n.id, (x, y) => (y.updatedAt > x.updatedAt ? y : x)).sort((x, y) => y.createdAt - x.createdAt),
+    progress: mergeRecord(cur.progress, inc.progress, pickItem.progress),
+    bookmarks: mergeList(cur.bookmarks, inc.bookmarks, bookmarkKey, (x) => x).sort((x, y) => y.createdAt - x.createdAt),
+    notes: mergeList(cur.notes, inc.notes, (n) => n.id, pickItem.notes).sort((x, y) => y.createdAt - x.createdAt),
     days: [...new Set([...cur.days, ...inc.days])].sort().slice(-401),
-    qa: mergeRecord(cur.qa, inc.qa, (x, y) => ({ ...(reviewedAt(y) > reviewedAt(x) ? y : x), seen: Math.max(x.seen, y.seen), right: Math.max(x.right, y.right) })),
-    sessions: mergeList(cur.sessions, inc.sessions, (x) => `${x.kind}:${x.at}`, (x) => x).sort((x, y) => x.at - y.at).slice(-50),
+    qa: mergeRecord(cur.qa, inc.qa, pickItem.qa),
+    sessions: mergeList(cur.sessions, inc.sessions, sessionKey, (x) => x).sort((x, y) => x.at - y.at).slice(-50),
     draft: drafts.sort((x, y) => y.at - x.at)[0] ?? null,
     sessionLog: mergeList(cur.sessionLog ?? [], inc.sessionLog, (x) => x.sid, newer).sort((x, y) => y.at - x.at).slice(0, 10),
     qaNotes: mergeRecord(cur.qaNotes ?? {}, inc.qaNotes, newer),
     itemNotes: mergeRecord(cur.itemNotes ?? {}, inc.itemNotes, newer),
-    practice: mergeRecord(cur.practice ?? {}, inc.practice, (x, y) => {
-      const n = newer(x, y);
-      // Đã từng làm đúng ở một bên thì vẫn là làm đúng.
-      return !n.done && (x.done || y.done) ? { sql: n.sql, at: n.at, done: true } : n;
-    }),
+    practice: mergeRecord(cur.practice ?? {}, inc.practice, pickItem.practice),
     reviewPos: cur.reviewPos ?? inc.reviewPos,
     resume: { ...inc.resume, ...cur.resume },
     resumeAt: { ...inc.resumeAt, ...cur.resumeAt },

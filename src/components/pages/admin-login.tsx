@@ -29,7 +29,8 @@ export function AdminLogin() {
         return;
       }
       await refreshDynamic();
-      router.push('/new');
+      // Đến từ lời mời đồng bộ thì quay lại đó, còn lại vào trang tạo bài.
+      router.push(new URLSearchParams(window.location.search).get('next') === 'sync' ? '/backup' : '/new');
     } finally {
       setBusy(false);
     }
@@ -44,7 +45,7 @@ export function AdminLogin() {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 px-4 py-10 sm:px-8">
       <PageHeader crumbs={[{ label: 'Admin' }]} title="Đăng nhập quản trị" icon={<Lock className="size-6" />}>
-        Chỉ admin mới tạo/sửa/xóa bài. Phiên được giữ bằng cookie; API được bảo vệ ở server.
+        Đăng nhập để tạo/sửa/xóa bài và đồng bộ ghi chú, tiến độ học giữa các máy. Phiên được giữ bằng cookie; API được bảo vệ ở server.
       </PageHeader>
 
       {loaded && admin ? (
